@@ -55,6 +55,8 @@ regra correspondente não dispara.
 **Sem estado global na importação.** O config é lido no momento do uso; caminhos vêm de
 `paths`; datas de geração são funções isoladas para os testes.
 
+**Interface com design system próprio.** `ui/theme.py` concentra cores, tipografia e geometria; `ui/metrics.py` converte pixels de projeto em pixels reais (DPI); `ui/widgets/primitives.py` traz cartão, botão e chip arredondados desenhados em `Canvas`; os demais widgets (arraste, opções, pendências, seletor SIGTAP, carregamento) são feitos com essas peças.
+
 **Interface fina.** `services` não conhece Tk e é testado sem display. `ui.tasks.TaskRunner`
 isola a thread de fundo, o overlay e o retorno na thread principal. `ui.app.PennaApp` só monta
 a tela, abre diálogos e chama os serviços.

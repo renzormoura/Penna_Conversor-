@@ -4,15 +4,18 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import TclError
 
+from .. import styles
+from ..metrics import px
 from ..theme import (
     COR_AZUL_HOVER,
     COR_AZUL_PRINCIPAL,
     COR_BRANCO,
+    COR_CARD,
     COR_ERRO,
-    COR_FUNDO,
-    COR_TEXTO_CORPO,
     COR_TEXTO_HINT,
     COR_TEXTO_MEDIO,
+    FONTE,
+    FONTE_SEMIBOLD,
 )
 
 
@@ -34,15 +37,16 @@ class SigtapSelector(tk.Frame):
         competencia = self.sigtap_sel.competencia_var.get()
     """
 
-    _COR_OK    = "#059669"   # verde — disponível localmente
-    _COR_FTP   = "#d97706"   # laranja — só no FTP, precisa baixar
-    _COR_VAZIO = "#94a3b8"   # cinza — nenhuma base
-    _LARGURA_COMBO = 10      # caracteres do combobox
-    AUTOMATICO = "Automático"  # valor do combobox = detecção do mês da planilha
+    _COR_OK    = "#16A34A"   # verde — disponível localmente
+    _COR_FTP   = "#D97706"   # laranja — só no FTP, precisa baixar
+    _COR_VAZIO = "#94A3B8"   # cinza — nenhuma base
+    _LARGURA_COMBO = 11      # caracteres do combobox
     AUTOMATICO = "Automático"  # valor do combobox = detecção do mês da planilha
 
-    def __init__(self, master, on_change=None, **kw):
-        super().__init__(master, bg=COR_FUNDO, **kw)
+    def __init__(self, master, on_change=None, fundo: str = COR_CARD, **kw):
+        super().__init__(master, bg=fundo, **kw)
+        self._fundo = fundo
+        styles.aplicar(self)
         self._on_change = on_change
         self._competencias_ftp: list[str] = []
         self._competencias_local: set[str] = set()
@@ -70,45 +74,30 @@ class SigtapSelector(tk.Frame):
     # ------------------------------------------------------------------
 
     def _construir(self) -> None:
-        tk.Label(
-            self, text="Base SIGTAP:", bg=COR_FUNDO,
-            fg=COR_TEXTO_CORPO, font=("Segoe UI", 9),
-        ).pack(side="left", padx=(0, 4))
-
         self.competencia_var = tk.StringVar(value="Automático")
 
         if self._ttk:
             self.combo = self._ttk.Combobox(
-                self, textvariable=self.competencia_var,
-                width=self._LARGURA_COMBO, state="readonly",
-                font=("Segoe UI", 9),
+                self, textvariable=self.competencia_var, width=self._LARGURA_COMBO,
+                state="readonly", font=(FONTE, 9), style="Penna.TCombobox",
             )
         else:
             self.combo = tk.OptionMenu(self, self.competencia_var, "Automático")
-
-        self.combo.pack(side="left", padx=(0, 6))
+        self.combo.pack(side="left", padx=(0, px(10)))
         self.combo.bind("<<ComboboxSelected>>", self._ao_selecionar)
 
-        # Indicador de status (ícone + texto)
-        self._dot = tk.Canvas(
-            self, width=10, height=10, bg=COR_FUNDO,
-            highlightthickness=0, bd=0,
-        )
-        self._dot.pack(side="left", padx=(0, 3))
-        self._dot_item = self._dot.create_oval(1, 1, 9, 9, fill=self._COR_VAZIO, outline="")
-
-        self._lbl_status = tk.Label(
-            self, text="carregando…", bg=COR_FUNDO,
-            fg=COR_TEXTO_HINT, font=("Segoe UI", 8),
-        )
-        self._lbl_status.pack(side="left", padx=(0, 8))
+        # Indicador de status (bolinha + texto)
+        self._dot = tk.Canvas(self, width=px(10), height=px(10), bg=self._fundo, highlightthickness=0, bd=0)
+        self._dot.pack(side="left", padx=(0, px(6)))
+        self._dot_item = self._dot.create_oval(1, 1, px(9), px(9), fill=self._COR_VAZIO, outline="")
+        self._lbl_status = tk.Label(self, text="carregando…", bg=self._fundo, fg=COR_TEXTO_HINT,
+                                    font=(FONTE, 9))
+        self._lbl_status.pack(side="left", padx=(0, px(10)))
 
         # Botão Baixar (oculto por padrão)
         self._btn_baixar = tk.Button(
-            self, text="⬇ Baixar", command=self._iniciar_download,
-            bg=COR_AZUL_PRINCIPAL, fg=COR_BRANCO,
-            relief="flat", bd=0, cursor="hand2",
-            font=("Segoe UI", 8, "bold"), padx=8, pady=2,
+            self, text="Baixar base", command=self._iniciar_download, bg=COR_AZUL_PRINCIPAL, fg=COR_BRANCO,
+            relief="flat", bd=0, cursor="hand2", font=(FONTE_SEMIBOLD, 9), padx=px(10), pady=px(2),
             activebackground=COR_AZUL_HOVER, activeforeground=COR_BRANCO,
         )
         # não empacota ainda — aparece só quando necessário
@@ -116,15 +105,12 @@ class SigtapSelector(tk.Frame):
         # Barra de progresso (oculta por padrão)
         if self._ttk:
             self._progress = self._ttk.Progressbar(
-                self, orient="horizontal", length=120, mode="determinate",
+                self, orient="horizontal", length=px(120), mode="determinate",
+                style="Penna.Horizontal.TProgressbar",
             )
         else:
             self._progress = None
-
-        self._lbl_progresso = tk.Label(
-            self, text="", bg=COR_FUNDO,
-            fg=COR_TEXTO_MEDIO, font=("Segoe UI", 8),
-        )
+        self._lbl_progresso = tk.Label(self, text="", bg=self._fundo, fg=COR_TEXTO_MEDIO, font=(FONTE, 9))
 
     # ------------------------------------------------------------------
     # Carregamento das listas (assíncrono)
@@ -361,13 +347,13 @@ class SigtapSelector(tk.Frame):
 
     def _download_concluido(self, comp: str, sucesso: bool) -> None:
         self._baixando = False
-        self._btn_baixar.configure(state="normal", text="⬇ Baixar")
+        self._btn_baixar.configure(state="normal", text="Baixar base")
         self._ocultar_progresso()
 
         if sucesso:
             self._competencias_local.add(comp)
             self._dot.itemconfigure(self._dot_item, fill=self._COR_OK)
-            self._lbl_status.configure(text="download concluído ✓", fg=self._COR_OK)
+            self._lbl_status.configure(text="base baixada", fg=self._COR_OK)
             self._ocultar_botao_baixar()
             # Notifica a app para revalidar se necessário
             if self._on_change:

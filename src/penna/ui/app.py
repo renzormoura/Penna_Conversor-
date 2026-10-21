@@ -3,20 +3,19 @@
 A regra de negócio fica em ``penna.services`` (validação, exportação e textos) e a
 execução em segundo plano em :mod:`penna.ui.tasks`; aqui só há tela e diálogos.
 
-Fluxo: carregar a planilha -> validar (gate de consistência) -> escolher destinos
--> exportar (TXT, remessa e fichas).
+Fluxo: carregar a planilha -> conferência automática -> escolher o que exportar ->
+gerar (TXT, remessa e fichas). Pendências aparecem num painel abaixo da ação principal.
 """
 from __future__ import annotations
 
 import logging
 import os
 import sys
+import tkinter as tk
 from dataclasses import dataclass
 from pathlib import Path
-from tkinter import BooleanVar, Button, Checkbutton, Entry, Frame, Label, StringVar, filedialog, messagebox
+from tkinter import BooleanVar, Frame, Label, StringVar, filedialog, messagebox
 from typing import Optional
-
-import tkinter as tk
 
 try:
     from tkinterdnd2 import DND_FILES, TkinterDnD
@@ -35,38 +34,38 @@ from penna.services.messages import mensagem_exportacao, status_exportacao
 from penna.services.validation import PlanilhaValidada, texto_regras_desativadas
 from penna.validation import resumo as resumo_ocorrencias
 
+from . import metrics, styles, theme
+from .metrics import px
 from .tasks import ERROS_TK, TaskRunner
 from .theme import (
-    COR_AZUL_ACTIVE,
-    COR_AZUL_HOVER,
     COR_AZUL_PRINCIPAL,
-    COR_AZUL_TINT,
     COR_BORDA,
     COR_BRANCO,
-    COR_CARD,
     COR_ERRO,
     COR_FUNDO,
     COR_SUCESSO,
     COR_TEXTO_CORPO,
     COR_TEXTO_HINT,
     COR_TEXTO_MEDIO,
-    COR_TEXTO_TITULO,
     DROP_HINT,
+    FONTE,
+    FONTE_SEMIBOLD,
     MSG_AVISOS,
     MSG_BLOQUEIO,
     WINDOW_TITLE,
 )
 from .widgets.dropzone import DropZone
 from .widgets.error_panel import PainelErros
-from .widgets.header import HeaderCanvas
+from .widgets.header import Header
+from .widgets.option_tile import OptionTile
+from .widgets.primitives import RoundedButton
 from .widgets.sigtap_selector import SigtapSelector
 
 log = logging.getLogger("penna.ui")
 
-STATUS_PRONTO = "Sistema pronto. Selecione ou arraste a planilha Excel."
-FONTE = "Segoe UI"
-COR_CAMPO_BORDA = "#cbd5e1"
-COR_PASSO_FUNDO = "#fafbfc"
+STATUS_PRONTO = "Pronto. Selecione ou arraste a planilha Excel."
+LARGURA_INICIAL, ALTURA_INICIAL = 900, 720
+LARGURA_MINIMA, ALTURA_MINIMA = 780, 620
 
 
 @dataclass
@@ -80,17 +79,6 @@ class _Execucao:
     n_avs: int
     aviso_desativadas: str
     plano: PlanoExportacao
-
-
-def _botao_destacado(parent, texto: str, comando, largura: int, **extra) -> Button:
-    """Botão azul da marca com hover."""
-    botao = Button(
-        parent, text=texto, command=comando, width=largura, bg=COR_AZUL_PRINCIPAL, fg="white",
-        relief="flat", cursor="hand2", activebackground=COR_AZUL_HOVER, activeforeground="white", bd=0, **extra,
-    )
-    botao.bind("<Enter>", lambda _: botao.configure(bg=COR_AZUL_HOVER))
-    botao.bind("<Leave>", lambda _: botao.configure(bg=COR_AZUL_PRINCIPAL))
-    return botao
 
 
 class PennaApp:
@@ -108,23 +96,23 @@ class PennaApp:
         self._painel_erros: PainelErros | None = None
         self._tasks = TaskRunner(root, lambda msg: self._set_status(msg, tipo="erro"))
 
+        metrics.iniciar(root)
+        styles.aplicar(root)
         self._configurar_janela()
         self.file_var = StringVar(value="")
         self.status_var = StringVar(value=STATUS_PRONTO)
 
         if not embed:
-            self.header = HeaderCanvas(root)
+            self.header = Header(root)
             self.header.pack(fill="x")
         self._construir_barra_de_status()
-        card = self._construir_card()
-        self._construir_dropzone(card)
-        self._construir_campo_arquivo(card)
-        self._construir_seletor_sigtap(card)
-        self._construir_opcoes_exportacao(card)
-        self._construir_acao(card)
-        self._container_rodape = Frame(card, bg=COR_CARD)
-        self._container_rodape.pack(fill="x", pady=(4, 0))
-        self._montar_card_fluxo()
+        corpo = Frame(root, bg=COR_FUNDO)
+        corpo.pack(fill="both", expand=True, padx=px(theme.ESP_XL), pady=(px(theme.ESP_L), px(theme.ESP_M)))
+        self._construir_planilha(corpo)
+        self._construir_exportacao(corpo)
+        self._construir_acao(corpo)
+        self._container_rodape = Frame(corpo, bg=COR_FUNDO)
+        self._container_rodape.pack(fill="both", expand=True, pady=(px(theme.ESP_M), 0))
         self._registrar_atalhos()
 
         if not embed:
@@ -137,8 +125,11 @@ class PennaApp:
         if self.embed:
             return
         self.root.title(WINDOW_TITLE)
-        self.root.geometry("780x640")
-        self.root.minsize(700, 560)
+        # Cabe em telas pequenas (ex.: 1366x768): a altura respeita a barra de tarefas.
+        largura = min(px(LARGURA_INICIAL), self.root.winfo_screenwidth() - px(60))
+        altura = min(px(ALTURA_INICIAL), self.root.winfo_screenheight() - px(96))
+        self.root.geometry(f"{largura}x{altura}")
+        self.root.minsize(min(px(LARGURA_MINIMA), largura), min(px(ALTURA_MINIMA), altura))
         self._aplicar_icone_janela()
 
     def _aplicar_icone_janela(self) -> None:
@@ -159,87 +150,63 @@ class PennaApp:
                 except ERROS_TK:
                     pass
 
+    @staticmethod
+    def _secao(pai, titulo: str, primeiro: bool = False) -> None:
+        """Rótulo de seção: versalete discreto acima de cada bloco."""
+        Label(pai, text=titulo.upper(), bg=COR_FUNDO, fg=COR_TEXTO_HINT, anchor="w",
+              font=(FONTE_SEMIBOLD, theme.TAM_MINUSCULO)).pack(
+            fill="x", pady=(0 if primeiro else px(theme.ESP_L), px(theme.ESP_S)))
+
     def _construir_barra_de_status(self) -> None:
-        self.status_bar = Frame(self.root, bg=COR_BRANCO, height=32,
-                                highlightthickness=1, highlightbackground=COR_BORDA, bd=0)
+        self.status_bar = Frame(self.root, bg=COR_BRANCO)
         self.status_bar.pack(side="bottom", fill="x")
+        Frame(self.status_bar, bg=COR_BORDA, height=1).pack(fill="x")
         interno = Frame(self.status_bar, bg=COR_BRANCO)
-        interno.pack(fill="both", expand=True, padx=20, pady=5)
-        self.status_dot = tk.Canvas(interno, width=12, height=12, bg=COR_BRANCO, highlightthickness=0, bd=0)
-        self.status_dot.pack(side="left", padx=(0, 6))
-        self._dot_item = self.status_dot.create_oval(2, 2, 10, 10, fill=COR_AZUL_PRINCIPAL, outline="")
-        self.status_label = Label(interno, textvariable=self.status_var, bg=COR_BRANCO,
-                                  fg=COR_TEXTO_CORPO, font=(FONTE, 9), anchor="w")
+        interno.pack(fill="x", padx=px(theme.ESP_XL), pady=px(9))
+        self.status_dot = tk.Canvas(interno, width=px(10), height=px(10), bg=COR_BRANCO, highlightthickness=0, bd=0)
+        self.status_dot.pack(side="left", padx=(0, px(8)))
+        self._dot_item = self.status_dot.create_oval(1, 1, px(9), px(9), fill=COR_AZUL_PRINCIPAL, outline="")
+        self.status_label = Label(interno, textvariable=self.status_var, bg=COR_BRANCO, fg=COR_TEXTO_CORPO,
+                                  font=(FONTE, theme.TAM_PEQUENO), anchor="w")
         self.status_label.pack(side="left", fill="x", expand=True)
-        Label(interno, text="Padrão Penna / SUS • Layout Fixo • Consistência APAC-MAG",
-              bg=COR_BRANCO, fg=COR_TEXTO_HINT, font=(FONTE, 8), anchor="e").pack(side="right")
+        Label(interno, text="Layout APAC-MAG · SIA/SUS", bg=COR_BRANCO, fg=COR_TEXTO_HINT,
+              font=(FONTE, theme.TAM_MINUSCULO)).pack(side="right")
 
-    def _construir_card(self) -> Frame:
-        card = Frame(self.root, bg=COR_CARD, highlightthickness=1, highlightbackground=COR_BORDA,
-                     bd=0, padx=24, pady=20)
-        card.pack(fill="both", expand=True, padx=24, pady=(16, 12))
-        return card
-
-    def _construir_dropzone(self, card: Frame) -> None:
-        texto = DROP_HINT if DND_FILES is not None else "Arraste ou clique para selecionar o arquivo Excel"
-        self.drop_label = DropZone(card, texto, on_click_callback=self.open_file_dialog)
-        self.drop_label.pack(fill="x", pady=(0, 16))
+    def _construir_planilha(self, corpo: Frame) -> None:
+        self._secao(corpo, "Planilha", primeiro=True)
+        texto = DROP_HINT if DND_FILES is not None else "Escolha a planilha Excel"
+        self.drop_label = DropZone(corpo, texto, on_click_callback=self.open_file_dialog,
+                                   on_paste_callback=self.paste_path_from_clipboard)
+        self.drop_label.pack(fill="x")
         self._registrar_dnd()
 
-    def _construir_campo_arquivo(self, card: Frame) -> None:
-        campo = Frame(card, bg=COR_CARD)
-        campo.pack(fill="x", pady=(0, 14))
-        Label(campo, text="ARQUIVO EXCEL SELECIONADO:", bg=COR_CARD, fg=COR_TEXTO_CORPO,
-              font=(FONTE, 8, "bold")).pack(anchor="w", pady=(0, 4))
-        linha = Frame(campo, bg=COR_CARD)
+    def _construir_exportacao(self, corpo: Frame) -> None:
+        """O usuário escolhe o que gerar: só TXT, só fichas (PDF) ou ambos."""
+        self._secao(corpo, "O que gerar")
+        linha = Frame(corpo, bg=COR_FUNDO)
         linha.pack(fill="x")
-        self.path_entry = Entry(linha, textvariable=self.file_var, font=(FONTE, 10), relief="flat", bd=0,
-                                highlightthickness=1, highlightbackground=COR_CAMPO_BORDA,
-                                highlightcolor=COR_AZUL_PRINCIPAL, bg=COR_BRANCO, fg=COR_TEXTO_TITULO)
-        self.path_entry.pack(side="left", fill="x", expand=True, ipady=6, padx=(0, 10))
-        self.path_entry.bind("<FocusIn>", lambda _: self.path_entry.configure(highlightbackground=COR_AZUL_PRINCIPAL))
-        self.path_entry.bind("<FocusOut>", lambda _: self.path_entry.configure(highlightbackground=COR_CAMPO_BORDA))
-
-        _botao_destacado(linha, "Selecionar", self.open_file_dialog, 12,
-                         font=(FONTE, 9, "bold")).pack(side="left", ipady=5)
-        colar = Button(linha, text="Colar caminho", command=self.paste_path_from_clipboard, width=13,
-                       bg=COR_FUNDO, fg=COR_TEXTO_CORPO, relief="flat", cursor="hand2",
-                       font=(FONTE, 9, "bold"), activebackground=COR_BORDA, activeforeground=COR_TEXTO_CORPO,
-                       bd=0, highlightthickness=1, highlightbackground=COR_CAMPO_BORDA)
-        colar.pack(side="left", padx=(10, 0), ipady=5)
-        colar.bind("<Enter>", lambda _: colar.configure(bg="#edf2f7"))
-        colar.bind("<Leave>", lambda _: colar.configure(bg=COR_FUNDO))
-
-    def _construir_seletor_sigtap(self, card: Frame) -> None:
-        moldura = Frame(card, bg=COR_CARD)
-        moldura.pack(fill="x", pady=(0, 10))
-        self.sigtap_sel = SigtapSelector(moldura, on_change=self._on_sigtap_change)
-        self.sigtap_sel.pack(side="left")
-
-    def _construir_opcoes_exportacao(self, card: Frame) -> None:
-        """O usuário escolhe o que sai no EXECUTAR: só TXT, só fichas (PDF) ou ambos."""
-        moldura = Frame(card, bg=COR_CARD)
-        moldura.pack(fill="x", pady=(0, 10))
-        Label(moldura, text="OPÇÕES DE EXPORTAÇÃO:", bg=COR_CARD, fg=COR_TEXTO_CORPO,
-              font=(FONTE, 9, "bold")).pack(side="left", padx=(0, 14))
+        linha.columnconfigure((0, 1), weight=1, uniform="opcoes")
         self.var_exportar_txt = BooleanVar(value=True)
         self.var_exportar_fichas = BooleanVar(value=True)
-        for rotulo, variavel in (("TXT fiscal", self.var_exportar_txt), ("Fichas (PDF)", self.var_exportar_fichas)):
-            Checkbutton(
-                moldura, text=rotulo, variable=variavel, bg=COR_CARD, fg=COR_TEXTO_CORPO,
-                activebackground=COR_CARD, activeforeground=COR_AZUL_PRINCIPAL, selectcolor=COR_BRANCO,
-                font=(FONTE, 9), cursor="hand2", relief="flat", bd=0, highlightthickness=0,
-            ).pack(side="left", padx=(0, 12))
+        OptionTile(linha, "TXT fiscal", "Arquivo APAC-MAG para envio ao DATASUS.",
+                   self.var_exportar_txt).grid(row=0, column=0, sticky="nsew", padx=(0, px(theme.ESP_S)))
+        OptionTile(linha, "Fichas em PDF", "Uma ficha A4 por paciente (modelo OCI).",
+                   self.var_exportar_fichas).grid(row=0, column=1, sticky="nsew", padx=(px(theme.ESP_S), 0))
 
-    def _construir_acao(self, card: Frame) -> None:
-        moldura = Frame(card, bg=COR_CARD)
-        moldura.pack(fill="x", pady=(4, 16))
-        Label(moldura, text="O nome do arquivo é livre; a extensão do mês\n(ex.: .JUN) é fixada pela competência detectada.",
-              bg=COR_CARD, fg=COR_TEXTO_MEDIO, font=(FONTE, 8, "italic"), justify="left").pack(side="left")
-        executar = _botao_destacado(moldura, "EXECUTAR", self.run_conversion, 18,
-                                    font=(FONTE, 11, "bold"), padx=20, pady=8)
-        executar.configure(activebackground=COR_AZUL_ACTIVE)
-        executar.pack(side="right")
+    def _construir_acao(self, corpo: Frame) -> None:
+        """Base SIGTAP à esquerda (discreta) e a ação principal à direita."""
+        linha = Frame(corpo, bg=COR_FUNDO)
+        linha.pack(fill="x", pady=(px(theme.ESP_L), 0))
+        regras = Frame(linha, bg=COR_FUNDO)
+        regras.pack(side="left", anchor="w")
+        Label(regras, text="Base SIGTAP das regras", bg=COR_FUNDO, fg=COR_TEXTO_MEDIO,
+              font=(FONTE_SEMIBOLD, theme.TAM_PEQUENO), anchor="w").pack(side="left", padx=(0, px(theme.ESP_M)))
+        self.sigtap_sel = SigtapSelector(regras, on_change=self._on_sigtap_change, fundo=COR_FUNDO)
+        self.sigtap_sel.pack(side="left")
+        self.btn_executar = RoundedButton(linha, "Gerar arquivos", self.run_conversion, largura=210, altura=46,
+                                          tamanho_fonte=11, fundo=COR_FUNDO)
+        self.btn_executar.pack(side="right")
+        self.btn_executar.habilitar(False)  # habilita quando houver planilha sem erros bloqueantes
 
     def _registrar_atalhos(self) -> None:
         alvo = self.root.winfo_toplevel() if self.embed else self.root
@@ -251,11 +218,12 @@ class PennaApp:
             return "break"
 
         alvo.bind("<Control-o>", ctrl_o)
+        alvo.bind("<Control-Return>", lambda _e: self.run_conversion())
 
     def _registrar_dnd(self) -> None:
         if DND_FILES is None or self.drop_label is None:
             if self.drop_label is not None:
-                self.drop_label.configure(text="Clique aqui para selecionar a planilha Excel")
+                self.drop_label.configure(text="Use o botão abaixo · .xlsx, .xlsm ou .xls")
             return
         if self.embed:
             try:
@@ -271,43 +239,39 @@ class PennaApp:
             except (*ERROS_TK, AttributeError):
                 pass
 
-    # ------------------------------------------------------- rodapé do card
+    # ------------------------------------------------------- painel de pendências
 
-    def _montar_card_fluxo(self) -> None:
-        for filho in self._container_rodape.winfo_children():
-            filho.destroy()
+    def _ocultar_painel_erros(self) -> None:
+        if self._painel_erros is not None:
+            try:
+                self._painel_erros.destroy()
+            except ERROS_TK:
+                pass
         self._painel_erros = None
 
-        moldura = Frame(self._container_rodape, bg=COR_PASSO_FUNDO,
-                        highlightthickness=1, highlightbackground=COR_BORDA, bd=0)
-        moldura.pack(fill="x")
-        cabecalho = Frame(moldura, bg=COR_PASSO_FUNDO)
-        cabecalho.pack(fill="x", padx=16, pady=(10, 8))
-        Label(cabecalho, text="FLUXO DE OPERAÇÃO", font=(FONTE, 8, "bold"),
-              fg=COR_AZUL_PRINCIPAL, bg=COR_PASSO_FUNDO).pack(side="left")
-
-        passos = Frame(moldura, bg=COR_PASSO_FUNDO)
-        passos.pack(fill="x", padx=12, pady=(0, 12))
-        for numero, titulo, descricao in (
-            ("1", "Carregar", "Arraste a planilha ou clique em Selecionar."),
-            ("2", "Conferir", "Verifique o caminho completo exibido."),
-            ("3", "Executar", "Marque TXT e/ou Fichas (PDF) e clique em EXECUTAR."),
-            ("4", "Exportar", "TXT: escolha o nome (extensão do mês é automática); fichas: escolha a pasta."),
-        ):
-            coluna = Frame(passos, bg=COR_PASSO_FUNDO)
-            coluna.pack(side="left", fill="both", expand=True, padx=4)
-            topo = Frame(coluna, bg=COR_PASSO_FUNDO)
-            topo.pack(anchor="w")
-            Label(topo, text=numero, font=(FONTE, 8, "bold"), fg=COR_AZUL_PRINCIPAL,
-                  bg=COR_AZUL_TINT, width=2, height=1).pack(side="left", padx=(0, 6))
-            Label(topo, text=titulo, font=(FONTE, 8, "bold"), fg=COR_TEXTO_TITULO,
-                  bg=COR_PASSO_FUNDO).pack(side="left")
-            Label(coluna, text=descricao, font=(FONTE, 8), fg=COR_TEXTO_MEDIO, bg=COR_PASSO_FUNDO,
-                  justify="left", wraplength=145).pack(anchor="w", pady=(3, 0))
-
     def _mostrar_painel_erros(self, ocorrencias) -> None:
-        self._painel_erros = PainelErros(self._container_rodape, ocorrencias, ao_fechar=self._montar_card_fluxo)
+        self._ocultar_painel_erros()
+        # as linhas visíveis acompanham o espaço que sobrou na janela (telas pequenas)
+        self.root.update_idletasks()
+        livre = self._container_rodape.winfo_height()
+        linhas = max(3, min(12, (livre - px(88)) // px(21)))
+        self._painel_erros = PainelErros(self._container_rodape, ocorrencias, ao_fechar=self._ocultar_painel_erros,
+                                         linhas_visiveis=linhas)
         self._painel_erros.pack(fill="x")
+
+    def _marcar_validacao(self, n_err: int, n_avs: int) -> None:
+        """Resultado da conferência no cartão do arquivo."""
+        if self.drop_label is None:
+            return
+        if n_err:
+            texto = f"{n_err} erro{'s' if n_err != 1 else ''} a corrigir"
+            if n_avs:
+                texto += f" · {n_avs} aviso{'s' if n_avs != 1 else ''}"
+            self.drop_label.set_validacao(texto, "error")
+        elif n_avs:
+            self.drop_label.set_validacao(f"Pronta · {n_avs} aviso{'s' if n_avs != 1 else ''}", "warning")
+        else:
+            self.drop_label.set_validacao("Pronta para exportar", "success")
 
     def _set_status(self, mensagem: str, tipo: str = "info") -> None:
         cor_ponto, cor_texto = {
@@ -323,10 +287,10 @@ class PennaApp:
         header = getattr(self, "header", None)
         if header is None or not competencia:
             return
-        texto = f"COMPETÊNCIA {competencia[:4]}/{competencia[4:6]}"
+        texto = f"Competência {competencia[:4]}/{competencia[4:6]}"
         extensao = extensao_mes_competencia(competencia)
         if extensao:
-            texto += f" • {extensao[1:]}"
+            texto += f" · {extensao[1:]}"
         try:
             header.set_competencia(texto)
         except ERROS_TK:
@@ -414,7 +378,8 @@ class PennaApp:
         except OSError:
             tamanho = ""
         # Relatório anterior descartado; o sistema valida sozinho e só abre painel em erro bloqueante.
-        self._montar_card_fluxo()
+        self._ocultar_painel_erros()
+        self.btn_executar.habilitar(False)
         self._set_status(f"Arquivo carregado: {nome}", tipo="sucesso")
         if self.drop_label is not None:
             try:
@@ -493,12 +458,14 @@ class PennaApp:
                 return
             validada: PlanilhaValidada = res["valor"]
             n_err, n_avs = resumo_ocorrencias(validada.ocorrencias)
-            self._montar_card_fluxo()  # descarta qualquer relatório anterior
+            self._ocultar_painel_erros()  # descarta qualquer relatório anterior
+            self._marcar_validacao(n_err, n_avs)
+            self.btn_executar.habilitar(n_err == 0)
             self._anunciar_competencia(validada.competencia)
             self._sincronizar_sigtap_planilha(validada.competencia)
             if n_err:
                 self._mostrar_painel_erros(validada.ocorrencias)
-                self._set_status(f"{n_err} erro(s) bloqueante(s): corrija antes de EXECUTAR.", tipo="erro")
+                self._set_status(f"{n_err} erro(s) bloqueante(s): corrija antes de gerar os arquivos.", tipo="erro")
             elif n_avs:
                 self._set_status(f"Planilha pronta: {n_avs} aviso(s), nenhum erro bloqueante.")
             else:
@@ -510,7 +477,7 @@ class PennaApp:
             ao_concluir,
         )
 
-    # --------------------------------------------------------------- EXECUTAR
+    # ----------------------------------------------------------- GERAR ARQUIVOS
 
     def _configuracao_ok(self) -> bool:
         """Gate de configuração: sem identidade do estabelecimento nada é gerado."""
@@ -530,10 +497,10 @@ class PennaApp:
         return True
 
     def _planilha_escolhida(self) -> Optional[Path]:
-        """Caminho da planilha se estiver tudo certo para executar; senão avisa e devolve ``None``."""
+        """Caminho da planilha se estiver tudo certo para gerar; senão avisa e devolve ``None``."""
         caminho = self.file_var.get().strip()
         if not caminho:
-            messagebox.showwarning("Arquivo não informado", "Arraste um Excel ou selecione antes de executar.")
+            messagebox.showwarning("Arquivo não informado", "Arraste uma planilha Excel ou escolha o arquivo antes de gerar.")
             return None
         excel_path = Path(caminho)
         if not eh_planilha_excel(excel_path):
@@ -558,7 +525,7 @@ class PennaApp:
         if not (quer_txt or quer_fichas):
             messagebox.showwarning(
                 "Nenhuma exportação selecionada",
-                "Marque o TXT, as Fichas (PDF) ou ambos em OPÇÕES DE EXPORTAÇÃO antes de executar.",
+                "Marque TXT fiscal, Fichas em PDF ou ambos em \"O que gerar\" antes de continuar.",
             )
             return
 
@@ -586,8 +553,9 @@ class PennaApp:
         n_err, n_avs = resumo_ocorrencias(validada.ocorrencias)
         aviso_desativadas = texto_regras_desativadas(getattr(validada.ocorrencias, "regras_desativadas", ()))
 
+        self._marcar_validacao(n_err, n_avs)
         if n_err > 0:
-            self._montar_card_fluxo()
+            self._ocultar_painel_erros()
             self._mostrar_painel_erros(validada.ocorrencias)
             resumo_desativadas = f" {aviso_desativadas.splitlines()[0]}" if aviso_desativadas else ""
             self._set_status(
@@ -599,11 +567,11 @@ class PennaApp:
             return
 
         # Avisos não abrem o relatório: o rodapé volta ao fluxo e eles seguem no status e no diálogo final.
-        self._montar_card_fluxo()
+        self._ocultar_painel_erros()
         competencia = validada.competencia
         extensao = extensao_mes_competencia(competencia)
         self._anunciar_competencia(competencia)
-        # Mesmo em EXECUTAR: se o mês ainda não baixou, o download começa agora (e revalida ao concluir).
+        # Mesmo ao gerar: se o mês ainda não baixou, o download começa agora (e revalida ao concluir).
         self._sincronizar_sigtap_planilha(competencia)
 
         plano = self._perguntar_destinos(excel_path, competencia, extensao, quer_txt, quer_fichas)

@@ -4,12 +4,16 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import TclError
 
+from ..metrics import px
 from ..theme import (
     COR_AZUL_PRINCIPAL,
     COR_BORDA,
+    COR_BORDA_FORTE,
     COR_BRANCO,
     COR_TEXTO_MEDIO,
     COR_TEXTO_TITULO,
+    FONTE,
+    FONTE_SEMIBOLD,
 )
 
 
@@ -26,7 +30,7 @@ class LoadingOverlay(tk.Toplevel):
         overlay.fechar()
     """
 
-    _RAIO      = 18      # raio do spinner
+    _RAIO      = 20      # raio do spinner
     _ESPESSURA = 4       # largura do arco
     _PASSOS    = 12      # segmentos do spinner
     _INTERVALO = 60      # ms por frame
@@ -44,30 +48,27 @@ class LoadingOverlay(tk.Toplevel):
         self.configure(bg=COR_BRANCO)
 
         # Sombra leve via borda
-        outer = tk.Frame(
-            self, bg=COR_BORDA,
-            highlightthickness=0, bd=0,
-        )
+        outer = tk.Frame(self, bg=COR_BORDA_FORTE, highlightthickness=0, bd=0)
         outer.pack(padx=1, pady=1)
 
-        inner = tk.Frame(outer, bg=COR_BRANCO, padx=40, pady=32)
+        inner = tk.Frame(outer, bg=COR_BRANCO, padx=px(48), pady=px(34))
         inner.pack()
 
         # Spinner canvas
-        d = (self._RAIO + self._ESPESSURA) * 2 + 4
+        d = px((self._RAIO + self._ESPESSURA) * 2 + 4)
         self._canvas = tk.Canvas(
             inner, width=d, height=d,
             bg=COR_BRANCO, highlightthickness=0, bd=0,
         )
-        self._canvas.pack(pady=(0, 18))
+        self._canvas.pack(pady=(0, px(18)))
         self._desenhar_spinner(0)
 
         # Mensagem principal
         self._lbl_msg = tk.Label(
             inner, text=mensagem,
             bg=COR_BRANCO, fg=COR_TEXTO_TITULO,
-            font=("Segoe UI", 12, "bold"),
-            wraplength=280,
+            font=(FONTE_SEMIBOLD, 12),
+            wraplength=px(300),
         )
         self._lbl_msg.pack()
 
@@ -75,10 +76,10 @@ class LoadingOverlay(tk.Toplevel):
         self._lbl_detalhe = tk.Label(
             inner, text=detalhe or "",
             bg=COR_BRANCO, fg=COR_TEXTO_MEDIO,
-            font=("Segoe UI", 9),
-            wraplength=280,
+            font=(FONTE, 9),
+            wraplength=px(300),
         )
-        self._lbl_detalhe.pack(pady=(4, 0))
+        self._lbl_detalhe.pack(pady=(px(4), 0))
 
         self._centralizar()
         self.lift()
@@ -93,12 +94,12 @@ class LoadingOverlay(tk.Toplevel):
         self.update_idletasks()
         pw = self._parent.winfo_width()
         ph = self._parent.winfo_height()
-        px = self._parent.winfo_rootx()
-        py = self._parent.winfo_rooty()
+        ox = self._parent.winfo_rootx()
+        oy = self._parent.winfo_rooty()
         w  = self.winfo_reqwidth()
         h  = self.winfo_reqheight()
-        x  = px + (pw - w) // 2
-        y  = py + (ph - h) // 2
+        x  = ox + (pw - w) // 2
+        y  = oy + (ph - h) // 2
         self.geometry(f"+{x}+{y}")
 
     # ------------------------------------------------------------------
@@ -107,15 +108,15 @@ class LoadingOverlay(tk.Toplevel):
 
     def _desenhar_spinner(self, angulo_inicio: int) -> None:
         self._canvas.delete("all")
-        cx = cy = self._RAIO + self._ESPESSURA + 2
-        r  = self._RAIO
+        cx = cy = px(self._RAIO + self._ESPESSURA + 2)
+        r  = px(self._RAIO)
 
         # Trilha cinza suave
         self._canvas.create_arc(
             cx - r, cy - r, cx + r, cy + r,
             start=0, extent=359,
             style="arc", outline=COR_BORDA,
-            width=self._ESPESSURA,
+            width=px(self._ESPESSURA),
         )
 
         # Arco azul animado (270° de extensão)
@@ -123,7 +124,7 @@ class LoadingOverlay(tk.Toplevel):
             cx - r, cy - r, cx + r, cy + r,
             start=angulo_inicio, extent=270,
             style="arc", outline=COR_AZUL_PRINCIPAL,
-            width=self._ESPESSURA,
+            width=px(self._ESPESSURA),
         )
 
     def _animar(self) -> None:

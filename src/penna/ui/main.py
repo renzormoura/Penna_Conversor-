@@ -14,6 +14,7 @@ except ImportError:
 
 from penna import paths
 
+from . import metrics
 from .app import PennaApp
 
 LOG_FILENAME = "penna.log"
@@ -57,6 +58,7 @@ def _carregar_planilha_inicial(app: PennaApp) -> None:
 def main() -> None:
     """Inicia o Penna em modo standalone (TkinterDnD quando disponível)."""
     configurar_logging()
+    metrics.ativar_dpi_awareness()  # antes de criar a janela: texto e cantos nítidos em telas de alta densidade
     root = TkinterDnD.Tk() if TkinterDnD is not None else Tk()
     app = PennaApp(root)
     _carregar_planilha_inicial(app)

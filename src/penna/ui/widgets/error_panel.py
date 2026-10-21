@@ -1,174 +1,122 @@
-"""Listagem RCONSIST rolável, com controle de tamanho da fonte."""
+"""Painel de pendências da planilha (relatório RCONSIST), com erros primeiro."""
 from __future__ import annotations
 
 import tkinter as tk
-from tkinter import TclError
-from tkinter import Button, Frame, Label
+from tkinter import ttk
+from typing import Callable, Optional
 
-from ..theme import (
-    COR_CARD,
-    COR_ERRO,
-    COR_ERRO_BG,
-    COR_SUCESSO,
-    COR_SUCESSO_BG,
-    COR_TEXTO_CORPO,
-    COR_TEXTO_MEDIO,
-)
+from .. import styles, theme
+from ..metrics import px
+from .primitives import Card, Chip, RoundedButton
+
+_ROTULOS = {"ERR": "ERRO", "AVS": "AVISO"}
 
 
-class PainelErros(tk.Frame):
-    """Listagem de ocorrências no formato RCONSIST com rolamento por roda do mouse.
+class PainelErros(Card):
+    """Lista as ocorrências (``ERR`` bloqueia, ``AVS`` só avisa) num cartão com contagem.
 
-    Exibida NO LUGAR do card de fluxo quando a planilha tem inconsistências.
-    ERR = vermelho (bloqueia exportação), AVS = laranja (apenas aviso).
+    Fica no rodapé da janela quando a planilha tem pendências. Erros vêm antes de avisos; o
+    botão de avisos alterna a visibilidade e A−/A+ ajustam o tamanho da letra.
     """
 
     TAM_FONTE_INI = 9
-    ALTURA_LINHA  = 22
 
-    def __init__(self, master, ocorrencias, ao_fechar=None, fonte_tamanho: int = 9) -> None:
-        # Importação local para evitar dependência circular no nível de módulo
+    def __init__(self, master, ocorrencias, ao_fechar: Optional[Callable[[], None]] = None,
+                 fonte_tamanho: int = 9, linhas_visiveis: int = 7) -> None:
         from penna.validation import resumo as resumo_ocorrencias
 
-        super().__init__(master, bg=COR_CARD,
-                         highlightthickness=1, highlightbackground=COR_ERRO, bd=0)
+        n_err, n_avs = resumo_ocorrencias(ocorrencias)
+        super().__init__(master, pad=(theme.ESP_M + 4, theme.ESP_M),
+                         borda=theme.COR_ERRO_BORDA if n_err else theme.COR_BORDA)
+        styles.aplicar(self)
         self._ao_fechar = ao_fechar
         self._tam_fonte = max(6, int(fonte_tamanho))
+        self._ocorrencias = sorted(ocorrencias, key=lambda o: (o.tipo != "ERR",))
+        self._avisos_visiveis = True
+        self._n_err, self._n_avs = n_err, n_avs
 
-        n_err, n_avs = resumo_ocorrencias(ocorrencias)
+        topo = tk.Frame(self.body, bg=theme.COR_CARD)
+        topo.pack(fill="x", pady=(0, px(10)))
+        self.lbl_titulo = tk.Label(topo, text="Pendências da planilha", bg=theme.COR_CARD,
+                                   fg=theme.COR_TEXTO_TITULO, font=(theme.FONTE_SEMIBOLD, 11))
+        self.lbl_titulo.pack(side="left")
+        if n_err:
+            Chip(topo, f"{n_err} erro" + ("s" if n_err != 1 else ""), "error", ponto=True).pack(side="left", padx=(px(10), 0))
+        if n_avs:
+            Chip(topo, f"{n_avs} aviso" + ("s" if n_avs != 1 else ""), "warning", ponto=True).pack(side="left", padx=(px(6), 0))
 
-        # ---- Cabeçalho ----
-        topo = Frame(self, bg=COR_ERRO_BG)
-        topo.pack(fill="x", padx=1, pady=(1, 0))
-        self.lbl_titulo = Label(
-            topo,
-            text=f"RELATÓRIO DA CONSISTÊNCIA — {n_err} erro(s) bloqueante(s), {n_avs} aviso(s)",
-            bg=COR_ERRO_BG, fg=COR_ERRO, font=("Segoe UI", 10, "bold"), anchor="w",
-        )
-        self.lbl_titulo.pack(side="left", fill="x", expand=True, padx=12, pady=(8, 0))
+        for texto, comando, largura in (("Fechar", self._fechar, 66), ("A+", lambda: self.alterar_fonte(1), 40),
+                                        ("A−", lambda: self.alterar_fonte(-1), 40)):
+            RoundedButton(topo, texto, comando, estilo="ghost", largura=largura, altura=28,
+                          tamanho_fonte=theme.TAM_PEQUENO, fundo=theme.COR_CARD).pack(side="right")
+        self._btn_avisos = None
+        if n_avs and n_err:
+            self._btn_avisos = RoundedButton(topo, "Ocultar avisos", self._alternar_avisos, estilo="ghost",
+                                             largura=110, altura=28, tamanho_fonte=theme.TAM_PEQUENO,
+                                             fundo=theme.COR_CARD)
+            self._btn_avisos.pack(side="right")
 
-        for texto, _ in (
-            ("AVISO", ""),
-            ("A-", ""),
-            ("A+", ""),
-            ("OCULTAR", ""),
-        ):
-            cor_fg = COR_TEXTO_CORPO if texto == "AVISO" else COR_ERRO
-            btn = Button(
-                topo, text=texto, command=lambda t=texto: self._acao_botao(t),
-                bg=COR_ERRO_BG, fg=cor_fg, relief="flat", bd=0,
-                cursor="hand2", font=("Segoe UI", 8, "bold"), padx=6,
-            )
-            side = "left" if texto == "AVISO" else "right"
-            padx = (6, 0) if texto == "AVISO" else (0, 6)
-            btn.pack(side=side, padx=padx, pady=8)
+        if n_avs and not n_err:
+            nota = tk.Label(self.body, text="Somente avisos: a exportação está liberada.", bg=theme.COR_SUCESSO_BG,
+                            fg=theme.COR_SUCESSO, font=(theme.FONTE_SEMIBOLD, theme.TAM_PEQUENO), anchor="w",
+                            padx=px(10), pady=px(5))
+            nota.pack(fill="x", pady=(0, px(8)))
 
-        # ---- Cabeçalho de colunas RCONSIST ----
-        colunas = Frame(self, bg=COR_CARD)
-        colunas.pack(fill="x", padx=12)
-        for col in ("CMPT.", "NUM.APAC", "TIPO", "SEQ.", "COD.", "DESCRIÇÃO"):
-            Label(colunas, text=col, bg=COR_CARD, fg=COR_TEXTO_MEDIO,
-                  font=("Segoe UI", 8, "bold"), anchor="w").pack(side="left", padx=(0, 18))
+        corpo = tk.Frame(self.body, bg=theme.COR_CARD)
+        corpo.pack(fill="both", expand=True)
+        self.texto = tk.Text(corpo, height=linhas_visiveis, wrap="none", bd=0, highlightthickness=0,
+                             bg=theme.COR_CARD, fg=theme.COR_TEXTO_CORPO, padx=0, pady=px(2),
+                             cursor="arrow", spacing1=px(3), spacing3=px(3), takefocus=0)
+        barra = ttk.Scrollbar(corpo, orient="vertical", command=self.texto.yview, style="Penna.Vertical.TScrollbar")
+        self.texto.configure(yscrollcommand=barra.set)
+        self.texto.pack(side="left", fill="both", expand=True)
+        barra.pack(side="right", fill="y")
+        self._configurar_tags()
+        self._preencher()
 
-        # ---- Lista rolável ----
-        self.canvas = tk.Canvas(self, bg=COR_CARD, highlightthickness=0, bd=0)
-        scrollbar = tk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
-        self.canvas.configure(yscrollcommand=scrollbar.set)
-        self.canvas.pack(side="left", fill="both", expand=True, padx=(12, 0), pady=(2, 4))
-        scrollbar.pack(side="right", fill="y", pady=(2, 4))
+    # ---- conteúdo ----
+    def _configurar_tags(self) -> None:
+        n = self._tam_fonte
+        self.texto.configure(font=(theme.FONTE, n), tabs=(px(74), px(190), px(256)))
+        self.texto.tag_configure("cabecalho", font=(theme.FONTE_SEMIBOLD, max(6, n - 1)), foreground=theme.COR_TEXTO_HINT)
+        self.texto.tag_configure("ERR", font=(theme.FONTE_SEMIBOLD, n - 1), foreground=theme.COR_ERRO,
+                                 background=theme.COR_ERRO_BG)
+        self.texto.tag_configure("AVS", font=(theme.FONTE_SEMIBOLD, n - 1), foreground=theme.COR_AVISO,
+                                 background=theme.COR_AVISO_BG)
+        self.texto.tag_configure("apac", font=("Consolas", n), foreground=theme.COR_TEXTO_MEDIO)
+        self.texto.tag_configure("codigo", font=("Consolas", n), foreground=theme.COR_TEXTO_MEDIO)
+        self.texto.tag_configure("descricao", foreground=theme.COR_TEXTO_CORPO)
 
-        self.frame_lista = Frame(self.canvas, bg=COR_CARD)
-        self._janela_lista = self.canvas.create_window((0, 0), window=self.frame_lista, anchor="nw")
-        self.frame_lista.bind("<Configure>", self._ao_redimensionar_lista)
-        self.canvas.bind("<Configure>", self._ajustar_largura)
+    def _preencher(self) -> None:
+        self.texto.configure(state="normal")
+        self.texto.delete("1.0", "end")
+        self.texto.insert("end", "TIPO\tAPAC\tCÓDIGO\tDESCRIÇÃO\n", "cabecalho")
+        for o in self._ocorrencias:
+            if o.tipo != "ERR" and not self._avisos_visiveis:
+                continue
+            self.texto.insert("end", f" {_ROTULOS.get(o.tipo, o.tipo)} ", o.tipo)
+            self.texto.insert("end", f"\t{o.num_apac or '—'}", "apac")
+            self.texto.insert("end", f"\t{o.cod}", "codigo")
+            self.texto.insert("end", f"\t{o.descricao}\n", "descricao")
+        self.texto.configure(state="disabled")
 
-        cor_tipo = {"ERR": COR_ERRO, "AVS": "#b45309"}
-        for ocor in ocorrencias:
-            linha = Frame(self.frame_lista, bg=COR_CARD)
-            linha.pack(fill="x")
-            rotulo_seq = ocor.seq if ocor.seq else "—"
-            for val, largura in (
-                (ocor.cmpt, 6), (ocor.num_apac, 13), (ocor.tipo, 4), (rotulo_seq, 6), (ocor.cod, 6)
-            ):
-                Label(
-                    linha, text=val, bg=COR_CARD,
-                    fg=cor_tipo.get(ocor.tipo, COR_TEXTO_CORPO),
-                    font=("Segoe UI", self._tam_fonte, "bold" if ocor.tipo == "ERR" else "normal"),
-                    width=largura, anchor="w",
-                ).pack(side="left", pady=3)
-            Label(
-                linha, text=ocor.descricao, bg=COR_CARD, fg=COR_TEXTO_CORPO,
-                font=("Segoe UI", self._tam_fonte), anchor="w",
-            ).pack(side="left", fill="x", expand=True, pady=3)
+    # ---- ações ----
+    def _alternar_avisos(self) -> None:
+        self._avisos_visiveis = not self._avisos_visiveis
+        if self._btn_avisos is not None:
+            self._btn_avisos.texto("Ocultar avisos" if self._avisos_visiveis else "Mostrar avisos")
+        self._preencher()
 
-        if n_avs and n_err == 0:
-            Label(
-                self.frame_lista,
-                text="Somente avisos (AVS): o arquivo pode ser gerado, igual ao sistema antigo.",
-                bg=COR_SUCESSO_BG, fg=COR_SUCESSO, font=("Segoe UI", 9, "bold"), anchor="w",
-            ).pack(fill="x", pady=(6, 2))
-
-        self.canvas.bind_all("<MouseWheel>", self._rolar_roda)
-        self.canvas.bind_all("<Button-4>", self._rolar_roda)
-        self.canvas.bind_all("<Button-5>", self._rolar_roda)
-        self.bind("<Destroy>", self._desligar_roda)
-
-    # ---- Rolamento ----
-
-    def _rolar_roda(self, event) -> str:
-        delta = getattr(event, "delta", 0)
-        num = getattr(event, "num", None)
-        if delta:
-            passos = -int(delta / 120) if abs(delta) >= 120 else (-1 if delta > 0 else 1)
-        elif num == 4:
-            passos = -1
-        elif num == 5:
-            passos = 1
-        else:
-            passos = 0
-        if passos:
-            self.canvas.yview_scroll(passos, "units")
-        return "break"
-
-    def _desligar_roda(self, _=None) -> None:
-        try:
-            self.canvas.unbind_all("<MouseWheel>")
-            self.canvas.unbind_all("<Button-4>")
-            self.canvas.unbind_all("<Button-5>")
-        except (TclError, RuntimeError):
-            pass
-
-    def _ao_redimensionar_lista(self, _=None) -> None:
-        self.canvas.configure(scrollregion=self.canvas.bbox("all"))
-
-    def _ajustar_largura(self, event) -> None:
-        self.canvas.itemconfigure(self._janela_lista, width=event.width)
-
-    # ---- Ações dos botões ----
-
-    def _acao_botao(self, texto: str) -> None:
-        if texto == "A-":
-            self.alterar_fonte(-1)
-        elif texto == "A+":
-            self.alterar_fonte(1)
-        elif texto == "OCULTAR" and self._ao_fechar is not None:
+    def _fechar(self) -> None:
+        if self._ao_fechar is not None:
             self._ao_fechar()
 
     def alterar_fonte(self, delta: int) -> None:
-        novo = min(20, max(6, self._tam_fonte + delta))
-        if novo == self._tam_fonte:
-            return
-        self._tam_fonte = novo
-        for widget in self.frame_lista.winfo_children():
-            if isinstance(widget, Frame):
-                for filho in widget.winfo_children():
-                    try:
-                        partes = list(filho.cget("font"))
-                        partes[1] = novo
-                        filho.configure(font=tuple(partes))
-                    except (TclError, RuntimeError):
-                        pass
+        novo = min(20, max(7, self._tam_fonte + delta))
+        if novo != self._tam_fonte:
+            self._tam_fonte = novo
+            self._configurar_tags()
 
     def focus_set(self):
-        self.canvas.focus_set()
+        self.texto.focus_set()
         return super().focus_set()

@@ -1,52 +1,59 @@
-"""Design system do Penna — paleta de cores e constantes visuais.
+"""Sistema de design do Penna: cores, tipografia, espaçamento e textos da interface.
 
-Único lugar onde as cores, fontes e textos da UI são definidos.
-Todos os outros módulos de UI importam daqui.
-
-Paleta:
-    Branco como cor estrutural principal e azul #2e75c4 (extraído do ícone)
-    como cor de destaque. Complementado por tons Slate do Tailwind CSS.
+Minimalista: superfícies brancas sobre um fundo cinza muito claro, uma única cor de
+destaque (o azul da marca, extraído do ícone) e semânticas discretas (verde, âmbar,
+vermelho) usadas só para estado. Único lugar onde esses valores são definidos.
 """
 from __future__ import annotations
 
-# ---------------------------------------------------------------------------
-# Azuis (acento oficial da marca)
-# ---------------------------------------------------------------------------
-COR_AZUL_PRINCIPAL = "#2e75c4"    # Azul oficial extraído do ícone (RGB: 46, 117, 196)
-COR_AZUL_HOVER     = "#2462a6"    # Azul mais escuro no hover
-COR_AZUL_ACTIVE    = "#1b528c"    # Azul pressionado
-COR_AZUL_TINT      = "#eff6fc"    # Azul ultra-suave para fundos e badges
-COR_AZUL_BORDA     = "#cfe2f7"    # Borda sutil de destaque
-COR_AZUL_DASH      = "#9ec1ea"    # Borda tracejada da área de arraste
+# --- Marca ------------------------------------------------------------------
+COR_AZUL_PRINCIPAL = "#2E75C4"    # azul do ícone
+COR_AZUL_HOVER     = "#2565AB"
+COR_AZUL_ACTIVE    = "#1D5290"
+COR_AZUL_TINT      = "#EBF3FC"    # fundo de seleção e destaque suave
+COR_AZUL_BORDA     = "#CFE1F6"
+COR_AZUL_DASH      = "#93B8E4"    # tracejado da área de arraste
 
-# ---------------------------------------------------------------------------
-# Estruturais
-# ---------------------------------------------------------------------------
-COR_BRANCO = "#ffffff"            # Cor estrutural principal
-COR_FUNDO  = "#f8fafc"            # Fundo da janela (Slate 50)
-COR_CARD   = "#ffffff"            # Painel central em branco puro
-COR_BORDA  = "#e2e8f0"            # Borda sutil (Slate 200)
+# --- Superfícies e bordas ---------------------------------------------------
+COR_BRANCO = "#FFFFFF"
+COR_FUNDO  = "#F5F7FA"            # fundo da janela
+COR_CARD   = "#FFFFFF"
+COR_BORDA  = "#E4E8EE"
+COR_BORDA_FORTE = "#CBD3DE"
 
-# ---------------------------------------------------------------------------
-# Tipografia
-# ---------------------------------------------------------------------------
-COR_TEXTO_TITULO = "#0f172a"      # Títulos (Slate 900)
-COR_TEXTO_CORPO  = "#334155"      # Corpo e labels (Slate 700)
-COR_TEXTO_MEDIO  = "#64748b"      # Secundários e legendas (Slate 500)
-COR_TEXTO_HINT   = "#94a3b8"      # Dicas e notas (Slate 400)
+# --- Texto ------------------------------------------------------------------
+COR_TEXTO_TITULO = "#0F172A"
+COR_TEXTO_CORPO  = "#334155"
+COR_TEXTO_MEDIO  = "#64748B"
+COR_TEXTO_HINT   = "#94A3B8"
 
-# ---------------------------------------------------------------------------
-# Semânticas
-# ---------------------------------------------------------------------------
-COR_SUCESSO       = "#059669"     # Verde confirmação
-COR_SUCESSO_BG    = "#f0fdf4"     # Fundo verde suave
-COR_SUCESSO_BORDA = "#86efac"     # Borda verde suave
-COR_ERRO          = "#dc2626"     # Vermelho erro
-COR_ERRO_BG       = "#fef2f2"     # Fundo vermelho suave
+# --- Semânticas -------------------------------------------------------------
+COR_SUCESSO       = "#16A34A"
+COR_SUCESSO_BG    = "#EEFAF2"
+COR_SUCESSO_BORDA = "#A7E3BC"
+COR_AVISO         = "#B45309"
+COR_AVISO_BG      = "#FEF6E7"
+COR_AVISO_BORDA   = "#F6D7A3"
+COR_ERRO          = "#DC2626"
+COR_ERRO_BG       = "#FEF0F0"
+COR_ERRO_BORDA    = "#F6B8B8"
 
-# ---------------------------------------------------------------------------
-# Aliases de retrocompatibilidade (nomes antigos usados em código externo)
-# ---------------------------------------------------------------------------
+# --- Tipografia (pontos: escalam com o DPI) ---------------------------------
+FONTE           = "Segoe UI"
+FONTE_SEMIBOLD  = "Segoe UI Semibold"
+TAM_TITULO      = 17
+TAM_SECAO       = 9
+TAM_CORPO       = 10
+TAM_PEQUENO     = 9
+TAM_MINUSCULO   = 8
+
+# --- Geometria (pixels a 96 dpi; ver penna.ui.metrics.px) -------------------
+RAIO_CARD   = 14
+RAIO_BOTAO  = 10
+RAIO_CHIP   = 10
+ESP_XS, ESP_S, ESP_M, ESP_L, ESP_XL = 4, 8, 12, 20, 28
+
+# --- Aliases de nomes antigos ------------------------------------------------
 COR_HEADER_TOPO  = COR_BRANCO
 COR_HEADER_BASE  = COR_BRANCO
 COR_BORDA_CARD   = COR_BORDA
@@ -54,13 +61,11 @@ COR_TEXTO_ESCURO = COR_TEXTO_TITULO
 COR_ACENTO       = COR_AZUL_PRINCIPAL
 COR_ACENTO_HOVER = COR_AZUL_HOVER
 
-# ---------------------------------------------------------------------------
-# Textos de UI
-# ---------------------------------------------------------------------------
-WINDOW_TITLE = "Penna - Gerador de Arquivo Fiscal"
-DROP_HINT    = "SOLTE O ARQUIVO EXCEL AQUI"
+# --- Textos -----------------------------------------------------------------
+WINDOW_TITLE = "Penna Conversor"
+DROP_HINT    = "Arraste a planilha Excel aqui"
 APP_BRAND    = "Penna"
-APP_SUBTITLE = "Gerador e Validador de Arquivo Fiscal • SUS"
+APP_SUBTITLE = "Conversor APAC-MAG para o SIA/SUS"
 
 MSG_BLOQUEIO = (
     "A geração foi bloqueada pelo controle de consistência. "

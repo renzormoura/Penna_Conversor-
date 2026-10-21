@@ -11,18 +11,19 @@ Conversor de planilhas Excel em arquivo TXT fiscal APAC-MAG do DATASUS (SIA), co
 
 1. [Objetivo](#objetivo)
 2. [Funcionalidades](#funcionalidades)
-3. [Instalação](#instalação)
-4. [Uso](#uso)
-5. [Arquitetura](#arquitetura)
-6. [Configuração do estabelecimento](#configuração-do-estabelecimento)
-7. [Colunas da planilha](#colunas-da-planilha)
-8. [Regras de consistência e bases SIGTAP](#regras-de-consistência-e-bases-sigtap)
-9. [Estrutura do projeto](#estrutura-do-projeto)
-10. [Desenvolvimento](#desenvolvimento-1)
-11. [Testes e qualidade](#testes-e-qualidade)
-12. [Privacidade e LGPD](#privacidade-e-lgpd)
-13. [Solução de problemas](#solução-de-problemas)
-14. [Licença](#licença)
+3. [Interface](#interface)
+4. [Instalação](#instalação)
+5. [Uso](#uso)
+6. [Arquitetura](#arquitetura)
+7. [Configuração do estabelecimento](#configuração-do-estabelecimento)
+8. [Colunas da planilha](#colunas-da-planilha)
+9. [Regras de consistência e bases SIGTAP](#regras-de-consistência-e-bases-sigtap)
+10. [Estrutura do projeto](#estrutura-do-projeto)
+11. [Desenvolvimento](#desenvolvimento-1)
+12. [Testes e qualidade](#testes-e-qualidade)
+13. [Privacidade e LGPD](#privacidade-e-lgpd)
+14. [Solução de problemas](#solução-de-problemas)
+15. [Licença](#licença)
 
 ## Objetivo
 
@@ -45,6 +46,16 @@ O programa APAC-MAG original recebia planilhas de APACs oftalmológicas e gerava
 | Ciclo de remessa | Cópia do TXT, comprovante (modelo RELEXP), demonstrativo (modelo R0201) e histórico de APACs com aviso de reenvio (código 010084). |
 | Opções de exportação | Somente TXT, somente fichas ou ambos. |
 | Interface responsiva | Validação e geração executam em segundo plano, com indicador de progresso. |
+
+## Interface
+
+Janela única e minimalista: arraste a planilha, escolha o que gerar e clique em Gerar arquivos.
+
+| Início | Planilha pronta | Pendências |
+|---|---|---|
+| ![Tela inicial](docs/img/tela-inicial.png) | ![Planilha pronta](docs/img/tela-pronta.png) | ![Pendências da planilha](docs/img/tela-pendencias.png) |
+
+As capturas usam dados fictícios.
 
 ## Instalação
 
@@ -80,13 +91,14 @@ build_exe.bat         # somente dist\PennaConversor.exe
 
 ## Uso
 
-1. Abra o programa e arraste a planilha para a janela, ou use o botão Selecionar.
-2. Confira a competência no cabeçalho. O seletor de bases SIGTAP é posicionado nesse mês e, se a base ainda não estiver em cache, o download é iniciado automaticamente.
-3. Clique em Executar. A planilha inteira é validada. Havendo erros bloqueantes, o relatório RCONSIST lista as correções necessárias; avisos não impedem a exportação.
-4. Em Opções de exportação, escolha o que gerar:
+1. Abra o programa e arraste a planilha para a janela, ou clique em Escolher arquivo (também funcionam Ctrl+O e Colar caminho).
+2. A planilha é conferida na hora. O cartão do arquivo mostra o resultado (Pronta, avisos ou erros a corrigir) e o cabeçalho mostra a competência detectada. As pendências aparecem em "Pendências da planilha", com os erros primeiro: erros bloqueiam a geração, avisos não.
+3. Em O que gerar, marque TXT fiscal, Fichas em PDF ou ambos. A Base SIGTAP em Automático usa o mês da planilha e, se a base ainda não estiver em cache, baixa o mês sozinha.
+4. Clique em Gerar arquivos (ou Ctrl+Enter). O botão só fica ativo com uma planilha sem erros bloqueantes.
    - TXT: informe o nome do arquivo; a extensão do mês é adicionada automaticamente.
    - Fichas (PDF): informe a pasta de destino; é gerado um PDF por linha.
-5. Confira a saída: o TXT fiscal e, no histórico de remessas (`Penna\remessas` no perfil do usuário), a cópia, o comprovante, o demonstrativo e o aviso de reenvio, quando houver.
+5. Confira a saída: o TXT fiscal e, no histórico de remessas (`Penna
+emessas` no perfil do usuário), a cópia, o comprovante, o demonstrativo e o aviso de reenvio, quando houver.
 
 ## Arquitetura
 
