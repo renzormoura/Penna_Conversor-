@@ -42,6 +42,7 @@ class ReleCompleto:
         self.online = True
         self.tokens = {hash_master: {"perfil": "master", "setor": None, "nome": "inicial", "ativo": True}}
         self.est, self.pacotes, self.paineis = {}, {}, {}
+        self.chamadas = []   # operações recebidas, na ordem
 
     def __call__(self, url, corpo, timeout):
         if not self.online:
@@ -51,6 +52,7 @@ class ReleCompleto:
         if not reg or not reg["ativo"]:
             return self._erro("nao_autorizado")
         op = req["op"]
+        self.chamadas.append(op)
         permitido = {"master": OPS_MASTER | {"ping"}, "setor": OPS_SETOR | {"ping"}}[reg["perfil"]]
         if op not in permitido:
             return self._erro("proibido")

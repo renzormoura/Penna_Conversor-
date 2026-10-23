@@ -140,6 +140,11 @@ class RoundedButton(tk.Canvas):
         self._texto = novo
         self._desenhar()
 
+    def definir_estilo(self, estilo: str) -> None:
+        """Troca entre ``primary``, ``secondary`` e ``ghost`` (ex.: botões que funcionam como seletor)."""
+        self._estilo = estilo
+        self._desenhar()
+
     def habilitar(self, ligado: bool) -> None:
         self._estado = "normal" if ligado else "disabled"
         self.configure(cursor="hand2" if ligado else "arrow")

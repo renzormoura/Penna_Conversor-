@@ -26,6 +26,7 @@ except ImportError:
 from penna import paths
 from penna.config import ConfigInvalidaError, verificar_configuracao
 from penna.layout import extensao_mes_competencia, nome_saida_sugerido
+from penna.services import dashboard as indicadores_painel
 from penna.services import export as exportacao
 from penna.services import secretaria as envio_secretaria
 from penna.services import validation as validacao
@@ -36,6 +37,7 @@ from penna.services.secretaria import CredencialSetor, ErroEnvio, ResultadoEnvio
 from penna.services.validation import PlanilhaValidada, texto_regras_desativadas
 from penna.validation import resumo as resumo_ocorrencias
 
+from . import dashboard as painel_ui
 from . import dialogos, metrics, styles, theme
 from .metrics import px
 from .tasks import ERROS_TK, TaskRunner
@@ -225,15 +227,18 @@ class PennaApp:
         textos.pack(side="left", fill="x", expand=True)
         Label(textos, text="Secretaria de Saúde", bg=COR_FUNDO, fg=theme.COR_TEXTO_TITULO, anchor="w",
               font=(FONTE_SEMIBOLD, theme.TAM_CORPO)).pack(anchor="w")
-        Label(textos, text="Envia só os totais da produção, cifrados. Nenhum dado de paciente sai deste computador.",
+        Label(textos, text="Só totais, cifrados. Nenhum dado de paciente sai deste computador.",
               bg=COR_FUNDO, fg=COR_TEXTO_MEDIO, anchor="w", font=(FONTE, theme.TAM_PEQUENO)).pack(anchor="w")
         self.btn_enviar = RoundedButton(linha, "Enviar à Secretaria", self.enviar_para_secretaria, estilo="secondary",
                                         largura=200, altura=44, tamanho_fonte=10, fundo=COR_FUNDO)
         self.btn_enviar.pack(side="right")
         self.btn_enviar.habilitar(False)  # como o "Gerar arquivos": só com planilha sem erros bloqueantes
         self.btn_status = RoundedButton(linha, "Status", self.ver_status_secretaria, estilo="ghost",
-                                        largura=90, altura=44, tamanho_fonte=10, fundo=COR_FUNDO)
+                                        largura=80, altura=44, tamanho_fonte=10, fundo=COR_FUNDO)
         self.btn_status.pack(side="right", padx=(0, px(theme.ESP_S)))
+        self.btn_painel = RoundedButton(linha, "Painel", self.ver_painel, estilo="ghost",
+                                        largura=80, altura=44, tamanho_fonte=10, fundo=COR_FUNDO)
+        self.btn_painel.pack(side="right", padx=(0, px(theme.ESP_XS)))
 
     def _registrar_atalhos(self) -> None:
         alvo = self.root.winfo_toplevel() if self.embed else self.root
@@ -621,6 +626,65 @@ class PennaApp:
         self._set_status("Status da Secretaria atualizado." if situacao.online else "Sem conexão com a Secretaria.",
                          tipo="info" if situacao.online else "erro")
         dialogos.mostrar_status(self.root, credencial.setor, situacao)
+
+    def ver_painel(self) -> None:
+        """Dashboard do setor: o painel que a Secretaria publicou para a competência fechada mais recente."""
+        credencial = self._garantir_acesso()
+        if credencial is None:
+            return
+
+        def buscar(progresso):
+            progresso("Consultando a Secretaria…", f"setor {credencial.setor}")
+            competencias = envio_secretaria.competencias_com_painel(credencial)
+            if not competencias:
+                return None
+            progresso("Baixando o painel…", indicadores_painel.rotulo_competencia(competencias[0], longo=True))
+            return competencias, envio_secretaria.baixar_painel(credencial, competencias[0])
+
+        self._iniciar_tarefa("Abrindo o painel…", f"setor {credencial.setor}", buscar,
+                             lambda res: self._ao_painel(res, credencial))
+
+    def _ao_painel(self, res: dict, credencial: CredencialSetor) -> None:
+        if res.get("cancelada"):
+            return
+        if not res.get("ok"):
+            erro = res.get("erro")
+            mensagem = str(erro) if isinstance(erro, ErroEnvio) else f"Erro inesperado ao abrir o painel: {erro}"
+            self._set_status(mensagem, tipo="erro")
+            messagebox.showerror("Painel da Secretaria", mensagem)
+            return
+        if res["valor"] is None:
+            messagebox.showinfo(
+                "Painel da Secretaria",
+                "A Secretaria ainda não publicou nenhum painel para o seu setor.\n\n"
+                "O painel aparece depois que a Secretaria fecha uma competência enviada por você.",
+            )
+            return
+        competencias, primeiro = res["valor"]
+        baixados = {competencias[0]: primeiro}
+        janela: dict = {}
+
+        def trocar(cmpt: str):
+            if cmpt in baixados:
+                return indicadores_painel.indicadores_do_setor(baixados[cmpt])
+
+            def pronto(resposta: dict) -> None:
+                if resposta.get("cancelada"):
+                    return
+                if not resposta.get("ok"):
+                    erro = resposta.get("erro")
+                    messagebox.showerror("Painel da Secretaria", str(erro) if isinstance(erro, ErroEnvio) else f"Erro inesperado: {erro}")
+                    janela["janela"].desfazer_selecao()
+                    return
+                baixados[cmpt] = resposta["valor"]
+                janela["janela"].mostrar(indicadores_painel.indicadores_do_setor(resposta["valor"]))
+
+            self._iniciar_tarefa("Baixando o painel…", indicadores_painel.rotulo_competencia(cmpt, longo=True),
+                                 lambda progresso: envio_secretaria.baixar_painel(credencial, cmpt), pronto)
+            return None
+
+        janela["janela"] = painel_ui.abrir(self.root, indicadores_painel.indicadores_do_setor(primeiro), competencias, trocar)
+        self._set_status("Painel aberto.", tipo="sucesso")
 
     # ----------------------------------------------------------- GERAR ARQUIVOS
 

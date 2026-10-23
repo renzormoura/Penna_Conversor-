@@ -14,6 +14,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
 from penna import paths
 from penna.secretaria import (
     Cabecalho,
@@ -485,3 +488,81 @@ def fechar_e_publicar(
         progresso("Fechando a competência…", f"{setor} {_competencia(cmpt)}")
         rele.definir_estado(setor, cmpt, "fechada")
     return publicar_painel(sessao, setor, cmpt, progresso, cliente=rele, agora=agora)
+
+
+# --- Dados do painel geral ----------------------------------------------------
+
+MAX_MESES_NO_PAINEL = 12
+
+
+@dataclass(frozen=True)
+class DadosGerais:
+    """Tudo o que o painel geral precisa: resumos decifrados por (setor, competência) e o que ficou de fora."""
+
+    entradas: List[Entrada]
+    resumos: Dict[Tuple[str, str], Dict[str, Any]]
+    setores: List[str]
+    avisos: List[str]
+
+
+def _caminho_cache(sessao: SessaoMaster, setor: str, cmpt: str, ver: int) -> Path:
+    return sessao.caminho.parent / "cache" / f"{setor}_{cmpt}_v{ver}.bin"
+
+
+def _aad_cache(setor: str, cmpt: str, ver: int) -> bytes:
+    return f"{setor}|{cmpt}|{ver}".encode("utf-8")
+
+
+def _ler_cache(sessao: SessaoMaster, setor: str, cmpt: str, ver: int) -> Optional[Dict[str, Any]]:
+    """Resumo já decifrado antes. Cada versão de um envio é imutável, então setor+mês+versão identificam o conteúdo."""
+    try:
+        bruto = _caminho_cache(sessao, setor, cmpt, ver).read_bytes()
+        claro = AESGCM(sessao.cofre.chave_derivada("cache-resumos")).decrypt(bruto[:12], bruto[12:], _aad_cache(setor, cmpt, ver))
+        resumo = json.loads(claro)
+    except (OSError, ValueError, InvalidTag):
+        return None
+    return resumo if isinstance(resumo, dict) else None
+
+
+def _gravar_cache(sessao: SessaoMaster, setor: str, cmpt: str, ver: int, resumo: Dict[str, Any]) -> None:
+    """Cifra com uma chave derivada do cofre: sem a senha de um master, o cache é ilegível."""
+    caminho = _caminho_cache(sessao, setor, cmpt, ver)
+    nonce = os.urandom(12)
+    claro = json.dumps(resumo, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    cifrado = AESGCM(sessao.cofre.chave_derivada("cache-resumos")).encrypt(nonce, claro, _aad_cache(setor, cmpt, ver))
+    try:
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        temporario = caminho.with_name(caminho.name + ".tmp")
+        temporario.write_bytes(nonce + cifrado)
+        os.replace(temporario, caminho)
+    except OSError:
+        log.warning("nao foi possivel gravar o cache de %s %s", setor, cmpt)  # só deixa de acelerar a próxima leitura
+
+
+@traduz_erros_do_rele
+def dados_gerais(
+    sessao: SessaoMaster, progresso: Progresso, *, cliente: Optional[ClienteRele] = None,
+    meses: int = MAX_MESES_NO_PAINEL,
+) -> DadosGerais:
+    """Lê (com cache cifrado) o resumo mais recente de cada setor nos últimos ``meses`` meses."""
+    rele = _cliente(sessao, cliente)
+    progresso("Consultando o relé…", "envios dos setores")
+    entradas = listar_entradas(sessao, cliente=rele)
+    janela = set(sorted({e.cmpt for e in entradas}, reverse=True)[:meses])
+    escolhidas = [e for e in entradas if e.cmpt in janela]
+    resumos: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    falhas: List[str] = []
+    for i, e in enumerate(escolhidas, 1):
+        progresso("Lendo os resumos…", f"{i} de {len(escolhidas)} · {e.setor} {_competencia(e.cmpt)}")
+        resumo = _ler_cache(sessao, e.setor, e.cmpt, e.ver)
+        if resumo is None:
+            try:
+                _, resumo, _ = _abrir_resumo(sessao, e.setor, e.cmpt, e.ver, rele)
+            except ErroMaster as erro:
+                falhas.append(f"{e.setor} {_competencia(e.cmpt)} ficou de fora: {erro}")
+                continue
+            _gravar_cache(sessao, e.setor, e.cmpt, e.ver, resumo)
+        resumos[(e.setor, e.cmpt)] = resumo
+    abertos = sum(1 for e in escolhidas if (e.setor, e.cmpt) in resumos and e.estado != "fechada")
+    avisos = ([f"{abertos} envio(s) ainda não fechado(s) entram nos totais."] if abertos else []) + falhas[:5]
+    return DadosGerais(entradas, resumos, sessao.cofre.setores(), avisos)

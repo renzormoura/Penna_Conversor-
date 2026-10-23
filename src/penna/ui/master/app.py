@@ -11,9 +11,11 @@ from tkinter import Frame, Label, messagebox, ttk
 from typing import Any, Callable, List, Optional
 
 from penna import paths
+from penna.services import dashboard as indicadores
 from penna.services import master as servico
 from penna.services.master import Entrada, ErroMaster, SessaoMaster
 
+from .. import dashboard as painel_ui
 from .. import dialogos as dialogos_comuns
 from .. import metrics, styles, theme
 from ..metrics import px
@@ -25,8 +27,8 @@ from . import dialogos
 log = logging.getLogger("penna.master")
 
 WINDOW_TITLE = "Penna Master"
-LARGURA_INICIAL, ALTURA_INICIAL = 1000, 700
-LARGURA_MINIMA, ALTURA_MINIMA = 820, 560
+LARGURA_INICIAL, ALTURA_INICIAL = 1040, 700
+LARGURA_MINIMA, ALTURA_MINIMA = 900, 560
 STATUS_PRONTO = "Pronto."
 ESTADOS_PARA_FECHAR = ("enviada", "em_conferencia", "retificada", "fechada")
 # O que está concluído fica discreto; o que pede atenção, em destaque.
@@ -101,8 +103,9 @@ class MasterApp:
               font=(theme.FONTE_SEMIBOLD, theme.TAM_SECAO)).pack(side="left")
         for texto, comando, estilo, largura in (
             ("Relé", self.configurar_rele, "ghost", 70), ("Masters", self.gerenciar_masters, "ghost", 90),
-            ("Nova credencial", self.nova_credencial, "secondary", 150),
-            ("Cadastrar setor", self.cadastrar_setor, "secondary", 150), ("Atualizar", self.atualizar, "secondary", 110),
+            ("Nova credencial", self.nova_credencial, "secondary", 140),
+            ("Cadastrar setor", self.cadastrar_setor, "secondary", 140), ("Atualizar", self.atualizar, "secondary", 100),
+            ("Painel geral", self.painel_geral, "primary", 130),
         ):
             RoundedButton(linha, texto, comando, estilo=estilo, largura=largura, altura=36, tamanho_fonte=10,
                           fundo=theme.COR_FUNDO).pack(side="right", padx=(px(theme.ESP_S), 0))
@@ -278,6 +281,27 @@ class MasterApp:
 
         self._tarefa("Reabrindo…", f"{entrada.setor} {competencia}",
                      lambda progresso: servico.reabrir(sessao, entrada.setor, entrada.cmpt), pronto)
+
+    def painel_geral(self) -> None:
+        """Dashboard da Secretaria com todos os setores (resumos decifrados com as chaves do cofre)."""
+        sessao = self._exigir_sessao()
+        if sessao is None:
+            return
+
+        def pronto(dados) -> None:
+            meses = indicadores.meses_disponiveis(dados.resumos)
+            if not meses:
+                messagebox.showinfo("Painel geral", "Ainda não há resumos para mostrar.")
+                return
+
+            def calcular(cmpt: str):
+                return indicadores.indicadores_geral(dados.resumos, cmpt, dados.setores, avisos=dados.avisos)
+
+            painel_ui.abrir(self.root, calcular(meses[0]), meses, calcular)
+            self._set_status(f"Painel geral aberto ({len(dados.resumos)} resumo(s) lido(s)).", tipo="sucesso")
+
+        self._tarefa("Montando o painel geral…", "lendo os resumos dos setores",
+                     lambda progresso: servico.dados_gerais(sessao, progresso), pronto)
 
     # ----------------------------------------------------------- cadastros
 

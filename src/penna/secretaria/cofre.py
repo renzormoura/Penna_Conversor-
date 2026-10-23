@@ -14,7 +14,9 @@ import os
 from typing import Any, Dict, List, Optional
 
 from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from . import senha as _senha
 from .credencial import CredencialSetor
@@ -85,6 +87,10 @@ class Cofre:
             )
         except InvalidTag:
             return None
+
+    def chave_derivada(self, rotulo: str) -> bytes:
+        """Chave de 32 bytes para um uso local deste cofre (ex.: cache cifrado), derivada da chave-mestra."""
+        return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=f"penna/{rotulo}".encode("utf-8")).derive(self._mk)
 
     def serializar(self) -> bytes:
         """Bytes para gravar em disco (nonce novo a cada gravação)."""

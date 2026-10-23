@@ -5,8 +5,9 @@
 #   -> dist/PennaMaster.exe  (onefile)
 #
 # Fica na Secretaria; os setores recebem so o PennaConversor.
-# Nao inclui bases SIGTAP, planilhas, PDFs nem configuracao de estabelecimento:
-# o Master so abre o cofre, fala com o rele e le os resumos agregados.
+# Nao inclui planilhas, PDFs nem configuracao de estabelecimento:
+# o Master so abre o cofre, fala com o rele e le os resumos agregados (S_PA so para
+# mostrar o nome dos procedimentos nos dashboards).
 # =====================================================================
 
 a = Analysis(
@@ -20,11 +21,14 @@ a = Analysis(
         ('penna.ico', '.'),
         ('penna.png', '.'),
         ('penna_header.png', '.'),
+        # nomes dos procedimentos nos dashboards (so a tabela S_PA)
+        ('dados/bases_sia/S_PA.DBF', 'dados/bases_sia'),
     ],
     hiddenimports=[
         'penna.ui.master.main',
         'penna.ui.master.app',
         'penna.ui.master.dialogos',
+        'penna.ui.dashboard',
         'penna.services.master',
     ],
     hookspath=[],

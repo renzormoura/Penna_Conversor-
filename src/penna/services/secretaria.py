@@ -5,6 +5,7 @@ pessoa sai daqui: o que vai ao relé é o resumo agregado, cifrado com a chave d
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 from dataclasses import dataclass, field
@@ -41,6 +42,12 @@ _MENSAGENS = {
     "versao_antiga": "Existe na Secretaria um envio mais novo desta competência. Tente novamente.",
     "contrato_invalido": "Esta versão do programa não é compatível com a Secretaria. Atualize o programa.",
     "operacao_invalida": "Esta versão do programa não é compatível com a Secretaria. Atualize o programa.",
+    "nao_publicado": "A Secretaria ainda não publicou o painel desta competência.",
+    "competencia_nao_fechada": "A competência ainda não foi fechada pela Secretaria, então não há painel.",
+    "inexistente": "A Secretaria não encontrou esta competência para o seu setor.",
+    "sem_conexao": "Sem conexão com a Secretaria. Tente de novo quando houver internet.",
+    "ocupado": "A Secretaria está ocupada com outra operação. Tente de novo em instantes.",
+    "resposta_invalida": "A Secretaria respondeu algo inesperado. Tente de novo mais tarde.",
 }
 MENSAGEM_OFFLINE = (
     "Sem conexão com a Secretaria. O envio ficou guardado neste computador e será refeito "
@@ -280,3 +287,40 @@ def sincronizar(
     if reenviados:
         remotas = _status_ou_none(cliente) or remotas
     return SituacaoSecretaria(True, remotas, reenviados, len(fila.pendentes()), tuple(avisos))
+
+
+# --- Painel publicado pela Secretaria ---------------------------------------------
+
+def competencias_com_painel(cred: CredencialSetor, *, cliente: Optional[ClienteRele] = None) -> List[str]:
+    """Competências fechadas e publicadas para o setor, da mais recente para a mais antiga."""
+    cliente = cliente or ClienteRele(cred.url, cred.token)
+    try:
+        competencias = cliente.status()
+    except ErroRele as erro:
+        raise ErroEnvio(_mensagem(erro)) from erro
+    return sorted((c["cmpt"] for c in competencias if c.get("estado") == "fechada" and c.get("publicado")), reverse=True)
+
+
+def baixar_painel(cred: CredencialSetor, cmpt: str, *, cliente: Optional[ClienteRele] = None) -> Dict[str, Any]:
+    """Baixa e decifra o painel da competência, conferindo que é deste setor e deste mês."""
+    cliente = cliente or ClienteRele(cred.url, cred.token)
+    try:
+        pacote = cliente.painel(cmpt)
+    except ErroRele as erro:
+        raise ErroEnvio(_mensagem(erro, cmpt)) from erro
+    try:
+        cabecalho, conteudo = abrir(cred.chave, pacote)
+    except PacoteInvalido:
+        raise ErroEnvio(
+            "Não foi possível abrir o painel: ele foi cifrado com outra chave ou foi alterado. "
+            "Peça uma credencial nova à Secretaria."
+        ) from None
+    if (cabecalho.tipo, cabecalho.setor, cabecalho.cmpt) != ("painel", cred.setor, cmpt):
+        raise ErroEnvio("O painel recebido não corresponde ao seu setor e mês. Ele foi descartado.")
+    try:
+        painel = json.loads(conteudo)
+    except ValueError:
+        raise ErroEnvio("O painel recebido não pôde ser lido.") from None
+    if not isinstance(painel, dict) or painel.get("esquema") != 1 or not isinstance(painel.get("resumo"), dict):
+        raise ErroEnvio("O painel tem um formato que esta versão do programa não conhece. Atualize o programa.")
+    return painel

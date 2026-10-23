@@ -102,7 +102,7 @@ build_exe.bat         # somente dist\PennaConversor.exe
 
 ## Envio à Secretaria
 
-Cada setor pode enviar à Secretaria um resumo da produção do mês, sem sair do programa. O bloco "Secretaria de Saúde" da janela tem os botões Enviar à Secretaria e Status.
+Cada setor pode enviar à Secretaria um resumo da produção do mês, sem sair do programa. O bloco "Secretaria de Saúde" da janela tem os botões Enviar à Secretaria, Status e Painel (o dashboard do setor, descrito em [Dashboards](#dashboards)).
 
 ![Janela com o bloco da Secretaria](docs/img/tela-secretaria.png)
 
@@ -121,11 +121,23 @@ A Secretaria usa um segundo executável, o **Penna Master** (`dist/PennaMaster.e
 - **Setores:** Cadastrar setor gera o arquivo `.cred` e a senha do setor. Nova credencial troca a senha e o token de um setor (com a opção de girar a chave de cifragem, quando a credencial antiga vazou).
 - **Competências:** a lista mostra o que cada setor enviou e a situação (recebida, em conferência, fechada, reaberta, retificada). Conferir abre o resumo decifrado com os totais e aponta inconsistências.
 - **Fechar e publicar:** passa a competência por conferência e fecha; em seguida publica, cifrado com a chave do setor, o painel do mês com a série dos meses já fechados. Reabrir libera o setor para corrigir e reenviar.
+- **Painel geral:** o botão Painel geral abre o dashboard da Secretaria (veja abaixo), com os resumos de todos os setores. Os resumos já lidos ficam num cache cifrado com uma chave derivada do cofre, então a segunda abertura não baixa tudo de novo.
 - **Masters e relé:** o botão Masters adiciona, remove e troca a senha de cada master (o token do removido é revogado no relé); o botão Relé configura a URL, testa a conexão e mostra o hash do master para cadastrar no relé.
 
 ![Conferência de um resumo](docs/img/master-conferencia.png)
 
-O contrato completo está em [docs/secretaria/CONTRATO.md](docs/secretaria/CONTRATO.md) e o guia de publicação do relé em [relay/README.md](relay/README.md). Os gráficos do painel dentro do Conversor (dashboard do setor e o geral do master) ainda não fazem parte desta versão.
+O contrato completo está em [docs/secretaria/CONTRATO.md](docs/secretaria/CONTRATO.md) e o guia de publicação do relé em [relay/README.md](relay/README.md). ### Dashboards
+
+Os dois dashboards usam a mesma janela, com gráficos desenhados no próprio programa (sem bibliotecas de gráfico), no visual do Penna. Quatro indicadores com variação sobre o mês anterior, evolução dos últimos 12 meses, participação por sexo, procedimentos mais realizados (com o nome da tabela SIGTAP/SIA), faixa etária e municípios. Um seletor troca a competência e dois botões alternam entre APACs e Procedimentos. Passar o mouse sobre uma barra mostra o valor exato.
+
+- **Setor (no Conversor):** o botão Painel abre o painel que a Secretaria publicou para a competência fechada mais recente do setor; o seletor baixa os meses anteriores sob demanda.
+- **Secretaria (no Master):** o Painel geral soma todos os setores e acrescenta o ranking de setores, quantos enviaram o mês e quais faltam. Envios ainda não fechados entram nos totais, com um aviso na tela.
+
+![Painel do setor](docs/img/painel-setor.png)
+
+![Painel geral da Secretaria](docs/img/painel-geral.png)
+
+Combinações com menos de 5 APACs chegam agrupadas pelo envio e aparecem como "N/D" ou "Não detalhado".
 
 ## Arquitetura
 
