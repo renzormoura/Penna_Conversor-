@@ -53,3 +53,5 @@ src/*.egg-info/
 
 # ===== Rele da Secretaria: URL, tokens e chaves locais =====
 relay/config*.json
+relay/planilha_ficticia*.xlsx
+planilha_ficticia*.xlsx

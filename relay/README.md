@@ -8,6 +8,7 @@ O contrato está em [`docs/secretaria/CONTRATO.md`](../docs/secretaria/CONTRATO.
 | `Codigo.gs` | O relé, para colar no Apps Script |
 | `cliente_teste.py` | Cliente de linha de comando que cifra, envia e lê pacotes fictícios |
 | `simulador.js`, `teste_rele.js` | Apps Script simulado em memória e testes do relé |
+| `gerar_planilha_ficticia.py` | Planilha de APACs fictícias para testar o envio |
 | `servidor_simulado.js` | Servidor local que imita o Apps Script, para testar o cliente sem o Google |
 
 Os arquivos `config*.json` (URL, token e chaves) ficam fora do git.
@@ -43,7 +44,51 @@ Faça com a conta Google do setor de faturamento, já com verificação em duas 
 
 Sempre que mudar o código, use **Implantar** > **Gerenciar implantações** > editar > **Nova versão**. A URL continua a mesma.
 
-## Roteiro de teste na ponta a ponta
+## Roteiro com o Penna Master e o Conversor (recomendado)
+
+Use **somente dados fictícios**. Tudo roda no mesmo computador: o Master e o Conversor guardam seus arquivos em pastas diferentes de `%LOCALAPPDATA%\PennaConversor`.
+
+**1. Preparar.** Gere os dois executáveis (`build_master.bat` e `build_exe.bat`) ou use `dist\PennaMaster.exe` e `dist\PennaConversor.exe`. Crie a planilha fictícia:
+
+```bash
+python relay/gerar_planilha_ficticia.py planilha_ficticia.xlsx
+```
+
+**2. Master: criar o cofre.** Abra o PennaMaster. No primeiro acesso informe seu nome e uma senha de 12+ caracteres e deixe a URL em branco. O programa mostra o **hash do master**: clique em Copiar hash.
+
+**3. Publicar o relé.** Siga os passos de "Publicar o relé de teste" abaixo, mas no passo 1 o hash é o copiado no Master (não use `gerar-token`). Ao final você terá a **URL terminada em /exec**.
+
+**4. Master: configurar o relé.** Botão Relé, cole a URL e clique em Salvar e testar. Deve aparecer "Relé respondeu e reconheceu este master." em verde.
+
+**5. Master: cadastrar um setor.** Botão Cadastrar setor: código `FATURAMENTO`, uma senha para o setor (12+ caracteres) e onde salvar o `FATURAMENTO.cred`.
+
+**6. Conversor: enviar.** Abra o PennaConversor e arraste a `planilha_ficticia.xlsx`. Clique em Enviar à Secretaria, escolha o `FATURAMENTO.cred`, digite a senha do setor, confira o resumo (deve dizer 120 APACs) e confirme. O botão Status deve mostrar 2026/06, versão 1, "Recebida".
+
+**7. Master: conferir e fechar.** Botão Atualizar, selecione a linha, Conferir (abre os totais e as linhas) e depois Fechar e publicar.
+
+**8. Conversor: ver o painel.** Botão Painel: abre o dashboard de junho de 2026. Botão Status: a competência aparece "Fechada".
+
+**9. Painel geral.** No Master, botão Painel geral.
+
+**10. Casos para provocar:**
+- enviar de novo a mesma competência depois de fechada (deve recusar com a mensagem da competência fechada);
+- Reabrir no Master, corrigir e reenviar no Conversor (versão 2, "Retificada");
+- desligar a internet e enviar (deve guardar na fila e avisar); religar e usar Status (reenvia sozinho);
+- Nova credencial no Master e tentar enviar com a credencial antiga (deve ser recusada).
+
+**O que anotar** (decide o que ajustar antes de usar de verdade):
+
+1. O botão Salvar e testar funcionou de primeira? Se deu "resposta inesperada", a implantação não está como "Qualquer pessoa".
+2. Quantos segundos leva: o Enviar, o Atualizar e o Painel geral (a primeira abertura baixa todos os resumos; as próximas usam o cache).
+3. Algum bloqueio ou aviso do Google na conta (verificação, limite, pedido de login)?
+4. O Windows ou o antivírus reclamou de algum dos executáveis?
+5. A tela cabe e fica legível no computador do setor (resolução e escala)?
+6. Os números do painel batem com a planilha (APACs, procedimentos, sexo, faixas)?
+7. Tudo o que você estranhou no texto ou no fluxo.
+
+Para refazer do zero: feche os programas, apague as pastas `%LOCALAPPDATA%\PennaConversor\master` e `%LOCALAPPDATA%\PennaConversor\secretaria` e crie um relé novo (ou apague `PENNA_SECRETARIA` do Drive e rode `iniciar()` de novo).
+
+## Roteiro alternativo pela linha de comando
 
 ```bash
 python relay/cliente_teste.py ping
