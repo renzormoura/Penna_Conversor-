@@ -10,6 +10,7 @@ from tkinter import Frame, Label
 from typing import Any, Callable, Optional
 
 from penna.services import secretaria as servico
+from penna.services.master import AcessoNegadoMaster, ErroMaster
 from penna.services.secretaria import AcessoNegado, ErroEnvio, ResumoPronto, SituacaoSecretaria
 
 from . import theme
@@ -33,7 +34,7 @@ def _competencia(cmpt: str) -> str:
     return f"{cmpt[:4]}/{cmpt[4:6]}"
 
 
-class _Modal(tk.Toplevel):
+class Modal(tk.Toplevel):
     """Janela modal centralizada sobre a principal, com o fundo e a ordem de foco do Penna."""
 
     def __init__(self, parent, titulo: str, largura: int = 460) -> None:
@@ -103,13 +104,17 @@ class _Modal(tk.Toplevel):
         return self.resultado
 
 
-class DialogoSenha(_Modal):
+class DialogoSenha(Modal):
     """Senha do setor. ``validar(senha)`` devolve a credencial ou levanta ``AcessoNegado``."""
 
-    def __init__(self, parent, setor: str, validar: Callable[[str], Any]) -> None:
-        super().__init__(parent, "Acesso do setor", largura=440)
+    def __init__(
+        self, parent, setor: str, validar: Callable[[str], Any], *, titulo: Optional[str] = None,
+        subtitulo: Optional[str] = None, permite_trocar: bool = True,
+    ) -> None:
+        super().__init__(parent, "Acesso do setor" if titulo is None else titulo, largura=440)
         self._validar = validar
-        self.titulo(f"Entrar como {setor}", "Digite a senha entregue pela Secretaria. Ela libera o envio neste computador.")
+        self.titulo(titulo or f"Entrar como {setor}",
+                    subtitulo or "Digite a senha entregue pela Secretaria. Ela libera o envio neste computador.")
         self.entrada = tk.Entry(self.corpo, show="•", relief="flat", bd=0, bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_TITULO,
                                 insertbackground=theme.COR_TEXTO_TITULO, font=(theme.FONTE, theme.TAM_CORPO + 1),
                                 highlightthickness=1, highlightbackground=theme.COR_BORDA_FORTE,
@@ -121,7 +126,7 @@ class DialogoSenha(_Modal):
         self.erro.pack(fill="x", pady=(px(theme.ESP_XS), 0))
         self.botoes(
             ("Cancelar", self.cancelar, "secondary"), ("Entrar", self.entrar, "primary"),
-            esquerda=("Outra credencial…", self.trocar, "ghost"),
+            esquerda=("Outra credencial…", self.trocar, "ghost") if permite_trocar else None,
         )
         self.after(80, self.entrada.focus_set)
 
@@ -132,11 +137,11 @@ class DialogoSenha(_Modal):
             return
         try:
             credencial = self._validar(senha)
-        except AcessoNegado as exc:
+        except (AcessoNegado, AcessoNegadoMaster) as exc:
             self.entrada.delete(0, "end")
             self.erro.configure(text=str(exc))
             return
-        except ErroEnvio as exc:
+        except (ErroEnvio, ErroMaster) as exc:
             self.erro.configure(text=str(exc))
             return
         self.fechar(credencial)
@@ -145,7 +150,7 @@ class DialogoSenha(_Modal):
         self.fechar(TROCAR_CREDENCIAL)
 
 
-class DialogoConfirmacao(_Modal):
+class DialogoConfirmacao(Modal):
     """Mostra o que será enviado e deixa claro que não há dado de paciente."""
 
     def __init__(self, parent, setor: str, resumo: ResumoPronto) -> None:
@@ -167,7 +172,7 @@ class DialogoConfirmacao(_Modal):
         self.botoes(("Cancelar", self.cancelar, "secondary"), ("Enviar", lambda: self.fechar(True), "primary"))
 
 
-class DialogoStatus(_Modal):
+class DialogoStatus(Modal):
     """Competências conhecidas pela Secretaria e envios pendentes neste computador."""
 
     def __init__(self, parent, setor: str, situacao: SituacaoSecretaria) -> None:
@@ -206,9 +211,9 @@ class DialogoStatus(_Modal):
             Chip(linha, servico.ESTADOS.get(estado, estado or "?"), _TOM_DO_ESTADO.get(estado, "neutral")).pack(side="right")
 
 
-def pedir_senha(parent, setor: str, validar: Callable[[str], Any]) -> Any:
+def pedir_senha(parent, setor: str, validar: Callable[[str], Any], **opcoes: Any) -> Any:
     """Credencial desbloqueada, ``TROCAR_CREDENCIAL`` ou ``None`` (cancelado)."""
-    return DialogoSenha(parent, setor, validar).exibir()
+    return DialogoSenha(parent, setor, validar, **opcoes).exibir()
 
 
 def confirmar_envio(parent, setor: str, resumo: ResumoPronto) -> bool:

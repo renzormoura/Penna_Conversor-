@@ -93,3 +93,33 @@ class ClienteRele:
 
     def painel(self, cmpt: str) -> bytes:
         return base64.b64decode(self.chamar("painel", cmpt=cmpt)["dados"])
+
+    # --- operações do master --------------------------------------------------
+
+    def listar(self, cmpt: Optional[str] = None) -> List[Dict[str, Any]]:
+        campos = {"cmpt": cmpt} if cmpt else {}
+        return list(self.chamar("listar", **campos)["competencias"])
+
+    def baixar(self, setor: str, cmpt: str, ver: Optional[int] = None) -> Dict[str, Any]:
+        """Pacote de entrada de um setor: ``{"ver": n, "dados": bytes, "sha256": ...}``."""
+        campos = {"ver": ver} if ver else {}
+        resposta = self.chamar("baixar", setor=setor, cmpt=cmpt, **campos)
+        return {"ver": resposta["ver"], "dados": base64.b64decode(resposta["dados"]), "sha256": resposta["sha256"]}
+
+    def definir_estado(self, setor: str, cmpt: str, estado: str) -> Dict[str, Any]:
+        return self.chamar("estado", setor=setor, cmpt=cmpt, estado=estado)
+
+    def publicar(self, setor: str, cmpt: str, pacote: bytes) -> Dict[str, Any]:
+        return self.chamar("publicar", setor=setor, cmpt=cmpt, dados=base64.b64encode(pacote).decode("ascii"))
+
+    def cadastrar(self, hash_token: str, perfil: str, setor: Optional[str] = None, nome: str = "") -> Dict[str, Any]:
+        campos: Dict[str, Any] = {"hash": hash_token, "perfil": perfil, "nome": nome}
+        if setor:
+            campos["setor"] = setor
+        return self.chamar("cadastrar", **campos)
+
+    def revogar(self, hash_token: str) -> Dict[str, Any]:
+        return self.chamar("revogar", hash=hash_token)
+
+    def tokens(self) -> List[Dict[str, Any]]:
+        return list(self.chamar("tokens")["tokens"])

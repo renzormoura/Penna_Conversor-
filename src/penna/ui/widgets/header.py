@@ -12,7 +12,7 @@ from .primitives import Chip
 class Header(tk.Frame):
     """Faixa branca com o ícone, o nome do produto e, quando conhecida, a competência."""
 
-    def __init__(self, master) -> None:
+    def __init__(self, master, marca: str = theme.APP_BRAND, subtitulo: str = theme.APP_SUBTITLE) -> None:
         super().__init__(master, bg=theme.COR_BRANCO)
         interno = tk.Frame(self, bg=theme.COR_BRANCO)
         interno.pack(fill="x", padx=px(theme.ESP_XL), pady=px(14))
@@ -25,11 +25,11 @@ class Header(tk.Frame):
             vetor.pack(side="left", padx=(0, px(12)))
             desenhar_pena_vetorial(vetor, px(2), px(2), escala=0.5 * px(1))
 
-        marca = tk.Frame(interno, bg=theme.COR_BRANCO)
-        marca.pack(side="left")
-        tk.Label(marca, text=theme.APP_BRAND, bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_TITULO,
+        bloco = tk.Frame(interno, bg=theme.COR_BRANCO)
+        bloco.pack(side="left")
+        tk.Label(bloco, text=marca, bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_TITULO,
                  font=(theme.FONTE_SEMIBOLD, theme.TAM_TITULO), anchor="w").pack(anchor="w")
-        tk.Label(marca, text=theme.APP_SUBTITLE, bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_MEDIO,
+        tk.Label(bloco, text=subtitulo, bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_MEDIO,
                  font=(theme.FONTE, theme.TAM_PEQUENO), anchor="w").pack(anchor="w")
 
         self._lado_direito = tk.Frame(interno, bg=theme.COR_BRANCO)

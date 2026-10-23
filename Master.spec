@@ -1,0 +1,59 @@
+# -*- mode: python ; coding: utf-8 -*-
+# =====================================================================
+# PENNA MASTER — build do executavel da Secretaria
+#   pyinstaller Master.spec        (ou use build_master.bat)
+#   -> dist/PennaMaster.exe  (onefile)
+#
+# Fica na Secretaria; os setores recebem so o PennaConversor.
+# Nao inclui bases SIGTAP, planilhas, PDFs nem configuracao de estabelecimento:
+# o Master so abre o cofre, fala com o rele e le os resumos agregados.
+# =====================================================================
+
+a = Analysis(
+    ['src/penna/master_app.py'],
+    pathex=['src', '.'],
+    binaries=[],
+    datas=[
+        ('apac_icon.ico', '.'),
+        ('apac_icon.png', '.'),
+        ('apac_icon_header.png', '.'),
+        ('penna.ico', '.'),
+        ('penna.png', '.'),
+        ('penna_header.png', '.'),
+    ],
+    hiddenimports=[
+        'penna.ui.master.main',
+        'penna.ui.master.app',
+        'penna.ui.master.dialogos',
+        'penna.services.master',
+    ],
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=['pandas', 'numpy', 'openpyxl', 'reportlab', 'tkinterdnd2'],
+    noarchive=False,
+    optimize=0,
+)
+pyz = PYZ(a.pure)
+
+exe = EXE(
+    pyz,
+    a.scripts,
+    a.binaries,
+    a.datas,
+    [],
+    name='PennaMaster',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    runtime_tmpdir=None,
+    console=False,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+    icon='penna.ico',
+)

@@ -1,0 +1,487 @@
+"""Casos de uso do Penna Master: cofre e senhas dos masters, setores, conferência, fechamento e painéis.
+
+Sem Tk. Toda comunicação com os setores passa pelo relé; o master só abre pacotes com as chaves do
+próprio cofre. Erros previstos viram :class:`ErroMaster`, já em linguagem de usuário.
+"""
+from __future__ import annotations
+
+import functools
+import json
+import logging
+import os
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from penna import paths
+from penna.secretaria import (
+    Cabecalho,
+    Cofre,
+    CofreErro,
+    CofreInvalido,
+    PacoteInvalido,
+    SenhaFraca,
+    abrir,
+    hash_do_token,
+    ler_cabecalho,
+    novo_token,
+    selar,
+)
+from penna.secretaria import credencial as arquivo_credencial
+from penna.secretaria.pacote import RE_SETOR
+from penna.secretaria.rele import ClienteRele, ErroRele
+from penna.secretaria.senha import exigir_senha
+
+from .secretaria import ESTADOS
+
+log = logging.getLogger("penna.master")
+
+Progresso = Callable[[str, str], None]
+
+NOME_COFRE = "cofre.json"
+MAX_SERIE = 12   # competências fechadas no histórico do painel
+_MENSAGENS = {
+    "nao_autorizado": "O relé não reconheceu o token deste master. Confira se o hash dele está no relé "
+                      "(Codigo.gs, função iniciar) ou peça a outro master para cadastrá-lo.",
+    "proibido": "Este token não tem permissão de master.",
+    "estado_invalido": "Essa mudança de situação não é permitida agora (só se fecha depois de colocar em conferência).",
+    "competencia_nao_fechada": "A competência precisa estar fechada para publicar o painel.",
+    "inexistente": "O relé não encontrou esse item (setor, competência ou token).",
+    "ja_existe": "O relé já conhece esse token.",
+    "sem_conexao": "Sem conexão com o rele. Verifique a internet e a URL configurada.",
+    "resposta_invalida": "O relé respondeu algo inesperado. Confira se a implantação permite acesso a "
+                         "\"qualquer pessoa\" e se a URL termina em /exec.",
+    "ocupado": "O relé está ocupado com outra operação. Tente de novo em instantes.",
+    "relogio_fora": "A data e a hora deste computador estão incorretas. Acerte o relógio e tente de novo.",
+    "contrato_invalido": "Esta versão do programa não é compatível com o relé publicado. Atualize um dos dois.",
+    "operacao_invalida": "Esta versão do programa não é compatível com o relé publicado. Atualize um dos dois.",
+}
+
+
+class ErroMaster(Exception):
+    """Problema que o usuário precisa saber, já em linguagem de usuário."""
+
+
+class AcessoNegadoMaster(ErroMaster):
+    """Senha incorreta."""
+
+
+def _mensagem(erro: ErroRele) -> str:
+    return _MENSAGENS.get(erro.codigo) or f"O relé recusou a operação ({erro.codigo})."
+
+
+def traduz_erros_do_rele(funcao: Callable[..., Any]) -> Callable[..., Any]:
+    """Falhas do relé viram ErroMaster com texto de usuário (o original fica encadeado)."""
+
+    @functools.wraps(funcao)
+    def interna(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return funcao(*args, **kwargs)
+        except ErroRele as erro:
+            raise ErroMaster(_mensagem(erro)) from erro
+
+    return interna
+
+
+def _competencia(cmpt: str) -> str:
+    return f"{cmpt[:4]}/{cmpt[4:6]}"
+
+
+# --- Cofre -------------------------------------------------------------------
+
+@dataclass
+class SessaoMaster:
+    """Cofre aberto e o arquivo onde ele é gravado."""
+
+    cofre: Cofre
+    caminho: Path
+
+    @property
+    def nome(self) -> str:
+        return self.cofre.aberto_por
+
+    def salvar(self) -> None:
+        self.caminho.parent.mkdir(parents=True, exist_ok=True)
+        temporario = self.caminho.with_name(self.caminho.name + ".tmp")
+        temporario.write_bytes(self.cofre.serializar())
+        os.replace(temporario, self.caminho)
+
+
+def pasta_master() -> Path:
+    return paths.user_data_dir() / "master"
+
+
+def caminho_cofre(pasta: Optional[Path] = None) -> Path:
+    return (Path(pasta) if pasta is not None else pasta_master()) / NOME_COFRE
+
+
+def cofre_existe(pasta: Optional[Path] = None) -> bool:
+    return caminho_cofre(pasta).is_file()
+
+
+def criar_cofre(
+    nome: str, senha: str, *, url: str = "", pasta: Optional[Path] = None, custo: Optional[Dict[str, int]] = None
+) -> Tuple[SessaoMaster, str]:
+    """Primeiro acesso: cria o cofre com este master e devolve (sessão, hash do token para cadastrar no rele)."""
+    caminho = caminho_cofre(pasta)
+    if caminho.exists():
+        raise ErroMaster("Já existe um cofre neste computador. Entre com a senha de um master.")
+    nome = nome.strip()
+    if not nome:
+        raise ErroMaster("Informe o nome do master.")
+    if url:
+        _validar_url(url)
+    token = novo_token()
+    try:
+        cofre = Cofre.criar(nome, senha, url, token, custo=custo)
+    except SenhaFraca as erro:
+        raise ErroMaster(str(erro)) from None
+    sessao = SessaoMaster(cofre, caminho)
+    sessao.salvar()
+    return sessao, hash_do_token(token)
+
+
+def abrir_cofre(senha: str, pasta: Optional[Path] = None) -> SessaoMaster:
+    caminho = caminho_cofre(pasta)
+    try:
+        dados = caminho.read_bytes()
+    except OSError:
+        raise ErroMaster("Nenhum cofre encontrado neste computador.") from None
+    try:
+        return SessaoMaster(Cofre.abrir(dados, senha), caminho)
+    except CofreInvalido:
+        raise AcessoNegadoMaster("Senha incorreta.") from None
+
+
+def hash_do_master(sessao: SessaoMaster) -> str:
+    """Hash do token do master logado: é o que se cadastra no relé (HASH_MASTER_INICIAL)."""
+    return hash_do_token(sessao.cofre.token_de(sessao.nome))
+
+
+def _validar_url(url: str) -> None:
+    try:
+        ClienteRele(url, "x" * 30)
+    except ValueError:
+        raise ErroMaster("A URL do relé deve começar com https:// (a que termina em /exec).") from None
+
+
+def configurar_url(sessao: SessaoMaster, url: str) -> None:
+    url = url.strip()
+    _validar_url(url)
+    sessao.cofre.definir_url(url)
+    sessao.salvar()
+
+
+def _cliente(sessao: SessaoMaster, cliente: Optional[ClienteRele]) -> ClienteRele:
+    if cliente is not None:
+        return cliente
+    if not sessao.cofre.url:
+        raise ErroMaster("Configure a URL do relé antes (botão Relé).")
+    return ClienteRele(sessao.cofre.url, sessao.cofre.token_de(sessao.nome))
+
+
+@traduz_erros_do_rele
+def testar_rele(sessao: SessaoMaster, *, cliente: Optional[ClienteRele] = None) -> str:
+    """Confere URL e token do master no relé; devolve uma frase para mostrar ao usuário."""
+    resposta = _cliente(sessao, cliente).ping()
+    if resposta.get("perfil") != "master":
+        raise ErroMaster("O relé respondeu, mas este token não é de master.")
+    return "Relé respondeu e reconheceu este master."
+
+
+# --- Masters -----------------------------------------------------------------
+
+@traduz_erros_do_rele
+def novo_master(
+    sessao: SessaoMaster, nome: str, senha: str, *, cliente: Optional[ClienteRele] = None,
+    custo: Optional[Dict[str, int]] = None,
+) -> None:
+    """Cadastra outro master: token novo no relé, senha própria no cofre."""
+    nome = nome.strip()
+    if not nome:
+        raise ErroMaster("Informe o nome do master.")
+    if nome in sessao.cofre.masters:
+        raise ErroMaster(f"Já existe um master chamado {nome}.")
+    _validar_senha(senha)  # valida antes de tocar no relé
+    token = novo_token()
+    _cliente(sessao, cliente).cadastrar(hash_do_token(token), "master", nome=nome)
+    sessao.cofre.adicionar_master(nome, senha, token, custo=custo)
+    sessao.salvar()
+
+
+@traduz_erros_do_rele
+def remover_master(sessao: SessaoMaster, nome: str, *, cliente: Optional[ClienteRele] = None) -> None:
+    """Tira o master do cofre e revoga o token dele no relé (cópias antigas do cofre perdem o acesso ao rele)."""
+    if nome == sessao.nome:
+        raise ErroMaster("Você não pode remover o master com o qual entrou.")
+    if nome not in sessao.cofre.masters:
+        raise ErroMaster(f"Não existe um master chamado {nome}.")
+    try:
+        _cliente(sessao, cliente).revogar(hash_do_token(sessao.cofre.token_de(nome)))
+    except ErroRele as erro:
+        if erro.codigo != "inexistente":  # token que o relé nem conhece: segue com a remoção
+            raise
+    sessao.cofre.remover_master(nome)
+    sessao.salvar()
+
+
+def trocar_senha_master(
+    sessao: SessaoMaster, nome: str, senha_nova: str, *, custo: Optional[Dict[str, int]] = None
+) -> None:
+    try:
+        sessao.cofre.trocar_senha(nome, senha_nova, custo=custo)
+    except (SenhaFraca, CofreErro) as erro:
+        raise ErroMaster(str(erro)) from None
+    sessao.salvar()
+
+
+# --- Setores -----------------------------------------------------------------
+
+def _gravar_credencial(destino: Path, dados: bytes) -> None:
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    temporario = destino.with_name(destino.name + ".tmp")
+    temporario.write_bytes(dados)
+    os.replace(temporario, destino)
+
+
+def _validar_setor(setor: str) -> str:
+    setor = setor.strip().upper()
+    if not RE_SETOR.match(setor):
+        raise ErroMaster("O código do setor deve ter de 2 a 30 caracteres: letras sem acento, números e _ (ex.: FATURAMENTO).")
+    return setor
+
+
+def _validar_senha(senha: str) -> None:
+    try:
+        exigir_senha(senha)
+    except SenhaFraca as erro:
+        raise ErroMaster(str(erro)) from None
+
+
+def _emitir_credencial(
+    sessao: SessaoMaster, setor: str, token: str, senha: str, destino: Path, custo: Optional[Dict[str, int]]
+) -> Path:
+    cred = sessao.cofre.credencial_do_setor(setor, token)
+    dados = arquivo_credencial.criar(cred, senha, custo=custo)
+    sessao.salvar()  # o cofre é o que não pode se perder; a credencial se refaz a qualquer momento
+    try:
+        _gravar_credencial(Path(destino), dados)
+    except OSError as erro:
+        raise ErroMaster(
+            f"O setor foi cadastrado, mas a credencial não pôde ser gravada ({erro.strerror or erro}). "
+            "Use Nova credencial para gerá-la de novo."
+        ) from None
+    return Path(destino)
+
+
+@traduz_erros_do_rele
+def cadastrar_setor(
+    sessao: SessaoMaster, setor: str, senha: str, destino: Path, *, cliente: Optional[ClienteRele] = None,
+    custo: Optional[Dict[str, int]] = None,
+) -> Path:
+    """Cadastra o setor no relé e no cofre e grava o ``.cred`` (entregue ao setor junto com a senha)."""
+    setor = _validar_setor(setor)
+    if setor in sessao.cofre.setores():
+        raise ErroMaster(f"O setor {setor} já está cadastrado. Use Nova credencial para trocar a senha dele.")
+    _validar_senha(senha)
+    rele = _cliente(sessao, cliente)
+    token = novo_token()
+    rele.cadastrar(hash_do_token(token), "setor", setor=setor, nome=setor)
+    sessao.cofre.cadastrar_setor(setor)
+    sessao.cofre.definir_hash_do_setor(setor, hash_do_token(token))
+    return _emitir_credencial(sessao, setor, token, senha, destino, custo)
+
+
+@traduz_erros_do_rele
+def nova_credencial(
+    sessao: SessaoMaster, setor: str, senha: str, destino: Path, *, girar_chave: bool = False,
+    cliente: Optional[ClienteRele] = None, custo: Optional[Dict[str, int]] = None,
+) -> Path:
+    """Nova senha e novo token para um setor já cadastrado; ``girar_chave`` também troca a chave de cifragem.
+
+    O token antigo é revogado só depois de o novo estar cadastrado, para o setor não ficar sem acesso no meio.
+    """
+    if setor not in sessao.cofre.setores():
+        raise ErroMaster(f"O setor {setor} não está cadastrado.")
+    _validar_senha(senha)
+    rele = _cliente(sessao, cliente)
+    antigo = sessao.cofre.hash_do_setor(setor)
+    token = novo_token()
+    rele.cadastrar(hash_do_token(token), "setor", setor=setor, nome=setor)
+    if antigo:
+        try:
+            rele.revogar(antigo)
+        except ErroRele as erro:
+            if erro.codigo != "inexistente":
+                raise
+    if girar_chave:
+        sessao.cofre.rotacionar(setor)
+    sessao.cofre.definir_hash_do_setor(setor, hash_do_token(token))
+    return _emitir_credencial(sessao, setor, token, senha, destino, custo)
+
+
+# --- Competências ------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Entrada:
+    setor: str
+    cmpt: str
+    estado: str
+    ver: int
+    recebido_em: str
+    publicado: bool
+
+    @property
+    def situacao(self) -> str:
+        return ESTADOS.get(self.estado, self.estado)
+
+
+@traduz_erros_do_rele
+def listar_entradas(sessao: SessaoMaster, *, cliente: Optional[ClienteRele] = None) -> List[Entrada]:
+    """Tudo o que os setores enviaram, da competência mais recente para a mais antiga."""
+    itens = [
+        Entrada(c["setor"], c["cmpt"], c["estado"], int(c.get("ver") or 0), c.get("recebido_em", ""),
+                bool(c.get("publicado")))
+        for c in _cliente(sessao, cliente).listar()
+    ]
+    por_setor = sorted(itens, key=lambda e: e.setor)
+    return sorted(por_setor, key=lambda e: e.cmpt, reverse=True)  # estável: o setor segue em ordem alfabética
+
+
+@dataclass(frozen=True)
+class Conferencia:
+    setor: str
+    cmpt: str
+    ver: int
+    totais: Dict[str, int]
+    linhas: List[Dict[str, Any]]
+    problemas: Tuple[str, ...]
+    gerado_em: str = ""
+    responsavel: str = ""
+
+
+def _abrir_resumo(
+    sessao: SessaoMaster, setor: str, cmpt: str, ver: Optional[int], cliente: ClienteRele
+) -> Tuple[Cabecalho, Dict[str, Any], int]:
+    """Baixa o pacote, decifra com a chave certa do cofre e confere que ele é mesmo do setor e do mês pedidos."""
+    baixado = cliente.baixar(setor, cmpt, ver)
+    pacote = baixado["dados"]
+    try:
+        lido = ler_cabecalho(pacote)
+        chave = sessao.cofre.chave_do_setor(setor, lido.kid)
+        cabecalho, conteudo = abrir(chave, pacote)
+    except PacoteInvalido:
+        raise ErroMaster(
+            f"O pacote de {setor} {_competencia(cmpt)} não pôde ser aberto: foi adulterado ou cifrado com outra chave."
+        ) from None
+    except CofreErro:
+        raise ErroMaster(f"O cofre não tem a chave que {setor} usou para cifrar este pacote.") from None
+    if (cabecalho.tipo, cabecalho.setor, cabecalho.cmpt, cabecalho.ver) != ("resumo", setor, cmpt, baixado["ver"]):
+        raise ErroMaster("O pacote recebido não corresponde ao setor, mês e versão registrados no rele. Ele foi descartado.")
+    try:
+        resumo = json.loads(conteudo)
+    except ValueError:
+        raise ErroMaster("O conteúdo do pacote não pôde ser lido.") from None
+    if not isinstance(resumo, dict) or resumo.get("esquema") != 1 or not isinstance(resumo.get("linhas"), list):
+        raise ErroMaster("O pacote tem um formato que esta versão do programa não conhece.")
+    return cabecalho, resumo, baixado["ver"]
+
+
+def _problemas(resumo: Dict[str, Any], cmpt: str) -> Tuple[str, ...]:
+    achados: List[str] = []
+    totais = resumo.get("totais") or {}
+    soma = sum(int(linha.get("qtde") or 0) for linha in resumo["linhas"])
+    if soma != int(totais.get("qtde") or 0):
+        achados.append(f"A soma das quantidades das linhas ({soma}) difere do total informado ({totais.get('qtde')}).")
+    if resumo.get("cmpt") != cmpt:
+        achados.append(f"O resumo declara a competência {resumo.get('cmpt')}, diferente da registrada ({cmpt}).")
+    if not resumo["linhas"]:
+        achados.append("O resumo não tem nenhuma linha de procedimento.")
+    return tuple(achados)
+
+
+@traduz_erros_do_rele
+def conferir(
+    sessao: SessaoMaster, setor: str, cmpt: str, *, ver: Optional[int] = None, cliente: Optional[ClienteRele] = None
+) -> Conferencia:
+    """Abre o resumo mais recente (ou a ``ver`` pedida) e devolve os números para conferência."""
+    cabecalho, resumo, numero = _abrir_resumo(sessao, setor, cmpt, ver, _cliente(sessao, cliente))
+    return Conferencia(
+        setor=setor, cmpt=cmpt, ver=numero, totais=dict(resumo.get("totais") or {}), linhas=resumo["linhas"],
+        problemas=_problemas(resumo, cmpt), gerado_em=str(resumo.get("gerado_em", "")),
+        responsavel=str(resumo.get("responsavel", "")),
+    )
+
+
+@traduz_erros_do_rele
+def colocar_em_conferencia(sessao: SessaoMaster, setor: str, cmpt: str, *, cliente: Optional[ClienteRele] = None) -> None:
+    _cliente(sessao, cliente).definir_estado(setor, cmpt, "em_conferencia")
+
+
+@traduz_erros_do_rele
+def reabrir(sessao: SessaoMaster, setor: str, cmpt: str, *, cliente: Optional[ClienteRele] = None) -> None:
+    """Libera o setor para corrigir e reenviar a competência."""
+    _cliente(sessao, cliente).definir_estado(setor, cmpt, "reaberta")
+
+
+def _serie(sessao: SessaoMaster, setor: str, cmpt: str, cliente: ClienteRele) -> List[Dict[str, Any]]:
+    """Totais mensais das competências já fechadas do setor (até ``cmpt``), para o gráfico do painel."""
+    fechadas = sorted(
+        (c for c in cliente.listar() if c["setor"] == setor and c["estado"] == "fechada" and c["cmpt"] <= cmpt),
+        key=lambda c: c["cmpt"],
+    )[-MAX_SERIE:]
+    serie = []
+    for item in fechadas:
+        try:
+            _, resumo, _ = _abrir_resumo(sessao, setor, item["cmpt"], None, cliente)
+        except ErroMaster:
+            log.warning("competencia %s de %s ficou fora da serie do painel", item["cmpt"], setor)
+            continue
+        totais = resumo.get("totais") or {}
+        serie.append({"cmpt": item["cmpt"], "apacs": int(totais.get("apacs") or 0), "qtde": int(totais.get("qtde") or 0)})
+    return serie
+
+
+@traduz_erros_do_rele
+def publicar_painel(
+    sessao: SessaoMaster, setor: str, cmpt: str, progresso: Progresso, *, cliente: Optional[ClienteRele] = None,
+    agora: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Cifra com a chave do setor o resumo fechado e a série histórica e publica para ele (competência fechada)."""
+    rele = _cliente(sessao, cliente)
+    progresso("Preparando o painel…", f"{setor} {_competencia(cmpt)}")
+    _, resumo, ver = _abrir_resumo(sessao, setor, cmpt, None, rele)
+    progresso("Reunindo o histórico…", "competências já fechadas do setor")
+    conteudo = {
+        "esquema": 1, "tipo": "painel", "setor": setor, "cmpt": cmpt, "ver": ver,
+        "publicado_em": (agora or datetime.now().astimezone()).isoformat(timespec="seconds"),
+        "resumo": resumo, "serie": _serie(sessao, setor, cmpt, rele),
+    }
+    cabecalho = Cabecalho("painel", setor, cmpt, ver, sessao.cofre.kid_atual(setor))
+    pacote = selar(
+        sessao.cofre.chave_do_setor(setor), cabecalho, json.dumps(conteudo, ensure_ascii=False, separators=(",", ":")).encode()
+    )
+    progresso("Publicando para o setor…", f"{setor} {_competencia(cmpt)}")
+    return rele.publicar(setor, cmpt, pacote)
+
+
+@traduz_erros_do_rele
+def fechar_e_publicar(
+    sessao: SessaoMaster, setor: str, cmpt: str, progresso: Progresso, *, cliente: Optional[ClienteRele] = None,
+    agora: Optional[datetime] = None,
+) -> Dict[str, Any]:
+    """Fecha a competência (passando pela conferência, se preciso) e publica o painel do setor."""
+    rele = _cliente(sessao, cliente)
+    atual = next((c for c in rele.listar(cmpt) if c["setor"] == setor), None)
+    if atual is None:
+        raise ErroMaster(f"{setor} não enviou a competência {_competencia(cmpt)}.")
+    if atual["estado"] == "reaberta":
+        raise ErroMaster("Esta competência foi reaberta e ainda aguarda o novo envio do setor.")
+    if atual["estado"] in ("enviada", "retificada"):
+        progresso("Colocando em conferência…", f"{setor} {_competencia(cmpt)}")
+        rele.definir_estado(setor, cmpt, "em_conferencia")
+    if atual["estado"] != "fechada":
+        progresso("Fechando a competência…", f"{setor} {_competencia(cmpt)}")
+        rele.definir_estado(setor, cmpt, "fechada")
+    return publicar_painel(sessao, setor, cmpt, progresso, cliente=rele, agora=agora)

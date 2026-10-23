@@ -25,6 +25,7 @@ PERMITIDO = {
     "resumo": {"core"},
     "services": {"cards", "layout", "paths", "reference", "remittance", "resumo", "secretaria", "validation"},
     "ui": {"config", "layout", "paths", "services", "validation", "reference"},
+    "master_app": {"ui"},   # ponto de entrada do Penna Master
 }
 
 

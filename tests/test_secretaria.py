@@ -296,6 +296,24 @@ class TestCofre(unittest.TestCase):
         self.assertEqual(cofre.rotacionar_todos(), {"FARMACIA": 2, "FATURAMENTO": 3})
         self.assertEqual(Cofre.abrir(cofre.serializar(), SENHA).kid_atual("FATURAMENTO"), 3)
 
+    def test_url_e_hash_do_token_do_setor_persistem(self):
+        cofre = self.novo()
+        cofre.cadastrar_setor("FATURAMENTO")
+        cofre.definir_url("https://novo.test/exec")
+        cofre.definir_hash_do_setor("FATURAMENTO", "a" * 64)
+        aberto = Cofre.abrir(cofre.serializar(), SENHA)
+        self.assertEqual(aberto.url, "https://novo.test/exec")
+        self.assertEqual(aberto.hash_do_setor("FATURAMENTO"), "a" * 64)
+        self.assertIsNone(aberto.hash_do_setor("FARMACIA"))
+        with self.assertRaises(CofreErro):
+            aberto.definir_hash_do_setor("FARMACIA", "b" * 64)
+
+    def test_cofre_gravado_antes_dos_hashes_ainda_abre(self):
+        cofre = self.novo()
+        cofre._conteudo.pop("hashes")
+        aberto = Cofre.abrir(cofre.serializar(), SENHA)
+        self.assertIsNone(aberto.hash_do_setor("FATURAMENTO"))
+
     def test_fluxo_completo_master_cria_setor_setor_envia_master_le(self):
         cofre = self.novo()
         cofre.cadastrar_setor("FATURAMENTO")

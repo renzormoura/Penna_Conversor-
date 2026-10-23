@@ -111,7 +111,21 @@ Cada setor pode enviar à Secretaria um resumo da produção do mês, sem sair d
 - **Acesso:** o master da Secretaria entrega ao setor um arquivo de credencial (`.cred`) e uma senha. A credencial é instalada uma vez; a senha é pedida a cada sessão.
 - **Status:** mostra, para cada competência, se a Secretaria recebeu, está conferindo ou já fechou o mês.
 
-O contrato completo está em [docs/secretaria/CONTRATO.md](docs/secretaria/CONTRATO.md) e o guia de publicação do relé em [relay/README.md](relay/README.md). O painel do master e os dashboards ainda não fazem parte desta versão.
+### Penna Master
+
+A Secretaria usa um segundo executável, o **Penna Master** (`dist/PennaMaster.exe`, gerado por `build_master.bat`), que não é instalado nos setores.
+
+![Penna Master: envios dos setores](docs/img/master-tela.png)
+
+- **Cofre e senhas:** no primeiro acesso o master cria o cofre do computador. Cada master (dois ou três) tem a própria senha para abri-lo; o cofre guarda as chaves de todos os setores e nunca sai do computador.
+- **Setores:** Cadastrar setor gera o arquivo `.cred` e a senha do setor. Nova credencial troca a senha e o token de um setor (com a opção de girar a chave de cifragem, quando a credencial antiga vazou).
+- **Competências:** a lista mostra o que cada setor enviou e a situação (recebida, em conferência, fechada, reaberta, retificada). Conferir abre o resumo decifrado com os totais e aponta inconsistências.
+- **Fechar e publicar:** passa a competência por conferência e fecha; em seguida publica, cifrado com a chave do setor, o painel do mês com a série dos meses já fechados. Reabrir libera o setor para corrigir e reenviar.
+- **Masters e relé:** o botão Masters adiciona, remove e troca a senha de cada master (o token do removido é revogado no relé); o botão Relé configura a URL, testa a conexão e mostra o hash do master para cadastrar no relé.
+
+![Conferência de um resumo](docs/img/master-conferencia.png)
+
+O contrato completo está em [docs/secretaria/CONTRATO.md](docs/secretaria/CONTRATO.md) e o guia de publicação do relé em [relay/README.md](relay/README.md). Os gráficos do painel dentro do Conversor (dashboard do setor e o geral do master) ainda não fazem parte desta versão.
 
 ## Arquitetura
 
@@ -252,7 +266,9 @@ PENNA_CONVERSOR/
 |-- .github/workflows/ci.yml      Integração contínua
 |-- Excel_Base.xlsx               Planilha-base
 |-- Conversor.spec                Build PyInstaller (arquivo único)
+|-- Master.spec                   Build do Penna Master (Secretaria)
 |-- build_exe.bat                 Gera dist/PennaConversor.exe
+|-- build_master.bat              Gera dist/PennaMaster.exe
 |-- build_installer.bat           Gera executável e instalador
 |-- installer.iss                 Script do Inno Setup 6
 |-- requirements.txt              Dependências fixadas

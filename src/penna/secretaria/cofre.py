@@ -39,6 +39,7 @@ def _aad(*partes: Any) -> bytes:
 class Cofre:
     def __init__(self, conteudo: Dict[str, Any], chave_mestra: bytes, slots: List[Dict[str, Any]], aberto_por: str):
         self._conteudo = conteudo
+        self._conteudo.setdefault("hashes", {})  # hash do token vigente de cada setor (para revogar depois)
         self._mk = chave_mestra
         self._slots = slots
         self.aberto_por = aberto_por
@@ -137,6 +138,18 @@ class Cofre:
     @property
     def url(self) -> str:
         return self._conteudo["url"]
+
+    def definir_url(self, url: str) -> None:
+        """URL do relé (pode ser configurada depois de criar o cofre, quando o relé já estiver publicado)."""
+        self._conteudo["url"] = url
+
+    def hash_do_setor(self, setor: str) -> Optional[str]:
+        """Hash do token vigente do setor, se este cofre o conhece."""
+        return self._conteudo["hashes"].get(setor)
+
+    def definir_hash_do_setor(self, setor: str, hash_token: str) -> None:
+        self._setor(setor)
+        self._conteudo["hashes"][setor] = hash_token
 
     def token_de(self, nome: str) -> str:
         try:

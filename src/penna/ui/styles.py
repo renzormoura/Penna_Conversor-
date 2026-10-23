@@ -4,6 +4,7 @@ from __future__ import annotations
 from tkinter import TclError, ttk
 
 from . import theme
+from .metrics import px
 
 
 def aplicar(root) -> None:
@@ -36,4 +37,16 @@ def aplicar(root) -> None:
         bordercolor=theme.COR_CARD, lightcolor="#D6DCE4", darkcolor="#D6DCE4", arrowsize=0, relief="flat",
     )
     estilo.map("Penna.Vertical.TScrollbar", background=[("active", "#B7C0CC")])
+    estilo.configure(
+        "Penna.Treeview", background=theme.COR_BRANCO, fieldbackground=theme.COR_BRANCO,
+        foreground=theme.COR_TEXTO_CORPO, borderwidth=0, rowheight=px(32), font=(theme.FONTE, theme.TAM_CORPO),
+    )
+    estilo.map("Penna.Treeview", background=[("selected", theme.COR_AZUL_TINT)],
+               foreground=[("selected", theme.COR_TEXTO_TITULO)])
+    estilo.layout("Penna.Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
+    estilo.configure(
+        "Penna.Treeview.Heading", background=theme.COR_FUNDO, foreground=theme.COR_TEXTO_MEDIO, relief="flat",
+        borderwidth=0, padding=(px(8), px(8)), font=(theme.FONTE_SEMIBOLD, theme.TAM_PEQUENO),
+    )
+    estilo.map("Penna.Treeview.Heading", background=[("active", theme.COR_FUNDO)])
     root.winfo_toplevel()._penna_estilos = True

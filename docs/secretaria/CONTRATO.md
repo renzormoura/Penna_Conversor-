@@ -88,6 +88,21 @@ Regras:
 - **Sem valores em reais por enquanto:** o leitor do SIGTAP ainda não traz o valor do procedimento. O campo `valor` entra numa versão futura do esquema.
 - `faixa` e `sexo` valem `ND` quando o dado não existe ou não é utilizável, e `*` quando foram agrupados pela regra acima; o município vale `ND` ou `*` do mesmo modo.
 
+### 3.2 Conteúdo do `painel` (antes de cifrar)
+
+Publicado pelo master, cifrado com a chave do setor, quando a competência é fechada:
+
+```json
+{
+  "esquema": 1, "tipo": "painel", "setor": "FATURAMENTO", "cmpt": "202606", "ver": 2,
+  "publicado_em": "2026-07-03T12:00:00-03:00",
+  "resumo": { "...o resumo da versão fechada, como na seção 3.1..." },
+  "serie": [{"cmpt": "202605", "apacs": 6, "qtde": 6}, {"cmpt": "202606", "apacs": 8, "qtde": 8}]
+}
+```
+
+`serie` traz os totais das competências já fechadas do setor, até a publicada (no máximo 12), para o gráfico mensal. O cabeçalho do pacote usa o `kid` atual do setor: depois de girar a chave, o setor precisa da credencial nova para abrir o painel.
+
 ## 4. Estados da competência
 
 ```
