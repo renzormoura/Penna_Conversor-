@@ -32,6 +32,7 @@ importar de fora da lista permitida.
 | `remittance` | Registro da remessa, histórico de APACs, comprovante e demonstrativo | `core`, `config`, `layout`, `reference`, `paths` |
 | `cards` | Fichas do paciente em PDF a partir do modelo `.xlsx` | `config`, `paths`, `reference` |
 | `secretaria` | Canal seguro com a Secretaria: pacote `.penna` cifrado, credencial do setor e cofre do master (Argon2id + AES-GCM) | (nada de `penna`) |
+| `resumo` | Resumo agregado da produção (sem dados de pessoas), com agrupamento de células pequenas | `core` |
 | `services` | Casos de uso: `validar_arquivo`, `exportar`, textos finais | camadas abaixo |
 | `ui` | Janela, widgets e execução em segundo plano | `services` e camadas abaixo |
 

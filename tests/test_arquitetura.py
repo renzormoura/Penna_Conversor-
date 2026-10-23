@@ -22,7 +22,8 @@ PERMITIDO = {
     "remittance": {"config", "core", "layout", "reference", "paths"},
     "cards": {"config", "core", "paths", "reference"},
     "secretaria": set(),
-    "services": {"cards", "layout", "reference", "remittance", "validation"},
+    "resumo": {"core"},
+    "services": {"cards", "layout", "paths", "reference", "remittance", "resumo", "secretaria", "validation"},
     "ui": {"config", "layout", "paths", "services", "validation", "reference"},
 }
 

@@ -14,16 +14,17 @@ Conversor de planilhas Excel em arquivo TXT fiscal APAC-MAG do DATASUS (SIA), co
 3. [Interface](#interface)
 4. [Instalação](#instalação)
 5. [Uso](#uso)
-6. [Arquitetura](#arquitetura)
-7. [Configuração do estabelecimento](#configuração-do-estabelecimento)
-8. [Colunas da planilha](#colunas-da-planilha)
-9. [Regras de consistência e bases SIGTAP](#regras-de-consistência-e-bases-sigtap)
-10. [Estrutura do projeto](#estrutura-do-projeto)
-11. [Desenvolvimento](#desenvolvimento-1)
-12. [Testes e qualidade](#testes-e-qualidade)
-13. [Privacidade e LGPD](#privacidade-e-lgpd)
-14. [Solução de problemas](#solução-de-problemas)
-15. [Licença](#licença)
+6. [Envio à Secretaria](#envio-à-secretaria)
+7. [Arquitetura](#arquitetura)
+8. [Configuração do estabelecimento](#configuração-do-estabelecimento)
+9. [Colunas da planilha](#colunas-da-planilha)
+10. [Regras de consistência e bases SIGTAP](#regras-de-consistência-e-bases-sigtap)
+11. [Estrutura do projeto](#estrutura-do-projeto)
+12. [Desenvolvimento](#desenvolvimento-1)
+13. [Testes e qualidade](#testes-e-qualidade)
+14. [Privacidade e LGPD](#privacidade-e-lgpd)
+15. [Solução de problemas](#solução-de-problemas)
+16. [Licença](#licença)
 
 ## Objetivo
 
@@ -97,8 +98,20 @@ build_exe.bat         # somente dist\PennaConversor.exe
 4. Clique em Gerar arquivos (ou Ctrl+Enter). O botão só fica ativo com uma planilha sem erros bloqueantes.
    - TXT: informe o nome do arquivo; a extensão do mês é adicionada automaticamente.
    - Fichas (PDF): informe a pasta de destino; é gerado um PDF por linha.
-5. Confira a saída: o TXT fiscal e, no histórico de remessas (`Penna
-emessas` no perfil do usuário), a cópia, o comprovante, o demonstrativo e o aviso de reenvio, quando houver.
+5. Confira a saída: o TXT fiscal e, no histórico de remessas (`%USERPROFILE%\Penna\remessas`), a cópia, o comprovante, o demonstrativo e o aviso de reenvio, quando houver.
+
+## Envio à Secretaria
+
+Cada setor pode enviar à Secretaria um resumo da produção do mês, sem sair do programa. O bloco "Secretaria de Saúde" da janela tem os botões Enviar à Secretaria e Status.
+
+![Janela com o bloco da Secretaria](docs/img/tela-secretaria.png)
+
+- **O que sai:** apenas totais por procedimento, faixa etária, sexo e município. Nome, CPF, CNS, endereço e número de APAC nunca saem do computador. Combinações com menos de 5 APACs são agrupadas para não identificar pessoas.
+- **Como sai:** o resumo é cifrado (AES-256-GCM) com a chave do setor e enviado por um relé no Google Apps Script. Se não houver internet, o envio fica numa fila local e é refeito depois.
+- **Acesso:** o master da Secretaria entrega ao setor um arquivo de credencial (`.cred`) e uma senha. A credencial é instalada uma vez; a senha é pedida a cada sessão.
+- **Status:** mostra, para cada competência, se a Secretaria recebeu, está conferindo ou já fechou o mês.
+
+O contrato completo está em [docs/secretaria/CONTRATO.md](docs/secretaria/CONTRATO.md) e o guia de publicação do relé em [relay/README.md](relay/README.md). O painel do master e os dashboards ainda não fazem parte desta versão.
 
 ## Arquitetura
 
@@ -223,13 +236,16 @@ PENNA_CONVERSOR/
 |   |-- validation/               Motor de regras de consistência (RCONSIST)
 |   |-- remittance/               Remessa, histórico, comprovante e demonstrativo
 |   |-- cards/                    Fichas do paciente em PDF
+|   |-- resumo/                   Resumo agregado da produção, sem dados de pessoas
+|   |-- secretaria/               Canal seguro: pacote cifrado, credencial, cofre, relé e fila
 |   |-- services/                 Casos de uso sem interface
 |   |-- ui/                       Janela, widgets e tarefas em segundo plano
 |   `-- __main__.py               python -m penna
 |-- dados/
 |   |-- bases_sia/                Bases SIGTAP versionadas
 |   `-- modelo_ficha_*.xlsx       Modelo da ficha em PDF
-|-- docs/                         ARQUITETURA.md e LGPD.md
+|-- docs/                         ARQUITETURA.md, LGPD.md e secretaria/CONTRATO.md
+|-- relay/                        Relé Apps Script, simulador e cliente de teste
 |-- tests/                        Testes (unittest) e fixtures
 |-- penna_config.example.json     Modelo de configuração
 |-- pyproject.toml                Pacote instalável e configuração do ruff
@@ -281,6 +297,8 @@ O repositório não contém dados reais de pacientes nem a configuração do est
 - `penna_config.json`: CGC, CNES e dados do estabelecimento;
 - `dados/remessas/`, `Formatado/` e `Temp/`: histórico e saídas com dados de pacientes, gerados em execução;
 - `dados/sigtap_cache/`, `build/`, `dist/` e `installer_output/`: caches e artefatos de build.
+
+O envio à Secretaria leva somente o resumo agregado e cifrado descrito em [Envio à Secretaria](#envio-à-secretaria); credenciais, chaves e a fila ficam em `%LOCALAPPDATA%\PennaConversor\secretaria`, fora do Git.
 
 O histórico de remessas (`%USERPROFILE%\Penna\remessas`) armazena o TXT e o demonstrativo com nome, CPF, CNS e endereço em texto puro. O local, o prazo de retenção proposto e as medidas de proteção estão descritos em [docs/LGPD.md](docs/LGPD.md). Falhas inesperadas são registradas em `%LOCALAPPDATA%\PennaConversor\penna.log`.
 

@@ -71,8 +71,10 @@ JSON UTF-8. Somente campos agregados:
   "gerado_em": "2026-07-03T14:10:00-03:00",
   "app": "penna-conversor 1.x",
   "responsavel": "texto livre opcional",
+  "cmpt": "202606",
+  "totais": {"apacs": 42, "qtde": 118},
   "linhas": [
-    {"proc": "0905010035", "faixa": "40-59", "sexo": "F", "municipio": "330xxx", "qtde": 12, "valor": 1234.56}
+    {"proc": "0905010035", "faixa": "40-59", "sexo": "F", "municipio": "330340", "apacs": 6, "qtde": 12}
   ]
 }
 ```
@@ -82,7 +84,9 @@ Regras:
 - `faixa`: `0-4`, `5-14`, `15-19`, `20-39`, `40-59`, `60+`. Idade exata e data de nascimento nunca são enviadas.
 - **Supressão de células pequenas:** uma combinação com `qtde` abaixo de 5 é somada em `faixa = "*"`, `sexo = "*"`.
 - Nenhum campo de texto livre dos pacientes. `responsavel` é só registro, não autenticação.
-- Valores em reais com duas casas; `qtde` inteiro.
+- `apacs` = APACs (linhas da planilha) em que o procedimento aparece; `qtde` = soma das quantidades. Os códigos de procedimento têm 10 dígitos.
+- **Sem valores em reais por enquanto:** o leitor do SIGTAP ainda não traz o valor do procedimento. O campo `valor` entra numa versão futura do esquema.
+- `faixa` e `sexo` valem `ND` quando o dado não existe ou não é utilizável, e `*` quando foram agrupados pela regra acima; o município vale `ND` ou `*` do mesmo modo.
 
 ## 4. Estados da competência
 

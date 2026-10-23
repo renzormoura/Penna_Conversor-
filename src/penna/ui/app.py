@@ -27,14 +27,16 @@ from penna import paths
 from penna.config import ConfigInvalidaError, verificar_configuracao
 from penna.layout import extensao_mes_competencia, nome_saida_sugerido
 from penna.services import export as exportacao
+from penna.services import secretaria as envio_secretaria
 from penna.services import validation as validacao
 from penna.services.export import PlanoExportacao, ResultadoExportacao
 from penna.services.files import eh_planilha_excel, formatar_tamanho_bytes, parse_dropped_path
 from penna.services.messages import mensagem_exportacao, status_exportacao
+from penna.services.secretaria import CredencialSetor, ErroEnvio, ResultadoEnvio
 from penna.services.validation import PlanilhaValidada, texto_regras_desativadas
 from penna.validation import resumo as resumo_ocorrencias
 
-from . import metrics, styles, theme
+from . import dialogos, metrics, styles, theme
 from .metrics import px
 from .tasks import ERROS_TK, TaskRunner
 from .theme import (
@@ -94,6 +96,8 @@ class PennaApp:
         self.drop_label: DropZone | None = None
         self._conversao_ativa = False
         self._painel_erros: PainelErros | None = None
+        self._validada: PlanilhaValidada | None = None   # planilha atual, só se estiver sem erros bloqueantes
+        self._credencial: CredencialSetor | None = None  # acesso do setor, liberado pela senha nesta sessão
         self._tasks = TaskRunner(root, lambda msg: self._set_status(msg, tipo="erro"))
 
         metrics.iniciar(root)
@@ -111,12 +115,14 @@ class PennaApp:
         self._construir_planilha(corpo)
         self._construir_exportacao(corpo)
         self._construir_acao(corpo)
+        self._construir_secretaria(corpo)
         self._container_rodape = Frame(corpo, bg=COR_FUNDO)
         self._container_rodape.pack(fill="both", expand=True, pady=(px(theme.ESP_M), 0))
         self._registrar_atalhos()
 
         if not embed:
             self.root.after(150, self.try_load_argument_file)
+        self.root.after(400, self._avisar_pendencias)
 
     # ------------------------------------------------------------------ tela
 
@@ -207,6 +213,27 @@ class PennaApp:
                                           tamanho_fonte=11, fundo=COR_FUNDO)
         self.btn_executar.pack(side="right")
         self.btn_executar.habilitar(False)  # habilita quando houver planilha sem erros bloqueantes
+
+    def _construir_secretaria(self, corpo: Frame) -> None:
+        """Envio do resumo agregado (sem dados de paciente) à Secretaria."""
+        bloco = Frame(corpo, bg=COR_FUNDO)
+        bloco.pack(fill="x", pady=(px(theme.ESP_L), 0))
+        Frame(bloco, bg=COR_BORDA, height=1).pack(fill="x", pady=(0, px(theme.ESP_M)))
+        linha = Frame(bloco, bg=COR_FUNDO)
+        linha.pack(fill="x")
+        textos = Frame(linha, bg=COR_FUNDO)
+        textos.pack(side="left", fill="x", expand=True)
+        Label(textos, text="Secretaria de Saúde", bg=COR_FUNDO, fg=theme.COR_TEXTO_TITULO, anchor="w",
+              font=(FONTE_SEMIBOLD, theme.TAM_CORPO)).pack(anchor="w")
+        Label(textos, text="Envia só os totais da produção, cifrados. Nenhum dado de paciente sai deste computador.",
+              bg=COR_FUNDO, fg=COR_TEXTO_MEDIO, anchor="w", font=(FONTE, theme.TAM_PEQUENO)).pack(anchor="w")
+        self.btn_enviar = RoundedButton(linha, "Enviar à Secretaria", self.enviar_para_secretaria, estilo="secondary",
+                                        largura=200, altura=44, tamanho_fonte=10, fundo=COR_FUNDO)
+        self.btn_enviar.pack(side="right")
+        self.btn_enviar.habilitar(False)  # como o "Gerar arquivos": só com planilha sem erros bloqueantes
+        self.btn_status = RoundedButton(linha, "Status", self.ver_status_secretaria, estilo="ghost",
+                                        largura=90, altura=44, tamanho_fonte=10, fundo=COR_FUNDO)
+        self.btn_status.pack(side="right", padx=(0, px(theme.ESP_S)))
 
     def _registrar_atalhos(self) -> None:
         alvo = self.root.winfo_toplevel() if self.embed else self.root
@@ -379,7 +406,9 @@ class PennaApp:
             tamanho = ""
         # Relatório anterior descartado; o sistema valida sozinho e só abre painel em erro bloqueante.
         self._ocultar_painel_erros()
+        self._validada = None
         self.btn_executar.habilitar(False)
+        self.btn_enviar.habilitar(False)
         self._set_status(f"Arquivo carregado: {nome}", tipo="sucesso")
         if self.drop_label is not None:
             try:
@@ -461,6 +490,8 @@ class PennaApp:
             self._ocultar_painel_erros()  # descarta qualquer relatório anterior
             self._marcar_validacao(n_err, n_avs)
             self.btn_executar.habilitar(n_err == 0)
+            self.btn_enviar.habilitar(n_err == 0)
+            self._validada = validada if n_err == 0 else None
             self._anunciar_competencia(validada.competencia)
             self._sincronizar_sigtap_planilha(validada.competencia)
             if n_err:
@@ -476,6 +507,120 @@ class PennaApp:
             lambda progresso: validacao.validar_arquivo(excel_path, escolha, progresso),
             ao_concluir,
         )
+
+    # ------------------------------------------------------------ SECRETARIA
+
+    def _avisar_pendencias(self) -> None:
+        try:
+            n = envio_secretaria.pendentes()
+        except OSError:
+            return
+        if n:
+            self._set_status(f"{n} envio(s) à Secretaria aguardando conexão. Use Status para reenviar.")
+
+    def _escolher_credencial(self) -> bool:
+        """Instala o ``.cred`` entregue pela Secretaria; ``False`` se o usuário desistiu ou o arquivo não serve."""
+        escolhido = filedialog.askopenfilename(
+            title="Selecione a credencial do setor",
+            filetypes=[("Credencial do setor", "*.cred"), ("Todos os arquivos", "*.*")],
+        )
+        if not escolhido:
+            return False
+        try:
+            setor = envio_secretaria.instalar_credencial(Path(escolhido))
+        except ErroEnvio as exc:
+            messagebox.showerror("Credencial inválida", str(exc))
+            return False
+        self._credencial = None
+        self._set_status(f"Credencial do setor {setor} instalada.", tipo="sucesso")
+        return True
+
+    def _garantir_acesso(self) -> Optional[CredencialSetor]:
+        """Credencial do setor liberada pela senha (pede a credencial e a senha quando preciso)."""
+        while self._credencial is None:
+            setor = envio_secretaria.setor_instalado()
+            if setor is None:
+                if not self._escolher_credencial():
+                    return None
+                continue
+            resultado = dialogos.pedir_senha(self.root, setor, envio_secretaria.desbloquear)
+            if resultado is None:
+                return None
+            if resultado is dialogos.TROCAR_CREDENCIAL:
+                if not self._escolher_credencial():
+                    return None
+                continue
+            self._credencial = resultado
+        return self._credencial
+
+    def enviar_para_secretaria(self) -> None:
+        validada = self._validada
+        if validada is None:
+            messagebox.showwarning("Planilha não pronta", "Carregue uma planilha sem erros bloqueantes antes de enviar.")
+            return
+        credencial = self._garantir_acesso()
+        if credencial is None:
+            return
+        try:
+            resumo = envio_secretaria.preparar_resumo(validada.df, validada.competencia)
+        except ErroEnvio as exc:
+            messagebox.showwarning("Nada a enviar", str(exc))
+            return
+        if not dialogos.confirmar_envio(self.root, credencial.setor, resumo):
+            return
+        self._iniciar_tarefa(
+            "Enviando à Secretaria…", f"competência {resumo.cmpt[:4]}/{resumo.cmpt[4:6]}",
+            lambda progresso: envio_secretaria.enviar_resumo(credencial, resumo, progresso),
+            self._ao_enviar,
+        )
+
+    def _ao_enviar(self, res: dict) -> None:
+        if res.get("cancelada"):
+            return
+        if not res.get("ok"):
+            erro = res.get("erro")
+            mensagem = str(erro) if isinstance(erro, ErroEnvio) else f"Erro inesperado no envio: {erro}"
+            self._set_status(mensagem, tipo="erro")
+            messagebox.showerror("Envio à Secretaria", mensagem)
+            return
+        r: ResultadoEnvio = res["valor"]
+        competencia = f"{r.cmpt[:4]}/{r.cmpt[4:6]}"
+        avisos = ("\n\n" + "\n".join(r.avisos)) if r.avisos else ""
+        if r.enviado:
+            situacao = envio_secretaria.ESTADOS.get((r.recibo or {}).get("estado", ""), "")
+            self._set_status(f"Resumo enviado à Secretaria: competência {competencia}, versão {r.ver}.", tipo="sucesso")
+            messagebox.showinfo(
+                "Enviado à Secretaria",
+                f"O resumo de {competencia} (versão {r.ver}) foi recebido."
+                + (f"\nSituação: {situacao}." if situacao else "") + avisos,
+            )
+        else:
+            self._set_status(f"Sem conexão: envio de {competencia} guardado ({r.pendentes} pendente(s)).", tipo="erro")
+            messagebox.showwarning("Envio guardado", envio_secretaria.MENSAGEM_OFFLINE + avisos)
+
+    def ver_status_secretaria(self) -> None:
+        credencial = self._garantir_acesso()
+        if credencial is None:
+            return
+        self._iniciar_tarefa(
+            "Consultando a Secretaria…", f"setor {credencial.setor}",
+            lambda progresso: envio_secretaria.sincronizar(credencial, progresso),
+            lambda res: self._ao_status(res, credencial),
+        )
+
+    def _ao_status(self, res: dict, credencial: CredencialSetor) -> None:
+        if res.get("cancelada"):
+            return
+        if not res.get("ok"):
+            erro = res.get("erro")
+            mensagem = str(erro) if isinstance(erro, ErroEnvio) else f"Erro inesperado na consulta: {erro}"
+            self._set_status(mensagem, tipo="erro")
+            messagebox.showerror("Status do envio", mensagem)
+            return
+        situacao = res["valor"]
+        self._set_status("Status da Secretaria atualizado." if situacao.online else "Sem conexão com a Secretaria.",
+                         tipo="info" if situacao.online else "erro")
+        dialogos.mostrar_status(self.root, credencial.setor, situacao)
 
     # ----------------------------------------------------------- GERAR ARQUIVOS
 
