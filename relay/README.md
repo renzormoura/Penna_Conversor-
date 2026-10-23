@@ -56,7 +56,7 @@ python relay/gerar_planilha_ficticia.py planilha_ficticia.xlsx
 
 **2. Master: criar o cofre.** Abra o PennaMaster. No primeiro acesso informe seu nome e uma senha de 12+ caracteres e deixe a URL em branco. O programa mostra o **hash do master**: clique em Copiar hash.
 
-**3. Publicar o relé.** Siga os passos de "Publicar o relé de teste" abaixo, mas no passo 1 o hash é o copiado no Master (não use `gerar-token`). Ao final você terá a **URL terminada em /exec**.
+**3. Publicar o relé.** Siga os passos de "Publicar o relé de teste" (acima), mas no passo 1 o hash é o copiado no Master (não use `gerar-token`). Ao final você terá a **URL terminada em /exec**.
 
 **4. Master: configurar o relé.** Botão Relé, cole a URL e clique em Salvar e testar. Deve aparecer "Relé respondeu e reconheceu este master." em verde.
 
