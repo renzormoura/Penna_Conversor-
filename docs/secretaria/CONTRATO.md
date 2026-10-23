@@ -1,0 +1,147 @@
+# Contrato do canal Setor - Secretaria (Fase 0)
+
+Rascunho para aprovação. Define o que trafega entre o **Penna Conversor** (setor), o **Penna Master**
+e o **relé** (Google Apps Script). Nenhum segredo faz parte deste documento ou do repositório.
+
+Versão do contrato: **1**.
+
+## 1. Princípios
+
+1. O dado que sai do setor é **agregado**; CPF, CNS, nome, endereço e número de APAC nunca saem do computador do setor.
+2. O relé só **move arquivos já cifrados**; ele não os lê. Decide apenas quem pode gravar ou ler onde.
+3. O setor é identificado **pelo token**, nunca por um campo da requisição: um setor não consegue escrever nem ler a pasta de outro.
+4. Tudo o que depende do Google (URL do relé, token) fica dentro da credencial cifrada, não no executável.
+
+## 2. Perfis e credenciais
+
+| Perfil | Quem | Credencial |
+|---|---|---|
+| `setor` | Um login por setor | Arquivo `.cred` aberto pela senha do setor; contém a chave do setor, o token e a URL do relé |
+| `master` | 2 a 3 pessoas | Cofre aberto pela senha de cada pessoa; contém as chaves de todos os setores, o token de master e a chave de assinatura |
+
+O **token** é um valor aleatório de 32 bytes (`secrets.token_urlsafe(32)`), gerado no computador de quem o usa.
+O relé guarda somente o `SHA-256` do token (64 caracteres hexadecimais). Quem cadastra um setor (master) envia o hash,
+e o token nunca passa pelo relé em claro no cadastro.
+
+## 3. Formato do pacote `.penna`
+
+Binário, usado para resumos (setor -> master) e para painéis (master -> setor).
+
+```
+offset  tamanho  conteúdo
+0       6        magia ASCII "PENNA1"
+6       2        tamanho H do cabeçalho (big-endian)
+8       H        cabeçalho em JSON UTF-8 (em claro, autenticado)
+8+H     12       nonce aleatório (novo a cada arquivo)
+20+H    N        texto cifrado AES-256-GCM, com a etiqueta de 16 bytes no fim
+```
+
+- Dados associados (AAD) da cifragem: os bytes de `0` a `8+H` (magia, tamanho e cabeçalho). Trocar o cabeçalho invalida o arquivo.
+- Cabeçalho:
+
+```json
+{"f": 1, "tipo": "resumo", "setor": "FATURAMENTO", "cmpt": "202606", "ver": 1, "kid": 1}
+```
+
+| Campo | Significado |
+|---|---|
+| `f` | versão do formato do pacote |
+| `tipo` | `resumo` (setor -> master) ou `painel` (master -> setor) |
+| `setor` | identificador do setor: `^[A-Z0-9_]{2,30}$` |
+| `cmpt` | competência `AAAAMM` |
+| `ver` | versão do envio (inteiro, crescente por setor e competência) |
+| `kid` | número da chave do setor (rotação de senha/chave) |
+
+O nome do arquivo no Drive é neutro: `<AAAAMM>_v<ver>.penna`, dentro de `entrada/<SETOR>/` ou `saida/<SETOR>/`.
+
+### 3.1 Conteúdo do `resumo` (antes de cifrar)
+
+JSON UTF-8. Somente campos agregados:
+
+```json
+{
+  "esquema": 1,
+  "gerado_em": "2026-07-03T14:10:00-03:00",
+  "app": "penna-conversor 1.x",
+  "responsavel": "texto livre opcional",
+  "linhas": [
+    {"proc": "0905010035", "faixa": "40-59", "sexo": "F", "municipio": "330xxx", "qtde": 12, "valor": 1234.56}
+  ]
+}
+```
+
+Regras:
+
+- `faixa`: `0-4`, `5-14`, `15-19`, `20-39`, `40-59`, `60+`. Idade exata e data de nascimento nunca são enviadas.
+- **Supressão de células pequenas:** uma combinação com `qtde` abaixo de 5 é somada em `faixa = "*"`, `sexo = "*"`.
+- Nenhum campo de texto livre dos pacientes. `responsavel` é só registro, não autenticação.
+- Valores em reais com duas casas; `qtde` inteiro.
+
+## 4. Estados da competência
+
+```
+(nada) --enviar--> enviada --master--> em_conferencia --master--> fechada
+                      ^                                              |
+                      |                                              v
+                 retificada <--enviar-- reaberta <------master-------+
+```
+
+| Estado | Quem define | O setor pode enviar? | O setor vê o painel? |
+|---|---|---|---|
+| `enviada` | relé (ao receber) | sim | não |
+| `em_conferencia` | master | sim | não |
+| `fechada` | master | **não** | sim, depois de publicado |
+| `reaberta` | master | sim | não |
+| `retificada` | relé (envio após `reaberta`) | sim | não |
+
+Reenviar exige `ver` **maior** que a última versão da competência. Vale sempre a última versão.
+
+## 5. Protocolo do relé
+
+Requisição: `POST` na URL da implantação, corpo JSON (`Content-Type: text/plain`). Resposta: JSON.
+Toda resposta tem `ok` (booleano); em erro, `erro` com um código.
+
+Campos comuns: `v` (contrato, `1`), `op`, `token`, `ts` (epoch em milissegundos; tolerância de 10 minutos).
+
+| `op` | Perfil | Campos | Resposta |
+|---|---|---|---|
+| `ping` | qualquer | | `perfil`, `setor`, `servico` |
+| `enviar` | setor | `cmpt`, `ver`, `dados` (base64) | recibo: `cmpt`, `ver`, `estado`, `recebido_em`, `sha256` |
+| `status` | setor | | `competencias`: lista de `cmpt`, `estado`, `ver`, `recebido_em`, `publicado` |
+| `painel` | setor | `cmpt` | `dados` (base64), `sha256`; só se `fechada` e publicado |
+| `listar` | master | `cmpt` (opcional) | `competencias` com `setor` incluído |
+| `baixar` | master | `setor`, `cmpt`, `ver` (opcional) | `dados` (base64), `sha256` |
+| `estado` | master | `setor`, `cmpt`, `estado` (`em_conferencia`, `fechada`, `reaberta`) | `estado` |
+| `publicar` | master | `setor`, `cmpt`, `dados` (base64) | `sha256`, `publicado_em`; só se `fechada` |
+| `cadastrar` | master | `hash`, `perfil`, `setor` (se perfil `setor`), `nome` | `ok` |
+| `revogar` | master | `hash` | `ok` |
+| `tokens` | master | | lista de `hash8`, `perfil`, `setor`, `nome`, `ativo`, `criado_em` |
+
+Códigos de erro: `contrato_invalido`, `operacao_invalida`, `nao_autorizado`, `proibido`, `relogio_fora`,
+`parametro_invalido`, `arquivo_grande`, `arquivo_invalido`, `versao_antiga`, `competencia_fechada`,
+`inexistente`, `nao_publicado`, `competencia_nao_fechada`, `estado_invalido`, `ja_existe`, `ocupado`, `erro_interno`.
+
+Limites: arquivo decodificado até **2 MiB**; as chamadas são serializadas por trava (uma de cada vez).
+Transições do `estado` do master: `em_conferencia` a partir de `enviada`/`retificada`; `fechada` somente a partir de `em_conferencia`; `reaberta` somente a partir de `fechada`.
+O `revogar` não permite ao master revogar o próprio token (`proibido`).
+
+## 6. O que o relé guarda
+
+- No Drive: `entrada/<SETOR>/<AAAAMM>_v<ver>.penna` e `saida/<SETOR>/<AAAAMM>.penna`.
+- Nas propriedades do script: `tok:<sha256>` (perfil, setor, ativo), `est:<SETOR>:<AAAAMM>` (estado, versão, hash, hora), `pub:<SETOR>:<AAAAMM>`.
+- Nunca: o token em claro, chaves de cifragem, ou conteúdo legível dos pacotes.
+
+## 7. Limites assumidos
+
+- A URL do relé pode ser acessada por quem tiver o link; a proteção é o token e a cifragem.
+- O relé não limita tentativas por frequência (somente a trava e as cotas do Apps Script); o tamanho é limitado.
+- O registro de auditoria é o log de execuções do Apps Script. Um registro próprio fica para a Fase 3.
+- A senha é do setor, não da pessoa.
+- A conta que hospeda o relé é ponto único de falha; o formato do pacote independe dela e há alternativa manual (arquivo).
+
+## 8. O que a Fase 0 precisa confirmar na prática
+
+1. Publicar o script como aplicativo da Web, executando como o dono e com acesso para qualquer pessoa com o link.
+2. Um `POST` de ponta a ponta a partir do Python, seguindo o redirecionamento do Apps Script.
+3. Gravar e ler um pacote cifrado fictício; medir o tempo de resposta e o tamanho aceito.
+4. Revogar um token e ver a recusa imediata.

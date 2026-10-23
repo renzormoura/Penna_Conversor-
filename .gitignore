@@ -50,3 +50,6 @@ desktop.ini
 .vscode/
 src/*.egg-info/
 *.egg-info/
+
+# ===== Rele da Secretaria: URL, tokens e chaves locais =====
+relay/config*.json
