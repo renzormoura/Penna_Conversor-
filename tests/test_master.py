@@ -240,6 +240,43 @@ class TestCofre(_Base):
         self.assertIn("Sem conexão", str(erro.exception))
 
 
+class TestBackup(_Base):
+    def test_backup_abre_com_as_senhas_dos_masters_e_traz_os_setores(self):
+        self.cadastrar()
+        m.novo_master(self.sessao, "bia", "senha da bia bem longa", cliente=self.cliente, custo=CUSTO)
+        destino = self.raiz / "cofres" / "backup.json"
+        self.assertEqual(m.copiar_cofre(self.sessao, destino), destino)
+        for senha, nome in ((SENHA, "ana"), ("senha da bia bem longa", "bia")):
+            restaurado = m.restaurar_cofre(destino, senha, self.raiz / f"novo_{nome}")
+            self.assertEqual(restaurado.nome, nome)
+            self.assertEqual(restaurado.cofre.setores(), ["FATURAMENTO"])
+            self.assertEqual(restaurado.cofre.chave_do_setor("FATURAMENTO"), self.sessao.cofre.chave_do_setor("FATURAMENTO"))
+            self.assertTrue(m.cofre_existe(self.raiz / f"novo_{nome}"))
+        self.assertNotIn(b"FATURAMENTO", destino.read_bytes())
+        self.assertEqual(list(destino.parent.glob("*.tmp")), [])
+
+    def test_restaurar_nao_sobrescreve_cofre_existente_nem_aceita_lixo_ou_senha_errada(self):
+        destino = self.raiz / "backup.json"
+        m.copiar_cofre(self.sessao, destino)
+        with self.assertRaises(ErroMaster):
+            m.restaurar_cofre(destino, SENHA, self.pasta)      # já existe cofre aqui
+        with self.assertRaises(AcessoNegadoMaster):
+            m.restaurar_cofre(destino, "senha errada bem longa", self.raiz / "novo")
+        lixo = self.raiz / "lixo.json"
+        lixo.write_bytes(b"nao e um cofre")
+        with self.assertRaises(AcessoNegadoMaster):
+            m.restaurar_cofre(lixo, SENHA, self.raiz / "novo")
+        with self.assertRaises(ErroMaster):
+            m.restaurar_cofre(self.raiz / "nao_existe.json", SENHA, self.raiz / "novo")
+        self.assertFalse(m.cofre_existe(self.raiz / "novo"))
+
+    def test_backup_em_local_invalido_vira_mensagem(self):
+        bloqueio = self.raiz / "arquivo"
+        bloqueio.write_text("x")
+        with self.assertRaises(ErroMaster):
+            m.copiar_cofre(self.sessao, bloqueio / "dentro" / "backup.json")
+
+
 class TestSetores(_Base):
     def test_cadastrar_setor_gera_credencial_que_abre_com_a_senha_do_setor(self):
         cred = self.cadastrar()
@@ -362,6 +399,27 @@ class TestCompetencias(_Base):
         self.assertEqual([(e.cmpt, e.setor) for e in self.entradas()],
                          [("202606", "FARMACIA"), ("202606", "FATURAMENTO"), ("202605", "FATURAMENTO")])
         self.assertEqual(self.entradas()[0].situacao, "Recebida")
+
+    def test_entradas_fora_do_contrato_sao_ignoradas(self):
+        """Um relé comprometido não pode injetar nome de setor/mês que vire caminho de arquivo."""
+        self.enviar(self.cred)
+        original = self.rele.op_listar
+
+        def malicioso(req, reg):
+            resposta = original(req, reg)
+            ruim = dict(resposta["competencias"][0])
+            resposta["competencias"] += [
+                dict(ruim, setor=r"..\..\fora"), dict(ruim, setor="a/b"), dict(ruim, cmpt="2026-06"),
+                dict(ruim, cmpt="20260"), {"setor": 7, "cmpt": "202606", "estado": "enviada"},
+                dict(ruim, ver="x"), "lixo",
+            ]
+            return resposta
+
+        self.rele.op_listar = malicioso
+        with self.assertLogs("penna.master", level="WARNING") as registro:
+            entradas = self.entradas()
+        self.assertEqual([(e.setor, e.cmpt) for e in entradas], [("FATURAMENTO", "202606")])
+        self.assertEqual(len(registro.records), 7)
 
     def test_conferir_mostra_totais_e_linhas_sem_dado_pessoal(self):
         self.enviar(self.cred)

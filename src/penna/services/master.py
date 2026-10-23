@@ -32,7 +32,7 @@ from penna.secretaria import (
     selar,
 )
 from penna.secretaria import credencial as arquivo_credencial
-from penna.secretaria.pacote import RE_SETOR
+from penna.secretaria.pacote import RE_CMPT, RE_SETOR
 from penna.secretaria.rele import ClienteRele, ErroRele
 from penna.secretaria.senha import exigir_senha
 
@@ -155,6 +155,37 @@ def abrir_cofre(senha: str, pasta: Optional[Path] = None) -> SessaoMaster:
         return SessaoMaster(Cofre.abrir(dados, senha), caminho)
     except CofreInvalido:
         raise AcessoNegadoMaster("Senha incorreta.") from None
+
+
+def copiar_cofre(sessao: SessaoMaster, destino: Path) -> Path:
+    """Cópia do cofre (já cifrado) para um pendrive ou pasta segura; sem ela, perder o computador é perder as chaves."""
+    destino = Path(destino)
+    try:
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        temporario = destino.with_name(destino.name + ".tmp")
+        temporario.write_bytes(sessao.cofre.serializar())
+        os.replace(temporario, destino)
+    except OSError as erro:
+        raise ErroMaster(f"Não foi possível gravar o backup ({erro.strerror or erro}).") from None
+    return destino
+
+
+def restaurar_cofre(origem: Path, senha: str, pasta: Optional[Path] = None) -> SessaoMaster:
+    """Instala neste computador um cofre salvo antes (a senha é de um dos masters dele). Não sobrescreve um cofre existente."""
+    caminho = caminho_cofre(pasta)
+    if caminho.exists():
+        raise ErroMaster("Já existe um cofre neste computador. Entre com a senha de um master.")
+    try:
+        dados = Path(origem).read_bytes()
+    except OSError as erro:
+        raise ErroMaster(f"Não foi possível ler o backup ({erro.strerror or erro}).") from None
+    try:
+        cofre = Cofre.abrir(dados, senha)
+    except CofreInvalido:
+        raise AcessoNegadoMaster("Senha incorreta, ou o arquivo não é um cofre do Penna.") from None
+    sessao = SessaoMaster(cofre, caminho)
+    sessao.salvar()
+    return sessao
 
 
 def hash_do_master(sessao: SessaoMaster) -> str:
@@ -340,14 +371,25 @@ class Entrada:
         return ESTADOS.get(self.estado, self.estado)
 
 
+def _entrada_plausivel(item: Any) -> bool:
+    """Defesa em profundidade: setor e mês viram nomes de arquivo (cache) e parâmetros; nada fora do formato passa."""
+    return (
+        isinstance(item, dict) and isinstance(item.get("setor"), str) and bool(RE_SETOR.match(item["setor"]))
+        and isinstance(item.get("cmpt"), str) and bool(RE_CMPT.match(item["cmpt"]))
+        and isinstance(item.get("estado"), str) and str(item.get("ver") or 0).isdigit()
+    )
+
+
 @traduz_erros_do_rele
 def listar_entradas(sessao: SessaoMaster, *, cliente: Optional[ClienteRele] = None) -> List[Entrada]:
     """Tudo o que os setores enviaram, da competência mais recente para a mais antiga."""
-    itens = [
-        Entrada(c["setor"], c["cmpt"], c["estado"], int(c.get("ver") or 0), c.get("recebido_em", ""),
-                bool(c.get("publicado")))
-        for c in _cliente(sessao, cliente).listar()
-    ]
+    itens = []
+    for c in _cliente(sessao, cliente).listar():
+        if not _entrada_plausivel(c):
+            log.warning("entrada ignorada: o rele devolveu um item fora do contrato")
+            continue
+        itens.append(Entrada(c["setor"], c["cmpt"], str(c["estado"]), int(c.get("ver") or 0), str(c.get("recebido_em", "")),
+                             bool(c.get("publicado"))))
     por_setor = sorted(itens, key=lambda e: e.setor)
     return sorted(por_setor, key=lambda e: e.cmpt, reverse=True)  # estável: o setor segue em ordem alfabética
 

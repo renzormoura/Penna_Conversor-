@@ -29,6 +29,25 @@ nome e CPF); foi removido.
 
 A eliminação é manual (apagar a pasta da competência). Não há rotina automática.
 
+## Envio à Secretaria
+
+Quando o setor usa o envio à Secretaria, sai do computador **apenas um resumo agregado e cifrado** (contagem por procedimento, faixa etária, sexo e município; células com menos de 5 APACs são agrupadas). Nenhum dado pessoal de paciente é enviado. A descrição técnica e as ameaças estão em [SEGURANCA_SECRETARIA.md](SEGURANCA_SECRETARIA.md).
+
+| Local | Conteúdo | Dado pessoal |
+|---|---|---|
+| `%LOCALAPPDATA%\PennaConversor\secretaria\credencial.cred` (setor) | Chave do setor, token e URL do relé, cifrados pela senha do setor | Não |
+| `%LOCALAPPDATA%\PennaConversor\secretaria\fila\` (setor) | Pacotes cifrados aguardando conexão e recibos | Não |
+| `%LOCALAPPDATA%\PennaConversor\master\cofre.json` (master) | Chaves dos setores e tokens, cifrados pelas senhas dos masters | Não |
+| `%LOCALAPPDATA%\PennaConversor\master\cache\` (master) | Resumos já lidos, cifrados com chave derivada do cofre | Não (dado agregado) |
+| Drive da conta do projeto | Arquivos cifrados com nomes neutros e metadados (setor, mês, versão, estado) | Não |
+
+Pontos de decisão do controlador (Secretaria), com o encarregado de dados:
+
+- **Enquadramento do resumo:** agregado e cifrado não é automaticamente "anonimizado" em sentido legal; a classificação e a base legal devem ser confirmadas.
+- **Retenção:** prazo de guarda dos resumos no Drive e no cache do master (proposta inicial: o mesmo do faturamento). A eliminação é manual: apagar os arquivos da competência no Drive e a pasta `cache`.
+- **Suboperador:** a conta do Google guarda arquivos cifrados; registrar a decisão de uso desse serviço.
+- **Acessos:** quem é master e quem opera cada setor; revisar semestralmente.
+
 ## Medidas recomendadas
 
 - Manter `%USERPROFILE%` em disco criptografado (BitLocker) e com acesso restrito

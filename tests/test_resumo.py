@@ -138,5 +138,25 @@ class TestSemDadosPessoais(unittest.TestCase):
         self.assertEqual(len(agregar([linha()], CMPT, responsavel="x" * 500)["responsavel"]), 60)
 
 
+class TestVersao(unittest.TestCase):
+    def test_versao_do_pacote_acompanha_o_pyproject(self):
+        import re
+        from pathlib import Path
+
+        from penna import __version__
+
+        pyproject = (Path(__file__).resolve().parent.parent / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertEqual(re.search(r'^version = "([^"]+)"', pyproject, re.M).group(1), __version__)
+
+    def test_resumo_enviado_informa_a_versao_do_programa(self):
+        import pandas as pd
+
+        from penna import __version__
+        from penna.services.secretaria import preparar_resumo
+
+        pronto = preparar_resumo(pd.DataFrame([{"Cod_Procedimento": "0905010035", "Quantidade": "1"}] * 5), "202606")
+        self.assertEqual(json.loads(pronto.conteudo)["app"], f"penna-conversor {__version__}")
+
+
 if __name__ == "__main__":
     unittest.main()

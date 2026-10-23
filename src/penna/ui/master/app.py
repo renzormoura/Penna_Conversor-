@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import logging
 import tkinter as tk
-from tkinter import Frame, Label, messagebox, ttk
+from pathlib import Path
+from tkinter import Frame, Label, filedialog, messagebox, ttk
 from typing import Any, Callable, List, Optional
 
-from penna import paths
+from penna import __version__, paths
 from penna.services import dashboard as indicadores
 from penna.services import master as servico
 from penna.services.master import Entrada, ErroMaster, SessaoMaster
@@ -87,6 +88,8 @@ class MasterApp:
         self.status_label = Label(interno, textvariable=self.status_var, bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_CORPO,
                                   font=(theme.FONTE, theme.TAM_PEQUENO), anchor="w")
         self.status_label.pack(side="left", fill="x", expand=True)
+        Label(interno, text=f"v{__version__}", bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_HINT,
+              font=(theme.FONTE, theme.TAM_MINUSCULO)).pack(side="right")
 
     def _set_status(self, mensagem: str, tipo: str = "info") -> None:
         cor_ponto, cor_texto = {
@@ -196,11 +199,17 @@ class MasterApp:
     def _entrar(self) -> None:
         if not servico.cofre_existe():
             criado = dialogos.primeiro_acesso(self.root)
-            if criado is None:
+            if criado is dialogos.RESTAURAR_BACKUP:
+                self.sessao = self._restaurar_backup()
+                if self.sessao is None:
+                    self.root.destroy()
+                    return
+            elif criado is None:
                 self.root.destroy()
                 return
-            self.sessao, hash_token = criado
-            dialogos.mostrar_hash(self.root, hash_token)
+            else:
+                self.sessao, hash_token = criado
+                dialogos.mostrar_hash(self.root, hash_token)
         else:
             sessao = dialogos_comuns.pedir_senha(
                 self.root, "master", servico.abrir_cofre, titulo="Entrar no Penna Master",
@@ -215,6 +224,18 @@ class MasterApp:
             self.atualizar()
         else:
             self._set_status("Configure a URL do relé (botão Relé) para receber os envios dos setores.")
+
+    def _restaurar_backup(self) -> Optional[SessaoMaster]:
+        """Instala um cofre salvo antes: escolhe o arquivo e pede a senha de um dos masters dele."""
+        origem = filedialog.askopenfilename(
+            title="Selecione o backup do cofre", filetypes=[("Cofre do Penna", "*.json"), ("Todos os arquivos", "*.*")])
+        if not origem:
+            return None
+        sessao = dialogos_comuns.pedir_senha(
+            self.root, "master", lambda senha: servico.restaurar_cofre(Path(origem), senha),
+            titulo="Restaurar o cofre", subtitulo="Digite a senha de um dos masters do backup.", permite_trocar=False,
+        )
+        return sessao if isinstance(sessao, SessaoMaster) else None
 
     def _exigir_sessao(self) -> Optional[SessaoMaster]:
         if self.sessao is None:

@@ -163,7 +163,7 @@ O `revogar` não permite ao master revogar o próprio token (`proibido`).
 - O relé não limita tentativas por frequência (somente a trava e as cotas do Apps Script); o tamanho é limitado.
 - O registro de auditoria é o log de execuções do Apps Script. Um registro próprio fica para a Fase 3.
 - A senha é do setor, não da pessoa.
-- A conta que hospeda o relé é ponto único de falha; o formato do pacote independe dela e há alternativa manual (arquivo).
+- A conta que hospeda o relé é ponto único de falha. Enquanto o relé estiver fora do ar, os envios ficam na fila local dos setores; para trocar de conta, publica-se outro relé e o master gera novas credenciais (a credencial guarda a URL).
 
 ## 8. O que a Fase 0 precisa confirmar na prática
 

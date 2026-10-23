@@ -38,6 +38,7 @@ class _ComTk(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        cls.root.update_idletasks()   # deixa o ttk terminar a troca de tema antes de destruir o Tcl
         cls.root.destroy()
 
     def setUp(self):
@@ -161,6 +162,29 @@ class TestOutrosDialogos(_ComTk):
         dialogo.destroy()
 
 
+class TestBackupNaTela(_ComTk):
+    def test_botao_de_backup_grava_e_avisa(self):
+        dialogo = dialogos.DialogoMasters(self.root, self.sessao)
+        destino = self.pasta / "meu_backup.json"
+        with mock.patch("penna.ui.master.dialogos.filedialog.asksaveasfilename", return_value=str(destino)):
+            dialogo.backup()
+        self.assertTrue(destino.exists())
+        self.assertIn("Backup salvo", dialogo.aviso.cget("text"))
+        with mock.patch("penna.ui.master.dialogos.filedialog.asksaveasfilename", return_value=""):
+            dialogo.aviso.configure(text="")
+            dialogo.backup()
+        self.assertEqual(dialogo.aviso.cget("text"), "")
+        dialogo.destroy()
+
+    def test_primeiro_acesso_oferece_restaurar_backup(self):
+        dialogo = dialogos.DialogoFormulario(
+            self.root, "Primeiro acesso", "x", [dialogos.Campo("nome", "Nome")], "Criar", lambda v: v,
+            extra=("Restaurar backup…", dialogos.RESTAURAR_BACKUP))
+        self.assertIn("Restaurar backup…", self.textos(dialogo))
+        dialogo.fechar(dialogos.RESTAURAR_BACKUP)
+        self.assertIs(dialogo.resultado, dialogos.RESTAURAR_BACKUP)
+
+
 class TestTela(_ComTk):
     def setUp(self):
         super().setUp()
@@ -215,6 +239,19 @@ class TestTela(_ComTk):
             self.app._entrar()
         atualizar.assert_called_once()
         self.assertIs(self.app.sessao, self.sessao)
+
+    def test_restaurar_backup_no_primeiro_acesso(self):
+        with mock.patch("penna.ui.master.app.servico.cofre_existe", return_value=False),                 mock.patch("penna.ui.master.app.dialogos.primeiro_acesso", return_value=dialogos.RESTAURAR_BACKUP),                 mock.patch("penna.ui.master.app.filedialog.askopenfilename", return_value="backup.json"),                 mock.patch("penna.ui.master.app.dialogos_comuns.pedir_senha", return_value=self.sessao) as senha,                 mock.patch.object(self.app, "atualizar"):
+            self.app.sessao = None
+            self.app._entrar()
+        self.assertIs(self.app.sessao, self.sessao)
+        self.assertEqual(senha.call_args.kwargs["titulo"], "Restaurar o cofre")
+
+    def test_restaurar_cancelado_fecha_a_janela(self):
+        with mock.patch("penna.ui.master.app.servico.cofre_existe", return_value=False),                 mock.patch("penna.ui.master.app.dialogos.primeiro_acesso", return_value=dialogos.RESTAURAR_BACKUP),                 mock.patch("penna.ui.master.app.filedialog.askopenfilename", return_value=""),                 mock.patch.object(self.app.root, "destroy") as fechar:
+            self.app.sessao = None
+            self.app._entrar()
+        fechar.assert_called_once()
 
     def test_primeiro_acesso_mostra_o_hash_para_o_rele(self):
         with mock.patch("penna.ui.master.app.servico.cofre_existe", return_value=False), \

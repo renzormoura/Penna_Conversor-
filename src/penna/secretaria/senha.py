@@ -14,7 +14,7 @@ TAMANHO_MINIMO_SENHA = 12
 # Custo padrão: ~128 MiB e 4 passadas; centenas de milissegundos num PC de escritório.
 CUSTO_PADRAO = {"t": 4, "m": 131072, "p": 4}
 # Limites aceitos AO LER um arquivo, para um arquivo malicioso não exigir gigabytes de memória.
-_MAX_T, _MAX_M, _MAX_P = 10, 1048576, 16
+_MAX_T, _MAX_M, _MAX_P = 10, 524288, 16   # até 512 MiB
 _TAM_SAL = 16
 
 

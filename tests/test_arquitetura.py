@@ -45,7 +45,8 @@ def _imports_de_penna(arquivo: Path) -> set:
                 if len(partes) > 1:
                     destinos.add(partes[1])
                 else:  # from penna import config, paths, ...
-                    destinos.update(alias.name for alias in no.names)
+                    # atributos do pacote raiz (ex.: __version__) não são camadas
+                    destinos.update(alias.name for alias in no.names if not alias.name.startswith("__"))
         elif isinstance(no, ast.Import):
             for alias in no.names:
                 partes = alias.name.split(".")

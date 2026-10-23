@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from penna import paths
+from penna import __version__, paths
 from penna.resumo import agregar, para_bytes
 from penna.secretaria import Cabecalho, CredencialInvalida, CredencialSetor, PacoteInvalido, abrir, selar
 from penna.secretaria import credencial as arquivo_credencial
@@ -157,7 +157,7 @@ def preparar_resumo(df: Any, competencia: str, responsavel: str = "") -> ResumoP
     """Agrega a planilha validada. Não lê nem guarda nenhum dado de pessoa."""
     if len(competencia) < 6 or not competencia[:6].isdigit():
         raise ErroEnvio("Não foi possível identificar a competência da planilha.")
-    resumo = agregar(df.to_dict("records"), competencia, responsavel=responsavel)
+    resumo = agregar(df.to_dict("records"), competencia, responsavel=responsavel, app=f"penna-conversor {__version__}")
     if not resumo["linhas"]:
         raise ErroEnvio("A planilha não tem procedimentos para resumir.")
     return ResumoPronto(

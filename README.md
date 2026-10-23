@@ -126,7 +126,7 @@ A Secretaria usa um segundo executável, o **Penna Master** (`dist/PennaMaster.e
 
 ![Conferência de um resumo](docs/img/master-conferencia.png)
 
-O contrato completo está em [docs/secretaria/CONTRATO.md](docs/secretaria/CONTRATO.md) e o guia de publicação do relé em [relay/README.md](relay/README.md). ### Dashboards
+O contrato completo está em [docs/secretaria/CONTRATO.md](docs/secretaria/CONTRATO.md) e o guia de publicação do relé em [relay/README.md](relay/README.md). Para quem usa e para quem implanta: [guia do setor](docs/GUIA_SETOR.md), [guia da Secretaria](docs/GUIA_SECRETARIA.md), [checklist de implantação](docs/IMPLANTACAO.md) e [segurança](docs/SEGURANCA_SECRETARIA.md). ### Dashboards
 
 Os dois dashboards usam a mesma janela, com gráficos desenhados no próprio programa (sem bibliotecas de gráfico), no visual do Penna. Quatro indicadores com variação sobre o mês anterior, evolução dos últimos 12 meses, participação por sexo, procedimentos mais realizados (com o nome da tabela SIGTAP/SIA), faixa etária e municípios. Um seletor troca a competência e dois botões alternam entre APACs e Procedimentos. Passar o mouse sobre uma barra mostra o valor exato.
 

@@ -23,7 +23,7 @@ except ImportError:
     DND_FILES = None   # type: ignore[assignment]
     TkinterDnD = None  # type: ignore[assignment]
 
-from penna import paths
+from penna import __version__, paths
 from penna.config import ConfigInvalidaError, verificar_configuracao
 from penna.layout import extensao_mes_competencia, nome_saida_sugerido
 from penna.services import dashboard as indicadores_painel
@@ -177,7 +177,7 @@ class PennaApp:
         self.status_label = Label(interno, textvariable=self.status_var, bg=COR_BRANCO, fg=COR_TEXTO_CORPO,
                                   font=(FONTE, theme.TAM_PEQUENO), anchor="w")
         self.status_label.pack(side="left", fill="x", expand=True)
-        Label(interno, text="Layout APAC-MAG · SIA/SUS", bg=COR_BRANCO, fg=COR_TEXTO_HINT,
+        Label(interno, text=f"Layout APAC-MAG · SIA/SUS · v{__version__}", bg=COR_BRANCO, fg=COR_TEXTO_HINT,
               font=(FONTE, theme.TAM_MINUSCULO)).pack(side="right")
 
     def _construir_planilha(self, corpo: Frame) -> None:

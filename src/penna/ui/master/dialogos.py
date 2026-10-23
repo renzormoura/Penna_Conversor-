@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import tkinter as tk
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from tkinter import Frame, Label, filedialog, ttk
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
@@ -17,6 +18,7 @@ from ..tasks import ERROS_TK
 from ..widgets.primitives import Chip, RoundedButton
 
 MAX_LINHAS_NA_CONFERENCIA = 200
+RESTAURAR_BACKUP = object()  # resultado do primeiro acesso quando o usuário prefere restaurar um backup
 
 
 @dataclass(frozen=True)
@@ -50,7 +52,7 @@ class DialogoFormulario(Modal):
 
     def __init__(
         self, parent, titulo: str, subtitulo: str, campos: Sequence[Campo], acao: str,
-        executar: Callable[[Dict[str, Any]], Any], largura: int = 460,
+        executar: Callable[[Dict[str, Any]], Any], largura: int = 460, extra: Optional[Tuple[str, Any]] = None,
     ) -> None:
         super().__init__(parent, titulo, largura=largura)
         self._executar = executar
@@ -79,7 +81,10 @@ class DialogoFormulario(Modal):
                     fill="x", pady=(px(2), 0))
         self.erro = _rotulo(self.corpo, "", fg=theme.COR_ERRO, wraplength=px(largura - 2 * theme.ESP_XL))
         self.erro.pack(fill="x", pady=(px(theme.ESP_S), 0))
-        self.botoes(("Cancelar", self.cancelar, "secondary"), (acao, self.confirmar, "primary"))
+        self.botoes(
+            ("Cancelar", self.cancelar, "secondary"), (acao, self.confirmar, "primary"),
+            esquerda=(extra[0], lambda: self.fechar(extra[1]), "ghost") if extra else None,
+        )
         primeiro = next(iter(self.entradas.values()), None)
         if primeiro is not None:
             self.after(80, primeiro.focus_set)
@@ -116,8 +121,8 @@ def _conferem(valores: Dict[str, Any]) -> None:
         raise ErroMaster("As senhas não conferem.")
 
 
-def primeiro_acesso(parent) -> Optional[Tuple[SessaoMaster, str]]:
-    """Cria o cofre deste computador. Devolve (sessão, hash do token do master) ou None."""
+def primeiro_acesso(parent) -> Any:
+    """Cria o cofre deste computador. Devolve (sessão, hash do token do master), ``RESTAURAR_BACKUP`` ou None."""
 
     def executar(v: Dict[str, Any]) -> Tuple[SessaoMaster, str]:
         _conferem(v)
@@ -130,7 +135,7 @@ def primeiro_acesso(parent) -> Optional[Tuple[SessaoMaster, str]]:
          Campo("senha", "Senha", secreto=True, dica="Pelo menos 12 caracteres. Use uma frase que você lembre."),
          Campo("confirmar", "Repita a senha", secreto=True),
          Campo("url", "URL do relé", dica="Pode deixar em branco agora e configurar depois, em Relé.")],
-        "Criar cofre", executar,
+        "Criar cofre", executar, extra=("Restaurar backup…", RESTAURAR_BACKUP),
     ).exibir()
 
 
@@ -261,7 +266,8 @@ class DialogoMasters(Modal):
                                        ("Remover", self.remover, "secondary")):
             RoundedButton(linha, texto, comando, estilo=estilo, largura=130, altura=38).pack(
                 side="left", padx=(0, px(theme.ESP_S)))
-        self.botoes(("Fechar", lambda: self.fechar(True), "primary"))
+        self.botoes(("Fechar", lambda: self.fechar(True), "primary"),
+                    esquerda=("Backup do cofre…", self.backup, "ghost"))
         self._recarregar()
 
     def _recarregar(self) -> None:
@@ -303,6 +309,22 @@ class DialogoMasters(Modal):
             [Campo("senha", "Nova senha", secreto=True, dica="Pelo menos 12 caracteres."),
              Campo("confirmar", "Repita a senha", secreto=True)], "Trocar", executar,
         ).exibir()
+
+    def backup(self) -> None:
+        sugestao = f"cofre_penna_{datetime.now():%Y%m%d}.json"
+        destino = filedialog.asksaveasfilename(
+            parent=self, title="Salvar o backup do cofre", defaultextension=".json", initialfile=sugestao,
+            filetypes=[("Cofre do Penna", "*.json")],
+        )
+        if not destino:
+            return
+        try:
+            salvo = servico.copiar_cofre(self._sessao, Path(destino))
+        except ErroMaster as exc:
+            self.aviso.configure(text=str(exc), fg=theme.COR_ERRO)
+            return
+        self.aviso.configure(text=f"Backup salvo em {salvo}. Guarde-o fora deste computador; ele só abre com a senha de um master.",
+                             fg=theme.COR_SUCESSO)
 
     def remover(self) -> None:
         nome = self._selecionado()
