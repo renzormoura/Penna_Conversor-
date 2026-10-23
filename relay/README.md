@@ -54,13 +54,13 @@ Use **somente dados fictícios**. Tudo roda no mesmo computador: o Master e o Co
 python relay/gerar_planilha_ficticia.py planilha_ficticia.xlsx
 ```
 
-**2. Master: criar o cofre.** Abra o PennaMaster. No primeiro acesso informe seu nome e uma senha de 12+ caracteres e deixe a URL em branco. O programa mostra o **hash do master**: clique em Copiar hash.
+**2. Master: criar o cofre.** Abra o PennaMaster. No primeiro acesso informe seu nome e uma senha de 8+ caracteres (de preferência uma frase) e deixe a URL em branco. O programa mostra o **hash do master**: clique em Copiar hash.
 
 **3. Publicar o relé.** Siga os passos de "Publicar o relé de teste" (acima), mas no passo 1 o hash é o copiado no Master (não use `gerar-token`). Ao final você terá a **URL terminada em /exec**.
 
 **4. Master: configurar o relé.** Botão Relé, cole a URL e clique em Salvar e testar. Deve aparecer "Relé respondeu e reconheceu este master." em verde.
 
-**5. Master: cadastrar um setor.** Botão Cadastrar setor: código `FATURAMENTO`, uma senha para o setor (12+ caracteres) e onde salvar o `FATURAMENTO.cred`.
+**5. Master: cadastrar um setor.** Botão Cadastrar setor: código `FATURAMENTO`, uma senha para o setor (8+ caracteres) e onde salvar o `FATURAMENTO.cred`.
 
 **6. Conversor: enviar.** Abra o PennaConversor e arraste a `planilha_ficticia.xlsx`. Clique em Enviar à Secretaria, escolha o `FATURAMENTO.cred`, digite a senha do setor, confira o resumo (deve dizer 120 APACs) e confirme. O botão Status deve mostrar 2026/06, versão 1, "Recebida".
 

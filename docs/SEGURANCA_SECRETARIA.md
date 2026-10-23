@@ -44,7 +44,7 @@ O que o sistema protege, como, e o que ele **não** faz. Serve de base para o pa
 
 ## Limites assumidos
 
-1. **Sem bloqueio por tentativas de senha**: não existe servidor próprio. O que protege é o comprimento da senha e o custo da derivação.
+1. **Sem bloqueio por tentativas de senha**: não existe servidor próprio. O que protege é o comprimento da senha e o custo da derivação. O programa exige no mínimo 8 caracteres, mas senhas curtas resistem pouco a um ataque offline sobre uma credencial copiada: oriente frases longas, sobretudo para os masters.
 2. **A senha é do setor, não da pessoa**: não há como atribuir um envio a quem digitou. O campo "responsável" do resumo é só registro.
 3. **O relé é de terceiros** (Google Apps Script): disponibilidade, cotas e termos de uso são do Google. A conta é ponto único de falha.
 4. **Remover um master não anula cópias antigas do cofre** que ele já tenha: por isso a resposta inclui girar as chaves e cancelar o token.

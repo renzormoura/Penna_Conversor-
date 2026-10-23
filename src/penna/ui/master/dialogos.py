@@ -132,7 +132,7 @@ def primeiro_acesso(parent) -> Any:
         parent, "Primeiro acesso",
         "Crie o cofre deste computador. Ele guarda as chaves dos setores e é aberto pela sua senha.",
         [Campo("nome", "Seu nome"),
-         Campo("senha", "Senha", secreto=True, dica="Pelo menos 12 caracteres. Use uma frase que você lembre."),
+         Campo("senha", "Senha", secreto=True, dica="Pelo menos 8 caracteres; quanto mais longa, melhor (uma frase que você lembre)."),
          Campo("confirmar", "Repita a senha", secreto=True),
          Campo("url", "URL do relé", dica="Pode deixar em branco agora e configurar depois, em Relé.")],
         "Criar cofre", executar, extra=("Restaurar backup…", RESTAURAR_BACKUP),
@@ -157,7 +157,7 @@ def cadastrar_setor(parent, sessao: SessaoMaster) -> Optional[Path]:
         parent, "Cadastrar setor",
         "O setor recebe o arquivo .cred e a senha que você definir aqui (entregue a senha em separado).",
         [Campo("setor", "Código do setor", dica="Letras sem acento, números e _ (ex.: FATURAMENTO, FARMACIA)."),
-         Campo("senha", "Senha do setor", secreto=True, dica="Pelo menos 12 caracteres."),
+         Campo("senha", "Senha do setor", secreto=True, dica="Pelo menos 8 caracteres; quanto mais longa, melhor."),
          Campo("confirmar", "Repita a senha", secreto=True)],
         "Cadastrar e salvar", executar,
     ).exibir()
@@ -177,7 +177,7 @@ def nova_credencial(parent, sessao: SessaoMaster, setor: str) -> Optional[Path]:
     return DialogoFormulario(
         parent, f"Nova credencial de {setor}",
         "Gera outro arquivo .cred e outra senha e cancela a credencial anterior do setor.",
-        [Campo("senha", "Nova senha do setor", secreto=True, dica="Pelo menos 12 caracteres."),
+        [Campo("senha", "Nova senha do setor", secreto=True, dica="Pelo menos 8 caracteres; quanto mais longa, melhor."),
          Campo("confirmar", "Repita a senha", secreto=True),
          Campo("girar", "Trocar também a chave de cifragem (use se a credencial antiga vazou)", marcar=True)],
         "Gerar", executar,
@@ -289,7 +289,7 @@ class DialogoMasters(Modal):
 
         if DialogoFormulario(
             self, "Adicionar master", "A pessoa passa a abrir o cofre com a senha definida aqui.",
-            [Campo("nome", "Nome"), Campo("senha", "Senha", secreto=True, dica="Pelo menos 12 caracteres."),
+            [Campo("nome", "Nome"), Campo("senha", "Senha", secreto=True, dica="Pelo menos 8 caracteres; quanto mais longa, melhor."),
              Campo("confirmar", "Repita a senha", secreto=True)], "Adicionar", executar,
         ).exibir():
             self._recarregar()
@@ -306,7 +306,7 @@ class DialogoMasters(Modal):
 
         DialogoFormulario(
             self, f"Trocar a senha de {nome}", "Vale na próxima vez que essa pessoa abrir o cofre.",
-            [Campo("senha", "Nova senha", secreto=True, dica="Pelo menos 12 caracteres."),
+            [Campo("senha", "Nova senha", secreto=True, dica="Pelo menos 8 caracteres; quanto mais longa, melhor."),
              Campo("confirmar", "Repita a senha", secreto=True)], "Trocar", executar,
         ).exibir()
 

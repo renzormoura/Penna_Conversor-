@@ -6,7 +6,7 @@ O **Penna Master** (`PennaMaster.exe`) fica só no computador da Secretaria. Os 
 
 ## Primeiro acesso
 
-1. Abra o PennaMaster. Informe seu nome e uma senha de **12 caracteres ou mais** (uma frase que você lembre).
+1. Abra o PennaMaster. Informe seu nome e uma senha de **8 caracteres ou mais** (quanto mais longa, melhor: uma frase que você lembre).
 2. O programa cria o **cofre** deste computador e mostra o **hash do master**. Esse hash é o que o relé usa para reconhecer você. Copie-o.
 3. Publique o relé no Google (veja [relay/README.md](../relay/README.md)), colando o hash em `HASH_MASTER_INICIAL`. Ao final você terá a URL terminada em `/exec`.
 4. No Master, botão **Relé**: cole a URL e clique em **Salvar e testar**. O esperado é "Relé respondeu e reconheceu este master."

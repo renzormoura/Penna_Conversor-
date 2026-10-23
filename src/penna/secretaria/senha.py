@@ -8,8 +8,9 @@ from typing import Any, Dict, Optional
 
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
 
-# Provisório: a política de senha é decisão do projeto (docs/secretaria). Hoje: 12 caracteres.
-TAMANHO_MINIMO_SENHA = 12
+# Piso da política de senha (decisão do projeto: 8 caracteres). Sem servidor não há bloqueio por tentativas,
+# então vale orientar frases mais longas; o piso só impede senhas curtas demais.
+TAMANHO_MINIMO_SENHA = 8
 
 # Custo padrão: ~128 MiB e 4 passadas; centenas de milissegundos num PC de escritório.
 CUSTO_PADRAO = {"t": 4, "m": 131072, "p": 4}

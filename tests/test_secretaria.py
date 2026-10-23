@@ -169,6 +169,13 @@ class TestCredencial(unittest.TestCase):
         with self.assertRaises(SenhaFraca):
             credencial.criar(_credencial(), "curta", custo=CUSTO)
 
+    def test_piso_da_senha_e_de_8_caracteres(self):
+        cred = _credencial()
+        with self.assertRaises(SenhaFraca):
+            credencial.criar(cred, "1234567", custo=CUSTO)
+        dados = credencial.criar(cred, "12345678", custo=CUSTO)
+        self.assertEqual(credencial.abrir(dados, "12345678"), cred)
+
     def test_trocar_senha(self):
         cred = _credencial()
         dados = credencial.criar(cred, SENHA, custo=CUSTO)

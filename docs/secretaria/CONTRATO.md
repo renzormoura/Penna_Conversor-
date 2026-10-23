@@ -25,7 +25,7 @@ e o token nunca passa pelo relé em claro no cadastro.
 
 Detalhes da implementação (`src/penna/secretaria`):
 
-- A senha vira chave por **Argon2id** (padrão 128 MiB, 4 passadas, 4 faixas; os parâmetros ficam no arquivo e são limitados na leitura). Senha mínima provisória: 12 caracteres.
+- A senha vira chave por **Argon2id** (padrão 128 MiB, 4 passadas, 4 faixas; os parâmetros ficam no arquivo e são limitados na leitura). Senha mínima: 8 caracteres (o programa recomenda frases mais longas, porque não há bloqueio por tentativas).
 - A credencial (`.cred`) e o cofre (`.cofre`) são JSON. No cofre, uma chave-mestra aleatória cifra o conteúdo e cada master tem um espaço com essa chave embrulhada pela própria senha.
 - **Não há assinatura separada.** O AES-GCM já autentica: só quem tem a chave do setor (o setor e o master) produz um pacote que abre. A chave pública do master no executável, prevista antes, deixa de ser necessária.
 - Remover um master do cofre não anula cópias antigas que ele já tenha; nesse caso gire as chaves dos setores e revogue o token dele no relé.
