@@ -17,11 +17,18 @@ Versão do contrato: **1**.
 | Perfil | Quem | Credencial |
 |---|---|---|
 | `setor` | Um login por setor | Arquivo `.cred` aberto pela senha do setor; contém a chave do setor, o token e a URL do relé |
-| `master` | 2 a 3 pessoas | Cofre aberto pela senha de cada pessoa; contém as chaves de todos os setores, o token de master e a chave de assinatura |
+| `master` | 2 a 3 pessoas | Cofre aberto pela senha de cada pessoa; contém a URL do relé, o token de cada master e as chaves de todos os setores (com a numeração `kid`) |
 
 O **token** é um valor aleatório de 32 bytes (`secrets.token_urlsafe(32)`), gerado no computador de quem o usa.
 O relé guarda somente o `SHA-256` do token (64 caracteres hexadecimais). Quem cadastra um setor (master) envia o hash,
 e o token nunca passa pelo relé em claro no cadastro.
+
+Detalhes da implementação (`src/penna/secretaria`):
+
+- A senha vira chave por **Argon2id** (padrão 128 MiB, 4 passadas, 4 faixas; os parâmetros ficam no arquivo e são limitados na leitura). Senha mínima provisória: 12 caracteres.
+- A credencial (`.cred`) e o cofre (`.cofre`) são JSON. No cofre, uma chave-mestra aleatória cifra o conteúdo e cada master tem um espaço com essa chave embrulhada pela própria senha.
+- **Não há assinatura separada.** O AES-GCM já autentica: só quem tem a chave do setor (o setor e o master) produz um pacote que abre. A chave pública do master no executável, prevista antes, deixa de ser necessária.
+- Remover um master do cofre não anula cópias antigas que ele já tenha; nesse caso gire as chaves dos setores e revogue o token dele no relé.
 
 ## 3. Formato do pacote `.penna`
 

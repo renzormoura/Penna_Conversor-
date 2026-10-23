@@ -9,7 +9,6 @@ O contrato está em [`docs/secretaria/CONTRATO.md`](../docs/secretaria/CONTRATO.
 | `cliente_teste.py` | Cliente de linha de comando que cifra, envia e lê pacotes fictícios |
 | `simulador.js`, `teste_rele.js` | Apps Script simulado em memória e testes do relé |
 | `servidor_simulado.js` | Servidor local que imita o Apps Script, para testar o cliente sem o Google |
-| `test_cliente.py` | Testes do formato do pacote |
 
 Os arquivos `config*.json` (URL, token e chaves) ficam fora do git.
 
@@ -17,7 +16,7 @@ Os arquivos `config*.json` (URL, token e chaves) ficam fora do git.
 
 ```bash
 node --test relay/teste_rele.js
-python -m unittest relay.test_cliente -v
+python -m unittest tests.test_secretaria -v
 ```
 
 ## Publicar o relé de teste

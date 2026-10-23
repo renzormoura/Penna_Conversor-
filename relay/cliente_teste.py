@@ -1,7 +1,7 @@
 """Cliente de teste do rele (Fase 0): cifra, envia e le pacotes FICTICIOS pelo contrato v1.
 
-Prototipo para validar a ponta a ponta com o Google antes da Fase 1 (onde a cifragem e as credenciais
-passam para ``src/penna`` com testes). Nenhum dado real deve passar por aqui.
+Ferramenta de teste da ponta a ponta com o Google. A cifragem vem de ``penna.secretaria`` (testada em
+``tests/test_secretaria.py``). Nenhum dado real deve passar por aqui.
 
 Uso (a partir da raiz do projeto):
     python relay/cliente_teste.py gerar-token
@@ -16,29 +16,17 @@ import argparse
 import base64
 import hashlib
 import json
-import os
-import secrets
-import struct
 import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, Tuple
+from typing import Any, Dict
 
-from cryptography.exceptions import InvalidTag
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from penna.secretaria import Cabecalho, PacoteInvalido, abrir, hash_do_token, nova_chave, novo_token, selar
 
-MAGIA = b"PENNA1"
-VERSAO_FORMATO = 1
-TAM_NONCE = 12
-TAM_CHAVE = 32
 CONTRATO = 1
 PADRAO = Path(__file__).with_name("config_local.json")
-
-
-class PacoteInvalido(ValueError):
-    """Pacote adulterado, truncado, de outro formato ou aberto com a chave errada."""
 
 
 class ErroDoRele(RuntimeError):
@@ -47,35 +35,7 @@ class ErroDoRele(RuntimeError):
         self.codigo = codigo
 
 
-# --- Pacote ------------------------------------------------------------------
-
-def selar(chave: bytes, cabecalho: Dict[str, Any], conteudo: bytes) -> bytes:
-    """Monta o ``.penna``: magia, tamanho do cabecalho, cabecalho (autenticado), nonce, texto cifrado."""
-    bruto = json.dumps(cabecalho, separators=(",", ":"), sort_keys=True).encode("utf-8")
-    prefixo = MAGIA + struct.pack(">H", len(bruto)) + bruto
-    nonce = os.urandom(TAM_NONCE)
-    return prefixo + nonce + AESGCM(chave).encrypt(nonce, conteudo, prefixo)
-
-
-def abrir(chave: bytes, pacote: bytes) -> Tuple[Dict[str, Any], bytes]:
-    """Confere e decifra; levanta PacoteInvalido em qualquer problema, sem vazar detalhes."""
-    if len(pacote) < len(MAGIA) + 2 or pacote[: len(MAGIA)] != MAGIA:
-        raise PacoteInvalido("formato desconhecido")
-    (tamanho,) = struct.unpack(">H", pacote[len(MAGIA) : len(MAGIA) + 2])
-    fim_cabecalho = len(MAGIA) + 2 + tamanho
-    if len(pacote) < fim_cabecalho + TAM_NONCE + 16:
-        raise PacoteInvalido("pacote truncado")
-    prefixo = pacote[:fim_cabecalho]
-    nonce = pacote[fim_cabecalho : fim_cabecalho + TAM_NONCE]
-    try:
-        cabecalho = json.loads(prefixo[len(MAGIA) + 2 :].decode("utf-8"))
-        conteudo = AESGCM(chave).decrypt(nonce, pacote[fim_cabecalho + TAM_NONCE :], prefixo)
-    except (InvalidTag, ValueError):
-        raise PacoteInvalido("chave errada ou arquivo adulterado") from None
-    if not isinstance(cabecalho, dict) or cabecalho.get("f") != VERSAO_FORMATO:
-        raise PacoteInvalido("versao do formato nao suportada")
-    return cabecalho, conteudo
-
+# --- Conteudo ficticio -------------------------------------------------------
 
 def resumo_ficticio(setor: str, competencia: str) -> bytes:
     """Resumo agregado inventado, no formato do contrato (secao 3.1)."""
@@ -117,10 +77,6 @@ def chamar(cfg: Dict[str, Any], op: str, **campos: Any) -> Dict[str, Any]:
     return dados
 
 
-def hash_do_token(token: str) -> str:
-    return hashlib.sha256(token.encode("utf-8")).hexdigest()
-
-
 def chave_de(cfg: Dict[str, Any], setor: str) -> bytes:
     texto = cfg.get("chave") if cfg.get("setor") == setor else (cfg.get("chaves") or {}).get(setor)
     if not texto:
@@ -131,7 +87,7 @@ def chave_de(cfg: Dict[str, Any], setor: str) -> bytes:
 # --- Comandos ----------------------------------------------------------------
 
 def cmd_gerar_token(_args, _cfg):
-    token = secrets.token_urlsafe(32)
+    token = novo_token()
     print("TOKEN (guarde em config_local.json, nunca no git):", token)
     print("HASH  (cole em HASH_MASTER_INICIAL no Codigo.gs):", hash_do_token(token))
 
@@ -141,7 +97,7 @@ def cmd_ping(_args, cfg):
 
 
 def cmd_cadastrar(args, cfg):
-    token, chave = secrets.token_urlsafe(32), os.urandom(TAM_CHAVE)
+    token, chave = novo_token(), nova_chave()
     chamar(cfg, "cadastrar", hash=hash_do_token(token), perfil="setor", setor=args.setor, nome=args.setor)
     destino = Path(args.config).with_name(f"config_{args.setor}.json")
     destino.write_text(json.dumps({"url": cfg["url"], "token": token, "setor": args.setor,
@@ -153,7 +109,7 @@ def cmd_cadastrar(args, cfg):
 
 def cmd_enviar(args, cfg):
     setor = cfg["setor"]
-    cabecalho = {"f": VERSAO_FORMATO, "tipo": "resumo", "setor": setor, "cmpt": args.cmpt, "ver": args.ver, "kid": 1}
+    cabecalho = Cabecalho("resumo", setor, args.cmpt, args.ver, 1)
     pacote = selar(chave_de(cfg, setor), cabecalho, resumo_ficticio(setor, args.cmpt))
     inicio = time.time()
     recibo = chamar(cfg, "enviar", cmpt=args.cmpt, ver=args.ver, dados=base64.b64encode(pacote).decode())
@@ -188,7 +144,7 @@ def cmd_estado(args, cfg):
 
 
 def cmd_publicar(args, cfg):
-    cabecalho = {"f": VERSAO_FORMATO, "tipo": "painel", "setor": args.setor, "cmpt": args.cmpt, "ver": 1, "kid": 1}
+    cabecalho = Cabecalho("painel", args.setor, args.cmpt, 1, 1)
     corpo = json.dumps({"titulo": f"Painel de teste {args.setor} {args.cmpt}", "total_procedimentos": 15}).encode()
     pacote = selar(chave_de(cfg, args.setor), cabecalho, corpo)
     print(chamar(cfg, "publicar", setor=args.setor, cmpt=args.cmpt, dados=base64.b64encode(pacote).decode()))
