@@ -12,24 +12,24 @@
   --suave:cubic-bezier(.2,.7,.2,1);
 }
 [data-tema="escuro"]{
-  --bg:#0A101B; --brilho:radial-gradient(900px 460px at 86% -6%,rgba(46,117,196,.17),transparent 62%);
+  --bg:#07111F; --brilho:none; --fundo-a:#07111F; --fundo-b:#123A73;
   --surface:rgba(16,27,46,.62); --solido:#131D2E; --surface-2:rgba(255,255,255,.035); --line:rgba(147,184,228,.13); --line-2:rgba(147,184,228,.26);
   --t1:#F1F5FB; --t2:#C5D0E0; --t3:#8A98AE; --t4:#5E6B80;
   --acc:#5B9BE0; --c1:#3F86D6; --c2:#8DB9EA; --c3:#3A4A63; --tint:rgba(46,117,196,.17); --tint-line:rgba(111,168,230,.32);
   --ok:#3DDC84; --ok-bg:rgba(61,220,132,.12); --warn:#F5A524; --warn-bg:rgba(245,165,36,.12); --err:#F87171; --err-bg:rgba(248,113,113,.12);
   --rail:rgba(7,11,19,.72); --rail-ic:#7C889B; --rail-on-bg:linear-gradient(145deg,#2E75C4,#1D5290);
   --sombra:inset 0 1px 0 rgba(255,255,255,.05); --sombra-2:0 18px 50px rgba(0,0,0,.5); --scrim:rgba(3,6,12,.6); --hover:rgba(147,184,228,.07);
-  --vidro:blur(16px) saturate(140%); --grade:rgba(147,184,228,.20); --blob-a:rgba(46,117,196,.38); --blob-b:rgba(111,168,230,.20); --glow:rgba(111,168,230,.15);
+  --vidro:blur(16px) saturate(140%); --glow:rgba(111,168,230,.15);
 }
 [data-tema="claro"]{
-  --bg:#F5F7FA; --brilho:none;
+  --bg:#F6F9FC; --brilho:none; --fundo-a:#F6F9FC; --fundo-b:#DAE9F8;
   --surface:#FFFFFF; --solido:#FFFFFF; --surface-2:#F8FAFC; --line:#E4E8EE; --line-2:#CBD3DE;
   --t1:#0F172A; --t2:#334155; --t3:#64748B; --t4:#94A3B8;
   --acc:#2E75C4; --c1:#2E75C4; --c2:#A9CBF0; --c3:#CBD3DE; --tint:#EBF3FC; --tint-line:#CFE1F6;
   --ok:#16A34A; --ok-bg:#EEFAF2; --warn:#B45309; --warn-bg:#FEF6E7; --err:#DC2626; --err-bg:#FEF0F0;
   --rail:#111827; --rail-ic:#9AA6B8; --rail-on-bg:linear-gradient(145deg,#2E75C4,#1D5290);
   --sombra:0 1px 2px rgba(15,23,42,.04); --sombra-2:0 14px 40px rgba(15,23,42,.14); --scrim:rgba(15,23,42,.3); --hover:#F1F5F9;
-  --vidro:none; --grade:transparent; --blob-a:transparent; --blob-b:transparent; --glow:rgba(46,117,196,.08);
+  --vidro:none; --glow:rgba(46,117,196,.08);
 }
 *{box-sizing:border-box;margin:0}
 body{font-family:var(--fonte);background:var(--brilho),var(--bg);background-attachment:fixed;color:var(--t2);font-size:13.5px;line-height:1.45;-webkit-font-smoothing:antialiased;transition:background-color .35s,color .35s}
@@ -39,14 +39,9 @@ svg{display:block}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 .carga{position:fixed;top:0;left:0;height:2px;width:0;background:var(--acc);z-index:50;transition:width .7s var(--suave),opacity .3s .7s}
 
-/* ---------- fundo: luz azul suave e pontos finos, só no tema escuro ---------- */
-.fundo{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.grade-fundo{position:absolute;inset:0;background-image:radial-gradient(var(--grade) 1.1px,transparent 1.6px);background-size:28px 28px;-webkit-mask-image:radial-gradient(ellipse at 50% 26%,#000 14%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 26%,#000 14%,transparent 70%)}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);animation:flutua 30s ease-in-out infinite alternate}
-.blob.a{width:520px;height:520px;background:var(--blob-a);left:-140px;top:22%}
-.blob.b{width:460px;height:460px;background:var(--blob-b);right:-90px;top:-110px;animation-duration:36s;animation-delay:-9s}
-.blob.c{width:400px;height:400px;background:var(--blob-a);right:18%;bottom:-170px;animation-duration:42s;animation-delay:-16s}
-@keyframes flutua{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(54px,-36px,0) scale(1.15)}}
+/* ---------- fundo: duas cores de azul em degradê liso, sem estampa ---------- */
+.fundo{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(135deg,var(--fundo-a) 0%,var(--fundo-b) 100%);background-size:160% 160%;animation:deriva 40s ease-in-out infinite alternate}
+@keyframes deriva{from{background-position:0% 0%}to{background-position:100% 100%}}
 
 /* ---------- estrutura ---------- */
 .shell{position:relative;z-index:1;display:grid;grid-template-columns:68px 264px minmax(0,1fr);gap:12px;padding:14px;min-height:100vh;max-width:1700px;margin:0 auto}
@@ -391,7 +386,7 @@ tr.lin:hover td{background:var(--tint)}
   <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.4 2.7 2.7L16 9.5"/></symbol>
 </svg>
 
-<div class="fundo"><div class="grade-fundo"></div><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div></div>
+<div class="fundo"></div>
 <div class="carga" id="carga"></div>
 <div class="shell">
   <nav class="rail" id="rail" aria-label="Módulos">
