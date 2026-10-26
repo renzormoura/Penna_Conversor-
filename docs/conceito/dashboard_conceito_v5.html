@@ -218,6 +218,34 @@ td{padding:14px}th{padding:11px 14px}
 @media(min-width:2100px){.app{zoom:1.3}}
 @media(min-width:2600px){.app{zoom:1.6}}
 .bloco{min-width:0}
+.resumo{margin-bottom:28px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0 4px}
+.kpis>div{padding:0 24px}.kpis>div+div{border-left:1px solid var(--ln)}
+.kpis small{display:block;color:var(--t3);font-size:12.5px}
+.kpis strong{display:block;margin-top:4px;color:var(--t1);font-size:30px;font-weight:600;letter-spacing:-.8px;line-height:1.15}
+.kpis .v{font-size:12.5px;margin-top:3px;color:var(--t3)}
+.kpis .v.up{color:var(--ok)}.kpis .v.dn{color:var(--warn)}
+.resumo .parcial{margin:14px 24px 0;padding:12px 0 18px}
+.trio{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:28px;margin-bottom:28px}
+.trio .bloco+.bloco{margin-top:0}
+.trio .graf{height:268px}
+.ps{display:flex;flex-direction:column;gap:14px;margin-top:2px}
+.ps .nm{display:flex;justify-content:space-between;color:var(--t1);font-size:13px;margin-bottom:5px}
+.ps .nm span{color:var(--t3)}
+.ps .tr{position:relative;height:6px;border-radius:3px;background:var(--sf2);border:1px solid var(--ln)}
+.ps .tr i{position:absolute;left:0;top:-1px;bottom:-1px;border-radius:3px;width:0;transition:width .8s var(--suave)}
+.ps .m{background:#9DBFE6;opacity:.65}.ps .a{background:var(--acc)}
+[data-tema="escuro"] .ps .m{background:#3F5F8C;opacity:1}
+.ps .lg{display:flex;gap:16px;color:var(--t3);font-size:12px;margin-top:2px}
+.ps .lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.ativ{list-style:none;padding:0;display:flex;flex-direction:column}
+.ativ li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.ativ li:last-child{border-bottom:0;padding-bottom:0}.ativ li:first-child{padding-top:0}
+.ativ time{flex:none;width:62px;color:var(--t4);font-size:12px;padding-top:1px}
+.ativ b{color:var(--t1);font-weight:600}
+.ativ li.novo{animation:flash 2.2s ease-out}
+@media(max-width:1500px){.trio{gap:22px}.kpis>div{padding:0 18px}}
+@media(max-width:1100px){.trio{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr;row-gap:16px}.kpis>div:nth-child(3){border-left:0}}
 @media(max-width:1500px){.grade{grid-template-columns:minmax(0,1fr) 340px;gap:22px}.cont{padding:28px 28px 56px}.topo{padding:0 28px}
   tr.lin>td:nth-child(6),thead th:nth-child(6){display:none}td{padding:13px 10px}}
 @media(max-width:1280px){tr.lin>td:nth-child(3),thead th:nth-child(3){display:none}}
@@ -286,6 +314,32 @@ td{padding:14px}th{padding:11px 14px}
         <button class="btn" id="relat">Exportar relatório do mês</button>
       </div>
 
+      <section class="bloco resumo">
+        <div class="bh"><h2>Resumo da competência 06/2026</h2><span class="esp"></span><span id="parcialTag"></span></div>
+        <div class="kpis">
+          <div><small>APACs no mês</small><strong class="n" id="tApacs">0</strong><div class="v var" id="vApacs"></div></div>
+          <div><small>Procedimentos</small><strong class="n" id="tProc">0</strong><div class="v var" id="vProc"></div></div>
+          <div><small>Setores que enviaram</small><strong class="n" id="tEnv">0</strong><div class="v var nd" id="vEnv"></div></div>
+          <div><small>Acumulado de 2026</small><strong class="n" id="tAno">0</strong><div class="v var nd" id="vAno"></div></div>
+        </div>
+        <p class="parcial" id="parcial"></p>
+      </section>
+
+      <div class="trio">
+        <section class="bloco">
+          <div class="bh"><h2>APACs por mês</h2><span>últimos 12 meses</span></div>
+          <div class="bc"><div class="graf" id="graf"><div class="dica" id="dica"></div></div></div>
+        </section>
+        <section class="bloco">
+          <div class="bh"><h2>APACs por setor</h2><span>maio × junho</span></div>
+          <div class="bc"><div id="porSetor"></div></div>
+        </section>
+        <section class="bloco">
+          <div class="bh"><h2>Faixa etária</h2><span>junho</span></div>
+          <div class="bc"><div class="graf" id="grafFaixa"></div></div>
+        </section>
+      </div>
+
       <div class="grade">
         <div>
           <section class="bloco">
@@ -316,26 +370,16 @@ td{padding:14px}th{padding:11px 14px}
 
         <div>
           <section class="bloco">
-            <div class="bh"><h2>Totais do mês</h2><span class="esp"></span><span id="parcialTag"></span></div>
-            <div class="bc">
-              <div class="estat">
-                <div><small>APACs</small><strong class="n" id="tApacs">0</strong><div class="v var dn" id="vApacs"></div></div>
-                <div><small>Procedimentos</small><strong class="n" id="tProc">0</strong><div class="v var up" id="vProc"></div></div>
-              </div>
-              <p class="parcial" id="parcial"></p>
-            </div>
-          </section>
-          <section class="bloco">
-            <div class="bh"><h2>APACs por mês</h2><span>últimos 12 meses</span></div>
-            <div class="bc"><div class="graf" id="graf"><div class="dica" id="dica"></div></div></div>
-          </section>
-          <section class="bloco">
-            <div class="bh"><h2>Perfil dos atendimentos</h2></div>
-            <div class="bc"><div class="sub">Sexo</div><table class="lt" id="sexo"></table><div class="sub" style="margin-top:16px">Faixa etária</div><table class="lt" id="faixa"></table></div>
-          </section>
-          <section class="bloco">
-            <div class="bh"><h2>Procedimentos mais realizados</h2></div>
+            <div class="bh"><h2>Procedimentos mais realizados</h2><span>vs maio</span></div>
             <div class="bc"><table class="lt" id="procs"></table></div>
+          </section>
+          <section class="bloco">
+            <div class="bh"><h2>Sexo</h2><span>junho</span></div>
+            <div class="bc"><table class="lt" id="sexo"></table></div>
+          </section>
+          <section class="bloco">
+            <div class="bh"><h2>Atividade recente</h2></div>
+            <div class="bc"><ul class="ativ" id="ativ"></ul></div>
           </section>
         </div>
       </div>
@@ -423,8 +467,13 @@ function andamento() {
   $('#parcialTag').textContent = sem ? 'parcial' : '';
   $('#parcialTag').style.color = 'var(--warn)';
   animaNumero($('#tApacs'), total('apacs')); animaNumero($('#tProc'), SETORES.reduce((s, x) => s + (x.procs || PROC_TOT[x.id] || 0), 0));
-  const a = $('#vApacs'); const v = pct(total('apacs'), total('mai') || 1); a.textContent = sem ? 'parcial' : fpct(v) + ' vs maio'; a.className = 'v var ' + (sem ? 'nd' : v >= 0 ? 'up' : 'dn');
-  $('#vProc').textContent = sem ? 'parcial' : '+2,1% vs maio'; $('#vProc').className = 'v var ' + (sem ? 'nd' : 'up');
+  const a = $('#vApacs'), v = pct(total('apacs'), totalMai()); a.textContent = `${fpct(v)} vs maio, nos setores que enviaram`; a.className = 'v var ' + (v >= 0 ? 'up' : 'dn');
+  $('#vProc').textContent = '+2,1% vs maio, nos setores que enviaram'; $('#vProc').className = 'v var up';
+  $('#tEnv').textContent = `${n - sem} de ${n}`;
+  $('#tEnv').nextElementSibling.textContent = sem ? `${SETORES.filter(s => s.st === 'pendente').map(s => s.nome).join(', ')} pendente` : 'todos enviaram';
+  const ano = SERIE.slice(6).reduce((s, x) => s + x, 0) + total('apacs'); animaNumero($('#tAno'), ano);
+  $('#vAno').textContent = `jan a jun de 2026${sem ? ' (junho parcial)' : ''}`;
+  porSetor(); faixaGrafico();
 }
 const PROC_TOT = { FATURAMENTO: 3260, FARMACIA: 2590, HOSPITAL: 2240, POSTOS: 1620, SAMU: 1182, VIGILANCIA: 0 };
 Object.defineProperty(SETORES, 'totMai', { value: 0, writable: true });
@@ -447,7 +496,7 @@ function tabelasPerfil() {
   const linhas = (id, itens, dupla) => { const tot = itens.reduce((s, x) => s + x[1], 0), max = Math.max(...itens.map(x => x[1]));
     $(id).innerHTML = itens.map((x, k) => `<tr><td>${x[0]}</td><td class="m"><div class="barra"><i class="${x[0] === 'Masculino' ? 'b2' : ''}" data-w="${(x[1] / max * 100).toFixed(1)}"></i></div></td><td class="v n">${fmt(x[1])}</td><td class="p n">${(x[1] / tot * 100).toFixed(0)}%</td></tr>`).join('');
     $$(id + ' i').forEach((b, k) => setTimeout(() => b.style.width = b.dataset.w + '%', reduz ? 0 : 250 + k * 50)); };
-  linhas('#sexo', SEXO); linhas('#faixa', FAIXAS);
+  linhas('#sexo', SEXO); faixaGrafico(); atividade();
   $('#procs').innerHTML = PROCS.map(p => { const v = pct(p[1], p[2]); return `<tr><td><span class="cod n">${p[0]}</span>${NOME[p[0]]}</td><td class="v n">${fmt(p[1])}</td><td class="p n"><span class="var ${v >= 0 ? 'up' : 'dn'}">${fpct(v)}</span></td></tr>`; }).join('');
 }
 
@@ -480,6 +529,23 @@ function contagens() { const set = (id, f) => $(id).textContent = SETORES.filter
 function indFiltro() { const a = $('#filtros button.on'), i = $('#ind'); i.style.width = a.offsetWidth + 'px'; i.style.transform = `translateX(${a.offsetLeft}px)`; }
 function atualizar(flashId) { andamento(); tabela(flashId); grafico(); }
 
+/* gráficos do topo */
+function porSetor() {
+  const max = Math.max(...SETORES.map(s => Math.max(s.apacs, s.mai)));
+  $('#porSetor').innerHTML = '<div class="ps">' + SETORES.map(s => `<div><div class="nm"><span style="color:var(--t1)">${s.nome}</span><span class="n">${s.apacs ? fmt(s.apacs) : 'sem envio'}</span></div><div class="tr"><i class="m" data-w="${(s.mai / max * 100).toFixed(1)}"></i><i class="a" data-w="${(s.apacs / max * 100).toFixed(1)}"></i></div></div>`).join('') +
+    '<div class="lg"><span><i style="background:#9DBFE6"></i>maio</span><span><i style="background:var(--acc)"></i>junho</span></div></div>';
+  $$('#porSetor i[data-w]').forEach((b, k) => setTimeout(() => b.style.width = b.dataset.w + '%', reduz ? 0 : 80 + k * 40));
+}
+function faixaGrafico() {
+  const el = $('#grafFaixa'); if (!el) return; const W = el.clientWidth, H = el.clientHeight; if (W < 50) return;
+  const m = { l: 34, r: 4, t: 10, b: 22 }, ph = H - m.t - m.b, pw = W - m.l - m.r, max = 1400, slot = pw / FAIXAS.length, bw = Math.min(30, slot * .6), tot = FAIXAS.reduce((s, x) => s + x[1], 0);
+  let g = ''; for (let i = 0; i <= 2; i++) { const y = m.t + ph - ph * i / 2; g += `<line class="gh" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text class="tx" x="${m.l - 6}" y="${y + 4}" text-anchor="end">${fmt(max * i / 2)}</text>`; }
+  const b = FAIXAS.map((f, i) => { const h = f[1] / max * ph, x = m.l + slot * i + (slot - bw) / 2; return `<rect class="bar" x="${x}" y="${m.t + ph - h}" width="${bw}" height="${h}" rx="2" style="animation-delay:${reduz ? 0 : i * 50}ms"><title>${f[0]} anos: ${fmt(f[1])} (${(f[1] / tot * 100).toFixed(0)}%)</title></rect><text class="tx" x="${x + bw / 2}" y="${H - 5}" text-anchor="middle">${f[0]}</text>`; }).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}${b}</svg>`;
+}
+const EVENTOS = [['10:42', '<b>Hospital</b> enviou a versão 2 (retificação)'], ['09:15', '<b>Farmácia básica</b> entrou em conferência'], ['ontem', '<b>SAMU</b> fechada por Bruno Lima'], ['ontem', '<b>Faturamento</b> fechada por Ana Souza'], ['2 dias', '<b>Faturamento</b> enviou o resumo de 06/2026']];
+function atividade(novo) { if (novo) EVENTOS.unshift(novo); $('#ativ').innerHTML = EVENTOS.slice(0, 6).map((e, i) => `<li class="${novo && i === 0 ? 'novo' : ''}"><time>${e[0]}</time><span>${e[1]}</span></li>`).join(''); }
+
 function avancar(id) {
   const s = SETORES.find(x => x.id === id); if (!s) return;
   if (s.st === 'pendente') { toast(`Lembrete enviado ao setor ${s.nome}`); return; }
@@ -505,6 +571,7 @@ $('#corpo').addEventListener('click', e => {
 function chegaEnvio() {
   const s = SETORES.find(x => x.id === 'VIGILANCIA'); if (!s || s.st !== 'pendente') return;
   Object.assign(s, { st: 'recebida', apacs: 262, ver: 1, rec: 'agora', resp: 'Helena' }); PROC_TOT.VIGILANCIA = 880; atualizar(s.id);
+  atividade(['agora', '<b>Vigilâncias</b> enviou o resumo de 06/2026']);
   toast('Vigilâncias enviou o resumo de 06/2026'); const c = $('#cont'); c.classList.add('on');
 }
 
@@ -517,7 +584,7 @@ function navegacao() {
   $('#relat').addEventListener('click', () => toast('Protótipo: aqui geraria o relatório do mês'));
   $('#sino').addEventListener('click', () => { $('#cont').classList.remove('on'); toast('Vigilâncias enviou o resumo de 06/2026'); });
   addEventListener('keydown', e => { if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#busca').focus(); } });
-  addEventListener('resize', () => { clearTimeout(navegacao.t); navegacao.t = setTimeout(() => { grafico(); indFiltro(); }, 150); });
+  addEventListener('resize', () => { clearTimeout(navegacao.t); navegacao.t = setTimeout(() => { grafico(); faixaGrafico(); indFiltro(); }, 150); });
   const btn = $('#euBtn'), menu = $('#menu'), fechar = () => { menu.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); };
   MASTERS.forEach(u => { const b = document.createElement('button'); b.dataset.id = u.id; b.innerHTML = `<span class="av">${u.ini}</span><span><b>${u.nome}</b><span>Master</span></span>`; b.addEventListener('click', () => { usuario = u; $('#av').textContent = u.ini; $('#nome').textContent = u.nome; $$('#menu button').forEach(x => x.classList.toggle('on', x === b)); fechar(); saudar(); toast(`Protótipo: aberto como ${u.nome}`); }); menu.appendChild(b); });
   btn.addEventListener('click', e => { e.stopPropagation(); btn.setAttribute('aria-expanded', menu.classList.toggle('on')); }); addEventListener('click', fechar);
