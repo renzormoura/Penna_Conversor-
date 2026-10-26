@@ -29,14 +29,19 @@ class Header(tk.Frame):
         bloco.pack(side="left")
         tk.Label(bloco, text=marca, bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_TITULO,
                  font=(theme.FONTE_SEMIBOLD, theme.TAM_TITULO), anchor="w").pack(anchor="w")
-        tk.Label(bloco, text=subtitulo, bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_MEDIO,
-                 font=(theme.FONTE, theme.TAM_PEQUENO), anchor="w").pack(anchor="w")
+        self._subtitulo = tk.Label(bloco, text=subtitulo, bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_MEDIO,
+                                   font=(theme.FONTE, theme.TAM_PEQUENO), anchor="w")
+        self._subtitulo.pack(anchor="w")
 
         self._lado_direito = tk.Frame(interno, bg=theme.COR_BRANCO)
         self._lado_direito.pack(side="right")
         self._chip: Chip | None = None
 
         tk.Frame(self, bg=theme.COR_BORDA, height=1).pack(side="bottom", fill="x")
+
+    def definir_subtitulo(self, texto: str) -> None:
+        """Troca a linha de baixo da marca (o Master mostra aqui a saudação ao master logado)."""
+        self._subtitulo.configure(text=texto)
 
     def set_competencia(self, texto: str) -> None:
         """Mostra o mês analisado (ex.: ``COMPETÊNCIA 2026/06 • JUN``); texto vazio limpa."""

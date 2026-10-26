@@ -18,6 +18,7 @@ from penna.services import master as servico
 from penna.services.master import Conferencia, Entrada, ErroMaster
 
 CUSTO = {"t": 1, "m": 64, "p": 1}
+SUBTITULO_ESPERADO = "Secretaria Municipal de Saúde · recebimento e fechamento"
 SENHA = "senha da ana bem longa"
 URL = "https://script.google.com/macros/s/EXEMPLO/exec"
 
@@ -252,6 +253,16 @@ class TestTela(_ComTk):
             self.app.sessao = None
             self.app._entrar()
         fechar.assert_called_once()
+
+    def test_ao_entrar_o_master_e_saudado_pelo_primeiro_nome(self):
+        sessao, _ = servico.criar_cofre("Bruno Lima", SENHA, url=URL, pasta=self.pasta / "bruno", custo=CUSTO)
+        with mock.patch("penna.ui.master.app.servico.cofre_existe", return_value=True),                 mock.patch("penna.ui.master.app.dialogos_comuns.pedir_senha", return_value=sessao),                 mock.patch.object(self.app, "atualizar"):
+            self.app.sessao = None
+            self.app._entrar()
+        subtitulo = self.app.header._subtitulo.cget("text")
+        self.assertIn("Bruno", subtitulo)
+        self.assertNotIn("Lima", subtitulo)
+        self.assertTrue(subtitulo.endswith(SUBTITULO_ESPERADO), subtitulo)
 
     def test_primeiro_acesso_mostra_o_hash_para_o_rele(self):
         with mock.patch("penna.ui.master.app.servico.cofre_existe", return_value=False), \

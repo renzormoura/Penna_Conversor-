@@ -14,6 +14,7 @@ from typing import Any, Callable, List, Optional
 from penna import __version__, paths
 from penna.services import dashboard as indicadores
 from penna.services import master as servico
+from penna.services import saudacao
 from penna.services.master import Entrada, ErroMaster, SessaoMaster
 
 from .. import dashboard as painel_ui
@@ -31,6 +32,7 @@ WINDOW_TITLE = "Penna Master"
 LARGURA_INICIAL, ALTURA_INICIAL = 1040, 700
 LARGURA_MINIMA, ALTURA_MINIMA = 900, 560
 STATUS_PRONTO = "Pronto."
+SUBTITULO = "Secretaria Municipal de Saúde · recebimento e fechamento"
 ESTADOS_PARA_FECHAR = ("enviada", "em_conferencia", "retificada", "fechada")
 # O que está concluído fica discreto; o que pede atenção, em destaque.
 _TAGS = {"fechada": theme.COR_TEXTO_MEDIO, "retificada": theme.COR_AVISO, "reaberta": theme.COR_AVISO}
@@ -46,7 +48,7 @@ class MasterApp:
         styles.aplicar(root)
         self._configurar_janela()
         self.status_var = tk.StringVar(value=STATUS_PRONTO)
-        self.header = Header(root, marca="Penna Master", subtitulo="Secretaria Municipal de Saúde · recebimento e fechamento")
+        self.header = Header(root, marca="Penna Master", subtitulo=SUBTITULO)
         self.header.pack(fill="x")
         self._construir_barra_de_status()
         corpo = Frame(root, bg=theme.COR_FUNDO)
@@ -220,6 +222,7 @@ class MasterApp:
                 return
             self.sessao = sessao
         self.header.set_competencia(f"Master: {self.sessao.nome}")
+        self.header.definir_subtitulo(f"{saudacao.saudar(self.sessao.nome)} · {SUBTITULO}")
         if self.sessao.cofre.url:
             self.atualizar()
         else:
