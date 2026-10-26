@@ -19,7 +19,7 @@
   --ok:#3DDC84; --ok-bg:rgba(61,220,132,.12); --warn:#F5A524; --warn-bg:rgba(245,165,36,.12); --err:#F87171; --err-bg:rgba(248,113,113,.12);
   --rail:rgba(7,11,19,.72); --rail-ic:#7C889B; --rail-on-bg:linear-gradient(145deg,#2E75C4,#1D5290);
   --sombra:inset 0 1px 0 rgba(255,255,255,.05); --sombra-2:0 18px 50px rgba(0,0,0,.5); --scrim:rgba(3,6,12,.6); --hover:rgba(147,184,228,.07);
-  --vidro:blur(16px) saturate(140%); --grade:rgba(147,184,228,.07); --blob-a:rgba(46,117,196,.38); --blob-b:rgba(111,168,230,.20); --glow:rgba(111,168,230,.15);
+  --vidro:blur(16px) saturate(140%); --grade:rgba(147,184,228,.20); --blob-a:rgba(46,117,196,.38); --blob-b:rgba(111,168,230,.20); --glow:rgba(111,168,230,.15);
 }
 [data-tema="claro"]{
   --bg:#F5F7FA; --brilho:none;
@@ -39,9 +39,9 @@ svg{display:block}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 .carga{position:fixed;top:0;left:0;height:2px;width:0;background:var(--acc);z-index:50;transition:width .7s var(--suave),opacity .3s .7s}
 
-/* ---------- fundo: luz azul suave e grade, só no tema escuro ---------- */
+/* ---------- fundo: luz azul suave e pontos finos, só no tema escuro ---------- */
 .fundo{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.grade-fundo{position:absolute;inset:0;background-image:linear-gradient(var(--grade) 1px,transparent 1px),linear-gradient(90deg,var(--grade) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse at 50% 26%,#000 14%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 26%,#000 14%,transparent 70%)}
+.grade-fundo{position:absolute;inset:0;background-image:radial-gradient(var(--grade) 1.1px,transparent 1.6px);background-size:28px 28px;-webkit-mask-image:radial-gradient(ellipse at 50% 26%,#000 14%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 26%,#000 14%,transparent 70%)}
 .blob{position:absolute;border-radius:50%;filter:blur(90px);animation:flutua 30s ease-in-out infinite alternate}
 .blob.a{width:520px;height:520px;background:var(--blob-a);left:-140px;top:22%}
 .blob.b{width:460px;height:460px;background:var(--blob-b);right:-90px;top:-110px;animation-duration:36s;animation-delay:-9s}
