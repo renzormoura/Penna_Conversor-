@@ -26,7 +26,8 @@ TRANSICOES = {
     "fechada": ("em_conferencia", "fechada"),
     "reaberta": ("fechada", "reaberta"),
 }
-OPS_MASTER = {"listar", "baixar", "estado", "publicar", "cadastrar", "revogar", "tokens"}
+OPS_MASTER = {"listar", "baixar", "estado", "publicar", "cadastrar", "revogar", "tokens", "listar_final", "baixar_final"}
+OPS_FINAL = {"listar_final", "baixar_final"}
 OPS_SETOR = {"enviar", "status", "painel"}
 
 
@@ -41,7 +42,7 @@ class ReleCompleto:
     def __init__(self, hash_master):
         self.online = True
         self.tokens = {hash_master: {"perfil": "master", "setor": None, "nome": "inicial", "ativo": True}}
-        self.est, self.pacotes, self.paineis = {}, {}, {}
+        self.est, self.pacotes, self.paineis, self.finais = {}, {}, {}, {}
         self.chamadas = []   # operações recebidas, na ordem
 
     def __call__(self, url, corpo, timeout):
@@ -53,7 +54,7 @@ class ReleCompleto:
             return self._erro("nao_autorizado")
         op = req["op"]
         self.chamadas.append(op)
-        permitido = {"master": OPS_MASTER | {"ping"}, "setor": OPS_SETOR | {"ping"}}[reg["perfil"]]
+        permitido = {"master": OPS_MASTER | {"ping"}, "setor": OPS_SETOR | {"ping"}, "final": OPS_FINAL | {"ping"}}[reg["perfil"]]
         if op not in permitido:
             return self._erro("proibido")
         try:
@@ -120,6 +121,7 @@ class ReleCompleto:
         if req["estado"] != "fechada":
             atual["publicado"] = False
             self.paineis.pop((req["setor"], req["cmpt"]), None)
+            self.finais.pop((req["setor"], req["cmpt"]), None)
         return {"setor": req["setor"], "cmpt": req["cmpt"], "estado": req["estado"]}
 
     def op_publicar(self, req, reg):
@@ -128,7 +130,13 @@ class ReleCompleto:
             raise _Falha("inexistente")
         if atual["estado"] != "fechada":
             raise _Falha("competencia_nao_fechada")
+        if not req.get("final"):
+            raise _Falha("parametro_invalido")
+        import base64
         self.paineis[(req["setor"], req["cmpt"])] = self._dados(req)
+        self.finais[(req["setor"], req["cmpt"])] = {
+            "dados": base64.b64decode(req["final"]), "ver": atual["ver"], "por": reg["nome"], "publicado_em": "2026-07-03T12:00:00Z",
+        }
         atual["publicado"] = True
         return {"setor": req["setor"], "cmpt": req["cmpt"], "sha256": "y" * 64, "publicado_em": "t"}
 
@@ -142,6 +150,20 @@ class ReleCompleto:
         if (reg["setor"], req["cmpt"]) not in self.paineis:
             raise _Falha("nao_publicado")
         return {"cmpt": req["cmpt"], "dados": base64.b64encode(self.paineis[(reg["setor"], req["cmpt"])]).decode(), "sha256": "y" * 64}
+
+    def op_listar_final(self, req, reg):
+        return {"publicados": [
+            {"setor": s, "cmpt": c, "ver": v["ver"], "publicado_em": v["publicado_em"], "sha256": f"{v['ver']}{s}".ljust(64, "0")[:64]}
+            for (s, c), v in sorted(self.finais.items())
+        ]}
+
+    def op_baixar_final(self, req, reg):
+        import base64
+        item = self.finais.get((req["setor"], req["cmpt"]))
+        if not item:
+            raise _Falha("nao_publicado")
+        return {"dados": base64.b64encode(item["dados"]).decode(), "sha256": f"{item['ver']}{req['setor']}".ljust(64, "0")[:64],
+                "publicado_em": item["publicado_em"]}
 
     def op_cadastrar(self, req, reg):
         if req["hash"] in self.tokens:
@@ -540,6 +562,196 @@ class TestCompetencias(_Base):
     def test_conferir_competencia_inexistente(self):
         with self.assertRaises(ErroMaster):
             m.conferir(self.sessao, "FATURAMENTO", "202606", cliente=self.cliente)
+
+
+SENHA_FINAL = "senha da diretoria 1"
+
+
+class TestMasterFinal(_Base):
+    """Fluxo setor -> master analista -> master final: o final só recebe o consolidado publicado."""
+
+    def setUp(self):
+        super().setUp()
+        self.cred = self.cadastrar()
+        m.novo_master(self.sessao, "diretoria", SENHA_FINAL, papel="final", cliente=self.cliente, custo=CUSTO)
+        self.arquivo_final = self.raiz / "entregue" / "cofre.json"
+        m.exportar_cofre_final(self.sessao, self.arquivo_final)
+        self.final = m.restaurar_cofre(self.arquivo_final, SENHA_FINAL, self.raiz / "pasta_final")
+        self.cliente_final = ClienteRele(URL, self.final.cofre.token_de("diretoria"), transporte=self.rele)
+
+    def publicar(self, cmpt="202606", n=6):
+        self.enviar(self.cred, cmpt, n=n)
+        return m.fechar_e_publicar(self.sessao, "FATURAMENTO", cmpt, nada, cliente=self.cliente, agora=AGORA)
+
+    def ver(self):
+        return m.dados_do_final(self.final, nada, cliente=self.cliente_final)
+
+    def test_cadastro_do_final_no_rele_e_no_cofre(self):
+        self.assertEqual(self.sessao.cofre.papel_de("diretoria"), "final")
+        self.assertEqual(self.sessao.cofre.masters_do_papel("analista"), ["ana"])
+        registro = self.rele.tokens[hash_do_token(self.final.cofre.token_de("diretoria"))]
+        self.assertEqual(registro["perfil"], "final")
+        self.assertIn("reconheceu", m.testar_rele(self.final, cliente=self.cliente_final))
+        with self.assertRaises(ErroMaster):  # token de final não vale como analista
+            m.testar_rele(self.sessao, cliente=ClienteRele(URL, self.final.cofre.token_de("diretoria"), transporte=self.rele))
+
+    def test_o_arquivo_do_final_nao_leva_chaves_de_setor_nem_slot_de_analista(self):
+        arquivo = json.loads(self.arquivo_final.read_bytes())
+        self.assertNotIn("ct", arquivo, "sem o conteúdo do analista")
+        self.assertEqual([x["nome"] for x in arquivo["slots"]], ["diretoria"])
+        self.assertEqual((self.final.papel, self.final.nome), ("final", "diretoria"))
+        for chamada in (self.final.cofre.setores, lambda: self.final.cofre.chave_do_setor("FATURAMENTO")):
+            with self.assertRaises(Exception) as erro:
+                chamada()
+            self.assertIn("analista", str(erro.exception))
+        # a senha do analista não abre o arquivo do final, nem o contrário abre o cofre completo
+        with self.assertRaises(AcessoNegadoMaster):
+            m.restaurar_cofre(self.arquivo_final, SENHA, self.raiz / "x")
+        completo = m.restaurar_cofre(self.sessao.caminho, SENHA_FINAL, self.raiz / "y")
+        self.assertEqual(completo.papel, "final", "a senha do final no cofre completo continua sendo só de final")
+        with self.assertRaises(Exception):
+            completo.cofre.chave_do_setor("FATURAMENTO")
+
+    def test_final_nao_faz_nada_de_analista(self):
+        acoes = (
+            lambda: m.listar_entradas(self.final, cliente=self.cliente_final),
+            lambda: m.conferir(self.final, "FATURAMENTO", "202606", cliente=self.cliente_final),
+            lambda: m.reabrir(self.final, "FATURAMENTO", "202606", cliente=self.cliente_final),
+            lambda: m.fechar_e_publicar(self.final, "FATURAMENTO", "202606", nada, cliente=self.cliente_final),
+            lambda: m.dados_gerais(self.final, nada, cliente=self.cliente_final),
+            lambda: m.novo_master(self.final, "outro", "outra senha bem longa", cliente=self.cliente_final, custo=CUSTO),
+            lambda: m.remover_master(self.final, "ana", cliente=self.cliente_final),
+            lambda: m.exportar_cofre_final(self.final, self.raiz / "z.json"),
+            lambda: m.cadastrar_setor(self.final, "SAMU", SENHA_SETOR, self.raiz / "s.cred", cliente=self.cliente_final, custo=CUSTO),
+        )
+        for i, acao in enumerate(acoes):
+            with self.subTest(i), self.assertRaises(ErroMaster) as erro:
+                acao()
+            self.assertIn("analista", str(erro.exception))
+        self.assertEqual(self.rele.chamadas.count("listar"), 0, "nem chegou a chamar o relé")
+
+    def test_antes_de_publicar_o_final_nao_ve_nada_e_o_envio_do_setor_continua_invisivel(self):
+        self.enviar(self.cred)
+        self.assertEqual(self.ver().resumos, {})
+        m.colocar_em_conferencia(self.sessao, "FATURAMENTO", "202606", cliente=self.cliente)
+        self.assertEqual(self.ver().resumos, {})
+
+    def test_publicar_entrega_ao_setor_e_ao_final(self):
+        self.publicar(n=7)
+        painel = json.loads(abrir(self.cred.chave, ClienteRele(URL, self.cred.token, transporte=self.rele).painel("202606"))[1])
+        self.assertEqual(painel["resumo"]["totais"]["apacs"], 7)
+        dados = self.ver()
+        self.assertEqual(list(dados.resumos), [("FATURAMENTO", "202606")])
+        self.assertEqual(dados.resumos[("FATURAMENTO", "202606")]["totais"]["apacs"], 7)
+        self.assertEqual((dados.setores, dados.avisos), (["FATURAMENTO"], []))
+        self.assertTrue(dados.entradas[0].publicado)
+
+    def test_consolidado_traz_quem_publicou_e_nao_traz_dado_pessoal(self):
+        self.publicar()
+        pacote = self.rele.finais[("FATURAMENTO", "202606")]["dados"]
+        _, conteudo = abrir(self.final.cofre.chave_final(), pacote)
+        corpo = json.loads(conteudo)
+        self.assertEqual((corpo["tipo"], corpo["publicado_por"]), ("consolidado", "ana"))
+        self.assertNotIn(b"99988877766", conteudo)
+        self.assertNotIn(b"SENTINELA", conteudo)
+
+    def test_o_final_nao_abre_o_pacote_do_setor_nem_o_setor_abre_o_consolidado(self):
+        self.publicar()
+        pacote_setor = self.rele.pacotes[("FATURAMENTO", "202606", 1)]
+        from penna.secretaria import PacoteInvalido
+        with self.assertRaises(PacoteInvalido):
+            abrir(self.final.cofre.chave_final(), pacote_setor)
+        with self.assertRaises(PacoteInvalido):
+            abrir(self.cred.chave, self.rele.finais[("FATURAMENTO", "202606")]["dados"])
+
+    def test_reabrir_retira_o_consolidado_do_final(self):
+        self.publicar()
+        m.reabrir(self.sessao, "FATURAMENTO", "202606", cliente=self.cliente)
+        self.assertEqual(self.ver().resumos, {})
+        self.enviar(self.cred, n=9)
+        m.fechar_e_publicar(self.sessao, "FATURAMENTO", "202606", nada, cliente=self.cliente)
+        self.assertEqual(self.ver().resumos[("FATURAMENTO", "202606")]["totais"]["apacs"], 9)
+
+    def test_consolidado_adulterado_fica_de_fora_com_aviso(self):
+        self.publicar()
+        self.publicar("202605")
+        pacote = bytearray(self.rele.finais[("FATURAMENTO", "202606")]["dados"])
+        pacote[-3] ^= 0xFF
+        self.rele.finais[("FATURAMENTO", "202606")]["dados"] = bytes(pacote)
+        dados = self.ver()
+        self.assertEqual(list(dados.resumos), [("FATURAMENTO", "202605")])
+        self.assertEqual(len(dados.avisos), 1)
+        self.assertIn("2026/06", dados.avisos[0])
+
+    def test_consolidado_de_outro_setor_ou_mes_e_descartado(self):
+        self.publicar()
+        self.publicar("202605")
+        self.rele.finais[("FATURAMENTO", "202606")] = dict(self.rele.finais[("FATURAMENTO", "202605")])
+        dados = self.ver()
+        self.assertEqual(list(dados.resumos), [("FATURAMENTO", "202605")])
+        self.assertIn("não corresponde", dados.avisos[0])
+
+    def test_cache_do_final_e_cifrado_e_reaproveitado(self):
+        self.publicar()
+        self.ver()
+        arquivos = list((self.final.caminho.parent / "cache").glob("*.bin"))
+        self.assertEqual(len(arquivos), 1)
+        self.assertNotIn(b"apacs", arquivos[0].read_bytes())
+        self.rele.finais[("FATURAMENTO", "202606")]["dados"] = b"lixo"
+        self.assertEqual(len(self.ver().resumos), 1, "veio do cache, sem baixar de novo")
+
+    def test_final_troca_so_a_propria_senha(self):
+        m.trocar_senha_master(self.final, "diretoria", "nova senha da diretoria", custo=CUSTO)
+        self.assertEqual(m.abrir_cofre("nova senha da diretoria", self.final.caminho.parent).papel, "final")
+        with self.assertRaises(ErroMaster):
+            m.trocar_senha_master(self.final, "ana", "senha qualquer bem longa", custo=CUSTO)
+
+    def test_analista_redefine_a_senha_do_final_e_remove_o_acesso(self):
+        m.trocar_senha_master(self.sessao, "diretoria", "senha redefinida longa", custo=CUSTO)
+        m.exportar_cofre_final(self.sessao, self.raiz / "novo.json")
+        self.assertEqual(m.restaurar_cofre(self.raiz / "novo.json", "senha redefinida longa", self.raiz / "p2").papel, "final")
+        m.remover_master(self.sessao, "diretoria", cliente=self.cliente)
+        self.assertFalse(self.rele.tokens[hash_do_token(self.final.cofre.token_de("diretoria"))]["ativo"])
+        with self.assertRaises(ErroMaster):
+            m.exportar_cofre_final(self.sessao, self.raiz / "vazio.json")  # sem finais, não há o que exportar
+
+    def test_exportar_exige_um_final_cadastrado(self):
+        sessao, _ = m.criar_cofre("bia", SENHA, url=URL, pasta=self.raiz / "b", custo=CUSTO)
+        with self.assertRaises(ErroMaster):
+            m.exportar_cofre_final(sessao, self.raiz / "b" / "f.json")
+
+    def test_master_analista_adicional_nao_vira_final_e_vice_versa(self):
+        m.novo_master(self.sessao, "bia", "senha da bia bem longa", cliente=self.cliente, custo=CUSTO)
+        self.assertEqual(self.sessao.cofre.papel_de("bia"), "analista")
+        self.assertEqual(self.rele.tokens[hash_do_token(self.sessao.cofre.token_de("bia"))]["perfil"], "master")
+        with self.assertRaises(ErroMaster):
+            m.novo_master(self.sessao, "x", "senha bem longa aqui", papel="chefe", cliente=self.cliente, custo=CUSTO)
+
+
+class TestCofreAntigo(unittest.TestCase):
+    """Cofre da versão 1 (só analistas, URL no conteúdo) continua abrindo e ganha a chave do final."""
+
+    def test_abre_e_migra(self):
+        import os
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+        from penna.secretaria import Cofre
+        from penna.secretaria import senha as _s
+
+        def aad(*p):
+            return json.dumps(p, separators=(",", ":"), ensure_ascii=False).encode()
+
+        mk, kdf, nonce, nonce_c = nova_chave(), _s.novo_kdf(CUSTO), os.urandom(12), os.urandom(12)
+        slot = {"nome": "ana", "kdf": kdf, "nonce": _s.b64(nonce),
+                "ct": _s.b64(AESGCM(_s.derivar(SENHA, kdf)).encrypt(nonce, mk, aad(1, "slot", "ana")))}
+        conteudo = {"url": URL, "tokens": {"ana": "t" * 40}, "setores": {}, "hashes": {}}
+        antigo = json.dumps({"f": 1, "tipo": "cofre", "slots": [slot], "nonce": _s.b64(nonce_c), "ct": _s.b64(
+            AESGCM(mk).encrypt(nonce_c, json.dumps(conteudo).encode(), aad(1, "cofre")))}).encode()
+        cofre = Cofre.abrir(antigo, SENHA)
+        self.assertEqual((cofre.papel, cofre.url, cofre.token_de("ana")), ("analista", URL, "t" * 40))
+        regravado = Cofre.abrir(cofre.serializar(), SENHA)
+        self.assertEqual(regravado.chave_final(), cofre.chave_final())
+        self.assertEqual(json.loads(cofre.serializar())["f"], 2)
 
 
 if __name__ == "__main__":

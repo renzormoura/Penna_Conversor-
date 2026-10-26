@@ -17,6 +17,8 @@ O que o sistema protege, como, e o que ele **não** faz. Serve de base para o pa
 | Chaves | Uma por setor, geradas no cofre do master; giram a pedido (as antigas continuam abrindo envios antigos) |
 | Senha do setor | Abre a credencial `.cred` (chave, token e URL do relé); derivação Argon2id (128 MiB, 4 passadas); não há tabela de senhas |
 | Cofre do master | Chave-mestra cifrando o conteúdo; cada master tem a própria senha; adicionar, remover ou trocar senha não afeta os outros |
+| Dois tipos de master | O **analista** abre as chaves dos setores; o **final** só tem a chave do final. O arquivo entregue ao final não contém o conteúdo do analista. No relé, o perfil `final` só chama `listar_final` e `baixar_final` |
+| Consolidado do final | Cifrado com a chave do final (AES-256-GCM, cabeçalho autenticado); é o resumo agregado já sem dado pessoal; reabrir a competência o retira do relé |
 | Autorização no relé | Cada setor tem um token; o relé guarda só o hash e deduz o setor **do token** (o setor não escolhe onde grava nem o que lê) |
 | Revogação | Desativar o token no relé vale na hora |
 | Versões | Cada envio tem versão crescente; vale o último; competência fechada não aceita envio |
@@ -36,6 +38,7 @@ O que o sistema protege, como, e o que ele **não** faz. Serve de base para o pa
 | Computador de um setor roubado | A credencial depende da senha; a fila tem só pacotes cifrados | Nova credencial do setor (cancela o token antigo); girar a chave se houver dúvida |
 | Senha do setor compartilhada ou vazada | Quem a tem consegue enviar como o setor | Nova credencial; a senha é do setor, então vale orientar o uso |
 | Funcionário sai do setor | Ainda sabe a senha | Nova credencial |
+| Master final vê além do combinado | Só abre o consolidado (resumo agregado) das competências publicadas; não tem as chaves dos setores nem acesso às operações do analista no relé | Nenhuma ação extra; se o arquivo dele vazar, remover o master (cancela o token) e gerar o cofre do final de novo |
 | Master sai | Pode ter cópia do cofre e do token | Remover o master (cancela o token) e girar as chaves de todos os setores com Nova credencial |
 | Computador de um master roubado | O cofre é cifrado; o cache também | Remover o master e girar as chaves, como acima |
 | Tentativa de adivinhar a senha de uma `.cred` copiada | Possível offline (sem bloqueio por tentativas) | Senha longa e derivação lenta; Nova credencial se houver suspeita |

@@ -135,7 +135,7 @@ def primeiro_acesso(parent) -> Any:
          Campo("senha", "Senha", secreto=True, dica="Pelo menos 8 caracteres; quanto mais longa, melhor (uma frase que você lembre)."),
          Campo("confirmar", "Repita a senha", secreto=True),
          Campo("url", "URL do relé", dica="Pode deixar em branco agora e configurar depois, em Relé.")],
-        "Criar cofre", executar, extra=("Restaurar backup…", RESTAURAR_BACKUP),
+        "Criar cofre", executar, extra=("Abrir cofre recebido…", RESTAURAR_BACKUP),
     ).exibir()
 
 
@@ -250,9 +250,10 @@ class DialogoMasters(Modal):
     """Masters do cofre: adicionar, trocar a senha e remover."""
 
     def __init__(self, parent, sessao: SessaoMaster) -> None:
-        super().__init__(parent, "Masters", largura=480)
+        super().__init__(parent, "Masters", largura=600 if sessao.analista else 480)
         self._sessao = sessao
-        self.titulo("Masters", "Cada master tem a própria senha para abrir o cofre.")
+        self.titulo("Masters", "Cada master tem a própria senha para abrir o cofre. O analista confere e publica; o final só recebe."
+                    if sessao.analista else "Aqui você troca a sua senha de acesso.")
         self.lista = tk.Listbox(self.corpo, height=6, relief="flat", bd=0, activestyle="none",
                                 font=(theme.FONTE, theme.TAM_CORPO), bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_CORPO,
                                 selectbackground=theme.COR_AZUL_TINT, selectforeground=theme.COR_TEXTO_TITULO,
@@ -262,20 +263,24 @@ class DialogoMasters(Modal):
         self.aviso.pack(fill="x", pady=(px(theme.ESP_S), 0))
         linha = Frame(self.corpo, bg=theme.COR_FUNDO)
         linha.pack(fill="x", pady=(px(theme.ESP_S), 0))
-        for texto, comando, estilo in (("Adicionar…", self.adicionar, "secondary"), ("Trocar senha…", self.trocar, "secondary"),
-                                       ("Remover", self.remover, "secondary")):
+        acoes = [("Trocar senha…", self.trocar, "secondary")]
+        if sessao.analista:
+            acoes = [("Adicionar…", self.adicionar, "secondary")] + acoes + [
+                ("Remover", self.remover, "secondary"), ("Cofre do final…", self.entregar_final, "secondary")]
+        for texto, comando, estilo in acoes:
             RoundedButton(linha, texto, comando, estilo=estilo, largura=130, altura=38).pack(
                 side="left", padx=(0, px(theme.ESP_S)))
         self.botoes(("Fechar", lambda: self.fechar(True), "primary"),
-                    esquerda=("Backup do cofre…", self.backup, "ghost"))
+                    esquerda=("Backup do cofre…", self.backup, "ghost") if sessao.analista else None)
         self._recarregar()
 
     def _recarregar(self) -> None:
         self.lista.delete(0, "end")
-        for nome in self._sessao.cofre.masters:
-            self.lista.insert("end", f"{nome}  (você)" if nome == self._sessao.nome else nome)
+        cofre = self._sessao.cofre
+        for nome in cofre.masters:
+            self.lista.insert("end", f"{nome} · {cofre.papel_de(nome)}" + ("  (você)" if nome == self._sessao.nome else ""))
         if self.lista.size():
-            self.lista.selection_set(0)
+            self.lista.selection_set(cofre.masters.index(self._sessao.nome) if self._sessao.nome in cofre.masters else 0)
 
     def _selecionado(self) -> Optional[str]:
         marcado = self.lista.curselection()
@@ -284,15 +289,34 @@ class DialogoMasters(Modal):
     def adicionar(self) -> None:
         def executar(v: Dict[str, Any]) -> bool:
             _conferem(v)
-            servico.novo_master(self._sessao, v["nome"], v["senha"])
+            servico.novo_master(self._sessao, v["nome"], v["senha"], papel="final" if v["final"] else "analista")
             return True
 
         if DialogoFormulario(
             self, "Adicionar master", "A pessoa passa a abrir o cofre com a senha definida aqui.",
             [Campo("nome", "Nome"), Campo("senha", "Senha", secreto=True, dica="Pelo menos 8 caracteres; quanto mais longa, melhor."),
-             Campo("confirmar", "Repita a senha", secreto=True)], "Adicionar", executar,
+             Campo("confirmar", "Repita a senha", secreto=True),
+             Campo("final", "Master final: só recebe o consolidado que o analista publica", marcar=True)], "Adicionar", executar,
         ).exibir():
             self._recarregar()
+            self.aviso.configure(text="Se for um master final, use Cofre do final… para gerar o arquivo que ele vai abrir.",
+                                 fg=theme.COR_TEXTO_MEDIO)
+
+    def entregar_final(self) -> None:
+        destino = filedialog.asksaveasfilename(
+            parent=self, title="Salvar o cofre do master final", defaultextension=".json", initialfile="cofre_final_penna.json",
+            filetypes=[("Cofre do Penna", "*.json")],
+        )
+        if not destino:
+            return
+        try:
+            salvo = servico.exportar_cofre_final(self._sessao, Path(destino))
+        except ErroMaster as exc:
+            self.aviso.configure(text=str(exc), fg=theme.COR_ERRO)
+            return
+        self.aviso.configure(
+            text=f"Salvo em {salvo}. Entregue o arquivo ao master final (ele o abre em Abrir cofre recebido…), sem as chaves dos setores.",
+            fg=theme.COR_SUCESSO)
 
     def trocar(self) -> None:
         nome = self._selecionado()

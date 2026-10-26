@@ -1,6 +1,13 @@
 # Guia da Secretaria: Penna Master
 
-Para as 2 ou 3 pessoas (masters) que recebem, conferem e fecham os envios dos setores.
+Para as pessoas (masters) da Secretaria. Há **dois tipos**:
+
+| Tipo | O que faz |
+|---|---|
+| **Master analista** | Recebe os envios dos setores, confere, fecha e **publica**. Cadastra setores e outros masters. |
+| **Master final** | Só recebe e vê o consolidado que o analista publicou (painel geral e lista de publicações). Não vê os envios dos setores, não confere nem publica. |
+
+O fluxo é: **setor** envia, o **analista** confere e publica, e a publicação chega ao **setor** (o painel dele) e ao **master final** (o consolidado) ao mesmo tempo.
 
 O **Penna Master** (`PennaMaster.exe`) fica só no computador da Secretaria. Os setores usam apenas o Penna Conversor.
 
@@ -14,7 +21,12 @@ O **Penna Master** (`PennaMaster.exe`) fica só no computador da Secretaria. Os 
 
 ## Cadastrar os outros masters
 
-Botão **Masters** > Adicionar: nome e uma senha própria. Cada master abre o cofre com a sua senha e vê as mesmas coisas. Para tirar alguém: Masters > Remover (o acesso dela ao relé é cancelado).
+Botão **Masters** > Adicionar: nome e uma senha própria. Marque **Master final** quando a pessoa só deve receber o consolidado.
+
+- **Outro analista:** abre o mesmo cofre com a senha dele e vê as mesmas coisas que você.
+- **Master final:** depois de adicioná-lo, use **Cofre do final…** para gerar o arquivo que ele vai abrir. Esse arquivo **não tem as chaves dos setores**. Entregue-o a ele (pendrive ou pasta segura) e a senha por outro caminho. No primeiro acesso, ele escolhe **Abrir cofre recebido…** e informa a senha. Sempre que adicionar outro final, gere e entregue o arquivo de novo.
+
+Para tirar alguém: Masters > Remover (o acesso dela ao relé é cancelado).
 
 ## Cadastrar um setor
 
@@ -26,12 +38,16 @@ Botão **Masters** > Adicionar: nome e uma senha própria. Cada master abre o co
 
 1. **Atualizar** (F5) lista o que cada setor enviou, da competência mais recente para a mais antiga. Em destaque ficam os envios que pedem atenção (retificados e reabertos).
 2. Selecione uma linha e clique em **Conferir** (ou dê dois cliques). Aparecem os totais e as linhas do resumo, com avisos de inconsistência, se houver.
-3. Estando certo, **Fechar e publicar**. O programa passa a competência por "em conferência", fecha e publica o painel do mês para o setor, com a série dos meses já fechados.
+3. Estando certo, **Fechar e publicar**. O programa passa a competência por "em conferência", fecha e publica: o painel do mês vai para o **setor** (com a série dos meses já fechados) e o consolidado vai para o **master final**, no mesmo ato.
 4. **Painel geral** mostra todos os setores: totais do mês, quantos enviaram e quais faltam, ranking de setores, procedimentos, faixa etária, sexo e municípios. Envios ainda não fechados entram nos totais, com um aviso.
+
+## O que o master final faz
+
+Abre o PennaMaster com a senha dele. **Atualizar** (F5) lista o que o analista já publicou, por setor e competência; **Painel geral** mostra os totais, o ranking de setores, procedimentos, faixa etária, sexo e municípios, só das competências publicadas. Ele pode trocar a própria senha (botão **Minha senha**). Não confere, não fecha, não cadastra e não vê o que os setores enviaram antes da publicação.
 
 ## Setor errou: reabrir
 
-Selecione a competência fechada e clique em **Reabrir**. O painel publicado some e o setor pode corrigir e reenviar. Depois da retificação, confira e feche de novo.
+Selecione a competência fechada e clique em **Reabrir**. O painel publicado some, **o consolidado do master final também é retirado**, e o setor pode corrigir e reenviar. Ao fechar e publicar de novo, o final recebe a versão corrigida. Depois da retificação, confira e feche de novo.
 
 ## Quando o setor perde a senha, a credencial vaza ou alguém sai
 

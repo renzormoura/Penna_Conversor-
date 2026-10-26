@@ -19,6 +19,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from penna import paths
 from penna.secretaria import (
+    ANALISTA,
+    FINAL,
     Cabecalho,
     Cofre,
     CofreErro,
@@ -59,6 +61,8 @@ _MENSAGENS = {
     "relogio_fora": "A data e a hora deste computador estão incorretas. Acerte o relógio e tente de novo.",
     "contrato_invalido": "Esta versão do programa não é compatível com o relé publicado. Atualize um dos dois.",
     "operacao_invalida": "Esta versão do programa não é compatível com o relé publicado. Atualize um dos dois.",
+    "nao_publicado": "O analista ainda não publicou esta competência.",
+    "parametro_invalido": "O relé recusou os dados enviados. Atualize o programa e o relé (versão do contrato).",
 }
 
 
@@ -87,6 +91,11 @@ def traduz_erros_do_rele(funcao: Callable[..., Any]) -> Callable[..., Any]:
     return interna
 
 
+def _exigir_analista(sessao: "SessaoMaster") -> None:
+    if not sessao.analista:
+        raise ErroMaster("Esta ação é só do master analista.")
+
+
 def _competencia(cmpt: str) -> str:
     return f"{cmpt[:4]}/{cmpt[4:6]}"
 
@@ -103,6 +112,14 @@ class SessaoMaster:
     @property
     def nome(self) -> str:
         return self.cofre.aberto_por
+
+    @property
+    def papel(self) -> str:
+        return self.cofre.papel
+
+    @property
+    def analista(self) -> bool:
+        return self.cofre.papel == ANALISTA
 
     def salvar(self) -> None:
         self.caminho.parent.mkdir(parents=True, exist_ok=True)
@@ -219,8 +236,8 @@ def _cliente(sessao: SessaoMaster, cliente: Optional[ClienteRele]) -> ClienteRel
 def testar_rele(sessao: SessaoMaster, *, cliente: Optional[ClienteRele] = None) -> str:
     """Confere URL e token do master no relé; devolve uma frase para mostrar ao usuário."""
     resposta = _cliente(sessao, cliente).ping()
-    if resposta.get("perfil") != "master":
-        raise ErroMaster("O relé respondeu, mas este token não é de master.")
+    if resposta.get("perfil") != ("master" if sessao.analista else "final"):
+        raise ErroMaster("O relé respondeu, mas este token não é do tipo de master esperado.")
     return "Relé respondeu e reconheceu este master."
 
 
@@ -228,10 +245,13 @@ def testar_rele(sessao: SessaoMaster, *, cliente: Optional[ClienteRele] = None) 
 
 @traduz_erros_do_rele
 def novo_master(
-    sessao: SessaoMaster, nome: str, senha: str, *, cliente: Optional[ClienteRele] = None,
+    sessao: SessaoMaster, nome: str, senha: str, *, papel: str = ANALISTA, cliente: Optional[ClienteRele] = None,
     custo: Optional[Dict[str, int]] = None,
 ) -> None:
-    """Cadastra outro master: token novo no relé, senha própria no cofre."""
+    """Cadastra outro master (analista ou final): token novo no relé, senha própria no cofre."""
+    _exigir_analista(sessao)
+    if papel not in (ANALISTA, FINAL):
+        raise ErroMaster("Papel desconhecido.")
     nome = nome.strip()
     if not nome:
         raise ErroMaster("Informe o nome do master.")
@@ -239,14 +259,15 @@ def novo_master(
         raise ErroMaster(f"Já existe um master chamado {nome}.")
     _validar_senha(senha)  # valida antes de tocar no relé
     token = novo_token()
-    _cliente(sessao, cliente).cadastrar(hash_do_token(token), "master", nome=nome)
-    sessao.cofre.adicionar_master(nome, senha, token, custo=custo)
+    _cliente(sessao, cliente).cadastrar(hash_do_token(token), "master" if papel == ANALISTA else "final", nome=nome)
+    sessao.cofre.adicionar_master(nome, senha, token, papel=papel, custo=custo)
     sessao.salvar()
 
 
 @traduz_erros_do_rele
 def remover_master(sessao: SessaoMaster, nome: str, *, cliente: Optional[ClienteRele] = None) -> None:
     """Tira o master do cofre e revoga o token dele no relé (cópias antigas do cofre perdem o acesso ao rele)."""
+    _exigir_analista(sessao)
     if nome == sessao.nome:
         raise ErroMaster("Você não pode remover o master com o qual entrou.")
     if nome not in sessao.cofre.masters:
@@ -315,6 +336,7 @@ def cadastrar_setor(
     custo: Optional[Dict[str, int]] = None,
 ) -> Path:
     """Cadastra o setor no relé e no cofre e grava o ``.cred`` (entregue ao setor junto com a senha)."""
+    _exigir_analista(sessao)
     setor = _validar_setor(setor)
     if setor in sessao.cofre.setores():
         raise ErroMaster(f"O setor {setor} já está cadastrado. Use Nova credencial para trocar a senha dele.")
@@ -336,6 +358,7 @@ def nova_credencial(
 
     O token antigo é revogado só depois de o novo estar cadastrado, para o setor não ficar sem acesso no meio.
     """
+    _exigir_analista(sessao)
     if setor not in sessao.cofre.setores():
         raise ErroMaster(f"O setor {setor} não está cadastrado.")
     _validar_senha(senha)
@@ -383,6 +406,7 @@ def _entrada_plausivel(item: Any) -> bool:
 @traduz_erros_do_rele
 def listar_entradas(sessao: SessaoMaster, *, cliente: Optional[ClienteRele] = None) -> List[Entrada]:
     """Tudo o que os setores enviaram, da competência mais recente para a mais antiga."""
+    _exigir_analista(sessao)
     itens = []
     for c in _cliente(sessao, cliente).listar():
         if not _entrada_plausivel(c):
@@ -451,6 +475,7 @@ def conferir(
     sessao: SessaoMaster, setor: str, cmpt: str, *, ver: Optional[int] = None, cliente: Optional[ClienteRele] = None
 ) -> Conferencia:
     """Abre o resumo mais recente (ou a ``ver`` pedida) e devolve os números para conferência."""
+    _exigir_analista(sessao)
     cabecalho, resumo, numero = _abrir_resumo(sessao, setor, cmpt, ver, _cliente(sessao, cliente))
     return Conferencia(
         setor=setor, cmpt=cmpt, ver=numero, totais=dict(resumo.get("totais") or {}), linhas=resumo["linhas"],
@@ -461,12 +486,14 @@ def conferir(
 
 @traduz_erros_do_rele
 def colocar_em_conferencia(sessao: SessaoMaster, setor: str, cmpt: str, *, cliente: Optional[ClienteRele] = None) -> None:
+    _exigir_analista(sessao)
     _cliente(sessao, cliente).definir_estado(setor, cmpt, "em_conferencia")
 
 
 @traduz_erros_do_rele
 def reabrir(sessao: SessaoMaster, setor: str, cmpt: str, *, cliente: Optional[ClienteRele] = None) -> None:
-    """Libera o setor para corrigir e reenviar a competência."""
+    """Libera o setor para corrigir e reenviar a competência. O consolidado do final também é retirado."""
+    _exigir_analista(sessao)
     _cliente(sessao, cliente).definir_estado(setor, cmpt, "reaberta")
 
 
@@ -488,12 +515,17 @@ def _serie(sessao: SessaoMaster, setor: str, cmpt: str, cliente: ClienteRele) ->
     return serie
 
 
+def _json(conteudo: Dict[str, Any]) -> bytes:
+    return json.dumps(conteudo, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
 @traduz_erros_do_rele
 def publicar_painel(
     sessao: SessaoMaster, setor: str, cmpt: str, progresso: Progresso, *, cliente: Optional[ClienteRele] = None,
     agora: Optional[datetime] = None,
 ) -> Dict[str, Any]:
-    """Cifra com a chave do setor o resumo fechado e a série histórica e publica para ele (competência fechada)."""
+    """Publica o resumo fechado e a série histórica para o setor (chave dele) e para o master final (chave do final)."""
+    _exigir_analista(sessao)
     rele = _cliente(sessao, cliente)
     progresso("Preparando o painel…", f"{setor} {_competencia(cmpt)}")
     _, resumo, ver = _abrir_resumo(sessao, setor, cmpt, None, rele)
@@ -503,12 +535,15 @@ def publicar_painel(
         "publicado_em": (agora or datetime.now().astimezone()).isoformat(timespec="seconds"),
         "resumo": resumo, "serie": _serie(sessao, setor, cmpt, rele),
     }
-    cabecalho = Cabecalho("painel", setor, cmpt, ver, sessao.cofre.kid_atual(setor))
     pacote = selar(
-        sessao.cofre.chave_do_setor(setor), cabecalho, json.dumps(conteudo, ensure_ascii=False, separators=(",", ":")).encode()
+        sessao.cofre.chave_do_setor(setor), Cabecalho("painel", setor, cmpt, ver, sessao.cofre.kid_atual(setor)), _json(conteudo)
     )
-    progresso("Publicando para o setor…", f"{setor} {_competencia(cmpt)}")
-    return rele.publicar(setor, cmpt, pacote)
+    consolidado = selar(
+        sessao.cofre.chave_final(), Cabecalho("consolidado", setor, cmpt, ver, 1),
+        _json({**conteudo, "tipo": "consolidado", "publicado_por": sessao.nome}),
+    )
+    progresso("Publicando para o setor e para o master final…", f"{setor} {_competencia(cmpt)}")
+    return rele.publicar(setor, cmpt, pacote, consolidado)
 
 
 @traduz_erros_do_rele
@@ -516,7 +551,8 @@ def fechar_e_publicar(
     sessao: SessaoMaster, setor: str, cmpt: str, progresso: Progresso, *, cliente: Optional[ClienteRele] = None,
     agora: Optional[datetime] = None,
 ) -> Dict[str, Any]:
-    """Fecha a competência (passando pela conferência, se preciso) e publica o painel do setor."""
+    """Fecha a competência (passando pela conferência, se preciso) e publica para o setor e para o master final."""
+    _exigir_analista(sessao)
     rele = _cliente(sessao, cliente)
     atual = next((c for c in rele.listar(cmpt) if c["setor"] == setor), None)
     if atual is None:
@@ -547,15 +583,15 @@ class DadosGerais:
     avisos: List[str]
 
 
-def _caminho_cache(sessao: SessaoMaster, setor: str, cmpt: str, ver: int) -> Path:
+def _caminho_cache(sessao: SessaoMaster, setor: str, cmpt: str, ver: Any) -> Path:
     return sessao.caminho.parent / "cache" / f"{setor}_{cmpt}_v{ver}.bin"
 
 
-def _aad_cache(setor: str, cmpt: str, ver: int) -> bytes:
+def _aad_cache(setor: str, cmpt: str, ver: Any) -> bytes:
     return f"{setor}|{cmpt}|{ver}".encode("utf-8")
 
 
-def _ler_cache(sessao: SessaoMaster, setor: str, cmpt: str, ver: int) -> Optional[Dict[str, Any]]:
+def _ler_cache(sessao: SessaoMaster, setor: str, cmpt: str, ver: Any) -> Optional[Dict[str, Any]]:
     """Resumo já decifrado antes. Cada versão de um envio é imutável, então setor+mês+versão identificam o conteúdo."""
     try:
         bruto = _caminho_cache(sessao, setor, cmpt, ver).read_bytes()
@@ -566,7 +602,7 @@ def _ler_cache(sessao: SessaoMaster, setor: str, cmpt: str, ver: int) -> Optiona
     return resumo if isinstance(resumo, dict) else None
 
 
-def _gravar_cache(sessao: SessaoMaster, setor: str, cmpt: str, ver: int, resumo: Dict[str, Any]) -> None:
+def _gravar_cache(sessao: SessaoMaster, setor: str, cmpt: str, ver: Any, resumo: Dict[str, Any]) -> None:
     """Cifra com uma chave derivada do cofre: sem a senha de um master, o cache é ilegível."""
     caminho = _caminho_cache(sessao, setor, cmpt, ver)
     nonce = os.urandom(12)
@@ -587,6 +623,7 @@ def dados_gerais(
     meses: int = MAX_MESES_NO_PAINEL,
 ) -> DadosGerais:
     """Lê (com cache cifrado) o resumo mais recente de cada setor nos últimos ``meses`` meses."""
+    _exigir_analista(sessao)
     rele = _cliente(sessao, cliente)
     progresso("Consultando o relé…", "envios dos setores")
     entradas = listar_entradas(sessao, cliente=rele)
@@ -608,3 +645,78 @@ def dados_gerais(
     abertos = sum(1 for e in escolhidas if (e.setor, e.cmpt) in resumos and e.estado != "fechada")
     avisos = ([f"{abertos} envio(s) ainda não fechado(s) entram nos totais."] if abertos else []) + falhas[:5]
     return DadosGerais(entradas, resumos, sessao.cofre.setores(), avisos)
+
+
+# --- Master final: só recebe o consolidado publicado -------------------------------
+
+def exportar_cofre_final(sessao: SessaoMaster, destino: Path) -> Path:
+    """Grava o cofre dos masters finais (sem as chaves dos setores) para entregar a eles, em pendrive ou pasta segura."""
+    _exigir_analista(sessao)
+    try:
+        dados = sessao.cofre.exportar_final()
+    except CofreErro as erro:
+        raise ErroMaster(str(erro).capitalize() + ".") from None
+    destino = Path(destino)
+    try:
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        temporario = destino.with_name(destino.name + ".tmp")
+        temporario.write_bytes(dados)
+        os.replace(temporario, destino)
+    except OSError as erro:
+        raise ErroMaster(f"Não foi possível gravar o cofre do master final ({erro.strerror or erro}).") from None
+    return destino
+
+
+def _publicado_plausivel(item: Any) -> bool:
+    return (
+        isinstance(item, dict) and isinstance(item.get("setor"), str) and bool(RE_SETOR.match(item["setor"]))
+        and isinstance(item.get("cmpt"), str) and bool(RE_CMPT.match(item["cmpt"])) and isinstance(item.get("sha256"), str)
+    )
+
+
+def _abrir_consolidado(sessao: SessaoMaster, setor: str, cmpt: str, cliente: ClienteRele) -> Dict[str, Any]:
+    baixado = cliente.baixar_final(setor, cmpt)
+    try:
+        cabecalho, conteudo = abrir(sessao.cofre.chave_final(), baixado["dados"])
+    except PacoteInvalido:
+        raise ErroMaster(f"O consolidado de {setor} {_competencia(cmpt)} não pôde ser aberto: foi adulterado ou é de outro cofre.") from None
+    if (cabecalho.tipo, cabecalho.setor, cabecalho.cmpt) != ("consolidado", setor, cmpt):
+        raise ErroMaster("O consolidado recebido não corresponde ao setor e mês pedidos. Ele foi descartado.")
+    try:
+        painel = json.loads(conteudo)
+    except ValueError:
+        raise ErroMaster("O conteúdo do consolidado não pôde ser lido.") from None
+    resumo = painel.get("resumo") if isinstance(painel, dict) else None
+    if not isinstance(resumo, dict) or resumo.get("esquema") != 1 or not isinstance(resumo.get("linhas"), list):
+        raise ErroMaster("O consolidado tem um formato que esta versão do programa não conhece.")
+    return resumo
+
+
+@traduz_erros_do_rele
+def dados_do_final(
+    sessao: SessaoMaster, progresso: Progresso, *, cliente: Optional[ClienteRele] = None, meses: int = MAX_MESES_NO_PAINEL,
+) -> DadosGerais:
+    """O que o master final vê: o consolidado que o analista publicou, por setor e competência (nada além disso)."""
+    rele = _cliente(sessao, cliente)
+    progresso("Consultando o relé…", "competências publicadas")
+    publicados = [p for p in rele.listar_final() if _publicado_plausivel(p)]
+    janela = set(sorted({p["cmpt"] for p in publicados}, reverse=True)[:meses])
+    escolhidos = sorted((p for p in publicados if p["cmpt"] in janela), key=lambda p: (p["cmpt"], p["setor"]), reverse=True)
+    resumos: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    entradas: List[Entrada] = []
+    falhas: List[str] = []
+    for i, p in enumerate(escolhidos, 1):
+        setor, cmpt, marca = p["setor"], p["cmpt"], "f" + p["sha256"][:12]
+        progresso("Lendo o consolidado…", f"{i} de {len(escolhidos)} · {setor} {_competencia(cmpt)}")
+        resumo = _ler_cache(sessao, setor, cmpt, marca)
+        if resumo is None:
+            try:
+                resumo = _abrir_consolidado(sessao, setor, cmpt, rele)
+            except ErroMaster as erro:
+                falhas.append(f"{setor} {_competencia(cmpt)} ficou de fora: {erro}")
+                continue
+            _gravar_cache(sessao, setor, cmpt, marca, resumo)
+        resumos[(setor, cmpt)] = resumo
+        entradas.append(Entrada(setor, cmpt, "fechada", int(p.get("ver") or 0), str(p.get("publicado_em", "")), True))
+    setores = sorted({e.setor for e in entradas})
+    return DadosGerais(entradas, resumos, setores, falhas[:5])

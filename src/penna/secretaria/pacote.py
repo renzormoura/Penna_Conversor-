@@ -21,7 +21,7 @@ MAGIA = b"PENNA1"
 VERSAO_FORMATO = 1
 TAM_NONCE = 12
 TAM_ETIQUETA = 16
-TIPOS = ("resumo", "painel")
+TIPOS = ("resumo", "painel", "consolidado")
 RE_SETOR = re.compile(r"^[A-Z0-9_]{2,30}$")
 RE_CMPT = re.compile(r"^\d{4}(0[1-9]|1[0-2])$")
 

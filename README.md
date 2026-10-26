@@ -122,7 +122,8 @@ A Secretaria usa um segundo executável, o **Penna Master** (`dist/PennaMaster.e
 - **Competências:** a lista mostra o que cada setor enviou e a situação (recebida, em conferência, fechada, reaberta, retificada). Conferir abre o resumo decifrado com os totais e aponta inconsistências.
 - **Fechar e publicar:** passa a competência por conferência e fecha; em seguida publica, cifrado com a chave do setor, o painel do mês com a série dos meses já fechados. Reabrir libera o setor para corrigir e reenviar.
 - **Painel geral:** o botão Painel geral abre o dashboard da Secretaria (veja abaixo), com os resumos de todos os setores. Os resumos já lidos ficam num cache cifrado com uma chave derivada do cofre, então a segunda abertura não baixa tudo de novo.
-- **Masters e relé:** o botão Masters adiciona, remove e troca a senha de cada master (o token do removido é revogado no relé); o botão Relé configura a URL, testa a conexão e mostra o hash do master para cadastrar no relé.
+- **Dois tipos de master:** o **analista** recebe, confere, fecha e publica; o **final** só recebe e vê o consolidado publicado. A publicação chega ao setor (painel) e ao final (consolidado) ao mesmo tempo, e o final nunca tem as chaves dos setores. Ver [GUIA_SECRETARIA.md](docs/GUIA_SECRETARIA.md).
+- **Masters e relé:** o botão Masters adiciona (analista ou final), remove e troca a senha de cada master (o token do removido é revogado no relé); o botão Relé configura a URL, testa a conexão e mostra o hash do master para cadastrar no relé.
 
 ![Conferência de um resumo](docs/img/master-conferencia.png)
 

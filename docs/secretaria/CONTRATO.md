@@ -17,7 +17,8 @@ Versão do contrato: **1**.
 | Perfil | Quem | Credencial |
 |---|---|---|
 | `setor` | Um login por setor | Arquivo `.cred` aberto pela senha do setor; contém a chave do setor, o token e a URL do relé |
-| `master` | 2 a 3 pessoas | Cofre aberto pela senha de cada pessoa; contém a URL do relé, o token de cada master e as chaves de todos os setores (com a numeração `kid`) |
+| `master` (analista) | 1 a 2 pessoas | Cofre aberto pela senha de cada pessoa; contém a URL do relé, o token de cada master e as chaves de todos os setores (com a numeração `kid`) e a chave do final. Confere, fecha e **publica** |
+| `final` | 1 a 2 pessoas | Cofre só do final: URL do relé, o token dele e a **chave do final**. Não tem as chaves dos setores. Só **recebe** o consolidado que o analista publica |
 
 O **token** é um valor aleatório de 32 bytes (`secrets.token_urlsafe(32)`), gerado no computador de quem o usa.
 O relé guarda somente o `SHA-256` do token (64 caracteres hexadecimais). Quem cadastra um setor (master) envia o hash,
@@ -26,13 +27,13 @@ e o token nunca passa pelo relé em claro no cadastro.
 Detalhes da implementação (`src/penna/secretaria`):
 
 - A senha vira chave por **Argon2id** (padrão 128 MiB, 4 passadas, 4 faixas; os parâmetros ficam no arquivo e são limitados na leitura). Senha mínima: 8 caracteres (o programa recomenda frases mais longas, porque não há bloqueio por tentativas).
-- A credencial (`.cred`) e o cofre (`.cofre`) são JSON. No cofre, uma chave-mestra aleatória cifra o conteúdo e cada master tem um espaço com essa chave embrulhada pela própria senha.
+- A credencial (`.cred`) e o cofre são JSON. No cofre, uma chave-mestra aleatória cifra o conteúdo do analista e cada analista tem um espaço com essa chave embrulhada pela própria senha. A **chave do final** fica dentro desse conteúdo e também numa seção própria (URL e tokens dos finais); cada final tem um espaço que embrulha só essa chave. O arquivo entregue ao final (`exportar_final`) leva apenas a seção dos finais e os espaços deles, sem o conteúdo do analista.
 - **Não há assinatura separada.** O AES-GCM já autentica: só quem tem a chave do setor (o setor e o master) produz um pacote que abre. A chave pública do master no executável, prevista antes, deixa de ser necessária.
 - Remover um master do cofre não anula cópias antigas que ele já tenha; nesse caso gire as chaves dos setores e revogue o token dele no relé.
 
 ## 3. Formato do pacote `.penna`
 
-Binário, usado para resumos (setor -> master) e para painéis (master -> setor).
+Binário, usado para resumos (setor -> analista), painéis (analista -> setor) e consolidados (analista -> final).
 
 ```
 offset  tamanho  conteúdo
@@ -53,7 +54,7 @@ offset  tamanho  conteúdo
 | Campo | Significado |
 |---|---|
 | `f` | versão do formato do pacote |
-| `tipo` | `resumo` (setor -> master) ou `painel` (master -> setor) |
+| `tipo` | `resumo` (setor -> analista), `painel` (analista -> setor) ou `consolidado` (analista -> final) |
 | `setor` | identificador do setor: `^[A-Z0-9_]{2,30}$` |
 | `cmpt` | competência `AAAAMM` |
 | `ver` | versão do envio (inteiro, crescente por setor e competência) |
@@ -101,6 +102,10 @@ Publicado pelo master, cifrado com a chave do setor, quando a competência é fe
 }
 ```
 
+### 3.3 Conteúdo do `consolidado` (antes de cifrar)
+
+É o mesmo conteúdo do `painel`, com `"tipo": "consolidado"` e o campo `publicado_por` (nome do analista). Vai cifrado com a **chave do final** (`kid` 1), no mesmo ato da publicação do painel. Como o resumo já é agregado (seção 3.1), o final não recebe dado pessoal nem os pacotes brutos dos setores.
+
 `serie` traz os totais das competências já fechadas do setor, até a publicada (no máximo 12), para o gráfico mensal. O cabeçalho do pacote usa o `kid` atual do setor: depois de girar a chave, o setor precisa da credencial nova para abrir o painel.
 
 ## 4. Estados da competência
@@ -138,10 +143,12 @@ Campos comuns: `v` (contrato, `1`), `op`, `token`, `ts` (epoch em milissegundos;
 | `listar` | master | `cmpt` (opcional) | `competencias` com `setor` incluído |
 | `baixar` | master | `setor`, `cmpt`, `ver` (opcional) | `dados` (base64), `sha256` |
 | `estado` | master | `setor`, `cmpt`, `estado` (`em_conferencia`, `fechada`, `reaberta`) | `estado` |
-| `publicar` | master | `setor`, `cmpt`, `dados` (base64) | `sha256`, `publicado_em`; só se `fechada` |
+| `publicar` | master | `setor`, `cmpt`, `dados` (painel do setor, base64), `final` (consolidado, base64) | `sha256`, `publicado_em`; só se `fechada`; sem `final`, `parametro_invalido` |
 | `cadastrar` | master | `hash`, `perfil`, `setor` (se perfil `setor`), `nome` | `ok` |
 | `revogar` | master | `hash` | `ok` |
 | `tokens` | master | | lista de `hash8`, `perfil`, `setor`, `nome`, `ativo`, `criado_em` |
+| `listar_final` | final, master | | `publicados`: lista de `setor`, `cmpt`, `ver`, `publicado_em`, `sha256` |
+| `baixar_final` | final, master | `setor`, `cmpt` | `dados` (base64), `sha256`, `publicado_em`; `nao_publicado` se não houver |
 
 Códigos de erro: `contrato_invalido`, `operacao_invalida`, `nao_autorizado`, `proibido`, `relogio_fora`,
 `parametro_invalido`, `arquivo_grande`, `arquivo_invalido`, `versao_antiga`, `competencia_fechada`,
@@ -150,11 +157,12 @@ Códigos de erro: `contrato_invalido`, `operacao_invalida`, `nao_autorizado`, `p
 Limites: arquivo decodificado até **2 MiB**; as chamadas são serializadas por trava (uma de cada vez).
 Transições do `estado` do master: `em_conferencia` a partir de `enviada`/`retificada`; `fechada` somente a partir de `em_conferencia`; `reaberta` somente a partir de `fechada`.
 O `revogar` não permite ao master revogar o próprio token (`proibido`).
+O `cadastrar` aceita os perfis `setor`, `master` e `final`, só pelo master (analista). Sair de `fechada` (reabrir) apaga o painel do setor **e** o consolidado do final.
 
 ## 6. O que o relé guarda
 
-- No Drive: `entrada/<SETOR>/<AAAAMM>_v<ver>.penna` e `saida/<SETOR>/<AAAAMM>.penna`.
-- Nas propriedades do script: `tok:<sha256>` (perfil, setor, ativo), `est:<SETOR>:<AAAAMM>` (estado, versão, hash, hora), `pub:<SETOR>:<AAAAMM>`.
+- No Drive: `entrada/<SETOR>/<AAAAMM>_v<ver>.penna`, `saida/<SETOR>/<AAAAMM>.penna` e `final/<SETOR>/<AAAAMM>.penna`.
+- Nas propriedades do script: `tok:<sha256>` (perfil, setor, ativo), `est:<SETOR>:<AAAAMM>` (estado, versão, hash, hora), `pub:<SETOR>:<AAAAMM>` e `fin:<SETOR>:<AAAAMM>` (hash, versão, hora e nome do analista que publicou).
 - Nunca: o token em claro, chaves de cifragem, ou conteúdo legível dos pacotes.
 
 ## 7. Limites assumidos

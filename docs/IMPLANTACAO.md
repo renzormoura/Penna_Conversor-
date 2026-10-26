@@ -23,8 +23,10 @@ Checklist para colocar o Penna Conversor (setores) e o Penna Master (Secretaria)
 
 - [ ] PennaMaster instalado só nos computadores dos masters (copiar o `PennaMaster.exe`).
 - [ ] Cofre criado e **backup guardado fora do computador** (pendrive da Secretaria).
-- [ ] Os demais masters adicionados, cada um com senha própria.
+- [ ] Os demais masters adicionados, cada um com senha própria; marcar **Master final** em quem só recebe o consolidado.
+- [ ] Para cada master final: **Cofre do final…** gerado e entregue (com a senha por outro caminho); ele abre com **Abrir cofre recebido…**.
 - [ ] Cada master consegue abrir o cofre com a própria senha.
+- [ ] Teste do final: depois de uma publicação do analista, **Atualizar** no final lista a competência; antes, não lista nada.
 - [ ] Teste do botão Relé com resultado verde.
 
 ## 4. Piloto com um setor (Faturamento)

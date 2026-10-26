@@ -46,7 +46,7 @@ Pontos de decisão do controlador (Secretaria), com o encarregado de dados:
 - **Enquadramento do resumo:** agregado e cifrado não é automaticamente "anonimizado" em sentido legal; a classificação e a base legal devem ser confirmadas.
 - **Retenção:** prazo de guarda dos resumos no Drive e no cache do master (proposta inicial: o mesmo do faturamento). A eliminação é manual: apagar os arquivos da competência no Drive e a pasta `cache`.
 - **Suboperador:** a conta do Google guarda arquivos cifrados; registrar a decisão de uso desse serviço.
-- **Acessos:** quem é master e quem opera cada setor; revisar semestralmente.
+- **Acessos:** quem é master analista, quem é master final e quem opera cada setor; revisar semestralmente. O master final só enxerga o consolidado agregado já publicado.
 
 ## Medidas recomendadas
 

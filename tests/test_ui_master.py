@@ -156,10 +156,58 @@ class TestOutrosDialogos(_ComTk):
 
     def test_masters_lista_e_nao_remove_a_si_mesmo(self):
         dialogo = dialogos.DialogoMasters(self.root, self.sessao)
-        self.assertEqual(dialogo.lista.get(0), "ana  (você)")
+        self.assertEqual(dialogo.lista.get(0), "ana · analista  (você)")
         dialogo.remover()
         self.assertIn("não pode remover", dialogo.aviso.cget("text"))
         self.assertEqual(self.sessao.cofre.masters, ["ana"])
+        dialogo.destroy()
+
+
+class TestMastersPorPapel(_ComTk):
+    def final(self):
+        """Sessão de um master final, aberta a partir do arquivo que o analista exporta."""
+        self.sessao.cofre.adicionar_master("diretoria", "senha da diretoria 1", "t" * 40, papel="final", custo=CUSTO)
+        arquivo = self.pasta / "entrega" / "cofre.json"
+        servico.exportar_cofre_final(self.sessao, arquivo)
+        return servico.restaurar_cofre(arquivo, "senha da diretoria 1", self.pasta / "final")
+
+    def test_lista_mostra_o_papel_de_cada_master_e_o_analista_ve_as_acoes_de_gestao(self):
+        self.sessao.cofre.adicionar_master("diretoria", "senha da diretoria 1", "t" * 40, papel="final", custo=CUSTO)
+        dialogo = dialogos.DialogoMasters(self.root, self.sessao)
+        self.assertEqual([dialogo.lista.get(i) for i in range(2)], ["ana · analista  (você)", "diretoria · final"])
+        textos = self.textos(dialogo)
+        for esperado in ("Adicionar…", "Remover", "Cofre do final…", "Backup do cofre…"):
+            self.assertIn(esperado, textos)
+        dialogo.destroy()
+
+    def test_adicionar_master_final_marca_o_papel(self):
+        dialogo = dialogos.DialogoMasters(self.root, self.sessao)
+        with mock.patch.object(servico, "novo_master") as novo, \
+                mock.patch.object(dialogos.DialogoFormulario, "exibir", autospec=True) as exibir:
+            exibir.side_effect = lambda form: form._executar(
+                {"nome": "diretoria", "senha": "s" * 10, "confirmar": "s" * 10, "final": True}) or True
+            dialogo.adicionar()
+        self.assertEqual(novo.call_args.kwargs["papel"], "final")
+        dialogo.destroy()
+
+    def test_entregar_o_cofre_do_final(self):
+        self.sessao.cofre.adicionar_master("diretoria", "senha da diretoria 1", "t" * 40, papel="final", custo=CUSTO)
+        dialogo = dialogos.DialogoMasters(self.root, self.sessao)
+        destino = self.pasta / "para_diretoria.json"
+        with mock.patch("penna.ui.master.dialogos.filedialog.asksaveasfilename", return_value=str(destino)):
+            dialogo.entregar_final()
+        self.assertTrue(destino.exists())
+        self.assertIn("Salvo em", dialogo.aviso.cget("text"))
+        self.assertNotIn("setores", destino.read_text())
+        dialogo.destroy()
+
+    def test_final_so_ve_a_propria_senha_no_dialogo_de_masters(self):
+        sessao = self.final()
+        dialogo = dialogos.DialogoMasters(self.root, sessao)
+        textos = self.textos(dialogo)
+        self.assertIn("Trocar senha…", textos)
+        for ausente in ("Adicionar…", "Remover", "Cofre do final…", "Backup do cofre…"):
+            self.assertNotIn(ausente, textos)
         dialogo.destroy()
 
 
@@ -282,6 +330,46 @@ class TestTela(_ComTk):
             self.app._entrar()
         atualizar.assert_not_called()
         self.assertIn("Relé", self.status[-1][0])
+
+    def test_tela_do_master_final_mostra_so_o_consolidado(self):
+        sessao = TestMastersPorPapel.final(self)
+        self.app.sessao = sessao
+        self.app._aplicar_papel()
+        self.janela.update_idletasks()
+        self.assertEqual(self.app.secao.cget("text"), "CONSOLIDADO PUBLICADO")
+        self.assertIn("Master final: diretoria", self.textos(self.app.header))
+        self.assertIn("consolidado publicado", self.app.header._subtitulo.cget("text"))
+        for oculto in (self.app._botoes["setor"], self.app._botoes["credencial"], self.app._linha_acoes):
+            self.assertEqual(oculto.winfo_manager(), "", "ação do analista não aparece para o final")
+        self.assertEqual(self.app._botoes["masters"].winfo_manager(), "pack")
+        self.app._preencher([Entrada("FATURAMENTO", "202606", "fechada", 2, "2026-07-03T12:00:00Z", True)])
+        valores = self.app.tree.item("0", "values")
+        self.assertEqual((valores[3], valores[5]), ("Publicado", "Disponível"))
+        self.app._preencher([])
+        self.assertIn("analista ainda não publicou", self.app.vazio.cget("text"))
+
+    def test_atualizar_do_final_le_o_consolidado_e_nao_a_lista_dos_setores(self):
+        sessao = TestMastersPorPapel.final(self)
+        self.app.sessao = sessao
+        self.app._aplicar_papel()
+        dados = servico.DadosGerais([Entrada("FATURAMENTO", "202606", "fechada", 1, "2026-07-03T12:00:00Z", True)], {}, ["FATURAMENTO"], [])
+        self.app._tarefa = self._tarefa_sincrona(None)
+        with mock.patch.object(servico, "dados_do_final", return_value=dados) as final, \
+                mock.patch.object(servico, "listar_entradas") as setores:
+            self.app.atualizar()
+        final.assert_called_once()
+        setores.assert_not_called()
+        self.assertEqual(len(self.app.tree.get_children()), 1)
+        self.assertIn("1 publicação", self.status[-1][0])
+
+    def test_final_nao_confere_nem_fecha(self):
+        sessao = TestMastersPorPapel.final(self)
+        self.app.sessao = sessao
+        self.app._preencher([entrada(estado="fechada", publicado=True)])
+        self.selecionar(0)
+        with mock.patch.object(servico, "conferir") as conferir:
+            self.app.conferir()
+        conferir.assert_not_called()
 
     def _tarefa_sincrona(self, resultado):
         def tarefa(titulo, detalhe, funcao, ao_ok):

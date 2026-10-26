@@ -1,7 +1,7 @@
 /**
  * Rele Penna (contrato v1, docs/secretaria/CONTRATO.md).
  *
- * Recebe e entrega pacotes ja cifrados entre os setores e a Secretaria, gravando-os no Drive da
+ * Recebe e entrega pacotes ja cifrados entre os setores, o master analista e o master final, gravando-os no Drive da
  * conta que publica este script. Nao le o conteudo dos pacotes: so decide quem pode gravar ou ler onde.
  *
  * Publicacao: ver relay/README.md. Nenhum segredo vai neste arquivo; o unico valor que se preenche
@@ -191,6 +191,7 @@ function opEstado_(req, quem) {
   gravarJson_(chave, registro);
   if (req.estado !== 'fechada') {
     props_().deleteProperty('pub:' + setor + ':' + cmpt); // painel velho nao pode reaparecer
+    props_().deleteProperty('fin:' + setor + ':' + cmpt); // nem o consolidado do master final
   }
   return { setor: setor, cmpt: cmpt, estado: registro.estado };
 }
@@ -205,18 +206,49 @@ function opPublicar_(req, quem) {
   if (registro.estado !== 'fechada') {
     falha_('competencia_nao_fechada');
   }
+  // Uma publicacao entrega as duas coisas: o painel do setor e o consolidado do master final.
   const bytes = decodificar_(req.dados);
+  const consolidado = decodificar_(req.final);
   gravarArquivo_(pasta_('saida', setor), cmpt + '.penna', bytes);
-  const publicado = { sha256: sha256Hex_(bytes), publicado_em: agora_() };
-  gravarJson_('pub:' + setor + ':' + cmpt, publicado);
-  return { setor: setor, cmpt: cmpt, sha256: publicado.sha256, publicado_em: publicado.publicado_em };
+  gravarArquivo_(pasta_('final', setor), cmpt + '.penna', consolidado);
+  const agora = agora_();
+  gravarJson_('pub:' + setor + ':' + cmpt, { sha256: sha256Hex_(bytes), publicado_em: agora });
+  gravarJson_('fin:' + setor + ':' + cmpt, {
+    sha256: sha256Hex_(consolidado), publicado_em: agora, ver: registro.ver, por: quem.nome,
+  });
+  return { setor: setor, cmpt: cmpt, sha256: sha256Hex_(bytes), publicado_em: agora };
+}
+
+function opListarFinal_(req, quem) {
+  const props = props_();
+  const publicados = props
+    .getKeys()
+    .filter(function (k) { return k.indexOf('fin:') === 0; })
+    .sort()
+    .map(function (k) {
+      const partes = k.split(':');
+      const r = JSON.parse(props.getProperty(k));
+      return { setor: partes[1], cmpt: partes[2], ver: r.ver, publicado_em: r.publicado_em, sha256: r.sha256 };
+    });
+  return { publicados: publicados };
+}
+
+function opBaixarFinal_(req, quem) {
+  const setor = exigirSetor_(req.setor);
+  const cmpt = exigirCmpt_(req.cmpt);
+  const registro = lerJson_('fin:' + setor + ':' + cmpt);
+  if (!registro) {
+    falha_('nao_publicado');
+  }
+  const bytes = lerArquivo_(pasta_('final', setor), cmpt + '.penna');
+  return { setor: setor, cmpt: cmpt, dados: Utilities.base64Encode(bytes), sha256: registro.sha256, publicado_em: registro.publicado_em };
 }
 
 function opCadastrar_(req, quem) {
   if (typeof req.hash !== 'string' || !RE_HASH.test(req.hash)) {
     falha_('parametro_invalido');
   }
-  if (req.perfil !== 'setor' && req.perfil !== 'master') {
+  if (req.perfil !== 'setor' && req.perfil !== 'master' && req.perfil !== 'final') {
     falha_('parametro_invalido');
   }
   const nome = typeof req.nome === 'string' ? req.nome.slice(0, 60) : '';
@@ -261,7 +293,7 @@ function opTokens_(req, quem) {
 }
 
 const OPERACOES = {
-  ping: { perfis: ['setor', 'master'], executar: opPing_ },
+  ping: { perfis: ['setor', 'master', 'final'], executar: opPing_ },
   enviar: { perfis: ['setor'], executar: opEnviar_ },
   status: { perfis: ['setor'], executar: opStatus_ },
   painel: { perfis: ['setor'], executar: opPainel_ },
@@ -272,6 +304,8 @@ const OPERACOES = {
   cadastrar: { perfis: ['master'], executar: opCadastrar_ },
   revogar: { perfis: ['master'], executar: opRevogar_ },
   tokens: { perfis: ['master'], executar: opTokens_ },
+  listar_final: { perfis: ['final', 'master'], executar: opListarFinal_ },
+  baixar_final: { perfis: ['final', 'master'], executar: opBaixarFinal_ },
 };
 
 // --- Validacao ---------------------------------------------------------------

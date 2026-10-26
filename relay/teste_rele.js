@@ -121,7 +121,8 @@ test('ciclo de estados: conferencia, fechamento, publicacao e painel', () => {
   assert.equal(estado('FATURAMENTO', 'em_conferencia').estado, 'em_conferencia');
 
   const painel = pacote('painel-do-faturamento');
-  const publicar = () => c.chamar('publicar', c.master, { setor: 'FATURAMENTO', cmpt: '202606', dados: b64(painel) });
+  const consolidado = pacote('consolidado-do-faturamento');
+  const publicar = () => c.chamar('publicar', c.master, { setor: 'FATURAMENTO', cmpt: '202606', dados: b64(painel), final: b64(consolidado) });
   assert.equal(publicar().erro, 'competencia_nao_fechada');
   assert.equal(c.chamar('painel', a, { cmpt: '202606' }).erro, 'competencia_nao_fechada');
 
@@ -147,14 +148,52 @@ test('reabrir permite retificar e esconde o painel antigo', () => {
   c.chamar('enviar', a, { cmpt: '202606', ver: 1, dados: b64(pacote()) });
   estado('em_conferencia');
   estado('fechada');
-  c.chamar('publicar', c.master, { setor: 'FATURAMENTO', cmpt: '202606', dados: b64(pacote('painel')) });
+  const publicar = () => c.chamar('publicar', c.master, { setor: 'FATURAMENTO', cmpt: '202606', dados: b64(pacote('painel')), final: b64(pacote('consolidado')) });
+  assert.equal(publicar().ok, true);
+  assert.equal(c.chamar('listar_final', c.master).publicados.length, 1);
   assert.equal(estado('reaberta').estado, 'reaberta');
+  assert.equal(c.chamar('listar_final', c.master).publicados.length, 0, 'reabrir retira o consolidado do master final');
   assert.equal(c.chamar('painel', a, { cmpt: '202606' }).erro, 'competencia_nao_fechada');
   const r = c.chamar('enviar', a, { cmpt: '202606', ver: 2, dados: b64(pacote('corrigido')) });
   assert.equal(r.estado, 'retificada');
   estado('em_conferencia');
   estado('fechada');
   assert.equal(c.chamar('painel', a, { cmpt: '202606' }).erro, 'nao_publicado', 'o painel antigo nao reaparece');
+});
+
+test('master final so le o consolidado publicado; setor e analista tem seus limites', () => {
+  const c = cenario();
+  const a = c.tokenSetor('FATURAMENTO');
+  const final = novoToken();
+  assert.equal(c.chamar('cadastrar', c.master, { hash: hashDe(final), perfil: 'final', nome: 'Diretoria' }).ok, true);
+  assert.equal(c.chamar('ping', final).perfil, 'final');
+
+  const consolidado = pacote('consolidado-so-do-final');
+  c.chamar('enviar', a, { cmpt: '202606', ver: 1, dados: b64(pacote()) });
+  const estado = (novo) => c.chamar('estado', c.master, { setor: 'FATURAMENTO', cmpt: '202606', estado: novo });
+  estado('em_conferencia');
+  estado('fechada');
+  const publicar = (extra = {}) => c.chamar('publicar', c.master, { setor: 'FATURAMENTO', cmpt: '202606', dados: b64(pacote('painel')), ...extra });
+  assert.equal(publicar().erro, 'parametro_invalido', 'sem o consolidado a publicacao e recusada');
+  assert.equal(c.chamar('listar_final', final).publicados.length, 0, 'recusada, nada chega ao final');
+  assert.equal(publicar({ final: b64(consolidado) }).ok, true);
+
+  const lista = c.chamar('listar_final', final).publicados;
+  assert.deepEqual(lista.map((p) => [p.setor, p.cmpt, p.ver]), [['FATURAMENTO', '202606', 1]]);
+  const baixado = c.chamar('baixar_final', final, { setor: 'FATURAMENTO', cmpt: '202606' });
+  assert.deepEqual(Buffer.from(baixado.dados, 'base64'), consolidado);
+  assert.equal(baixado.sha256, sha256(consolidado));
+  assert.equal(c.chamar('baixar_final', final, { setor: 'FATURAMENTO', cmpt: '202607' }).erro, 'nao_publicado');
+
+  // o final nao alcanca nada alem do consolidado
+  for (const op of ['listar', 'baixar', 'estado', 'publicar', 'cadastrar', 'revogar', 'tokens', 'enviar', 'status', 'painel']) {
+    assert.equal(c.chamar(op, final, { setor: 'FATURAMENTO', cmpt: '202606' }).erro, 'proibido', op);
+  }
+  // o setor nao ve o consolidado; so o analista e o final
+  assert.equal(c.chamar('listar_final', a).erro, 'proibido');
+  assert.equal(c.chamar('listar_final', c.master).publicados.length, 1);
+  // so o analista cadastra final
+  assert.equal(c.chamar('cadastrar', final, { hash: hashDe(novoToken()), perfil: 'final' }).erro, 'proibido');
 });
 
 test('cadastrar, revogar e listar tokens', () => {

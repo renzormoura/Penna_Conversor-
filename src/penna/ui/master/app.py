@@ -9,7 +9,7 @@ import logging
 import tkinter as tk
 from pathlib import Path
 from tkinter import Frame, Label, filedialog, messagebox, ttk
-from typing import Any, Callable, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from penna import __version__, paths
 from penna.services import dashboard as indicadores
@@ -33,6 +33,7 @@ LARGURA_INICIAL, ALTURA_INICIAL = 1040, 700
 LARGURA_MINIMA, ALTURA_MINIMA = 900, 560
 STATUS_PRONTO = "Pronto."
 SUBTITULO = "Secretaria Municipal de Saúde · recebimento e fechamento"
+SUBTITULO_FINAL = "Secretaria Municipal de Saúde · consolidado publicado"
 ESTADOS_PARA_FECHAR = ("enviada", "em_conferencia", "retificada", "fechada")
 # O que está concluído fica discreto; o que pede atenção, em destaque.
 _TAGS = {"fechada": theme.COR_TEXTO_MEDIO, "retificada": theme.COR_AVISO, "reaberta": theme.COR_AVISO}
@@ -43,6 +44,7 @@ class MasterApp:
         self.root = root
         self.sessao: Optional[SessaoMaster] = None
         self._entradas: List[Entrada] = []
+        self._botoes: Dict[str, RoundedButton] = {}
         self._tasks = TaskRunner(root, lambda msg: self._set_status(msg, tipo="erro"))
         metrics.iniciar(root)
         styles.aplicar(root)
@@ -104,16 +106,20 @@ class MasterApp:
     def _construir_ferramentas(self, corpo: Frame) -> None:
         linha = Frame(corpo, bg=theme.COR_FUNDO)
         linha.pack(fill="x")
-        Label(linha, text="ENVIOS DOS SETORES", bg=theme.COR_FUNDO, fg=theme.COR_TEXTO_HINT,
-              font=(theme.FONTE_SEMIBOLD, theme.TAM_SECAO)).pack(side="left")
-        for texto, comando, estilo, largura in (
-            ("Relé", self.configurar_rele, "ghost", 70), ("Masters", self.gerenciar_masters, "ghost", 90),
-            ("Nova credencial", self.nova_credencial, "secondary", 140),
-            ("Cadastrar setor", self.cadastrar_setor, "secondary", 140), ("Atualizar", self.atualizar, "secondary", 100),
-            ("Painel geral", self.painel_geral, "primary", 130),
+        self.secao = Label(linha, text="ENVIOS DOS SETORES", bg=theme.COR_FUNDO, fg=theme.COR_TEXTO_HINT,
+                           font=(theme.FONTE_SEMIBOLD, theme.TAM_SECAO))
+        self.secao.pack(side="left")
+        for chave, texto, comando, estilo, largura in (
+            ("rele", "Relé", self.configurar_rele, "ghost", 70), ("masters", "Masters", self.gerenciar_masters, "ghost", 90),
+            ("credencial", "Nova credencial", self.nova_credencial, "secondary", 140),
+            ("setor", "Cadastrar setor", self.cadastrar_setor, "secondary", 140),
+            ("atualizar", "Atualizar", self.atualizar, "secondary", 100),
+            ("painel", "Painel geral", self.painel_geral, "primary", 130),
         ):
-            RoundedButton(linha, texto, comando, estilo=estilo, largura=largura, altura=36, tamanho_fonte=10,
-                          fundo=theme.COR_FUNDO).pack(side="right", padx=(px(theme.ESP_S), 0))
+            botao = RoundedButton(linha, texto, comando, estilo=estilo, largura=largura, altura=36, tamanho_fonte=10,
+                                  fundo=theme.COR_FUNDO)
+            botao.pack(side="right", padx=(px(theme.ESP_S), 0))
+            self._botoes[chave] = botao
 
     def _construir_tabela(self, corpo: Frame) -> None:
         moldura = Frame(corpo, bg=theme.COR_BRANCO, highlightthickness=1, highlightbackground=theme.COR_BORDA)
@@ -137,7 +143,7 @@ class MasterApp:
         self.vazio = Label(moldura, text="", bg=theme.COR_BRANCO, fg=theme.COR_TEXTO_MEDIO, font=(theme.FONTE, theme.TAM_CORPO))
 
     def _construir_acoes(self, corpo: Frame) -> None:
-        linha = Frame(corpo, bg=theme.COR_FUNDO)
+        linha = self._linha_acoes = Frame(corpo, bg=theme.COR_FUNDO)
         linha.pack(fill="x", pady=(px(theme.ESP_M), 0))
         self.selecao = Label(linha, text="Selecione uma competência.", bg=theme.COR_FUNDO, fg=theme.COR_TEXTO_MEDIO,
                              font=(theme.FONTE, theme.TAM_PEQUENO), anchor="w")
@@ -171,14 +177,15 @@ class MasterApp:
     def _preencher(self, entradas: List[Entrada]) -> None:
         self._entradas = entradas
         self.tree.delete(*self.tree.get_children())
+        final = self.sessao is not None and not self.sessao.analista
         for i, e in enumerate(entradas):
             self.tree.insert("", "end", iid=str(i), tags=(e.estado,), values=(
-                e.setor, f"{e.cmpt[:4]}/{e.cmpt[4:6]}", f"v{e.ver}", e.situacao,
-                e.recebido_em[:16].replace("T", " "), "Publicado" if e.publicado else "—"))
+                e.setor, f"{e.cmpt[:4]}/{e.cmpt[4:6]}", f"v{e.ver}", "Publicado" if final else e.situacao,
+                e.recebido_em[:16].replace("T", " "), "Disponível" if final else ("Publicado" if e.publicado else "—")))
         if entradas:
             self.vazio.place_forget()
         else:
-            self.vazio.configure(text="Nenhum setor enviou resumo ainda.")
+            self.vazio.configure(text="O analista ainda não publicou nenhuma competência." if final else "Nenhum setor enviou resumo ainda.")
             self.vazio.place(relx=0.5, rely=0.5, anchor="center")
         self._atualizar_botoes()
 
@@ -221,12 +228,27 @@ class MasterApp:
                 self.root.destroy()
                 return
             self.sessao = sessao
-        self.header.set_competencia(f"Master: {self.sessao.nome}")
-        self.header.definir_subtitulo(f"{saudacao.saudar(self.sessao.nome)} · {SUBTITULO}")
+        self._aplicar_papel()
         if self.sessao.cofre.url:
             self.atualizar()
         else:
-            self._set_status("Configure a URL do relé (botão Relé) para receber os envios dos setores.")
+            self._set_status("Configure a URL do relé (botão Relé) para receber os dados.")
+
+    def _aplicar_papel(self) -> None:
+        """O analista vê tudo; o final só consulta o consolidado publicado."""
+        sessao = self.sessao
+        analista = sessao.analista
+        self.header.set_competencia(f"Master {'analista' if analista else 'final'}: {sessao.nome}")
+        self.header.definir_subtitulo(f"{saudacao.saudar(sessao.nome)} · {SUBTITULO if analista else SUBTITULO_FINAL}")
+        if analista:
+            return
+        self.secao.configure(text="CONSOLIDADO PUBLICADO")
+        for chave in ("credencial", "setor"):
+            self._botoes[chave].pack_forget()
+        self._botoes["masters"].texto("Minha senha")
+        self._linha_acoes.pack_forget()
+        for chave, titulo in (("recebido", "Publicado em"), ("painel", "Dados")):
+            self.tree.heading(chave, text=titulo, anchor="w")
 
     def _restaurar_backup(self) -> Optional[SessaoMaster]:
         """Instala um cofre salvo antes: escolhe o arquivo e pede a senha de um dos masters dele."""
@@ -250,6 +272,16 @@ class MasterApp:
         if sessao is None:
             return
 
+        if not sessao.analista:
+            def pronto_final(dados) -> None:
+                self._preencher(dados.entradas)
+                self._set_status(f"{len(dados.entradas)} publicação(ões) do analista." + (f" {dados.avisos[0]}" if dados.avisos else ""),
+                                 tipo="erro" if dados.avisos else "sucesso")
+
+            self._tarefa("Consultando o relé…", "consolidado publicado", lambda progresso: servico.dados_do_final(sessao, progresso),
+                         pronto_final)
+            return
+
         def pronto(entradas: List[Entrada]) -> None:
             self._preencher(entradas)
             abertas = sum(1 for e in entradas if e.estado != "fechada")
@@ -259,7 +291,7 @@ class MasterApp:
 
     def conferir(self) -> None:
         sessao, entrada = self._exigir_sessao(), self._selecionada()
-        if sessao is None or entrada is None:
+        if sessao is None or entrada is None or not sessao.analista:
             return
 
         def pronto(conferencia) -> None:
@@ -324,8 +356,8 @@ class MasterApp:
             painel_ui.abrir(self.root, calcular(meses[0]), meses, calcular)
             self._set_status(f"Painel geral aberto ({len(dados.resumos)} resumo(s) lido(s)).", tipo="sucesso")
 
-        self._tarefa("Montando o painel geral…", "lendo os resumos dos setores",
-                     lambda progresso: servico.dados_gerais(sessao, progresso), pronto)
+        origem = servico.dados_gerais if sessao.analista else servico.dados_do_final
+        self._tarefa("Montando o painel geral…", "lendo os resumos dos setores", lambda progresso: origem(sessao, progresso), pronto)
 
     # ----------------------------------------------------------- cadastros
 

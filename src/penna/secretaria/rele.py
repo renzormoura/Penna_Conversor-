@@ -109,8 +109,12 @@ class ClienteRele:
     def definir_estado(self, setor: str, cmpt: str, estado: str) -> Dict[str, Any]:
         return self.chamar("estado", setor=setor, cmpt=cmpt, estado=estado)
 
-    def publicar(self, setor: str, cmpt: str, pacote: bytes) -> Dict[str, Any]:
-        return self.chamar("publicar", setor=setor, cmpt=cmpt, dados=base64.b64encode(pacote).decode("ascii"))
+    def publicar(self, setor: str, cmpt: str, pacote: bytes, consolidado: bytes) -> Dict[str, Any]:
+        """Publica de uma vez o painel do setor (``pacote``) e o consolidado do master final (``consolidado``)."""
+        return self.chamar(
+            "publicar", setor=setor, cmpt=cmpt, dados=base64.b64encode(pacote).decode("ascii"),
+            final=base64.b64encode(consolidado).decode("ascii"),
+        )
 
     def cadastrar(self, hash_token: str, perfil: str, setor: Optional[str] = None, nome: str = "") -> Dict[str, Any]:
         campos: Dict[str, Any] = {"hash": hash_token, "perfil": perfil, "nome": nome}
@@ -123,3 +127,15 @@ class ClienteRele:
 
     def tokens(self) -> List[Dict[str, Any]]:
         return list(self.chamar("tokens")["tokens"])
+
+    # --- operações do master final (o analista também pode consultar) ----------
+
+    def listar_final(self) -> List[Dict[str, Any]]:
+        """Competências já publicadas por setor: ``setor``, ``cmpt``, ``publicado_em``."""
+        return list(self.chamar("listar_final")["publicados"])
+
+    def baixar_final(self, setor: str, cmpt: str) -> Dict[str, Any]:
+        """Consolidado publicado: ``{"dados": bytes, "sha256": ..., "publicado_em": ...}``."""
+        resposta = self.chamar("baixar_final", setor=setor, cmpt=cmpt)
+        return {"dados": base64.b64decode(resposta["dados"]), "sha256": resposta["sha256"],
+                "publicado_em": resposta.get("publicado_em", "")}
