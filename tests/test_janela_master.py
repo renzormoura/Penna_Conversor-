@@ -24,6 +24,8 @@ class TestPagina(unittest.TestCase):
         self.assertIn("Penna Master", texto)
         self.assertIn(".kpi", texto)
         self.assertIn("window.pywebview", texto)
+        self.assertNotIn("/*LOGO*/", texto)
+        self.assertIn('class="logo" alt="Penna" src="data:image/png;base64,', texto, "a pena do Penna vai embutida")
 
     def test_politica_de_seguranca_proibe_carga_externa(self):
         texto = pagina.montar()

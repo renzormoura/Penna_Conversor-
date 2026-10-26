@@ -369,7 +369,8 @@ body[data-tela="entrada"] .app{display:none}
 body:not([data-tela="entrada"]) #entrada{display:none}
 #entrada{height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,var(--fa),var(--fb))}
 .cartao-entrada{width:min(440px,100%);background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:30px 30px 26px;box-shadow:var(--sombra)}
-.cartao-entrada .brasao{width:36px;height:42px;color:var(--acc);margin-bottom:12px}
+.cartao-entrada .logo{width:56px;height:56px;margin-bottom:10px;display:block}
+.inst .logo{width:44px;height:44px;flex:none}
 .cartao-entrada h1{font-size:22px;font-weight:600;color:var(--t1);letter-spacing:-.3px}
 .sub-j{margin-top:4px;color:var(--t3);font-size:13.5px}
 .corpo-j{margin-top:14px}

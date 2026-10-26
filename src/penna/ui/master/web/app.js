@@ -118,7 +118,7 @@ function confirmar({ titulo, texto, acao = 'Confirmar' }) {
 const SENHA_DICA = 'Pelo menos 8 caracteres; quanto mais longa, melhor (uma frase que você lembre).';
 function mostrarTela(nome) { document.body.dataset.tela = nome; }
 function cartaoEntrada(titulo, sub, corpo, botoes) {
-  $('#entrada').innerHTML = `<div class="cartao-entrada"><svg class="brasao"><use href="#i-brasao"/></svg><h1></h1><p class="sub-j"></p><div class="corpo-j">${corpo}</div><div class="erro-j" role="alert"></div><div class="botoes-j"></div></div>`;
+  $('#entrada').innerHTML = `<div class="cartao-entrada"><img class="logo" alt="Penna" src="${esc($('.inst img.logo').src)}"><h1></h1><p class="sub-j"></p><div class="corpo-j">${corpo}</div><div class="erro-j" role="alert"></div><div class="botoes-j"></div></div>`;
   const c = $('.cartao-entrada');
   $('h1', c).textContent = titulo; $('.sub-j', c).textContent = sub;
   botoes.forEach(b => { const el = document.createElement('button'); el.className = 'btn ' + (b.estilo || ''); el.textContent = b.rotulo; el.type = 'button'; el.addEventListener('click', b.aoClicar); $('.botoes-j', c).appendChild(el); });
