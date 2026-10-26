@@ -7,8 +7,8 @@
 <style>
 /* Cores do projeto (src/penna/ui/theme.py). Azul só em ação e seleção; verde, âmbar e vermelho só para estado. */
 :root{--brand:#2E75C4;--brand-hover:#2565AB;--brand-active:#1D5290;--r:8px;--fonte:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--suave:cubic-bezier(.25,.8,.25,1)}
-[data-tema="claro"]{--bg:#F5F7FA;--sf:#FFFFFF;--sf2:#F8FAFC;--ln:#E4E8EE;--ln2:#CBD3DE;--t1:#0F172A;--t2:#334155;--t3:#64748B;--t4:#94A3B8;--acc:#2E75C4;--tint:#EBF3FC;--ok:#15803D;--warn:#B45309;--err:#B91C1C;--ok-bg:#EEFAF2;--warn-bg:#FEF6E7;--err-bg:#FEF0F0;--sombra:0 10px 30px rgba(15,23,42,.14)}
-[data-tema="escuro"]{--bg:#0F1623;--sf:#151D2C;--sf2:#1A2335;--ln:#243049;--ln2:#33425F;--t1:#EEF2F7;--t2:#C3CCD9;--t3:#8D99AB;--t4:#5E6A7C;--acc:#6FA8E6;--tint:rgba(46,117,196,.18);--ok:#4ADE80;--warn:#F5A524;--err:#F87171;--ok-bg:rgba(74,222,128,.10);--warn-bg:rgba(245,165,36,.10);--err-bg:rgba(248,113,113,.10);--sombra:0 12px 34px rgba(0,0,0,.5)}
+[data-tema="claro"]{--b-ant:#B4CDEA;--d1:#1D5290;--d2:#2E75C4;--d3:#5B9BE0;--d4:#93B8E4;--d5:#BFD6F0;--d6:#DCE8F6;--bg:#F5F7FA;--sf:#FFFFFF;--sf2:#F8FAFC;--ln:#E4E8EE;--ln2:#CBD3DE;--t1:#0F172A;--t2:#334155;--t3:#64748B;--t4:#94A3B8;--acc:#2E75C4;--tint:#EBF3FC;--ok:#15803D;--warn:#B45309;--err:#B91C1C;--ok-bg:#EEFAF2;--warn-bg:#FEF6E7;--err-bg:#FEF0F0;--sombra:0 10px 30px rgba(15,23,42,.14)}
+[data-tema="escuro"]{--b-ant:#3F5F8C;--d1:#9CC3F0;--d2:#6FA8E6;--d3:#4F8FD6;--d4:#3F78BC;--d5:#2F5F9C;--d6:#254C80;--bg:#0F1623;--sf:#151D2C;--sf2:#1A2335;--ln:#243049;--ln2:#33425F;--t1:#EEF2F7;--t2:#C3CCD9;--t3:#8D99AB;--t4:#5E6A7C;--acc:#6FA8E6;--tint:rgba(46,117,196,.18);--ok:#4ADE80;--warn:#F5A524;--err:#F87171;--ok-bg:rgba(74,222,128,.10);--warn-bg:rgba(245,165,36,.10);--err-bg:rgba(248,113,113,.10);--sombra:0 12px 34px rgba(0,0,0,.5)}
 *{box-sizing:border-box;margin:0}
 body{font-family:var(--fonte);background:var(--bg);color:var(--t2);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -178,7 +178,8 @@ tr.det>td{padding:0;border-bottom:1px solid var(--ln);background:var(--sf2)}
 .graf .bar.par{fill:var(--acc);opacity:.35}
 .graf .bar:hover{opacity:.8}
 @keyframes cresce{from{transform:scaleY(0)}}
-.dica{position:absolute;pointer-events:none;padding:6px 9px;background:var(--t1);color:var(--sf);border-radius:6px;font-size:12px;white-space:nowrap;opacity:0;transform:translate(-50%,-4px);transition:opacity .12s;z-index:3}
+.dica{position:absolute;pointer-events:none;padding:8px 11px;background:var(--t1);color:var(--sf);border-radius:6px;font-size:12px;line-height:1.5;white-space:nowrap;opacity:0;transform:translate(-50%,-100%);transition:opacity .12s;z-index:3}
+.dica b{font-weight:600}.dica i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
 .dica.on{opacity:1}
 .lt{width:100%}
 .lt td{padding:8px 0;font-size:13.5px;border-bottom:1px solid var(--ln)}
@@ -218,6 +219,33 @@ td{padding:14px}th{padding:11px 14px}
 @media(min-width:2100px){.app{zoom:1.3}}
 @media(min-width:2600px){.app{zoom:1.6}}
 .bloco{min-width:0}
+.seg{display:inline-flex;border:1px solid var(--ln2);border-radius:6px;overflow:hidden}
+.seg button{height:26px;padding:0 10px;font-size:12px;color:var(--t3)}
+.seg button+button{border-left:1px solid var(--ln2)}
+.seg button.on{background:var(--tint);color:var(--acc);font-weight:600}
+.lgd{color:var(--t3);font-size:12px}.lgd i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 5px 0 12px;vertical-align:-1px}
+.graf .linha{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.graf .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:desenha 1.3s var(--suave) .15s forwards}
+@keyframes desenha{to{stroke-dashoffset:0}}
+.estatico .graf .draw{stroke-dasharray:none;stroke-dashoffset:0}
+.graf .areaA{opacity:0;animation:ap .9s ease .5s forwards}.estatico .graf .areaA{opacity:1}
+.graf .cruz{stroke:var(--t4);stroke-width:1;stroke-dasharray:3 4;opacity:0;transition:opacity .12s}
+.graf .pt{opacity:0;transition:opacity .12s}
+.graf.on .cruz,.graf.on .pt{opacity:1}
+.graf .gbar{transform-box:fill-box;transform-origin:bottom;animation:cresce .7s var(--suave) backwards;transition:opacity .15s}
+.graf:hover .gbar{opacity:.55}.graf .gbar:hover{opacity:1}
+.rosca{display:flex;align-items:center;gap:16px;min-height:268px}
+.rosca svg{width:150px;height:150px;flex:none;overflow:visible}
+.rosca .seg-r{fill:none;stroke-width:22;transition:opacity .15s,stroke-width .15s;cursor:default}
+.rosca:hover .seg-r{opacity:.35}.rosca .seg-r.hl{opacity:1!important;stroke-width:26}
+.rosca .c1{fill:var(--t1);font-size:22px;font-weight:600;text-anchor:middle;letter-spacing:-.5px}
+.rosca .c2{fill:var(--t3);font-size:11.5px;text-anchor:middle}
+.rosca ul{list-style:none;padding:0;flex:1;min-width:0}
+.rosca li{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:13px;border-bottom:1px solid var(--ln);cursor:default;transition:opacity .15s}
+.rosca li:last-child{border-bottom:0}
+.rosca li i{width:9px;height:9px;border-radius:2px;flex:none}
+.rosca li span{flex:1;color:var(--t2);white-space:nowrap}.rosca li b{color:var(--t1);font-weight:600}.rosca li em{font-style:normal;color:var(--t3);width:34px;text-align:right}
+.rosca:hover li{opacity:.5}.rosca li.hl{opacity:1!important}
 .resumo{margin-bottom:28px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0 4px}
 .kpis>div{padding:0 24px}.kpis>div+div{border-left:1px solid var(--ln)}
@@ -327,16 +355,16 @@ td{padding:14px}th{padding:11px 14px}
 
       <div class="trio">
         <section class="bloco">
-          <div class="bh"><h2>APACs por mês</h2><span>últimos 12 meses</span></div>
+          <div class="bh"><h2>APACs por mês</h2><span class="esp"></span><div class="seg" id="seg"><button data-n="6">6M</button><button data-n="12" class="on">12M</button></div></div>
           <div class="bc"><div class="graf" id="graf"><div class="dica" id="dica"></div></div></div>
         </section>
         <section class="bloco">
-          <div class="bh"><h2>APACs por setor</h2><span>maio × junho</span></div>
-          <div class="bc"><div id="porSetor"></div></div>
+          <div class="bh"><h2>APACs por setor</h2><span class="esp"></span><span class="lgd"><i style="background:var(--b-ant)"></i>maio <i style="background:var(--acc)"></i>junho</span></div>
+          <div class="bc"><div class="graf" id="grafSetor"></div></div>
         </section>
         <section class="bloco">
           <div class="bh"><h2>Faixa etária</h2><span>junho</span></div>
-          <div class="bc"><div class="graf" id="grafFaixa"></div></div>
+          <div class="bc"><div class="rosca" id="grafFaixa"></div></div>
         </section>
       </div>
 
@@ -404,7 +432,8 @@ const fpct = v => v === null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Mat
 const MESES = ['jul/25','ago/25','set/25','out/25','nov/25','dez/25','jan/26','fev/26','mar/26','abr/26','mai/26'];
 const SERIE = [2310,2412,2380,2561,2640,2704,2860,2790,2842,3070,3203];   // meses fechados; junho ainda é parcial
 const SEXO = [['Feminino', 1560], ['Masculino', 1470], ['Não detalhado', 35]];
-const FAIXAS = [['0-4', 802], ['5-14', 711], ['15-19', 350], ['20-39', 1050], ['40-59', 1240], ['60+', 1040]];
+const FAIXAS = [['0 a 4', 470], ['5 a 14', 410], ['15 a 19', 205], ['20 a 39', 615], ['40 a 59', 720], ['60+', 645]];
+const ANTERIOR = [2150, 2240, 2205, 2390, 2460, 2530, 2610, 2655, 2700, 2810, 2950, 3010];   // mesmos meses um ano antes (fictício)
 const NOME = { '09.05.01.003-5': 'Oci avaliação inicial em oftalmologia', '03.01.06.005-1': 'Atendimento de urgência em atenção primária', '03.01.01.007-2': 'Consulta médica em atenção especializada', '02.11.06.010-0': 'Fundoscopia', '02.01.01.001-3': 'Amniocentese', '02.05.02.004-5': 'Ultrassonografia obstétrica', '03.01.01.004-8': 'Consulta de profissionais de nível superior', '02.04.03.015-3': 'Mamografia bilateral para rastreamento' };
 const PROCS = [['09.05.01.003-5', 2798, 2711], ['03.01.06.005-1', 2132, 2189], ['03.01.01.007-2', 2100, 2064], ['02.11.06.010-0', 1974, 1920], ['02.01.01.001-3', 1888, 1741]];
 const SETORES = [
@@ -480,17 +509,73 @@ Object.defineProperty(SETORES, 'totMai', { value: 0, writable: true });
 SETORES.forEach(s => { Object.defineProperty(s, 'procs', { get: () => PROC_TOT[s.id], enumerable: false }); });
 const totalMai = () => SETORES.reduce((s, x) => s + (x.st === 'pendente' ? 0 : x.mai), 0);
 
-/* ---------------- gráfico de barras (meses) ---------------- */
+/* ---------------- gráficos (área suave, barras agrupadas, rosca) ---------------- */
+const estadoG = { n: 12 };
+const dicaDe = el => el.querySelector('.dica') || el.appendChild(Object.assign(document.createElement('div'), { className: 'dica' }));
+function mostraDica(el, html, x, y) {
+  const d = dicaDe(el); d.innerHTML = html; const w = el.clientWidth; d.style.left = '0px'; const meio = d.offsetWidth / 2;
+  d.style.left = Math.max(meio, Math.min(w - meio, x)) + 'px'; d.style.top = Math.max(d.offsetHeight + 4, y) + 'px'; d.classList.add('on');
+}
+function suave(p) {
+  let d = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+    d += `C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (e[0] - b[0]) / 6},${c[1] - (e[1] - b[1]) / 6} ${c[0]},${c[1]}`;
+  }
+  return d;
+}
+function grelha(W, H, m, max, passos, x2) {
+  let g = ''; for (let i = 0; i <= passos; i++) { const y = m.t + (H - m.t - m.b) * (1 - i / passos); g += `<line class="gh" x1="${m.l}" x2="${x2}" y1="${y}" y2="${y}"/><text class="tx" x="${m.l - 8}" y="${y + 4}" text-anchor="end">${fmt(max * i / passos)}</text>`; }
+  return g;
+}
 function grafico() {
   const el = $('#graf'), W = el.clientWidth, H = el.clientHeight; if (W < 50) return;
-  const dados = [...SERIE, total('apacs')], rot = [...MESES, 'jun/26'], m = { l: 36, r: 4, t: 10, b: 22 }, ph = H - m.t - m.b, pw = W - m.l - m.r;
-  const max = Math.ceil(Math.max(...dados) / 1000) * 1000, slot = pw / dados.length, bw = Math.min(18, slot * .62);
-  let g = ''; for (let i = 0; i <= 3; i++) { const y = m.t + ph - ph * i / 3; g += `<line class="gh" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text class="tx" x="${m.l - 6}" y="${y + 4}" text-anchor="end">${fmt(max * i / 3)}</text>`; }
-  const barras = dados.map((v, i) => { const h = v / max * ph, x = m.l + slot * i + (slot - bw) / 2; return `<rect class="bar ${i === dados.length - 1 ? 'par' : ''}" data-i="${i}" x="${x}" y="${m.t + ph - h}" width="${bw}" height="${h}" rx="2" style="animation-delay:${reduz ? 0 : i * 35}ms"/>`; }).join('');
-  const eixo = rot.map((r, i) => i % 3 === 0 || i === rot.length - 1 ? `<text class="tx" x="${m.l + slot * i + slot / 2}" y="${H - 5}" text-anchor="middle">${r}</text>` : '').join('');
-  el.querySelector('svg')?.remove(); el.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${H}">${g}${barras}${eixo}</svg>`);
-  const dica = $('#dica');
-  $$('#graf .bar').forEach(b => { b.addEventListener('mouseenter', () => { const i = +b.dataset.i, bb = b.getBoundingClientRect(), er = el.getBoundingClientRect(); dica.textContent = `${rot[i]}: ${fmt(dados[i])}${i === dados.length - 1 ? ' (parcial)' : ''}`; dica.style.left = (bb.left - er.left + bb.width / 2) + 'px'; dica.style.top = (bb.top - er.top - 24) + 'px'; dica.classList.add('on'); }); b.addEventListener('mouseleave', () => dica.classList.remove('on')); });
+  const n = estadoG.n, atual = [...SERIE, total('apacs')].slice(-n), ant = ANTERIOR.slice(-n), rot = [...MESES, 'jun/26'].slice(-n);
+  const m = { l: 42, r: 12, t: 12, b: 26 }, ph = H - m.t - m.b, pw = W - m.l - m.r, max = Math.ceil(Math.max(...atual, ...ant) / 1000) * 1000;
+  const x = i => m.l + pw * i / (n - 1), y = v => m.t + ph - v / max * ph, pa = atual.map((v, i) => [x(i), y(v)]), pb = ant.map((v, i) => [x(i), y(v)]);
+  const la = suave(pa), area = `${la}L${x(n - 1)},${m.t + ph}L${x(0)},${m.t + ph}Z`, passo = n > 8 ? 3 : 1;
+  const eixo = rot.map((r, i) => (n - 1 - i) % passo === 0 ? `<text class="tx" x="${x(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${r}</text>` : '').join('');
+  el.querySelector('svg')?.remove();
+  el.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.30"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:0"/></linearGradient></defs>
+    ${grelha(W, H, m, max, 4, W - m.r)}<path class="areaA" d="${area}" fill="url(#gA)"/>
+    <path class="linha draw" pathLength="1" d="${suave(pb)}" style="stroke:var(--b-ant)"/><path class="linha draw" pathLength="1" d="${la}" style="stroke:var(--acc)"/>
+    <circle cx="${x(n - 1)}" cy="${y(atual[n - 1])}" r="4" fill="var(--sf)" stroke="var(--acc)" stroke-width="2"/>${eixo}
+    <line class="cruz" id="cruz" y1="${m.t}" y2="${m.t + ph}"/><circle class="pt" id="ptA" r="5" fill="var(--acc)" stroke="var(--sf)" stroke-width="2"/><circle class="pt" id="ptB" r="4" fill="var(--b-ant)" stroke="var(--sf)" stroke-width="2"/>
+    <rect id="alvo" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/></svg>`);
+  const svg = el.querySelector('svg'), dica = dicaDe(el);
+  svg.querySelector('#alvo').addEventListener('pointermove', e => {
+    const r = el.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left - m.l) / pw * (n - 1)))), px = x(i);
+    $('#cruz', svg).setAttribute('x1', px); $('#cruz', svg).setAttribute('x2', px);
+    $('#ptA', svg).setAttribute('cx', px); $('#ptA', svg).setAttribute('cy', y(atual[i])); $('#ptB', svg).setAttribute('cx', px); $('#ptB', svg).setAttribute('cy', y(ant[i]));
+    const v = pct(atual[i], ant[i]); el.classList.add('on');
+    mostraDica(el, `<b>${rot[i]}</b>${i === n - 1 ? ' (parcial)' : ''}<br><i style="background:var(--acc)"></i>${fmt(atual[i])} APACs<br><i style="background:var(--b-ant)"></i>${fmt(ant[i])} no ano anterior (${fpct(v)})`, px, y(Math.max(atual[i], ant[i])) - 12);
+  });
+  svg.querySelector('#alvo').addEventListener('pointerleave', () => { el.classList.remove('on'); dica.classList.remove('on'); });
+}
+function segmentos() {
+  $$('#seg button').forEach(b => b.addEventListener('click', () => { estadoG.n = +b.dataset.n; $$('#seg button').forEach(x => x.classList.toggle('on', x === b)); grafico(); }));
+}
+function porSetor() {
+  const el = $('#grafSetor'), W = el.clientWidth, H = el.clientHeight; if (W < 50) return;
+  const m = { l: 42, r: 6, t: 12, b: 26 }, ph = H - m.t - m.b, pw = W - m.l - m.r, max = Math.ceil(Math.max(...SETORES.map(s => Math.max(s.apacs, s.mai))) / 200) * 200, slot = pw / SETORES.length, bw = Math.min(16, slot * .32);
+  const CURTO = { FATURAMENTO: 'Fatur.', FARMACIA: 'Farm.', HOSPITAL: 'Hosp.', POSTOS: 'Postos', SAMU: 'SAMU', VIGILANCIA: 'Vigil.' };
+  const barra = (v, cx, cor, i, k) => { const h = v / max * ph; return h > 0 ? `<rect class="gbar" data-i="${i}" x="${cx}" y="${m.t + ph - h}" width="${bw}" height="${h}" rx="3" style="fill:${cor};animation-delay:${reduz ? 0 : i * 60 + k * 40}ms"/>` : ''; };
+  const b = SETORES.map((s, i) => { const c = m.l + slot * i + slot / 2; return barra(s.mai, c - bw - 1.5, 'var(--b-ant)', i, 0) + barra(s.apacs, c + 1.5, 'var(--acc)', i, 1) + `<text class="tx" x="${c}" y="${H - 6}" text-anchor="middle">${CURTO[s.id]}</text>`; }).join('');
+  el.querySelector('svg')?.remove();
+  el.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${H}">${grelha(W, H, m, max, 4, W - m.r)}${b}</svg>`);
+  $$('#grafSetor .gbar').forEach(r => {
+    r.addEventListener('pointermove', () => { const s = SETORES[+r.dataset.i], rr = r.getBoundingClientRect(), er = el.getBoundingClientRect(); mostraDica(el, `<b>${s.nome}</b><br><i style="background:var(--b-ant)"></i>maio: ${fmt(s.mai)}<br><i style="background:var(--acc)"></i>junho: ${s.apacs ? fmt(s.apacs) : 'sem envio'}`, rr.left - er.left + rr.width / 2, rr.top - er.top - 8); });
+    r.addEventListener('pointerleave', () => dicaDe(el).classList.remove('on'));
+  });
+}
+function faixaGrafico() {
+  const el = $('#grafFaixa'); if (!el) return; const tot = FAIXAS.reduce((s, f) => s + f[1], 0), R = 66, C = 2 * Math.PI * R; let acc = 0;
+  const arcos = FAIXAS.map((f, i) => { const len = f[1] / tot * C, gap = 2, seg = `<circle class="seg-r" data-i="${i}" r="${R}" cx="84" cy="84" stroke="var(--d${i + 1})" stroke-dasharray="${Math.max(len - gap, 0)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 84 84)"/>`; acc += len; return seg; }).join('');
+  el.innerHTML = `<svg viewBox="0 0 168 168">${arcos}<text class="c1" id="rc1" x="84" y="86">${fmt(tot)}</text><text class="c2" id="rc2" x="84" y="104">APACs</text></svg>
+    <ul>${FAIXAS.map((f, i) => `<li data-i="${i}"><i style="background:var(--d${i + 1})"></i><span>${f[0]}</span><b class="n">${fmt(f[1])}</b><em class="n">${(f[1] / tot * 100).toFixed(0)}%</em></li>`).join('')}</ul>`;
+  const foco = i => { $$('#grafFaixa [data-i]').forEach(x => x.classList.toggle('hl', +x.dataset.i === i)); $('#rc1').textContent = i < 0 ? fmt(tot) : fmt(FAIXAS[i][1]); $('#rc2').textContent = i < 0 ? 'APACs' : FAIXAS[i][0]; };
+  $$('#grafFaixa [data-i]').forEach(x => { x.addEventListener('pointerenter', () => foco(+x.dataset.i)); x.addEventListener('pointerleave', () => foco(-1)); });
+  if (!reduz) $$('#grafFaixa .seg-r').forEach((c, i) => c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 120 + i * 80, fill: 'backwards' }));
 }
 function tabelasPerfil() {
   const linhas = (id, itens, dupla) => { const tot = itens.reduce((s, x) => s + x[1], 0), max = Math.max(...itens.map(x => x[1]));
@@ -529,20 +614,7 @@ function contagens() { const set = (id, f) => $(id).textContent = SETORES.filter
 function indFiltro() { const a = $('#filtros button.on'), i = $('#ind'); i.style.width = a.offsetWidth + 'px'; i.style.transform = `translateX(${a.offsetLeft}px)`; }
 function atualizar(flashId) { andamento(); tabela(flashId); grafico(); }
 
-/* gráficos do topo */
-function porSetor() {
-  const max = Math.max(...SETORES.map(s => Math.max(s.apacs, s.mai)));
-  $('#porSetor').innerHTML = '<div class="ps">' + SETORES.map(s => `<div><div class="nm"><span style="color:var(--t1)">${s.nome}</span><span class="n">${s.apacs ? fmt(s.apacs) : 'sem envio'}</span></div><div class="tr"><i class="m" data-w="${(s.mai / max * 100).toFixed(1)}"></i><i class="a" data-w="${(s.apacs / max * 100).toFixed(1)}"></i></div></div>`).join('') +
-    '<div class="lg"><span><i style="background:#9DBFE6"></i>maio</span><span><i style="background:var(--acc)"></i>junho</span></div></div>';
-  $$('#porSetor i[data-w]').forEach((b, k) => setTimeout(() => b.style.width = b.dataset.w + '%', reduz ? 0 : 80 + k * 40));
-}
-function faixaGrafico() {
-  const el = $('#grafFaixa'); if (!el) return; const W = el.clientWidth, H = el.clientHeight; if (W < 50) return;
-  const m = { l: 34, r: 4, t: 10, b: 22 }, ph = H - m.t - m.b, pw = W - m.l - m.r, max = 1400, slot = pw / FAIXAS.length, bw = Math.min(30, slot * .6), tot = FAIXAS.reduce((s, x) => s + x[1], 0);
-  let g = ''; for (let i = 0; i <= 2; i++) { const y = m.t + ph - ph * i / 2; g += `<line class="gh" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text class="tx" x="${m.l - 6}" y="${y + 4}" text-anchor="end">${fmt(max * i / 2)}</text>`; }
-  const b = FAIXAS.map((f, i) => { const h = f[1] / max * ph, x = m.l + slot * i + (slot - bw) / 2; return `<rect class="bar" x="${x}" y="${m.t + ph - h}" width="${bw}" height="${h}" rx="2" style="animation-delay:${reduz ? 0 : i * 50}ms"><title>${f[0]} anos: ${fmt(f[1])} (${(f[1] / tot * 100).toFixed(0)}%)</title></rect><text class="tx" x="${x + bw / 2}" y="${H - 5}" text-anchor="middle">${f[0]}</text>`; }).join('');
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}${b}</svg>`;
-}
+/* gráficos do topo: ver porSetor() e faixaGrafico() acima */
 const EVENTOS = [['10:42', '<b>Hospital</b> enviou a versão 2 (retificação)'], ['09:15', '<b>Farmácia básica</b> entrou em conferência'], ['ontem', '<b>SAMU</b> fechada por Bruno Lima'], ['ontem', '<b>Faturamento</b> fechada por Ana Souza'], ['2 dias', '<b>Faturamento</b> enviou o resumo de 06/2026']];
 function atividade(novo) { if (novo) EVENTOS.unshift(novo); $('#ativ').innerHTML = EVENTOS.slice(0, 6).map((e, i) => `<li class="${novo && i === 0 ? 'novo' : ''}"><time>${e[0]}</time><span>${e[1]}</span></li>`).join(''); }
 
@@ -593,7 +665,7 @@ function navegacao() {
 let tema = 'claro'; try { tema = localStorage.getItem('penna-tema-v5') || 'claro'; } catch (_) {}
 if (hash.includes('escuro')) tema = 'escuro'; else if (hash.includes('claro')) tema = 'claro'; raiz.dataset.tema = tema;
 $('#av').textContent = usuario.ini; $('#nome').textContent = usuario.nome;
-navegacao(); saudar(); tabelasPerfil();
+navegacao(); saudar(); tabelasPerfil(); segmentos();
 const filtro = (hash.match(/filtro=(\w+)/) || [])[1]; if (filtro && GRUPOS[filtro]) { estado.filtro = filtro; $$('#filtros button').forEach(x => x.classList.toggle('on', x.dataset.f === filtro)); }
 (hash.match(/aberto=(\w+)/g) || []).forEach(m => estado.abertos.add(m.split('=')[1].toUpperCase()));
 if (hash.includes('confirmar=')) estado.confirmando = (hash.match(/confirmar=(\w+)/) || [])[1].toUpperCase();
