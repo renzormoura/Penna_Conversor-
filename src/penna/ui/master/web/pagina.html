@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Penna Master</title>
+<style>
+/*ESTILO*/
+</style>
+</head>
+<body data-tela="carregando">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-painel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="9" rx="1.2"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.2"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1.2"/><rect x="3" y="15" width="7.5" height="6" rx="1.2"/></symbol>
+  <symbol id="i-pred" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path d="M14 10h5a1 1 0 0 1 1 1v10M2 21h20M8 8h2M8 12h2M8 16h2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+  <symbol id="i-chave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-rele" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-3.5 7-9.5V5.5L12 3 5 5.5v6C5 17.5 12 21 12 21z"/><path d="m9 12 2.2 2.2L15 10"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.4 2.7 2.7L16 9.5"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.500v13A1.5 1.5 0 0 0 5.500 20H9M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-brasao" viewBox="0 0 34 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M17 2 31 6.5v12c0 9-6.2 16.2-14 19.5C9.2 34.700 3 27.500 3 18.500v-12z"/><path d="M17 11v14M10 18h14"/></symbol>
+</svg>
+
+<div class="carga" id="carga"></div>
+<section id="entrada"></section>
+
+<div class="app">
+  <aside class="lat">
+    <div class="inst"><svg class="brasao"><use href="#i-brasao"/></svg><div><b>Secretaria Municipal de Saúde</b><span id="subtitulo-inst">Penna Master</span></div></div>
+    <nav class="nav" id="nav">
+      <div class="rot">Gestão</div>
+      <a class="on" id="nav-painel"><svg><use href="#i-painel"/></svg>Painel do mês<span class="qt alerta" id="qtPend"></span></a>
+      <a id="nav-setor" data-so="analista"><svg><use href="#i-pred"/></svg>Cadastrar setor</a>
+      <a id="nav-cred" data-so="analista"><svg><use href="#i-chave"/></svg>Nova credencial</a>
+      <div class="rot">Acesso</div>
+      <a id="nav-masters"><svg><use href="#i-escudo"/></svg><span id="nav-masters-r">Masters</span></a>
+      <a id="nav-rele"><svg><use href="#i-rele"/></svg>Relé</a>
+    </nav>
+    <div class="base">
+      <button class="eu" id="euBtn" aria-haspopup="true" aria-expanded="false"><span class="av" id="av"></span><span><b id="nome"></b><small id="papel"></small></span></button>
+      <div class="menu" id="menu"><button id="sair"><svg><use href="#i-sair"/></svg>Sair / trocar de master</button></div>
+      <div class="ver" id="versao"></div>
+    </div>
+  </aside>
+
+  <div class="col">
+    <header class="topo">
+      <div class="salu"><h1 id="saudacao" aria-live="polite"></h1><p id="sub"></p></div>
+      <div class="esp"></div>
+      <label class="busca"><svg><use href="#i-lupa"/></svg><input id="busca" placeholder="Buscar setor" autocomplete="off"><kbd>/</kbd></label>
+      <div class="comp-caixa"><button class="comp" id="comp"><svg><use href="#i-cal"/></svg><span id="comp-rotulo">—</span><svg><use href="#i-seta"/></svg></button><div class="menu-comp" id="menu-comp"></div></div>
+      <button class="btn pri" id="atualizar">Atualizar</button>
+      <button class="ib" id="sino" aria-label="Avisos"><svg><use href="#i-sino"/></svg><span class="c" id="cont">0</span></button>
+      <button class="ib" id="tema" aria-label="Alternar tema"><svg class="lua"><use href="#i-lua"/></svg><svg class="sol"><use href="#i-sol"/></svg></button>
+    </header>
+
+    <main class="tela">
+      <section class="bloco kpi"><small><span>APACs no mês</span> <em class="parc">parcial</em></small><strong class="n" id="tApacs">0</strong><div class="v var" id="vApacs"></div></section>
+      <section class="bloco kpi"><small><span>Procedimentos</span> <em class="parc">parcial</em></small><strong class="n" id="tProc">0</strong><div class="v var" id="vProc"></div></section>
+      <section class="bloco kpi"><small><span>Acumulado do ano</span></small><strong class="n" id="tAno">0</strong><div class="v var nd" id="vAno"></div></section>
+      <section class="bloco kpi fech"><small><span>Fechamento do mês</span></small><strong id="frasePct"></strong><div class="and" id="and"></div><div class="v" id="faltam"></div></section>
+
+      <section class="bloco g-mes">
+        <div class="bh"><h2>APACs por mês</h2><span class="esp"></span><div class="seg" id="seg"><button data-n="6">6M</button><button data-n="12" class="on">12M</button></div></div>
+        <div class="bc"><div class="graf" id="graf"><div class="dica" id="dica"></div></div></div>
+      </section>
+      <section class="bloco g-set">
+        <div class="bh"><h2>APACs por setor</h2><span class="esp"></span><span class="lgd"><i style="background:var(--b-ant)"></i><span id="lgd-ant">anterior</span> <i style="background:var(--acc)"></i><span id="lgd-atual">atual</span></span></div>
+        <div class="bc"><div class="graf" id="grafSetor"></div></div>
+      </section>
+      <section class="bloco g-fx">
+        <div class="bh"><h2>Faixa etária</h2><span id="sub-faixa"></span></div>
+        <div class="bc"><div class="rosca" id="grafFaixa"></div></div>
+      </section>
+
+      <section class="bloco g-tab">
+        <div class="bh"><h2>Setores</h2><span class="esp"></span></div>
+        <div class="filtros" id="filtros">
+          <button class="on" data-f="todos">Todos<em id="nTodos"></em></button>
+          <button data-f="conferir">Para conferir<em id="nConferir"></em></button>
+          <button data-f="conf">Em conferência<em id="nConf"></em></button>
+          <button data-f="fechada">Fechados<em id="nFech"></em></button>
+          <button data-f="pendente">Pendentes<em id="nPend"></em></button>
+          <div class="ind" id="ind"></div>
+        </div>
+        <div class="rola">
+          <table>
+            <thead><tr><th>Setor</th><th>Situação</th><th class="oc">Etapas</th><th class="dir">APACs</th><th class="dir oc">vs mês anterior</th><th class="oc">Recebido</th><th></th></tr></thead>
+            <tbody id="corpo"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="bloco g-prc">
+        <div class="bh"><h2>Procedimentos mais realizados</h2></div>
+        <div class="bc"><table class="lt" id="procs"></table></div>
+      </section>
+      <section class="bloco g-atv">
+        <div class="bh"><h2>Atividade recente</h2></div>
+        <div class="bc"><ul class="ativ" id="ativ"></ul></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>

@@ -21,6 +21,10 @@ a = Analysis(
         ('penna.ico', '.'),
         ('penna.png', '.'),
         ('penna_header.png', '.'),
+        # pagina HTML do Master (estilo, script e estrutura entram na janela como texto)
+        ('src/penna/ui/master/web/pagina.html', 'penna/ui/master/web'),
+        ('src/penna/ui/master/web/estilo.css', 'penna/ui/master/web'),
+        ('src/penna/ui/master/web/app.js', 'penna/ui/master/web'),
         # nomes dos procedimentos nos dashboards (so a tabela S_PA)
         ('dados/bases_sia/S_PA.DBF', 'dados/bases_sia'),
     ],
@@ -30,6 +34,12 @@ a = Analysis(
         'penna.ui.master.dialogos',
         'penna.ui.dashboard',
         'penna.services.master',
+        'penna.services.painel_master',
+        'penna.ui.master.web.janela',
+        'penna.ui.master.web.ponte',
+        'penna.ui.master.web.pagina',
+        'webview.platforms.edgechromium',
+        'clr_loader',
     ],
     hookspath=[],
     hooksconfig={},

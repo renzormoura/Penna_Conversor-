@@ -15,6 +15,7 @@ cryptography==50.0.2
 
 # Interface gráfica
 Pillow==11.3.0
+pywebview==6.2.1    # janela HTML do Penna Master (WebView2 do Windows); sem ela o Master usa a janela Tkinter
 tkinterdnd2==0.6.3   # drag-and-drop no tkinter; degradação graciosa se ausente
 
 # Empacotamento em EXE standalone
