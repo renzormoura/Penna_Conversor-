@@ -34,7 +34,7 @@ importar de fora da lista permitida.
 | `secretaria` | Canal seguro com a Secretaria: pacote `.penna` cifrado, credencial do setor e cofre do master (Argon2id + AES-GCM) | (nada de `penna`) |
 | `resumo` | Resumo agregado da produção (sem dados de pessoas), com agrupamento de células pequenas | `core` |
 | `services/dashboard` | Indicadores dos dashboards (KPIs, série mensal e distribuições) a partir dos resumos e do painel publicado | `resumo`, `reference` |
-| `ui/master` | Penna Master, o segundo executável (Secretaria): cofre, setores, conferência, fechamento e painéis | `services` |
+| `ui/master` | Penna Master, o segundo executável (Secretaria). `ui/master/web` é a janela em HTML (pywebview/WebView2): `ponte.py` (a única superfície que a página enxerga), `pagina.py` (monta a página sem servidor local), `janela.py` (inicia e checa o WebView2) e os arquivos `pagina.html`, `estilo.css` e `app.js`. `ui/master/app.py` é a janela Tkinter de reserva | `services` |
 | `services` | Casos de uso: `validar_arquivo`, `exportar`, textos finais | camadas abaixo |
 | `ui` | Janela, widgets e execução em segundo plano | `services` e camadas abaixo |
 

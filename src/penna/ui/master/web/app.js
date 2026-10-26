@@ -303,7 +303,7 @@ function porSetor() {
   if (!L.length || !L.some(s => s.apacs || s.anterior)) { vazioGrafico(el, 'Sem dados para mostrar'); return; }
   limpaVazio(el);
   const m = { l: 42, r: 6, t: 12, b: 26 }, ph = H - m.t - m.b, pw = W - m.l - m.r, max = teto(Math.max(...L.map(s => Math.max(s.apacs, s.anterior || 0)))), slot = pw / L.length, bw = Math.min(16, slot * .32);
-  const curto = s => { const t = s.charAt(0) + s.slice(1).toLowerCase(); return slot < 56 && t.length > 6 ? t.slice(0, 5) + '.' : t.length > 9 ? t.slice(0, 8) + '.' : t; };
+  const curto = s => { const t = s.charAt(0) + s.slice(1).toLowerCase(); return slot < 56 && t.length > 4 ? t.slice(0, 4) + '.' : t.length > 9 ? t.slice(0, 8) + '.' : t; };
   const barra = (v, cx, cor, i, k) => { const h = v / max * ph; return h > 0 ? `<rect class="gbar" data-i="${i}" x="${cx}" y="${m.t + ph - h}" width="${bw}" height="${h}" rx="3" style="fill:${cor};animation-delay:${reduz ? 0 : i * 60 + k * 40}ms"/>` : ''; };
   const b = L.map((s, i) => { const c = m.l + slot * i + slot / 2; return barra(s.anterior || 0, c - bw - 1.5, 'var(--b-ant)', i, 0) + barra(s.apacs, c + 1.5, 'var(--acc)', i, 1) + `<text class="tx" x="${c}" y="${H - 6}" text-anchor="middle">${esc(curto(s.setor))}</text>`; }).join('');
   el.querySelector('svg')?.remove();

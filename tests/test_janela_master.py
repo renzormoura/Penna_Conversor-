@@ -72,6 +72,26 @@ class TestJanela(unittest.TestCase):
         esperado = importlib.util.find_spec("webview") is not None
         self.assertEqual(janela.disponivel(lambda: "120.0.2210.91"), esperado)
 
+    @unittest.skipIf(importlib.util.find_spec("webview") is None, "pywebview não instalado")
+    def test_caixa_de_arquivo_usa_a_assinatura_do_pywebview(self):
+        chamadas = []
+
+        class Falsa:
+            def create_file_dialog(self, tipo, directory="", allow_multiple=False, save_filename="", file_types=()):
+                chamadas.append((tipo, save_filename, tuple(file_types)))
+                return self.devolve
+
+        j = Falsa()
+        j.devolve = ("C:/x/cofre",)
+        self.assertEqual(janela._escolher_arquivo(j, "salvar", "cofre.json", "Cofre do Penna", "json"), "C:/x/cofre.json",
+                         "salvar sem extensão acrescenta a extensão")
+        j.devolve = "C:/x/cofre.json"
+        self.assertEqual(janela._escolher_arquivo(j, "abrir", "", "Cofre do Penna", "json"), "C:/x/cofre.json")
+        j.devolve = None
+        self.assertIsNone(janela._escolher_arquivo(j, "abrir", "", "Cofre do Penna", "json"))
+        self.assertEqual(chamadas[0][1:], ("cofre.json", ("Cofre do Penna (*.json)", "Todos os arquivos (*.*)")))
+        self.assertNotEqual(chamadas[0][0], chamadas[1][0], "salvar e abrir usam tipos de caixa diferentes")
+
     def test_leitura_da_versao_nao_quebra(self):
         self.assertIsInstance(janela.ler_versao_webview2(), str)
 

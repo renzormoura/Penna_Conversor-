@@ -115,7 +115,15 @@ Cada setor pode enviar à Secretaria um resumo da produção do mês, sem sair d
 
 A Secretaria usa um segundo executável, o **Penna Master** (`dist/PennaMaster.exe`, gerado por `build_master.bat`), que não é instalado nos setores.
 
-![Penna Master: envios dos setores](docs/img/master-tela.png)
+![Penna Master: painel do mês do analista, com o resumo de um setor aberto para conferência](docs/img/master-tela.png)
+
+A tela é uma página HTML dentro de uma janela do próprio programa (WebView2 do Windows, via `pywebview`): números do mês, evolução, comparação por setor, faixa etária, setores com situação e ações, procedimentos e atividade, em tema escuro ou claro. Nenhuma porta é aberta no computador, e a página não carrega nada da internet. A lógica (cofre, relé, papéis e publicação) segue em Python; a página só chama a ponte `penna.ui.master.web.ponte`.
+
+O master final vê a mesma tela, só com o consolidado que o analista publicou e sem ações:
+
+![Penna Master: visão do master final](docs/img/master-final.png)
+
+Requisito: o **WebView2 Runtime** (já vem no Windows 11 e na maioria dos Windows 10 atualizados). Se faltar, o Master abre a janela antiga em Tkinter, que continua no programa (também com `PennaMaster.exe --tk`).
 
 - **Cofre e senhas:** no primeiro acesso o master cria o cofre do computador. Cada master (dois ou três) tem a própria senha para abri-lo; o cofre guarda as chaves de todos os setores e nunca sai do computador.
 - **Setores:** Cadastrar setor gera o arquivo `.cred` e a senha do setor. Nova credencial troca a senha e o token de um setor (com a opção de girar a chave de cifragem, quando a credencial antiga vazou).

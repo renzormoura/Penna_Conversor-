@@ -22,6 +22,7 @@ Checklist para colocar o Penna Conversor (setores) e o Penna Master (Secretaria)
 ## 3. Master
 
 - [ ] PennaMaster instalado só nos computadores dos masters (copiar o `PennaMaster.exe`).
+- [ ] **WebView2 Runtime** presente nesses computadores (Windows 11 já traz). Sem ele o Master abre a janela antiga; para instalar, use o instalador gratuito da Microsoft (link no `janela.py`/README).
 - [ ] Cofre criado e **backup guardado fora do computador** (pendrive da Secretaria).
 - [ ] Os demais masters adicionados, cada um com senha própria; marcar **Master final** em quem só recebe o consolidado.
 - [ ] Para cada master final: **Cofre do final…** gerado e entregue (com a senha por outro caminho); ele abre com **Abrir cofre recebido…**.
