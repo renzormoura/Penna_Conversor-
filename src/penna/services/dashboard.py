@@ -229,3 +229,79 @@ def indicadores_geral(
         faixas=_barras_de_faixas(por_faixa(linhas)), sexos=_barras(por_sexo(linhas)), municipios=_barras_de_municipios(por_municipio(linhas)),
         setores=por_setor, pendentes=pendentes, avisos=list(avisos or ()),
     )
+
+
+# --- Visão do mês (tela principal do Master) --------------------------------------
+
+AGUARDANDO = "pendente"   # o setor ainda não enviou a competência
+_PARA_CONFERIR = ("enviada", "retificada")
+_TEXTO_ATIVIDADE = {
+    "enviada": "enviou {c}", "retificada": "reenviou {c} (retificação)", "em_conferencia": "{c} em conferência",
+    "fechada": "{c} fechada", "reaberta": "{c} reaberta",
+}
+
+
+@dataclass(frozen=True)
+class LinhaSetor:
+    setor: str
+    estado: str                 # estado do relé, ou AGUARDANDO quando não há envio
+    apacs: int
+    anterior: Optional[int]     # APACs do mês anterior, quando o resumo dele está disponível
+    ver: int
+    recebido_em: str
+    publicado: bool
+
+    @property
+    def variacao(self) -> Optional[float]:
+        return variacao_percentual(self.apacs, self.anterior) if self.anterior and self.apacs else None
+
+
+@dataclass(frozen=True)
+class VisaoMes:
+    cmpt: str
+    anterior: str
+    linhas: List[LinhaSetor]
+    fechados: int
+    em_conferencia: int
+    para_conferir: int
+    aguardando: int
+
+
+def meses_com_dados(entradas: Iterable[Any], resumos: Mapping[Chave, Any]) -> List[str]:
+    """Competências que têm envio ou resumo, da mais recente para a mais antiga."""
+    return sorted({e.cmpt for e in entradas} | {c for _, c in resumos}, reverse=True)
+
+
+def visao_do_mes(entradas: Sequence[Any], resumos: Mapping[Chave, Mapping[str, Any]], setores: Sequence[str], cmpt: str) -> VisaoMes:
+    """Uma linha por setor na competência (inclusive quem ainda não enviou) e a contagem por situação."""
+    meses = meses_com_dados(entradas, resumos)
+    anterior = next((m for m in meses if m < cmpt), "")
+    por_chave = {(e.setor, e.cmpt): e for e in entradas}
+    nomes = sorted(set(setores) | {e.setor for e in entradas if e.cmpt == cmpt})
+    linhas: List[LinhaSetor] = []
+    for setor in nomes:
+        envio = por_chave.get((setor, cmpt))
+        resumo = resumos.get((setor, cmpt))
+        antes = resumos.get((setor, anterior)) if anterior else None
+        linhas.append(LinhaSetor(
+            setor, envio.estado if envio else AGUARDANDO, totais_do_resumo(resumo)[0] if resumo else 0,
+            totais_do_resumo(antes)[0] if antes else None, envio.ver if envio else 0,
+            envio.recebido_em if envio else "", bool(envio and envio.publicado),
+        ))
+    estados = [linha.estado for linha in linhas]
+    return VisaoMes(
+        cmpt, anterior, linhas, estados.count("fechada"), estados.count("em_conferencia"),
+        sum(estados.count(e) for e in _PARA_CONFERIR), len(estados) - estados.count("fechada") - estados.count("em_conferencia")
+        - sum(estados.count(e) for e in _PARA_CONFERIR),
+    )
+
+
+def atividades(entradas: Sequence[Any], limite: int = 4) -> List[Tuple[str, str, str]]:
+    """Últimos movimentos (quando, setor, o que aconteceu), do mais recente para o mais antigo."""
+    recentes = sorted(entradas, key=lambda e: e.recebido_em, reverse=True)[:limite]
+    saida = []
+    for e in recentes:
+        quando = e.recebido_em
+        mostra = f"{quando[8:10]}/{quando[5:7]} {quando[11:16]}" if len(quando) >= 16 else ""
+        saida.append((mostra, e.setor, _TEXTO_ATIVIDADE.get(e.estado, "{c}").format(c=rotulo_competencia(e.cmpt))))
+    return saida
