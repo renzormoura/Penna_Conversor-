@@ -139,8 +139,10 @@ class TestSigtapSelectorAutomatico(unittest.TestCase):
         sel = self._seletor(local=["202604"], ftp=["202604"])
         with mock.patch.object(sel, "_iniciar_download") as baixar:
             sel.sincronizar_com_planilha("202604")
-        self.assertEqual(sel.get_competencia(), "202604")
+        self.assertEqual(sel.get_competencia(), "", "Automático não troca o combobox")
+        self.assertEqual(sel.competencia_var.get(), "Automático")
         baixar.assert_not_called()
+        self.assertIn("planilha 2026/04", sel._lbl_status.cget("text"))
         self.assertIn("cache local", sel._lbl_status.cget("text"))
 
     def test_baixa_automaticamente_quando_mes_so_no_ftp(self):
@@ -152,7 +154,8 @@ class TestSigtapSelectorAutomatico(unittest.TestCase):
             # revalidação pós-download (on_change) não deve repetir o download
             sel.sincronizar_com_planilha("202604")
             self.assertEqual(baixar.call_count, 1)
-        self.assertEqual(sel.get_competencia(), "202604")
+        baixar.assert_called_with("202604")
+        self.assertEqual(sel.competencia_var.get(), "Automático")
 
     def test_nao_sobrescreve_escolha_manual_do_usuario(self):
         sel = self._seletor(local=["202602", "202604"],
@@ -162,19 +165,30 @@ class TestSigtapSelectorAutomatico(unittest.TestCase):
         sel.sincronizar_com_planilha("202604")
         self.assertEqual(sel.get_competencia(), "202602",
                          "foco automático sobrescreveu escolha manual")
+        self.assertIn("a planilha é de 2026/04", sel._lbl_status.cget("text"))
 
-    def test_automático_escolhido_a_mão_reativa_a_deteccao(self):
+    def test_mes_escolhido_fica_nas_proximas_planilhas(self):
+        sel = self._seletor(local=["202605", "202606", "202607"], ftp=["202605", "202606", "202607"])
+        sel.competencia_var.set("2026/05")
+        sel._ao_selecionar()
+        for mes in ("202606", "202607"):
+            sel.sincronizar_com_planilha(mes)
+            self.assertEqual(sel.get_competencia(), "202605")
+
+    def test_automatico_escolhido_a_mao_fica_em_automatico(self):
         sel = self._seletor(local=["202602", "202604"],
                             ftp=["202602", "202604"])
         sel.competencia_var.set("2026/02")
         sel._ao_selecionar()
         sel.sincronizar_com_planilha("202604")
         self.assertEqual(sel.get_competencia(), "202602")
-        # usuário volta para "Automático": a próxima planilha é detectada
+        # usuário volta para "Automático": o combobox fica nele, mesmo com a planilha revalidada em seguida
         sel.competencia_var.set("Automático")
         sel._ao_selecionar()
         sel.sincronizar_com_planilha("202604")
-        self.assertEqual(sel.get_competencia(), "202604")
+        self.assertEqual(sel.get_competencia(), "")
+        self.assertEqual(sel.competencia_var.get(), "Automático")
+        self.assertIn("planilha 2026/04", sel._lbl_status.cget("text"))
 
     def test_mes_ausente_no_ftp_volta_para_automatico_com_aviso(self):
         sel = self._seletor(local=[], ftp=["202606"])
@@ -204,9 +218,10 @@ class TestSigtapSelectorAutomatico(unittest.TestCase):
         sel = self._seletor(local=[], ftp=[])
         sel.set_competencia("202606")
         self.assertIn("sem conexão com o FTP", sel._lbl_status.cget("text"))
-        sel.sincronizar_com_planilha("202606")
-        self.assertEqual(sel.get_competencia(), "")
-        self.assertIn("sem conexão com o FTP", sel._lbl_status.cget("text"))
+        auto = self._seletor(local=[], ftp=[])
+        auto.sincronizar_com_planilha("202606")
+        self.assertEqual(auto.get_competencia(), "")
+        self.assertIn("sem conexão com o FTP", auto._lbl_status.cget("text"))
 
     def test_foco_pendente_aplica_quando_listas_concluem(self):
         sel = self._seletor(local=[], ftp=["202604"])
@@ -215,7 +230,8 @@ class TestSigtapSelectorAutomatico(unittest.TestCase):
         self.assertEqual(sel.competencia_var.get(), "Automático",
                          "foco aplicado antes das listas chegarem")
         sel._aplicar_listas(["Automático", "2026/04"], ["202604"])
-        self.assertEqual(sel.get_competencia(), "202604")
+        self.assertEqual(sel.competencia_var.get(), "Automático")
+        self.assertIn("planilha 2026/04", sel._lbl_status.cget("text"))
 
     def test_download_falho_permite_nova_tentativa(self):
         sel = self._seletor(local=[], ftp=["202604"])

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-from penna.layout import carregar_planilha, competencia_da_planilha
+from penna.layout import aplicar_competencia, carregar_planilha, competencia_da_planilha
 from penna.reference import sigtap
 from penna.validation import ResultadoValidacao, validar_planilha
 
@@ -14,11 +14,15 @@ Progresso = Callable[[str, str], None]
 
 @dataclass(frozen=True)
 class PlanilhaValidada:
-    """Planilha lida, a competência dos formulários e o relatório de consistência."""
+    """Planilha lida, a competência que vale e o relatório de consistência.
+
+    ``competencia`` é a escolhida pelo usuário ou, em Automático, a da planilha (``competencia_planilha``).
+    """
 
     df: Any
     competencia: str
     ocorrencias: ResultadoValidacao
+    competencia_planilha: str = ""
 
 
 def resolver_sigtap(escolhido: str, competencia_planilha: str = "") -> str:
@@ -40,16 +44,22 @@ def resolver_sigtap(escolhido: str, competencia_planilha: str = "") -> str:
 
 
 def validar_arquivo(excel_path: Path, escolha_sigtap: str, progresso: Progresso) -> PlanilhaValidada:
-    """Lê a planilha, descobre a competência, resolve a base SIGTAP e valida.
+    """Lê a planilha, define a competência, resolve a base SIGTAP e valida.
+
+    ``escolha_sigtap`` é o mês escolhido pelo usuário (vazio = Automático, o mês da planilha). A escolha manda
+    sobre a planilha: todas as linhas passam a valer nesse mês, para a validação e para o TXT.
 
     Roda dentro da thread da tarefa; ``progresso(titulo, detalhe)`` atualiza a tela de carregamento.
     """
     progresso("Lendo a planilha…", excel_path.name)
     df = carregar_planilha(excel_path)
-    competencia = competencia_da_planilha(df)
+    da_planilha = competencia_da_planilha(df)
+    competencia = escolha_sigtap or da_planilha
+    if escolha_sigtap:
+        df = aplicar_competencia(df, escolha_sigtap)
     sigtap = resolver_sigtap(escolha_sigtap, competencia)
     progresso("Conferindo a consistência…", "aplicando as regras APAC-MAG — pode levar alguns segundos")
-    return PlanilhaValidada(df, competencia, validar_planilha(df, sigtap_competencia=sigtap or None))
+    return PlanilhaValidada(df, competencia, validar_planilha(df, sigtap_competencia=sigtap or None), da_planilha)
 
 
 def texto_regras_desativadas(regras: Iterable[str] | None) -> str:

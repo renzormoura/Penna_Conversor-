@@ -185,7 +185,7 @@ class SigtapSelector(tk.Frame):
         # Foco do mês da planilha que chegou enquanto as listas carregavam
         self._reaplicar_foco()
         # Atualiza status para a opção atual
-        self._atualizar_status(self._parse(self.competencia_var.get()))
+        self._atualizar_status_atual()
 
     # ------------------------------------------------------------------
     # Atualização de status visual
@@ -218,6 +218,21 @@ class SigtapSelector(tk.Frame):
             self._lbl_status.configure(text=texto, fg=COR_TEXTO_HINT)
             self._ocultar_botao_baixar()
 
+    def _atualizar_status_atual(self) -> None:
+        """Status do mês em uso: o escolhido à mão ou, em Automático, o da planilha (com o aviso da diferença)."""
+        manual = self._parse(self.competencia_var.get())
+        if manual:
+            self._atualizar_status(manual)
+            if self._comp_planilha and self._comp_planilha != manual:
+                texto = self._lbl_status.cget("text")
+                self._lbl_status.configure(text=f"{texto} · a planilha é de {self._fmt(self._comp_planilha)}")
+        elif self._comp_planilha:
+            self._atualizar_status(self._comp_planilha)
+            texto = self._lbl_status.cget("text")
+            self._lbl_status.configure(text=f"planilha {self._fmt(self._comp_planilha)}: {texto}")
+        else:
+            self._atualizar_status("")
+
     def _mostrar_botao_baixar(self) -> None:
         if not self._btn_baixar.winfo_ismapped():
             self._btn_baixar.pack(side="left", padx=(0, 4))
@@ -245,11 +260,10 @@ class SigtapSelector(tk.Frame):
 
     def _ao_selecionar(self, _event=None) -> None:
         comp = self._parse(self.competencia_var.get())
-        # Escolha do usuário: "Automático" à mão reativa a detecção do mês da
-        # planilha; um mês escolhido à mão não é mais sobrescrito pelo foco.
-        self._comp_planilha = "" if not comp else self._comp_planilha
+        # Um mês escolhido à mão vale até o usuário trocar (inclusive para as próximas planilhas) e manda sobre o
+        # mês da planilha; "Automático" volta a usar o mês dela. O combobox nunca é mexido pelo programa.
         self._foco_do_usuario = bool(comp)
-        self._atualizar_status(comp)
+        self._atualizar_status_atual()
         if self._on_change:
             self._on_change(comp)
 
@@ -262,19 +276,21 @@ class SigtapSelector(tk.Frame):
 
         Chamado pela app toda vez que uma planilha é validada/executada:
 
-        - escolha manual de mês no combobox é respeitada sem questionar;
+        - o mês da planilha é sempre guardado, para o status mostrar a diferença do mês escolhido;
+        - escolha manual de mês no combobox é respeitada sem questionar (nada é baixado nem trocado);
+        - em Automático o combobox continua em "Automático" e o status diz o mês usado;
         - com as listas ainda carregando, o foco é aplicado quando elas chegam;
-        - mês em cache: só foca; mês só no FTP: o download começa sozinho
+        - mês em cache: só mostra; mês só no FTP: o download começa sozinho
           (uma única vez por mês) e ``on_change`` revalida ao concluir;
-        - mês ausente do FTP: volta para "Automático" avisando que seguem
-          as bases locais.
+        - mês ausente do FTP: avisa que seguem as bases locais.
         """
         comp = str(comp or "").strip()
         if not (len(comp) == 6 and comp.isdigit()):
             return
-        if self._foco_do_usuario:
-            return  # usuário escolheu um mês à mão — não mexe
         self._comp_planilha = comp
+        if self._foco_do_usuario:
+            self._atualizar_status_atual()
+            return
         if not self._ftp_pronto:
             return  # _aplicar_listas conclui e reaplica o foco
         self._aplicar_foco_planilha()
@@ -288,17 +304,13 @@ class SigtapSelector(tk.Frame):
         if not comp or self._foco_do_usuario:
             return
         if comp in self._competencias_local:
-            self.competencia_var.set(self._fmt(comp))
-            self._atualizar_status(comp)
+            self._atualizar_status_atual()
             return
         if comp in self._competencias_ftp:
-            self.competencia_var.set(self._fmt(comp))
-            self._atualizar_status(comp)
+            self._atualizar_status_atual()
             self._baixar_automatico(comp)
             return
-        # O FTP não tem mais esse mês: seguem as bases locais, avisando.
-        self._comp_planilha = ""
-        self.competencia_var.set(self.AUTOMATICO)
+        # O FTP não tem esse mês: seguem as bases locais, avisando.
         self._atualizar_status("")
         motivo = "sem conexão com o FTP" if self._sem_ftp() else f"mês {self._fmt(comp)} sem base no FTP"
         self._lbl_status.configure(text=f"{motivo} — bases locais", fg=COR_TEXTO_HINT)
@@ -308,14 +320,15 @@ class SigtapSelector(tk.Frame):
         if comp in self._auto_baixadas or self._baixando:
             return
         self._auto_baixadas.add(comp)
-        self._iniciar_download()
+        self._iniciar_download(comp)
 
     # ------------------------------------------------------------------
     # Download
     # ------------------------------------------------------------------
 
-    def _iniciar_download(self) -> None:
-        comp = self._parse(self.competencia_var.get())
+    def _iniciar_download(self, comp: str = "") -> None:
+        """Baixa ``comp``; sem argumento, o mês escolhido ou, em Automático, o da planilha."""
+        comp = comp or self._parse(self.competencia_var.get()) or self._comp_planilha
         if not comp or self._baixando:
             return
         self._cancelado = False
@@ -389,7 +402,8 @@ class SigtapSelector(tk.Frame):
         """Define a competência programaticamente ('AAAAMM' ou '' para Automático)."""
         texto = self._fmt(comp) if comp else "Automático"
         self.competencia_var.set(texto)
-        self._atualizar_status(comp)
+        self._foco_do_usuario = bool(comp)
+        self._atualizar_status_atual()
 
     def destruir(self) -> None:
         """Cancela qualquer download em andamento e destroi o widget."""

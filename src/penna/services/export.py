@@ -45,15 +45,17 @@ class ResultadoExportacao:
     fichas: List[Path] = field(default_factory=list)
 
 
-def converter_excel_para_txt(excel_path: Path, output_path: Path | None = None) -> Path:
+def converter_excel_para_txt(excel_path: Path, output_path: Path | None = None, df: Any = None) -> Path:
     """Converte o Excel em TXT fiscal e devolve o caminho gerado.
 
-    O mês dos formulários fixa o final do nome (``.JUN``); o nome em si é livre.
+    O mês dos formulários fixa o final do nome (``.JUN``); o nome em si é livre. ``df`` é a planilha já lida e
+    validada (com a competência que o usuário escolheu); sem ele, a planilha é lida do disco.
     """
     excel_path = Path(excel_path)
-    if not excel_path.exists():
-        raise FileNotFoundError(f"Arquivo não encontrado: {excel_path}")
-    df = carregar_planilha(excel_path)
+    if df is None:
+        if not excel_path.exists():
+            raise FileNotFoundError(f"Arquivo não encontrado: {excel_path}")
+        df = carregar_planilha(excel_path)
     if df.empty:
         raise ValueError("A planilha está vazia. Nenhuma linha foi exportada.")
     competencia = competencia_da_planilha(df)
@@ -98,7 +100,7 @@ def exportar(
             "Gerando o TXT fiscal…",
             f"extensão {extensao or '.txt'} — competência {competencia[:4]}/{competencia[4:6]}",
         )
-        txt = converter_excel_para_txt(excel_path, plano.destino_txt)
+        txt = converter_excel_para_txt(excel_path, plano.destino_txt, df)
         progresso("Registrando a remessa…", "comprovante, demonstrativo e histórico")
         comprovante, demonstrativo, aviso = _registrar_remessa(txt, df)
     fichas: List[Path] = []

@@ -46,6 +46,17 @@ def competencia_da_planilha(df: Any) -> str:
     return ""
 
 
+def aplicar_competencia(df: pd.DataFrame, competencia: str) -> pd.DataFrame:
+    """Cópia da planilha com todas as linhas na competência escolhida pelo usuário.
+
+    A coluna ``Competencia`` é a primeira que ``resolve_competence`` consulta, então valida, gera o TXT e
+    nomeia o arquivo (``.JUN``) com o mês escolhido, mesmo que a planilha traga outro.
+    """
+    copia = df.copy()
+    copia["Competencia"] = competencia
+    return copia
+
+
 def apacs_sem_numero(df: pd.DataFrame) -> List[int]:
     """Linhas (número da linha do Excel) sem ``Numero_Apac`` válido.
 

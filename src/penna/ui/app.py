@@ -498,7 +498,7 @@ class PennaApp:
             self.btn_enviar.habilitar(n_err == 0)
             self._validada = validada if n_err == 0 else None
             self._anunciar_competencia(validada.competencia)
-            self._sincronizar_sigtap_planilha(validada.competencia)
+            self._sincronizar_sigtap_planilha(validada.competencia_planilha or validada.competencia)
             if n_err:
                 self._mostrar_painel_erros(validada.ocorrencias)
                 self._set_status(f"{n_err} erro(s) bloqueante(s): corrija antes de gerar os arquivos.", tipo="erro")
@@ -781,7 +781,7 @@ class PennaApp:
         extensao = extensao_mes_competencia(competencia)
         self._anunciar_competencia(competencia)
         # Mesmo ao gerar: se o mês ainda não baixou, o download começa agora (e revalida ao concluir).
-        self._sincronizar_sigtap_planilha(competencia)
+        self._sincronizar_sigtap_planilha(validada.competencia_planilha or competencia)
 
         plano = self._perguntar_destinos(excel_path, competencia, extensao, quer_txt, quer_fichas)
         if plano is None:

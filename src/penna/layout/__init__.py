@@ -16,12 +16,13 @@ from .filenames import (
     sigla_mes_competencia,
 )
 from .header import build_header, compute_checksum, header_competence
-from .workbook import apacs_sem_numero, carregar_planilha, competencia_da_planilha
+from .workbook import aplicar_competencia, apacs_sem_numero, carregar_planilha, competencia_da_planilha
 from .writer import exportar_txt, render_txt
 
 __all__ = [
     "COLUNAS_PLANILHA",
     "ApacBody",
+    "aplicar_competencia",
     "apacs_sem_numero",
     "body_from_row",
     "build_action_block",
