@@ -22,7 +22,7 @@ from unittest import mock
 import pandas as pd
 
 from penna.cards import (_reportlab, constants, exportar_fichas, extras, gerar_ficha_pdf, montar_ficha,
-                         nome_arquivo_ficha, template)
+                         nome_arquivo_fichas, template)
 from penna.cards import text as cards_text
 
 
@@ -204,58 +204,73 @@ class TestMontarFicha(unittest.TestCase):
         self.assertTrue(ficha["blocos"])
 
 
-class TestNomesDeArquivo(unittest.TestCase):
-    def test_nome_usa_nome_e_numero_da_apac(self):
-        nome = nome_arquivo_ficha(linha_modelo(), 1)
-        self.assertEqual(nome, "MARIA CLARA DE ALMEIDA_3399999999999.pdf")
+class TestNomeDoPdfDasFichas(unittest.TestCase):
+    def test_nome_usa_a_planilha_e_a_competencia(self):
+        self.assertEqual(nome_arquivo_fichas(Path("C:/x/OCI JULHO.xlsx"), "202606"), "Fichas_OCI JULHO_202606.pdf")
+
+    def test_sem_competencia_nao_acrescenta_mes(self):
+        self.assertEqual(nome_arquivo_fichas(Path("planilha.xlsx")), "Fichas_planilha.pdf")
 
     def test_nome_seguro_sem_caracteres_invalidos(self):
-        linha = {"Nome_Paciente": 'JOAO/DA:SILVA*?"<>|', "Numero_Apac": ""}
-        nome = nome_arquivo_ficha(linha, 3)
-        self.assertNotIn("/", nome)
-        self.assertNotIn(":", nome)
+        nome = nome_arquivo_fichas(Path('JOAO/DA:SILVA*?"<>|.xlsx'), "abc")
+        for proibido in '/:*?"<>|':
+            self.assertNotIn(proibido, nome)
         self.assertTrue(nome.endswith(".pdf"))
 
-    def test_nome_sem_dados_usa_indice(self):
-        self.assertEqual(nome_arquivo_ficha({}, 7), "ficha_007.pdf")
-
-    def test_colisao_recebe_sufixo(self):
-        usados: set[str] = set()
-        primeiro = nome_arquivo_ficha(linha_modelo(), 1, usados)
-        segundo = nome_arquivo_ficha(linha_modelo(), 2, usados)
-        self.assertNotEqual(primeiro, segundo)
-        self.assertIn(segundo, {"MARIA CLARA DE ALMEIDA_3399999999999_2.pdf"})
+    def test_nome_reservado_do_windows_vira_planilha(self):
+        self.assertEqual(nome_arquivo_fichas(Path("CON.xlsx"), "202606"), "Fichas_planilha_202606.pdf")
 
 
+@unittest.skipUnless(_reportlab.REPORTLAB, "reportlab ausente")
 class TestExportarFichas(unittest.TestCase):
-    def test_uma_ficha_por_linha_em_pdf_valido(self):
-        df = pd.DataFrame([linha_modelo(), linha_modelo()])
+    def test_um_unico_pdf_com_todas_as_fichas(self):
+        df = pd.DataFrame([linha_modelo(), linha_modelo(), linha_modelo()])
         with tempfile.TemporaryDirectory() as tmp:
             fases: list[str] = []
-            gerados = exportar_fichas(
-                df, Path(tmp),
+            caminho, total = exportar_fichas(
+                df, Path(tmp) / "Fichas.pdf",
                 progresso=lambda titulo, detalhe="": fases.append(titulo),
             )
-            self.assertEqual(len(gerados), 2)
-            # colisão de nome resolvida: dois arquivos distintos
-            self.assertEqual(len({p.name for p in gerados}), 2)
-            for caminho in gerados:
-                self.assertTrue(caminho.exists())
-                dados = caminho.read_bytes()
-                self.assertTrue(dados.startswith(b"%PDF-"), caminho.name)
-                self.assertGreater(len(dados), 5_000)
-                # múltiplas páginas do formulário renderizadas
-                self.assertGreaterEqual(dados.count(b"/Type /Page"), 1)
-            # progresso reportado para a tela de carregamento
-            self.assertEqual(len(fases), 2)
+            self.assertEqual(total, 3)
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["Fichas.pdf"], "só um arquivo na pasta")
+            dados = caminho.read_bytes()
+            self.assertTrue(dados.startswith(b"%PDF-"))
+            self.assertGreater(len(dados), 5_000)
+            self.assertEqual(dados.count(b"/Type /Page\n"), 3, "uma página por ficha")
+            self.assertEqual(len(fases), 3, "progresso reportado a cada ficha")
+            self.assertIn("3/3", fases[-1])
+
+    def test_paginas_iguais_as_das_fichas_avulsas_e_na_ordem_da_planilha(self):
+        a, b = linha_modelo(), {**linha_modelo(), "Nome_Paciente": "JOAO PEREIRA DE TESTE"}
+        canvases: list[_CanvasFalso] = []
+
+        def fabrica(*_args, **_kwargs):
+            canvases.append(_CanvasFalso())
+            return canvases[-1]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(_reportlab.canvas, "Canvas", fabrica):
+                exportar_fichas(pd.DataFrame([a, b]), Path(tmp) / "todas.pdf")
+        self.assertEqual(len(canvases), 1, "um único PDF")
+        self.assertEqual(canvases[0].paginas, textos_da_ficha(a) + textos_da_ficha(b))
+
+    def test_pdf_tem_indice_por_paciente(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            caminho, _ = exportar_fichas(pd.DataFrame([linha_modelo()]), Path(tmp) / "todas.pdf")
+            self.assertIn(b"/Outlines", caminho.read_bytes())
 
     def test_pasta_de_destino_e_criada(self):
         df = pd.DataFrame([linha_modelo()])
         with tempfile.TemporaryDirectory() as tmp:
-            destino = Path(tmp) / "nova" / "fichas"
-            gerados = exportar_fichas(df, destino)
-            self.assertTrue(destino.is_dir())
-            self.assertTrue(gerados[0].exists())
+            destino = Path(tmp) / "nova" / "fichas" / "Fichas.pdf"
+            caminho, _ = exportar_fichas(df, destino)
+            self.assertTrue(destino.parent.is_dir())
+            self.assertTrue(caminho.exists())
+
+    def test_planilha_sem_linhas_avisa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                exportar_fichas(pd.DataFrame([{"Nome_Paciente": ""}]), Path(tmp) / "x.pdf")
 
     def test_relata_ausencia_do_reportlab(self):
         from penna.cards.pdf_text import exigir_reportlab

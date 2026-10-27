@@ -2,7 +2,7 @@
 
 A ficha segue o arquivo modelo (``dados/modelo_ficha_oci_oftalmologia.xlsx``,
 aba ``OCI OFTALMOLOGIA``): mesmas linhas, mesclagens, larguras, bordas, fontes
-e cores. Cada linha da planilha vira uma ficha; colunas sem campo no formulário
+e cores. Cada linha da planilha vira uma ficha, e todas saem num único PDF; colunas sem campo no formulário
 vão para a página final "OUTROS DADOS DA LINHA", para nada se perder.
 
 Camadas (testáveis sem PDF até ``content``):
@@ -16,7 +16,7 @@ Sem ``reportlab`` o pacote segue importável e a geração falha com mensagem
 clara: o resto do programa (TXT) nunca é afetado.
 """
 from .content import montar_ficha
-from .files import nome_arquivo_ficha
+from .files import nome_arquivo_fichas
 from .render import exportar_fichas, gerar_ficha_pdf
 from .template import carregar_modelo
 from .text import formatar_procedimento
@@ -27,5 +27,5 @@ __all__ = [
     "formatar_procedimento",
     "gerar_ficha_pdf",
     "montar_ficha",
-    "nome_arquivo_ficha",
+    "nome_arquivo_fichas",
 ]

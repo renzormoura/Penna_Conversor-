@@ -16,8 +16,8 @@ def rotulo_do_que_saiu(resultado: ResultadoExportacao) -> str:
     partes = []
     if resultado.txt is not None:
         partes.append(resultado.txt.name)
-    if resultado.fichas:
-        partes.append(f"{len(resultado.fichas)} ficha(s) PDF")
+    if resultado.fichas is not None:
+        partes.append(f"{resultado.total_fichas} ficha(s) em um PDF")
     return " + ".join(partes) or "nenhum arquivo"
 
 
@@ -70,8 +70,8 @@ def mensagem_exportacao(
             # A remessa nunca bloqueia a exportação, mas o aviso não pode sumir:
             # o histórico de APACs depende dela.
             mensagem += f"\n\nAviso: histórico de remessa não registrado ({resultado.aviso_remessa})."
-    if resultado.fichas:
-        mensagem += f"\n\nFichas (PDF): {len(resultado.fichas)} arquivo(s) em:\n{pasta_fichas}"
+    if resultado.fichas is not None:
+        mensagem += f"\n\nFichas (PDF): {resultado.total_fichas} ficha(s) em um único arquivo:\n{resultado.fichas}"
     if n_avs:
         mensagem += f"\n\n{msg_avisos.format(n_avs=n_avs)}"
     if aviso_desativadas:

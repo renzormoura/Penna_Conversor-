@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, List, Optional
+from typing import Any, Callable, Optional
 
 from penna import cards, remittance
 from penna.layout import (
@@ -42,7 +42,8 @@ class ResultadoExportacao:
     comprovante: Optional[Path] = None
     demonstrativo: Optional[Path] = None
     aviso_remessa: str = ""
-    fichas: List[Path] = field(default_factory=list)
+    fichas: Optional[Path] = None   # PDF único com todas as fichas
+    total_fichas: int = 0
 
 
 def converter_excel_para_txt(excel_path: Path, output_path: Path | None = None, df: Any = None) -> Path:
@@ -103,8 +104,10 @@ def exportar(
         txt = converter_excel_para_txt(excel_path, plano.destino_txt, df)
         progresso("Registrando a remessa…", "comprovante, demonstrativo e histórico")
         comprovante, demonstrativo, aviso = _registrar_remessa(txt, df)
-    fichas: List[Path] = []
+    fichas: Optional[Path] = None
+    total_fichas = 0
     if plano.fichas:
         progresso("Gerando as fichas em PDF…", f"{len(df)} paciente(s)")
-        fichas = cards.exportar_fichas(df, plano.pasta_fichas, progresso=progresso)
-    return ResultadoExportacao(txt, comprovante, demonstrativo, aviso, fichas)
+        destino = Path(plano.pasta_fichas) / cards.nome_arquivo_fichas(excel_path, competencia)
+        fichas, total_fichas = cards.exportar_fichas(df, destino, progresso=progresso)
+    return ResultadoExportacao(txt, comprovante, demonstrativo, aviso, fichas, total_fichas)

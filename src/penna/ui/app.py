@@ -823,8 +823,8 @@ class PennaApp:
 
         pasta_fichas: Optional[Path] = None
         if quer_fichas:
-            try:  # uma ficha PDF por linha da planilha: escolha da pasta destino
-                escolhida = filedialog.askdirectory(title="Escolha a pasta para salvar as fichas (PDF)")
+            try:  # um único PDF com a ficha de cada linha: escolha da pasta destino
+                escolhida = filedialog.askdirectory(title="Escolha a pasta para salvar o PDF com todas as fichas")
             except (OSError, *ERROS_TK) as exc:
                 self._cancelar_execucao(f"Erro na conversão: {exc}", tipo="erro")
                 messagebox.showerror("Erro na conversão", f"Não foi possível gerar as fichas:\n{exc}")
@@ -840,7 +840,7 @@ class PennaApp:
         if plano.txt and plano.fichas:
             titulo, detalhe = "Gerando TXT e fichas…", "TXT fiscal + fichas em PDF"
         elif plano.fichas:
-            titulo, detalhe = "Gerando as fichas em PDF…", f"{len(exe.df)} ficha(s) em {plano.pasta_fichas.name}"
+            titulo, detalhe = "Gerando as fichas em PDF…", f"{len(exe.df)} ficha(s) em um único PDF, na pasta {plano.pasta_fichas.name}"
         else:
             titulo, detalhe = "Gerando o arquivo TXT…", "aguarde a gravação do arquivo"
         self._iniciar_tarefa(

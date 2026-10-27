@@ -5,7 +5,7 @@ segundo plano e mensagem final), com os diálogos nativos substituídos por
 dublês, e confere que saem EXATAMENTE as opções marcadas:
 
 * só TXT        -> sai o TXT com extensão do mês, nenhum PDF;
-* só fichas     -> sai uma ficha PDF por linha, nenhum TXT;
+* só fichas     -> sai um único PDF com a ficha de cada linha, nenhum TXT;
 * ambas         -> saem os dois;
 * nenhuma       -> aviso e nenhum diálogo aberto.
 
@@ -183,12 +183,12 @@ class TestExportacaoComOpcoes(unittest.TestCase):
         self.assertFalse(res["dialogo_txt"], "diálogo Salvar TXT abriu sem a opção")
         self.assertTrue(res["dialogo_pasta"], "diálogo da pasta não abriu")
         self.assertEqual(res["txt_gerado"], [], "TXT gerado sem a opção marcada")
-        self.assertEqual(len(res["fichas"]), 1, "esperava uma ficha por linha")
+        self.assertEqual(len(res["fichas"]), 1, "esperava um único PDF")
         nome, cabecalho, tamanho = res["fichas"][0]
-        self.assertEqual(nome, "PACIENTE TESTE EXPORTACAO_3326705551111.pdf")
+        self.assertTrue(nome.startswith("Fichas_planilha_teste"), nome)
         self.assertEqual(cabecalho, b"%PDF-")
         self.assertGreater(tamanho, 5_000)
-        self.assertIn("Fichas (PDF): 1 arquivo(s)", res["mensagem"])
+        self.assertIn("Fichas (PDF): 1 ficha(s) em um único arquivo", res["mensagem"])
         self.assertNotIn("TXT gerado", res["mensagem"])
 
     def test_ambas_as_opcoes(self):
@@ -201,7 +201,7 @@ class TestExportacaoComOpcoes(unittest.TestCase):
         self.assertEqual(len(res["fichas"]), 1)
         self.assertEqual(res["fichas"][0][1], b"%PDF-")
         self.assertIn("TXT gerado", res["mensagem"])
-        self.assertIn("Fichas (PDF): 1 arquivo(s)", res["mensagem"])
+        self.assertIn("Fichas (PDF): 1 ficha(s) em um único arquivo", res["mensagem"])
 
     def test_nenhuma_opcao_avisa_e_nao_abre_dialogo(self):
         res = self._exportar(txt=False, fichas=False)

@@ -1,14 +1,9 @@
-"""Nome seguro dos arquivos PDF das fichas."""
+"""Nome seguro do arquivo PDF das fichas."""
 from __future__ import annotations
 
 import re
-from typing import Any, Optional, Set
-
-from .text import valor_texto
-
-# ---------------------------------------------------------------------------
-# Nomes de arquivo
-# ---------------------------------------------------------------------------
+from pathlib import Path
+from typing import Any
 
 _RESERVADOS = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)),
                *(f"LPT{i}" for i in range(1, 10))}
@@ -19,20 +14,10 @@ def _seguro(texto: str) -> str:
     return re.sub(r"\s+", " ", texto).strip(" .")
 
 
-def nome_arquivo_ficha(row: Any, indice: int, usados: Optional[Set[str]] = None) -> str:
-    """Nome seguro ``NomePaciente_NumeroApac.pdf`` (com desempate)."""
-    valores = dict(row) if row is not None else {}
-    nome = _seguro(valor_texto(valores.get("Nome_Paciente")))
-    apac = re.sub(r"\D", "", valor_texto(valores.get("Numero_Apac")))
-    base = "_".join(parte for parte in (nome, apac) if parte)
-    base = base[:80].strip(" ._")
+def nome_arquivo_fichas(excel_path: Any, competencia: str = "") -> str:
+    """Nome do PDF único das fichas: ``Fichas_<planilha>_AAAAMM.pdf`` (seguro para o Windows)."""
+    base = _seguro(Path(str(excel_path)).stem)[:80].strip(" ._")
     if not base or base.upper() in _RESERVADOS:
-        base = base if base and base.upper() not in _RESERVADOS else f"ficha_{indice:03d}"
-    nome_final = f"{base}.pdf"
-    if usados is not None:
-        tentativa = 2
-        while nome_final.lower() in usados:
-            nome_final = f"{base}_{tentativa}.pdf"
-            tentativa += 1
-        usados.add(nome_final.lower())
-    return nome_final
+        base = "planilha"
+    mes = f"_{competencia}" if len(competencia) == 6 and competencia.isdigit() else ""
+    return f"Fichas_{base}{mes}.pdf"

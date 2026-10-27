@@ -1,36 +1,35 @@
-"""Geração dos PDFs: uma ficha por linha da planilha."""
+"""Geração do PDF das fichas: uma ficha por linha da planilha, todas no mesmo arquivo."""
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List, Set
+from typing import Any, Dict, List, Tuple
 
 from ._reportlab import canvas as _canvas
 from .content import montar_ficha
 from .extras import EXTRA_GAP, desenhar_extras, escala_da_ficha
-from .files import nome_arquivo_ficha
 from .page import cabecalho_rodape, desenhar_pagina
 from .pdf_text import exigir_reportlab
-from .template import carregar_modelo
+from .template import Modelo, carregar_modelo
 from .text import valor_texto
 
-def gerar_ficha_pdf(row: Any, caminho: Path) -> Path:
-    """Gera o PDF da ficha de uma linha e devolve o caminho gravado."""
-    exigir_reportlab()
-    modelo = carregar_modelo()
-    ficha = montar_ficha(row)
+
+def _novo_pdf(caminho: Path, modelo: Modelo, titulo: str):
     caminho = Path(caminho)
     caminho.parent.mkdir(exist_ok=True, parents=True)
-
-    nome_paciente = valor_texto(dict(row).get("Nome_Paciente")) if row is not None else ""
     c = _canvas.Canvas(str(caminho), pagesize=modelo.pagina)
     # Codificação de fonte = UTF-8 (sobrescreve o default WinAnsi/Cp1252 do
     # reportlab) para que os glyphs acentuados que o PDF já contém sejam
     # extraídos pelo pdfminer / dumppdf com o texto correto.
     c._doc.userencode = False
-    c.setTitle(f"Ficha da OCI - {nome_paciente or 'Paciente'}"[:120])
+    c.setTitle(titulo[:120])
     c.setAuthor("Penna Conversor")
     c.setSubject("Ficha da OCI (APAC)")
+    return c
 
+
+def _desenhar_ficha(c, modelo: Modelo, row: Any) -> None:
+    """Desenha as páginas de uma ficha no PDF aberto (a numeração do rodapé recomeça em cada ficha)."""
+    ficha = montar_ficha(row)
     # Uma página: o formulário inteiro em escala reduzida e, abaixo dele, o
     # bloco de OUTROS DADOS DA LINHA (quando a linha tem algo fora do
     # formulário) em vez de uma segunda página.
@@ -47,35 +46,45 @@ def gerar_ficha_pdf(row: Any, caminho: Path) -> Path:
         cabecalho_rodape(c, modelo, numero)
         c.showPage()
         numero += 1
+
+
+def gerar_ficha_pdf(row: Any, caminho: Path) -> Path:
+    """Gera o PDF da ficha de uma linha e devolve o caminho gravado."""
+    exigir_reportlab()
+    modelo = carregar_modelo()
+    nome_paciente = valor_texto(dict(row).get("Nome_Paciente")) if row is not None else ""
+    c = _novo_pdf(caminho, modelo, f"Ficha da OCI - {nome_paciente or 'Paciente'}")
+    _desenhar_ficha(c, modelo, row)
     c.save()
-    return caminho
+    return Path(caminho)
 
 
-def exportar_fichas(df: Any, pasta_destino: Path,
-                    progresso=None) -> List[Path]:
-    """Gera UMA ficha PDF por linha do DataFrame na pasta escolhida.
+def exportar_fichas(df: Any, caminho: Path, progresso=None) -> Tuple[Path, int]:
+    """Gera UM PDF com a ficha de cada linha do DataFrame, na ordem da planilha.
 
     ``progresso(titulo, detalhe)`` é opcional (mesmo contrato da tela de
-    carregamento usada pela UI). Devolve a lista de PDFs gravados.
+    carregamento usada pela UI). Devolve ``(caminho do PDF, quantidade de fichas)``.
+    O PDF tem um marcador por paciente para navegar pelo índice do leitor de PDF.
     """
     exigir_reportlab()
-    destino = Path(pasta_destino)
-    destino.mkdir(exist_ok=True, parents=True)
-
     linhas: List[Dict[str, str]] = []
     for _, serie in df.iterrows():
         row = {str(chave): valor_texto(valor) for chave, valor in serie.to_dict().items()}
         if any(row.values()):
             linhas.append(row)
+    if not linhas:
+        raise ValueError("A planilha não tem linhas para gerar fichas.")
 
+    modelo = carregar_modelo()
     total = len(linhas)
-    usados: Set[str] = set()
-    gerados: List[Path] = []
+    c = _novo_pdf(caminho, modelo, f"Fichas da OCI - {total} paciente(s)")
     for indice, row in enumerate(linhas, start=1):
-        arquivo = nome_arquivo_ficha(row, indice, usados)
-        caminho = gerar_ficha_pdf(row, destino / arquivo)
-        gerados.append(caminho)
+        nome = row.get("Nome_Paciente") or f"Ficha {indice:03d}"
+        chave = f"ficha{indice}"
+        c.bookmarkPage(chave)
+        c.addOutlineEntry(f"{indice:03d} - {nome}"[:100], chave, level=0)
+        _desenhar_ficha(c, modelo, row)
         if progresso is not None:
-            progresso(f"Gerando fichas em PDF… {indice}/{total}",
-                      row.get("Nome_Paciente") or caminho.name)
-    return gerados
+            progresso(f"Gerando fichas em PDF… {indice}/{total}", nome)
+    c.save()
+    return Path(caminho), total

@@ -37,8 +37,8 @@ class TestMensagens(unittest.TestCase):
     def test_rotulo_so_do_que_saiu(self):
         self.assertEqual(rotulo_do_que_saiu(ResultadoExportacao()), "nenhum arquivo")
         self.assertEqual(rotulo_do_que_saiu(ResultadoExportacao(txt=self.TXT)), "APCEO26P.JUN")
-        misto = ResultadoExportacao(txt=self.TXT, fichas=[Path("a.pdf"), Path("b.pdf")])
-        self.assertEqual(rotulo_do_que_saiu(misto), "APCEO26P.JUN + 2 ficha(s) PDF")
+        misto = ResultadoExportacao(txt=self.TXT, fichas=Path("fichas.pdf"), total_fichas=2)
+        self.assertEqual(rotulo_do_que_saiu(misto), "APCEO26P.JUN + 2 ficha(s) em um PDF")
 
     def test_status_com_e_sem_avisos(self):
         res = ResultadoExportacao(txt=self.TXT)
@@ -55,17 +55,17 @@ class TestMensagens(unittest.TestCase):
     def test_dialogo_final_completo(self):
         res = ResultadoExportacao(
             txt=self.TXT, comprovante=Path("c.PRN"), demonstrativo=Path("d.TXT"),
-            aviso_remessa="disco cheio", fichas=[Path("a.pdf")],
+            aviso_remessa="disco cheio", fichas=Path("a.pdf"), total_fichas=1,
         )
         texto = mensagem_exportacao(res, 3, "202606", ".JUN", Path("C:/saida/meu.txt"),
                                     Path("C:/fichas"), "", AVISOS)
         for trecho in ("TXT gerado:", "extensão .JUN fixada", "Nome ajustado: meu.txt → APCEO26P.JUN",
                        "Comprovante:", "Demonstrativo:", "histórico de remessa não registrado (disco cheio)",
-                       "Fichas (PDF): 1 arquivo(s)", "3 aviso(s) de teste."):
+                       "Fichas (PDF): 1 ficha(s) em um único arquivo", "3 aviso(s) de teste."):
             self.assertIn(trecho, texto)
 
     def test_so_fichas_nao_menciona_txt(self):
-        texto = mensagem_exportacao(ResultadoExportacao(fichas=[Path("a.pdf")]), 0, "202606", ".JUN",
+        texto = mensagem_exportacao(ResultadoExportacao(fichas=Path("a.pdf"), total_fichas=1), 0, "202606", ".JUN",
                                     None, Path("C:/fichas"), "", AVISOS)
         self.assertNotIn("TXT gerado", texto)
         self.assertIn("Fichas (PDF)", texto)
