@@ -7,7 +7,8 @@
 # Fica na Secretaria; os setores recebem so o PennaConversor.
 # Nao inclui planilhas, PDFs nem configuracao de estabelecimento:
 # o Master so abre o cofre, fala com o rele e le os resumos agregados (S_PA so para
-# mostrar o nome dos procedimentos nos dashboards).
+# mostrar o nome dos procedimentos nos dashboards). Pandas e openpyxl entram porque o
+# analista lanca dados antigos a partir de planilhas Excel (so contagens saem dali).
 # =====================================================================
 
 a = Analysis(
@@ -35,6 +36,7 @@ a = Analysis(
         'penna.ui.dashboard',
         'penna.services.master',
         'penna.services.painel_master',
+        'penna.services.dados_antigos',
         'penna.ui.master.web.janela',
         'penna.ui.master.web.ponte',
         'penna.ui.master.web.pagina',
@@ -44,7 +46,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=['pandas', 'numpy', 'openpyxl', 'reportlab', 'tkinterdnd2'],
+    excludes=['reportlab', 'tkinterdnd2'],
     noarchive=False,
     optimize=0,
 )
