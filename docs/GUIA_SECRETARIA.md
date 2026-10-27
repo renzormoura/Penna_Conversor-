@@ -45,6 +45,16 @@ Para tirar alguém: Masters > Remover (o acesso dela ao relé é cancelado).
 
 Abre o PennaMaster com a senha dele. **Atualizar** (F5) lista o que o analista já publicou, por setor e competência; **Painel geral** mostra os totais, o ranking de setores, procedimentos, faixa etária, sexo e municípios, só das competências publicadas. Ele pode trocar a própria senha (botão **Minha senha**). Não confere, não fecha, não cadastra e não vê o que os setores enviaram antes da publicação.
 
+## Lançar dados antigos (só o master analista)
+
+Para trazer para o painel meses que o setor não enviou pelo Conversor: **Dados antigos** no menu lateral.
+
+1. **Escolher arquivos…** e selecione, de uma vez, quantas planilhas Excel (`.xlsx`) ou TXT do APAC (o arquivo que o Conversor gera, com extensão do mês, como `.JUN`) quiser. O mês de cada arquivo é identificado sozinho.
+2. Escolha o **setor** de cada arquivo (ou use "Mesmo setor para todos").
+3. **Lançar N meses**: cada mês é resumido no seu computador (só contagens, sem dados de pessoa), enviado em nome do setor, fechado e publicado para o setor e para o master final.
+
+Só valem meses anteriores ao atual. Se o setor já tem aquele mês fechado, o programa avisa: reabra a competência antes de lançar de novo. É preciso estar **online**, e o relé precisa estar na versão com a operação `importar` (republique o `Codigo.gs`).
+
 ## Setor errou: reabrir
 
 Selecione a competência fechada e clique em **Reabrir**. O painel publicado some, **o consolidado do master final também é retirado**, e o setor pode corrigir e reenviar. Ao fechar e publicar de novo, o final recebe a versão corrigida. Depois da retificação, confira e feche de novo.

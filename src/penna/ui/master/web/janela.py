@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any, Callable, Iterable, Optional
+from typing import Any, Callable, Iterable
 
 from .pagina import montar
 from .ponte import Ponte
@@ -60,16 +60,19 @@ def disponivel(ler_versao: Callable[[], str] = ler_versao_webview2) -> bool:
     return bool(ler_versao())
 
 
-def _escolher_arquivo(janela: Any, modo: str, sugestao: str, tipo: str, extensao: str) -> Optional[str]:
+def _escolher_arquivo(janela: Any, modo: str, sugestao: str, tipo: str, extensao: str) -> Any:
     import webview
 
-    tipos = (f"{tipo} (*.{extensao})", "Todos os arquivos (*.*)")
+    tipos = (f"{tipo} ({';'.join('*.' + e for e in extensao.split(';'))})", "Todos os arquivos (*.*)")
+    abrir = modo in ("abrir", "abrir_varios")
     dialogo = getattr(webview, "FileDialog", None)
     if dialogo is not None:
-        alvo = dialogo.OPEN if modo == "abrir" else dialogo.SAVE
+        alvo = dialogo.OPEN if abrir else dialogo.SAVE
     else:  # versões antigas
-        alvo = webview.OPEN_DIALOG if modo == "abrir" else webview.SAVE_DIALOG
-    escolhido = janela.create_file_dialog(alvo, save_filename=sugestao, file_types=tipos)
+        alvo = webview.OPEN_DIALOG if abrir else webview.SAVE_DIALOG
+    escolhido = janela.create_file_dialog(alvo, save_filename=sugestao, file_types=tipos, allow_multiple=modo == "abrir_varios")
+    if modo == "abrir_varios":
+        return [str(c) for c in (escolhido or [])]
     if not escolhido:
         return None
     caminho = escolhido[0] if isinstance(escolhido, (list, tuple)) else escolhido

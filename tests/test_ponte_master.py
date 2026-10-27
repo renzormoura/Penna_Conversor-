@@ -13,8 +13,8 @@ from penna.ui.master.web.ponte import Ponte
 from tests.test_master import CUSTO, SENHA, SENHA_FINAL, SENHA_SETOR, URL, ReleCompleto, planilha
 
 SUPERFICIE = {
-    "adicionar_master", "backup_cofre", "cadastrar_setor", "conferir", "criar_cofre", "definir_conexao", "definir_tema", "entrar", "escolher_cofre_recebido",
-    "estado", "exportar_cofre_final", "fechar_e_publicar", "masters", "nova_credencial", "painel", "preferencias", "reabrir", "rele",
+    "adicionar_master", "backup_cofre", "cadastrar_setor", "conferir", "criar_cofre", "definir_conexao", "descartar_dados_antigos", "definir_tema", "entrar", "escolher_cofre_recebido",
+    "estado", "exportar_cofre_final", "fechar_e_publicar", "lancar_dados_antigos", "ler_dados_antigos", "masters", "nova_credencial", "painel", "preferencias", "reabrir", "rele",
     "remover_master", "restaurar_cofre", "sair", "salvar_e_testar_rele", "saudacao", "trocar_senha",
 }
 
@@ -129,6 +129,40 @@ class TestFluxoDoAnalista(_Base):
         self.assertEqual(t["fechamento"]["fechados"], 1)
         self.assertTrue(self.ponte.reabrir("FATURAMENTO", "202606")["ok"])
         self.assertEqual(self.ponte.painel()["painel"]["fechamento"]["fechados"], 0)
+
+    def test_dados_antigos_ler_e_lancar_varios_meses(self):
+        from tests.test_master import planilha as plan
+        a, b = self.raiz / "mar.xlsx", self.raiz / "abr.xlsx"
+        plan(10).assign(Competencia="202603").to_excel(a, index=False)
+        plan(7).assign(Competencia="202604").to_excel(b, index=False)
+        ruim = self.raiz / "ruim.txt"
+        ruim.write_text("não é APAC", encoding="utf-8")
+        self.escolhas.append([str(a), str(b), str(ruim)])
+        r = self.ponte.ler_dados_antigos()
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(self.pedidos[-1][0], "abrir_varios")
+        self.assertEqual(r["setores"], ["FATURAMENTO"])
+        bons = [i for i in r["itens"] if not i.get("erro")]
+        self.assertEqual([(i["rotulo"], i["apacs"], i["formato"]) for i in bons], [("março de 2026", 10, "Excel"), ("abril de 2026", 7, "Excel")])
+        self.assertEqual([i["nome"] for i in r["itens"] if i.get("erro")], ["ruim.txt"])
+        self.assertNotIn("conteudo", json.dumps(r), "o resumo fica no Python; a página só vê os números")
+        pedido = [{"id": i["id"], "setor": "FATURAMENTO"} for i in bons]
+        self.assertFalse(self.ponte.lancar_dados_antigos([{"id": "x9", "setor": "FATURAMENTO"}])["ok"])
+        self.assertFalse(self.ponte.lancar_dados_antigos([])["ok"])
+        res = self.ponte.lancar_dados_antigos(pedido)
+        self.assertTrue(res["ok"], res)
+        self.assertEqual([x["ok"] for x in res["resultados"]], [True, True])
+        self.assertEqual(self.rele.est[("FATURAMENTO", "202604")]["estado"], "fechada")
+        # já lançados: não dá para lançar duas vezes o mesmo item lido
+        self.assertFalse(self.ponte.lancar_dados_antigos(pedido)["ok"])
+        # entra no painel
+        self.assertIn("202604", [x["cmpt"] for x in self.ponte.painel()["painel"]["fechados"]])
+
+    def test_dados_antigos_offline_e_cancelar(self):
+        self.escolhas.append(None)
+        self.assertEqual(self.ponte.ler_dados_antigos()["itens"], [])
+        self.ponte.definir_conexao(False)
+        self.assertIn("offline", self.ponte.lancar_dados_antigos([{"id": "a1", "setor": "FATURAMENTO"}])["erro"])
 
     def test_offline_nao_fala_com_o_rele_e_mantem_o_que_ja_foi_lido(self):
         self.assertTrue(self.ponte.estado()["online"])

@@ -106,6 +106,10 @@ class ClienteRele:
         resposta = self.chamar("baixar", setor=setor, cmpt=cmpt, **campos)
         return {"ver": resposta["ver"], "dados": base64.b64decode(resposta["dados"]), "sha256": resposta["sha256"]}
 
+    def importar(self, setor: str, cmpt: str, ver: int, pacote: bytes) -> Dict[str, Any]:
+        """Lança, em nome de ``setor``, o resumo de uma competência antiga (pacote já cifrado com a chave do setor)."""
+        return self.chamar("importar", setor=setor, cmpt=cmpt, ver=ver, dados=base64.b64encode(pacote).decode("ascii"))
+
     def definir_estado(self, setor: str, cmpt: str, estado: str) -> Dict[str, Any]:
         return self.chamar("estado", setor=setor, cmpt=cmpt, estado=estado)
 

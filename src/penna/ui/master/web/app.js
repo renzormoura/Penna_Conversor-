@@ -554,6 +554,62 @@ async function alternarConexao() {
   else toast('Modo offline: só o que já está na tela. Nada é enviado ao relé.');
 }
 
+/* ---------------- dados antigos ---------------- */
+async function dadosAntigos() {
+  let itens = [], setores = [];
+  const lista = () => itens.filter(i => !i.erro && !i.lancado);
+  const m = modal({
+    titulo: 'Lançar dados antigos', largura: 760,
+    sub: 'Escolha planilhas Excel ou arquivos TXT do APAC de meses que já passaram. O programa resume tudo aqui (sem dados de pessoa), fecha cada mês e publica para o setor e para o master final.',
+    corpo: `<div class="barra-ant"><button class="btn peq" id="ant_esc" type="button">Escolher arquivos…</button><label class="todos-ant" id="ant_todos_r" hidden>Mesmo setor para todos <select id="ant_todos"></select></label></div><div class="lista-ant" id="ant_lista"></div>`,
+    botoes: [{ rotulo: 'Fechar', aoClicar: x => { chamar('descartar_dados_antigos'); x.fechar(); } },
+      { rotulo: 'Lançar', estilo: 'pri', aoClicar: lancar }],
+  });
+  const botao = () => $$('button', $('.botoes-j', m.el)).pop();
+  function desenha() {
+    const L = $('#ant_lista', m.el);
+    L.innerHTML = itens.length ? `<table class="mini"><thead><tr><th>Arquivo</th><th>Mês</th><th class="dir">APACs</th><th>Setor</th><th></th></tr></thead><tbody>${itens.map((i, k) => i.erro
+      ? `<tr><td colspan="4"><b>${esc(i.nome)}</b><div class="ant-erro">${esc(i.erro)}</div></td><td><button class="x-ant" data-k="${k}" aria-label="Tirar da lista">×</button></td></tr>`
+      : `<tr class="${i.lancado ? 'lancado' : ''}"><td><b>${esc(i.nome)}</b><small class="cod">${esc(i.formato)}</small></td><td>${esc(i.rotulo)}</td><td class="dir n">${fmt(i.apacs)}</td>
+        <td>${i.lancado ? `<span class="ant-ok">Lançado em ${esc(i.setor)}</span>` : `<select data-k="${k}" class="sel-ant"><option value="">Escolher…</option>${setores.map(s => `<option value="${esc(s)}" ${s === i.setor ? 'selected' : ''}>${esc(tituloSetor(s))}</option>`).join('')}</select>${i.falha ? `<div class="ant-erro">${esc(i.falha)}</div>` : ''}`}</td>
+        <td>${i.lancado ? '' : `<button class="x-ant" data-k="${k}" aria-label="Tirar da lista">×</button>`}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="vazio" style="padding:22px 0">Nenhum arquivo escolhido ainda.</div>';
+    $('#ant_todos_r', m.el).hidden = lista().length < 2;
+    const n = lista().length;
+    botao().textContent = n ? `Lançar ${n} ${n === 1 ? 'mês' : 'meses'}` : 'Lançar'; botao().disabled = !n;
+  }
+  $('#ant_todos', m.el).innerHTML = '';
+  $('#ant_lista', m.el).addEventListener('change', e => { const k = e.target.dataset.k; if (k !== undefined && e.target.matches('select')) { itens[k].setor = e.target.value; itens[k].falha = ''; } });
+  $('#ant_lista', m.el).addEventListener('click', e => { const b = e.target.closest('.x-ant'); if (b) { itens.splice(+b.dataset.k, 1); desenha(); } });
+  $('#ant_todos', m.el).addEventListener('change', e => { if (e.target.value) { lista().forEach(i => { i.setor = e.target.value; i.falha = ''; }); desenha(); e.target.value = ''; } });
+  $('#ant_esc', m.el).addEventListener('click', async () => {
+    m.ocupado(true);
+    const r = await comCarga(chamar('ler_dados_antigos'));
+    m.ocupado(false);
+    if (!r.ok) { m.erro(r.erro); return; }
+    setores = r.setores;
+    $('#ant_todos', m.el).innerHTML = '<option value="">Escolher…</option>' + setores.map(s => `<option value="${esc(s)}">${esc(tituloSetor(s))}</option>`).join('');
+    itens = itens.filter(i => !i.erro).concat(r.itens.map(i => ({ ...i, setor: setores.length === 1 ? setores[0] : '' })));
+    if (r.cortados) m.erro(`Só os primeiros ${r.itens.length} arquivos foram lidos; lance estes e escolha os demais depois.`);
+    desenha();
+  });
+  async function lancar(x) {
+    const pend = lista();
+    if (!pend.length) return;
+    if (pend.some(i => !i.setor)) { x.erro('Escolha o setor de cada arquivo.'); return; }
+    x.ocupado(true);
+    const r = await comCarga(chamar('lancar_dados_antigos', pend.map(i => ({ id: i.id, setor: i.setor }))));
+    x.ocupado(false);
+    if (!r.ok) { x.erro(r.erro); return; }
+    let boas = 0;
+    r.resultados.forEach(z => { const i = itens.find(t => t.id === z.id); if (!i) return; if (z.ok) { i.lancado = true; boas++; } else i.falha = z.erro; });
+    desenha();
+    if (boas) { toast(`${boas} ${boas === 1 ? 'mês lançado' : 'meses lançados'} e publicados.`); carregarPainel(true); }
+    if (boas < r.resultados.length) x.erro('Alguns arquivos não foram lançados; veja o motivo na lista.');
+  }
+  desenha();
+}
+
 /* ---------------- navegação e tema ---------------- */
 function menuCompetencia() {
   const menu = $('#menu-comp'), L = S.painel?.competencias || [];
@@ -571,6 +627,7 @@ function ligarEventos() {
   $('#nav-painel').addEventListener('click', () => carregarPainel(true));
   $('#nav-setor').addEventListener('click', cadastrarSetor);
   $('#nav-cred').addEventListener('click', novaCredencial);
+  $('#nav-antigos').addEventListener('click', () => { if (!S.online) { toast('Você está offline. Volte para online para lançar dados.', true); return; } dadosAntigos(); });
   $('#nav-masters').addEventListener('click', masters);
   $('#nav-rele').addEventListener('click', rele);
   $('#sair').addEventListener('click', sair);

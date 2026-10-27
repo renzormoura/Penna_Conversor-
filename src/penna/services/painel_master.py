@@ -19,6 +19,11 @@ SITUACOES = {**ESTADOS, "retificada": "Retificada", "reaberta": "Reaberta", d.AG
 MAX_LINHAS_NA_CONFERENCIA = 200
 
 
+def rotulo_do_mes(cmpt: str) -> str:
+    """``202603`` -> ``março de 2026`` (vazio se não for uma competência)."""
+    return d.rotulo_competencia(cmpt, longo=True) if len(cmpt) == 6 and cmpt.isdigit() else ""
+
+
 def _kpi(k: d.Kpi) -> Dict[str, Any]:
     return {"rotulo": k.rotulo, "valor": k.valor, "variacao": k.variacao, "variacao_texto": d.formatar_variacao(k.variacao),
             "detalhe": k.detalhe}

@@ -17,7 +17,7 @@ from penna.core import digits, normalize_code, normalize_date, resolve_row_value
 
 ESQUEMA = 1
 MINIMO_POR_CELULA = 5
-MAX_SECUNDARIOS = 8
+MAX_SECUNDARIOS = 9
 NAO_INFORMADO = "ND"
 AGRUPADO = "*"
 _FAIXAS = ((4, "0-4"), (14, "5-14"), (19, "15-19"), (39, "20-39"), (59, "40-59"))

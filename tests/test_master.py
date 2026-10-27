@@ -26,7 +26,7 @@ TRANSICOES = {
     "fechada": ("em_conferencia", "fechada"),
     "reaberta": ("fechada", "reaberta"),
 }
-OPS_MASTER = {"listar", "baixar", "estado", "publicar", "cadastrar", "revogar", "tokens", "listar_final", "baixar_final"}
+OPS_MASTER = {"importar", "listar", "baixar", "estado", "publicar", "cadastrar", "revogar", "tokens", "listar_final", "baixar_final"}
 OPS_FINAL = {"listar_final", "baixar_final"}
 OPS_SETOR = {"enviar", "status", "painel"}
 
@@ -85,6 +85,9 @@ class ReleCompleto:
         self.est[chave] = {"estado": estado, "ver": req["ver"], "publicado": False}
         self.pacotes[(*chave, req["ver"])] = self._dados(req)
         return {"cmpt": req["cmpt"], "ver": req["ver"], "estado": estado, "recebido_em": "2026-07-03T10:00:00Z", "sha256": "x" * 64}
+
+    def op_importar(self, req, reg):
+        return self.op_enviar(req, {"setor": req["setor"]})
 
     def _linhas(self, setor=None, cmpt=None):
         return [

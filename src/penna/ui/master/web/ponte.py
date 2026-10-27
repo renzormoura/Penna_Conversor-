@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
 from penna import __version__
+from penna.services import dados_antigos
 from penna.services import master as servico
 from penna.services import painel_master as vista
 from penna.services import saudacao
@@ -23,9 +24,10 @@ from penna.services.master import DadosGerais, ErroMaster, SessaoMaster
 log = logging.getLogger("penna.master")
 
 # (modo, nome sugerido, descrição do tipo, extensão) -> caminho escolhido, ou None se o usuário cancelou
-Dialogo = Callable[[str, str, str, str], Optional[str]]
+Dialogo = Callable[[str, str, str, str], Any]   # "abrir_varios" devolve uma lista de caminhos
 TEMAS = ("claro", "escuro")
 NOME_PREFERENCIAS = "preferencias.json"
+MAX_ARQUIVOS_ANTIGOS = 36   # três anos de um setor
 
 
 def _nada(*_args: Any) -> None:
@@ -59,7 +61,9 @@ class Ponte:
         self._trava = threading.RLock()
         self._sessao: Optional[SessaoMaster] = None
         self._dados: Optional[DadosGerais] = None
+        self._proximo = 0
         self._ultima_saudacao: Optional[int] = None
+        self._lidos: Dict[str, dados_antigos.ArquivoLido] = {}   # dados antigos já resumidos, à espera do lançamento
         self._online = True               # offline: nada vai ao relé; vale o que já está na tela
 
     # ------------------------------------------------------------------ apoio
@@ -84,7 +88,7 @@ class Ponte:
         if senha != confirmar:
             raise ErroMaster("As senhas não conferem.")
 
-    def _escolher(self, modo: str, sugestao: str, tipo: str, extensao: str) -> Optional[str]:
+    def _escolher(self, modo: str, sugestao: str, tipo: str, extensao: str) -> Any:
         if self._dialogo is None:
             raise ErroMaster("Não foi possível abrir a escolha de arquivo.")
         return self._dialogo(modo, sugestao, tipo, extensao)
@@ -129,6 +133,7 @@ class Ponte:
     @resposta
     def sair(self) -> Dict[str, Any]:
         self._sessao, self._dados = None, None
+        self._lidos.clear()
         self._online = True
         return {}
 
@@ -175,6 +180,62 @@ class Ponte:
     def reabrir(self, setor: str, cmpt: str) -> Dict[str, Any]:
         self._rede()
         servico.reabrir(self._analista(), setor, cmpt, cliente=self._cliente)
+        return {}
+
+    # ------------------------------------------------------------------ dados antigos
+
+    @staticmethod
+    def _item_lido(id_: str, arquivo: dados_antigos.ArquivoLido) -> Dict[str, Any]:
+        return {"id": id_, "nome": arquivo.nome, "formato": arquivo.formato, "cmpt": arquivo.cmpt,
+                "rotulo": vista.rotulo_do_mes(arquivo.cmpt), "apacs": arquivo.apacs, "qtde": arquivo.qtde}
+
+    @resposta
+    def ler_dados_antigos(self) -> Dict[str, Any]:
+        """Escolhe e resume arquivos (Excel ou TXT APAC) de meses passados. Nada vai ao relé nesta etapa."""
+        sessao = self._analista()
+        escolhidos = self._escolher("abrir_varios", "", "Excel ou TXT APAC", "xlsx;xlsm;xls;txt") or []
+        itens = []
+        for caminho in escolhidos[:MAX_ARQUIVOS_ANTIGOS]:
+            nome = Path(caminho).name
+            try:
+                arquivo = dados_antigos.ler_arquivo(Path(caminho), sessao.nome)
+            except ErroMaster as erro:
+                itens.append({"id": "", "nome": nome, "erro": str(erro)})
+                continue
+            self._proximo += 1
+            id_ = f"a{self._proximo}"
+            self._lidos[id_] = arquivo
+            itens.append(self._item_lido(id_, arquivo))
+        return {"itens": itens, "setores": sessao.cofre.setores(), "cortados": max(0, len(escolhidos) - MAX_ARQUIVOS_ANTIGOS)}
+
+    @resposta
+    def lancar_dados_antigos(self, itens: Any) -> Dict[str, Any]:
+        """Lança, fecha e publica cada item ``{"id", "setor"}`` já lido; um que falha não impede os demais."""
+        sessao = self._analista()
+        self._rede()
+        if not isinstance(itens, list) or not itens:
+            raise ErroMaster("Não há nada para lançar.")
+        pares, ids = [], []
+        for item in itens:
+            id_, setor = (item.get("id"), item.get("setor")) if isinstance(item, dict) else (None, None)
+            if id_ not in self._lidos or not isinstance(setor, str):
+                raise ErroMaster("Escolha os arquivos de novo: um deles não está mais disponível.")
+            pares.append((setor, self._lidos[id_]))
+            ids.append(id_)
+        resultados = dados_antigos.lancar_varios(sessao, pares, _nada, cliente=self._cliente)
+        for id_, r in zip(ids, resultados):
+            if r["ok"]:
+                self._lidos.pop(id_, None)
+            r["id"] = id_
+            if r.get("cmpt"):
+                r["rotulo"] = vista.rotulo_do_mes(str(r["cmpt"]))
+        if any(r["ok"] for r in resultados):
+            self._dados = None
+        return {"resultados": resultados}
+
+    @resposta
+    def descartar_dados_antigos(self) -> Dict[str, Any]:
+        self._lidos.clear()
         return {}
 
     # ------------------------------------------------------------------ setores

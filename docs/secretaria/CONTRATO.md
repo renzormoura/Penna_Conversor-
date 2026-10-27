@@ -138,6 +138,7 @@ Campos comuns: `v` (contrato, `1`), `op`, `token`, `ts` (epoch em milissegundos;
 |---|---|---|---|
 | `ping` | qualquer | | `perfil`, `setor`, `servico` |
 | `enviar` | setor | `cmpt`, `ver`, `dados` (base64) | recibo: `cmpt`, `ver`, `estado`, `recebido_em`, `sha256` |
+| `importar` | master | `setor`, `cmpt`, `ver`, `dados` (base64) | igual ao `enviar`; grava a entrada em nome do setor (dados antigos), com as mesmas regras de versão e de competência fechada |
 | `status` | setor | | `competencias`: lista de `cmpt`, `estado`, `ver`, `recebido_em`, `publicado` |
 | `painel` | setor | `cmpt` | `dados` (base64), `sha256`; só se `fechada` e publicado |
 | `listar` | master | `cmpt` (opcional) | `competencias` com `setor` incluído |

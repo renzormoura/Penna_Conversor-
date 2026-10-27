@@ -111,10 +111,20 @@ function opPing_(req, quem) {
 }
 
 function opEnviar_(req, quem) {
+  return gravarEntrada_(quem.setor, req);
+}
+
+// Lancamento de dados antigos: o master analista entrega, em nome de um setor, o resumo de uma competencia passada.
+// O pacote ja chega cifrado com a chave desse setor (o relé nunca le o conteudo) e segue o fluxo normal de conferencia.
+function opImportar_(req, quem) {
+  return gravarEntrada_(exigirSetor_(req.setor), req);
+}
+
+function gravarEntrada_(setor, req) {
   const cmpt = exigirCmpt_(req.cmpt);
   const ver = exigirVersao_(req.ver);
   const bytes = decodificar_(req.dados);
-  const chave = 'est:' + quem.setor + ':' + cmpt;
+  const chave = 'est:' + setor + ':' + cmpt;
   const anterior = lerJson_(chave);
   if (anterior) {
     if (anterior.estado === 'fechada') {
@@ -124,7 +134,7 @@ function opEnviar_(req, quem) {
       falha_('versao_antiga');
     }
   }
-  gravarArquivo_(pasta_('entrada', quem.setor), cmpt + '_v' + ver + '.penna', bytes);
+  gravarArquivo_(pasta_('entrada', setor), cmpt + '_v' + ver + '.penna', bytes);
   const registro = {
     estado: anterior && anterior.estado === 'reaberta' ? 'retificada' : 'enviada',
     ver: ver,
@@ -295,6 +305,7 @@ function opTokens_(req, quem) {
 const OPERACOES = {
   ping: { perfis: ['setor', 'master', 'final'], executar: opPing_ },
   enviar: { perfis: ['setor'], executar: opEnviar_ },
+  importar: { perfis: ['master'], executar: opImportar_ },
   status: { perfis: ['setor'], executar: opStatus_ },
   painel: { perfis: ['setor'], executar: opPainel_ },
   listar: { perfis: ['master'], executar: opListar_ },

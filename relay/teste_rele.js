@@ -84,6 +84,25 @@ test('enviar devolve recibo com hash e grava na pasta do proprio setor', () => {
   assert.equal(c.chamar('status', a).competencias[0].estado, 'enviada');
 });
 
+test('importar: so o master lanca em nome de um setor e valem as regras de versao e de fechamento', () => {
+  const c = cenario();
+  const a = c.tokenSetor('FATURAMENTO');
+  const bytes = pacote();
+  assert.equal(c.chamar('importar', a, { setor: 'FATURAMENTO', cmpt: '202501', ver: 1, dados: b64(bytes) }).erro, 'proibido');
+  const r = c.chamar('importar', c.master, { setor: 'FATURAMENTO', cmpt: '202501', ver: 1, dados: b64(bytes) });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.estado, 'enviada');
+  const entrada = c.drive.pastas.get('pastaPENNA_SECRETARIA').filhos.get('entrada');
+  assert.ok(entrada.filhos.get('FATURAMENTO').arquivos.has('202501_v1.penna'));
+  assert.equal(c.chamar('importar', c.master, { setor: 'FATURAMENTO', cmpt: '202501', ver: 1, dados: b64(bytes) }).erro, 'versao_antiga');
+  assert.equal(c.chamar('importar', c.master, { setor: 'x y', cmpt: '202501', ver: 2, dados: b64(bytes) }).erro, 'parametro_invalido');
+  assert.equal(c.chamar('importar', c.master, { cmpt: '202501', ver: 2, dados: b64(bytes) }).erro, 'parametro_invalido');
+  c.chamar('estado', c.master, { setor: 'FATURAMENTO', cmpt: '202501', estado: 'em_conferencia' });
+  assert.equal(c.chamar('estado', c.master, { setor: 'FATURAMENTO', cmpt: '202501', estado: 'fechada' }).ok, true);
+  assert.equal(c.chamar('importar', c.master, { setor: 'FATURAMENTO', cmpt: '202501', ver: 2, dados: b64(bytes) }).erro, 'competencia_fechada');
+  assert.equal(c.chamar('listar', c.master).competencias.length, 1);
+});
+
 test('versao deve crescer; entradas invalidas sao recusadas', () => {
   const c = cenario();
   const a = c.tokenSetor('FATURAMENTO');
@@ -186,7 +205,7 @@ test('master final so le o consolidado publicado; setor e analista tem seus limi
   assert.equal(c.chamar('baixar_final', final, { setor: 'FATURAMENTO', cmpt: '202607' }).erro, 'nao_publicado');
 
   // o final nao alcanca nada alem do consolidado
-  for (const op of ['listar', 'baixar', 'estado', 'publicar', 'cadastrar', 'revogar', 'tokens', 'enviar', 'status', 'painel']) {
+  for (const op of ['listar', 'baixar', 'estado', 'publicar', 'cadastrar', 'revogar', 'tokens', 'enviar', 'importar', 'status', 'painel']) {
     assert.equal(c.chamar(op, final, { setor: 'FATURAMENTO', cmpt: '202606' }).erro, 'proibido', op);
   }
   // o setor nao ve o consolidado; so o analista e o final

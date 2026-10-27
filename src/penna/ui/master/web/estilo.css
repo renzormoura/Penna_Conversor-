@@ -445,3 +445,17 @@ body[data-conexao="offline"] #atualizar{opacity:.5;pointer-events:none}
 
 .grupo-mes td{padding:14px 12px 6px;color:var(--t2);font-size:13px;border-bottom:1px solid var(--ln)}
 .grupo-mes b{color:var(--t1);margin-right:10px}.grupo-mes span{color:var(--t3);font-size:12px}
+
+.barra-ant{display:flex;align-items:center;gap:14px;margin-top:14px}
+.todos-ant{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--t2);font-size:12.5px}
+.todos-ant select,.sel-ant{height:32px;padding:0 8px;border:1px solid var(--ln2);border-radius:var(--r);background:var(--sf2);color:var(--t1);font:inherit;font-size:13px}
+.lista-ant{margin-top:10px;max-height:44vh;overflow:auto}
+.lista-ant .mini td{vertical-align:middle}
+.lista-ant small.cod{display:block;margin-top:2px}
+.lista-ant tr.lancado td{opacity:.75}
+.ant-ok{color:var(--ok);font-weight:600;font-size:13px}
+.ant-erro{color:var(--err);font-size:12.5px;margin-top:4px}
+.x-ant{width:24px;height:24px;border-radius:6px;color:var(--t3);font-size:17px;line-height:1}
+.x-ant:hover{background:var(--sf2);color:var(--t1)}
+.lista-ant thead th:nth-child(n){display:table-cell}
+.lista-ant td:nth-child(2){white-space:nowrap}
