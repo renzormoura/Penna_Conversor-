@@ -25,6 +25,7 @@ import tempfile
 import time
 import types
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest import mock
 
@@ -180,6 +181,32 @@ class TestSigtapSelectorAutomatico(unittest.TestCase):
         sel.sincronizar_com_planilha("202601")
         self.assertEqual(sel.get_competencia(), "")
         self.assertIn("sem base no FTP", sel._lbl_status.cget("text"))
+
+    def test_sem_ftp_o_combobox_ainda_oferece_os_ultimos_meses(self):
+        """Rede que bloqueia o FTP: antes sobrava só "Automático" e o usuário não podia escolher o mês."""
+        with mock.patch.object(SigtapSelector, "_atualizar_listas_async", lambda self: None):
+            sel = SigtapSelector(self.root)
+        with mock.patch("penna.reference.sigtap.listar_competencias_cache", return_value=[]),                 mock.patch("penna.reference.sigtap.listar_competencias_ftp", return_value=[]):
+            sel._carregar_listas()
+        self.assertTrue(_esperar(lambda: sel._ftp_pronto, self.root), "listas não aplicadas")
+        opcoes = list(sel.combo.cget("values"))
+        self.assertEqual(opcoes[0], "Automático")
+        self.assertEqual(len(opcoes), 25)
+        self.assertEqual(opcoes[1], sel._fmt(sel._ultimos_meses()[0]))
+
+    def test_ultimos_meses_viram_o_ano(self):
+        with mock.patch("penna.ui.widgets.sigtap_selector.date") as hoje:
+            hoje.today.return_value = date(2026, 2, 10)
+            meses = SigtapSelector._ultimos_meses(4)
+        self.assertEqual(meses, ["202602", "202601", "202512", "202511"])
+
+    def test_mes_escolhido_sem_ftp_avisa_falta_de_conexao(self):
+        sel = self._seletor(local=[], ftp=[])
+        sel.set_competencia("202606")
+        self.assertIn("sem conexão com o FTP", sel._lbl_status.cget("text"))
+        sel.sincronizar_com_planilha("202606")
+        self.assertEqual(sel.get_competencia(), "")
+        self.assertIn("sem conexão com o FTP", sel._lbl_status.cget("text"))
 
     def test_foco_pendente_aplica_quando_listas_concluem(self):
         sel = self._seletor(local=[], ftp=["202604"])

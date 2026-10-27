@@ -1,6 +1,7 @@
 """Seletor da competência SIGTAP, com download automático da base."""
 from __future__ import annotations
 
+from datetime import date
 import tkinter as tk
 from tkinter import TclError
 
@@ -136,8 +137,9 @@ class SigtapSelector(tk.Frame):
         self._competencias_local = local
         self._competencias_ftp   = ftp
 
-        # Montar lista para o combobox: "Automático" + todas do FTP (mais recentes primeiro)
-        todas = sorted(set(ftp) | local, reverse=True)
+        # Montar lista para o combobox: "Automático" + FTP + cache + os últimos meses (mais recentes primeiro).
+        # Sem os últimos meses, uma rede que bloqueia o FTP deixaria só "Automático" para escolher.
+        todas = sorted(set(ftp) | local | set(self._ultimos_meses()), reverse=True)
         opcoes = ["Automático"] + [self._fmt(c) for c in todas]
 
         # `after` de outra thread só cola com o loop Tcl principal ativo:
@@ -151,6 +153,17 @@ class SigtapSelector(tk.Frame):
                 break
             except (TclError, RuntimeError):
                 time.sleep(0.05)
+
+    @staticmethod
+    def _ultimos_meses(quantidade: int = 24) -> list:
+        """Os ``quantidade`` meses até o atual, como ``AAAAMM``."""
+        hoje = date.today()
+        indice = hoje.year * 12 + hoje.month - 1
+        return [f"{(i // 12):04d}{(i % 12) + 1:02d}" for i in range(indice, indice - quantidade, -1)]
+
+    def _sem_ftp(self) -> bool:
+        """``True`` quando a lista do FTP veio vazia (sem rede ou FTP bloqueado)."""
+        return not self._competencias_ftp
 
     def _fmt(self, comp: str) -> str:
         """'202606' -> '2026/06'"""
@@ -201,7 +214,8 @@ class SigtapSelector(tk.Frame):
             self._mostrar_botao_baixar()
         else:
             self._dot.itemconfigure(self._dot_item, fill=self._COR_VAZIO)
-            self._lbl_status.configure(text="não encontrado no FTP", fg=COR_TEXTO_HINT)
+            texto = "sem conexão com o FTP — bases locais" if self._sem_ftp() else "não encontrado no FTP"
+            self._lbl_status.configure(text=texto, fg=COR_TEXTO_HINT)
             self._ocultar_botao_baixar()
 
     def _mostrar_botao_baixar(self) -> None:
@@ -286,10 +300,8 @@ class SigtapSelector(tk.Frame):
         self._comp_planilha = ""
         self.competencia_var.set(self.AUTOMATICO)
         self._atualizar_status("")
-        self._lbl_status.configure(
-            text=f"mês {self._fmt(comp)} sem base no FTP — bases locais",
-            fg=COR_TEXTO_HINT,
-        )
+        motivo = "sem conexão com o FTP" if self._sem_ftp() else f"mês {self._fmt(comp)} sem base no FTP"
+        self._lbl_status.configure(text=f"{motivo} — bases locais", fg=COR_TEXTO_HINT)
 
     def _baixar_automatico(self, comp: str) -> None:
         """Inicia o download da competência uma única vez (modo automático)."""
