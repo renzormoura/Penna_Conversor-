@@ -13,7 +13,7 @@ from penna.ui.master.web.ponte import Ponte
 from tests.test_master import CUSTO, SENHA, SENHA_FINAL, SENHA_SETOR, URL, ReleCompleto, planilha
 
 SUPERFICIE = {
-    "adicionar_master", "backup_cofre", "cadastrar_setor", "conferir", "criar_cofre", "definir_tema", "entrar", "escolher_cofre_recebido",
+    "adicionar_master", "backup_cofre", "cadastrar_setor", "conferir", "criar_cofre", "definir_conexao", "definir_tema", "entrar", "escolher_cofre_recebido",
     "estado", "exportar_cofre_final", "fechar_e_publicar", "masters", "nova_credencial", "painel", "preferencias", "reabrir", "rele",
     "remover_master", "restaurar_cofre", "sair", "salvar_e_testar_rele", "saudacao", "trocar_senha",
 }
@@ -129,6 +129,29 @@ class TestFluxoDoAnalista(_Base):
         self.assertEqual(t["fechamento"]["fechados"], 1)
         self.assertTrue(self.ponte.reabrir("FATURAMENTO", "202606")["ok"])
         self.assertEqual(self.ponte.painel()["painel"]["fechamento"]["fechados"], 0)
+
+    def test_offline_nao_fala_com_o_rele_e_mantem_o_que_ja_foi_lido(self):
+        self.assertTrue(self.ponte.estado()["online"])
+        antes_painel = self.ponte.painel()["painel"]
+        self.assertEqual(self.ponte.definir_conexao(False)["online"], False)
+        self.assertFalse(self.ponte.estado()["online"])
+        chamadas = len(self.rele.chamadas)
+        # atualizar offline reaproveita a última leitura
+        self.assertEqual(self.ponte.painel(atualizar=True)["painel"], antes_painel)
+        for r in (self.ponte.conferir("FATURAMENTO", "202606"), self.ponte.fechar_e_publicar("FATURAMENTO", "202606"),
+                  self.ponte.reabrir("FATURAMENTO", "202606"), self.ponte.nova_credencial("FATURAMENTO", SENHA_SETOR, SENHA_SETOR),
+                  self.ponte.adicionar_master("bia", SENHA_FINAL, SENHA_FINAL), self.ponte.salvar_e_testar_rele(URL)):
+            self.assertFalse(r["ok"])
+            self.assertIn("offline", r["erro"])
+        self.assertEqual(len(self.rele.chamadas), chamadas)
+        self.assertTrue(self.ponte.definir_conexao(True)["online"])
+        self.assertTrue(self.ponte.fechar_e_publicar("FATURAMENTO", "202606")["ok"])
+
+    def test_offline_sem_nada_lido_explica_e_sair_volta_a_online(self):
+        self.ponte.definir_conexao(False)
+        self.assertIn("offline", self.ponte.painel()["erro"])
+        self.ponte.sair()
+        self.assertTrue(self.ponte.estado()["online"])
 
     def test_troca_de_competencia_nao_volta_ao_rele(self):
         self.ponte.painel()

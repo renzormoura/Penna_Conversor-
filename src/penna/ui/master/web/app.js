@@ -25,7 +25,7 @@ async function chamar(nome, ...args) {
 /* ---------------- estado ---------------- */
 const S = {
   usuario: null, painel: null, filtro: 'todos', busca: '', abertos: new Set(), confirmando: null, conferencias: {},
-  serieN: 12, ocupado: 0, releAvisado: false,
+  serieN: 12, ocupado: 0, releAvisado: false, online: true,
 };
 const GRUPOS = {
   todos: () => true, conferir: s => ['enviada', 'retificada'].includes(s.estado), conf: s => s.estado === 'em_conferencia',
@@ -191,7 +191,7 @@ function entrouComo(usuario) {
 }
 async function sair() {
   await chamar('sair');
-  S.usuario = null; S.painel = null;
+  S.usuario = null; S.painel = null; S.online = true; mostrarConexao();
   const e = await chamar('estado');
   e.ok && e.tem_cofre ? telaLogin() : telaPrimeiroAcesso();
 }
@@ -525,6 +525,22 @@ function avisos() {
   modal({ titulo: 'Avisos', sub: L.length ? '' : 'Nenhum aviso agora.', corpo: L.map(t => `<div class="alerta-v">${esc(t)}</div>`).join(''), botoes: [{ rotulo: 'Fechar', estilo: 'pri', aoClicar: x => x.fechar() }] });
 }
 
+/* ---------------- conexão ---------------- */
+function mostrarConexao() {
+  const b = $('#conexao');
+  b.classList.toggle('on', S.online); b.setAttribute('aria-checked', String(S.online));
+  $('#conexao-rotulo').textContent = S.online ? 'Online' : 'Offline';
+  document.body.dataset.conexao = S.online ? 'online' : 'offline';
+  $('#atualizar').disabled = !S.online;
+}
+async function alternarConexao() {
+  const r = await chamar('definir_conexao', !S.online);
+  if (!r.ok) { toast(r.erro, true); return; }
+  S.online = r.online; mostrarConexao();
+  if (S.online) { toast('Online de novo. Atualizando os dados…'); if (S.usuario) carregarPainel(true); }
+  else toast('Modo offline: só o que já está na tela. Nada é enviado ao relé.');
+}
+
 /* ---------------- navegação e tema ---------------- */
 function menuCompetencia() {
   const menu = $('#menu-comp'), L = S.painel?.competencias || [];
@@ -537,6 +553,7 @@ function ligarEventos() {
   $('#comp').addEventListener('click', e => { e.stopPropagation(); menuCompetencia(); });
   $('#menu-comp').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b && S.painel && b.dataset.c !== S.painel.cmpt) { S.abertos.clear(); S.confirmando = null; carregarPainel(false, b.dataset.c); } });
   $('#atualizar').addEventListener('click', () => carregarPainel(true));
+  $('#conexao').addEventListener('click', alternarConexao);
   $('#sino').addEventListener('click', avisos);
   $('#nav-painel').addEventListener('click', () => carregarPainel(true));
   $('#nav-setor').addEventListener('click', cadastrarSetor);
@@ -560,6 +577,7 @@ async function iniciar() {
   const e = await chamar('estado');
   if (!e.ok) { cartaoEntrada('Penna Master', e.erro, '', []); mostrarTela('entrada'); return; }
   $('#versao').textContent = 'v' + e.versao;
+  S.online = e.online !== false; mostrarConexao();
   if (e.usuario) entrouComo(e.usuario); else if (e.tem_cofre) telaLogin(); else telaPrimeiroAcesso();
 }
 if (window.pywebview && window.pywebview.api) iniciar(); else window.addEventListener('pywebviewready', iniciar);

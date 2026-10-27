@@ -435,3 +435,10 @@ tr.lin.sem-detalhe .cv{visibility:hidden}
 .ativ time{width:84px;white-space:nowrap}
 #entrada{overflow:auto;align-items:start}
 .cartao-entrada{margin:auto}
+
+.conexao{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:17px;border:1px solid var(--ln2);background:var(--sf);color:var(--t2);font-size:13px;font-weight:600;transition:background .15s,border-color .15s}
+.conexao:hover{background:var(--sf2)}
+.conexao i{width:8px;height:8px;border-radius:50%;background:var(--t4)}
+.conexao.on{color:var(--ok)}.conexao.on i{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.conexao:not(.on){color:var(--warn);background:var(--warn-bg)}.conexao:not(.on) i{background:var(--warn)}
+body[data-conexao="offline"] #atualizar{opacity:.5;pointer-events:none}

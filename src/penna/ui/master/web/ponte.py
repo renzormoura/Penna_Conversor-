@@ -60,6 +60,7 @@ class Ponte:
         self._sessao: Optional[SessaoMaster] = None
         self._dados: Optional[DadosGerais] = None
         self._ultima_saudacao: Optional[int] = None
+        self._online = True               # offline: nada vai ao relé; vale o que já está na tela
 
     # ------------------------------------------------------------------ apoio
 
@@ -73,6 +74,10 @@ class Ponte:
         if not sessao.analista:
             raise ErroMaster("Esta ação é só do master analista.")
         return sessao
+
+    def _rede(self) -> None:
+        if not self._online:
+            raise ErroMaster("Você está offline. Volte para online para falar com o relé.")
 
     @staticmethod
     def _senhas_conferem(senha: str, confirmar: str) -> None:
@@ -96,7 +101,7 @@ class Ponte:
     @resposta
     def estado(self) -> Dict[str, Any]:
         """O que a tela precisa para decidir a primeira página: já há cofre? já entrou?"""
-        return {"tem_cofre": servico.cofre_existe(self._pasta), "versao": __version__,
+        return {"tem_cofre": servico.cofre_existe(self._pasta), "versao": __version__, "online": self._online,
                 "usuario": self._usuario() if self._sessao is not None else None}
 
     @resposta
@@ -124,6 +129,7 @@ class Ponte:
     @resposta
     def sair(self) -> Dict[str, Any]:
         self._sessao, self._dados = None, None
+        self._online = True
         return {}
 
     @resposta
@@ -139,7 +145,9 @@ class Ponte:
     def painel(self, cmpt: Optional[str] = None, atualizar: bool = True) -> Dict[str, Any]:
         """Dados do mês. ``atualizar=False`` reaproveita a última leitura (troca de competência, sem ir ao relé)."""
         sessao = self._exigir()
-        if atualizar or self._dados is None:
+        if self._dados is None:
+            self._rede()  # sem nada lido ainda, offline não tem o que mostrar
+        if (atualizar or self._dados is None) and self._online:
             leitor = servico.dados_gerais if sessao.analista else servico.dados_do_final
             self._dados = leitor(sessao, _nada, cliente=self._cliente)
         dados = self._dados
@@ -152,17 +160,20 @@ class Ponte:
 
     @resposta
     def conferir(self, setor: str, cmpt: str) -> Dict[str, Any]:
+        self._rede()
         sessao = self._analista()
         conferencia = servico.conferir(sessao, setor, cmpt, cliente=self._cliente)
         return {"conferencia": vista.conferencia_para_json(conferencia, self._situacao_da_entrada(setor, cmpt))}
 
     @resposta
     def fechar_e_publicar(self, setor: str, cmpt: str) -> Dict[str, Any]:
+        self._rede()
         servico.fechar_e_publicar(self._analista(), setor, cmpt, _nada, cliente=self._cliente)
         return {}
 
     @resposta
     def reabrir(self, setor: str, cmpt: str) -> Dict[str, Any]:
+        self._rede()
         servico.reabrir(self._analista(), setor, cmpt, cliente=self._cliente)
         return {}
 
@@ -176,6 +187,7 @@ class Ponte:
 
     @resposta
     def cadastrar_setor(self, setor: str, senha: str, confirmar: str) -> Dict[str, Any]:
+        self._rede()
         sessao = self._analista()
         self._senhas_conferem(senha, confirmar)
         destino = self._salvar_credencial(setor.strip().upper())
@@ -184,6 +196,7 @@ class Ponte:
 
     @resposta
     def nova_credencial(self, setor: str, senha: str, confirmar: str, girar: bool = False) -> Dict[str, Any]:
+        self._rede()
         sessao = self._analista()
         self._senhas_conferem(senha, confirmar)
         destino = self._salvar_credencial(setor)
@@ -198,6 +211,7 @@ class Ponte:
 
     @resposta
     def adicionar_master(self, nome: str, senha: str, confirmar: str, final: bool = False) -> Dict[str, Any]:
+        self._rede()
         sessao = self._analista()
         self._senhas_conferem(senha, confirmar)
         servico.novo_master(sessao, nome, senha, papel="final" if final else "analista", cliente=self._cliente)
@@ -205,6 +219,7 @@ class Ponte:
 
     @resposta
     def remover_master(self, nome: str) -> Dict[str, Any]:
+        self._rede()
         sessao = self._analista()
         servico.remover_master(sessao, nome, cliente=self._cliente)
         return {"masters": vista.nomes_dos_masters(sessao.cofre)}
@@ -241,6 +256,7 @@ class Ponte:
 
     @resposta
     def salvar_e_testar_rele(self, url: str) -> Dict[str, Any]:
+        self._rede()
         sessao = self._exigir()
         servico.configurar_url(sessao, url)
         return {"mensagem": servico.testar_rele(sessao, cliente=self._cliente), "usuario": self._usuario()}
@@ -255,6 +271,12 @@ class Ponte:
             lidas = {}
         tema = lidas.get("tema") if isinstance(lidas, dict) else None
         return {"tema": tema if tema in TEMAS else "escuro"}
+
+    @resposta
+    def definir_conexao(self, online: bool) -> Dict[str, Any]:
+        """Liga ou desliga o trabalho em rede. Offline, a tela segue com o que já leu e nenhuma ação vai ao relé."""
+        self._online = bool(online)
+        return {"online": self._online}
 
     @resposta
     def definir_tema(self, tema: str) -> Dict[str, Any]:
