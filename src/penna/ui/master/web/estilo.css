@@ -442,3 +442,6 @@ tr.lin.sem-detalhe .cv{visibility:hidden}
 .conexao.on{color:var(--ok)}.conexao.on i{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
 .conexao:not(.on){color:var(--warn);background:var(--warn-bg)}.conexao:not(.on) i{background:var(--warn)}
 body[data-conexao="offline"] #atualizar{opacity:.5;pointer-events:none}
+
+.grupo-mes td{padding:14px 12px 6px;color:var(--t2);font-size:13px;border-bottom:1px solid var(--ln)}
+.grupo-mes b{color:var(--t1);margin-right:10px}.grupo-mes span{color:var(--t3);font-size:12px}

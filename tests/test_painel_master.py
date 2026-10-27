@@ -95,6 +95,15 @@ class TestPainelDoMaster(_Base):
         self.assertEqual(por_setor["SAMU"]["apacs_texto"], "—")
         self.assertEqual(t["kpis"][3]["valor"], "30", "5 meses... soma dos meses do ano até a competência")
 
+    def test_fechados_listam_cada_setor_em_cada_mes(self):
+        f = self.painel()["fechados"]
+        self.assertEqual([(x["cmpt"], x["setor"]) for x in f],
+                         [("202606", "FATURAMENTO"), ("202605", "FARMACIA"), ("202605", "FATURAMENTO"), ("202605", "SAMU")])
+        self.assertEqual(f[0]["mes"], "junho de 2026")
+        self.assertEqual(f[0]["apacs"], 6)
+        # não depende da competência escolhida na tela
+        self.assertEqual(self.painel("202605")["fechados"], f)
+
     def test_acoes_dependem_da_situacao(self):
         por_setor = {s["setor"]: s["acoes"] for s in self.painel()["setores"]}
         self.assertEqual(por_setor["FATURAMENTO"], {"conferir": True, "fechar": True, "reabrir": True})

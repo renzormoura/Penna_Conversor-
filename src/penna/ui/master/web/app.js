@@ -348,7 +348,20 @@ function acaoPrincipal(s) {
   if (s.acoes.conferir) return { texto: 'Conferir', pri: s.estado === 'em_conferencia' };
   return null;
 }
+function tabelaFechados() {
+  const p = S.painel, q = S.busca.toLowerCase(), por = new Map();
+  p.fechados.filter(x => !q || x.setor.toLowerCase().includes(q)).forEach(x => { if (!por.has(x.cmpt)) por.set(x.cmpt, []); por.get(x.cmpt).push(x); });
+  $('#th-sit').textContent = 'Mês';
+  $('#corpo').innerHTML = [...por].map(([cmpt, L]) => `<tr class="grupo-mes"><td colspan="7"><b>${esc(L[0].mes)}</b><span>${L.length} ${L.length === 1 ? 'setor fechado' : 'setores fechados'}</span></td></tr>` +
+    L.map(x => `<tr class="lin sem-detalhe" data-mes="${esc(cmpt)}"><td><div class="setor">${esc(x.setor.charAt(0) + x.setor.slice(1).toLowerCase())}</div></td>
+      <td><span class="sit fechada">${esc(x.mes_curto)}</span></td><td class="oc"><div class="etapas fechada"><i class="on"></i><i class="on"></i><i class="on"></i></div></td>
+      <td class="dir n">${esc(x.apacs_texto)}</td><td class="dir oc"><span class="var nd">v${esc(x.ver)}</span></td><td class="oc" style="color:var(--t3)">${esc(x.recebido_em || '—')}</td><td></td></tr>`).join('')).join('')
+    || `<tr><td colspan="7"><div class="vazio">${q ? 'Nenhum setor encontrado.' : 'Nenhum setor foi fechado ainda.'}</div></td></tr>`;
+  contagens();
+}
 function tabela() {
+  $('#th-sit').textContent = 'Situação';
+  if (S.filtro === 'fechada') return tabelaFechados();
   const p = S.painel, q = S.busca.toLowerCase(), f = GRUPOS[S.filtro] || GRUPOS.todos, analista = p.analista;
   const lista = p.setores.filter(s => f(s) && (!q || s.setor.toLowerCase().includes(q)));
   $('#corpo').innerHTML = lista.map(s => {
@@ -364,7 +377,7 @@ function tabela() {
 }
 function contagens() {
   const L = S.painel.setores, n = f => L.filter(GRUPOS[f]).length;
-  $('#nTodos').textContent = L.length; $('#nConferir').textContent = n('conferir'); $('#nConf').textContent = n('conf'); $('#nFech').textContent = n('fechada'); $('#nPend').textContent = n('pendente');
+  $('#nTodos').textContent = L.length; $('#nConferir').textContent = n('conferir'); $('#nConf').textContent = n('conf'); $('#nFech').textContent = S.painel.fechados.length; $('#nPend').textContent = n('pendente');
   indFiltro();
 }
 function indFiltro() { const a = $('#filtros button.on'), i = $('#ind'); if (!a || !a.offsetWidth) return; i.style.width = a.offsetWidth + 'px'; i.style.transform = `translateX(${a.offsetLeft}px)`; }

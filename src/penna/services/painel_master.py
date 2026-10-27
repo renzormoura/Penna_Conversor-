@@ -44,6 +44,20 @@ def _quando(iso: str) -> str:
     return f"{iso[8:10]}/{iso[5:7]} {iso[11:16]}" if len(iso) >= 16 else ""
 
 
+def _fechados(dados: DadosGerais) -> List[Dict[str, Any]]:
+    """Cada setor fechado em cada mês, do mês mais recente para o mais antigo (a tela agrupa por mês)."""
+    fechadas = sorted((e for e in dados.entradas if e.estado == "fechada"), key=lambda e: (e.setor, e.cmpt))
+    fechadas.sort(key=lambda e: e.cmpt, reverse=True)  # estável: dentro do mês, os setores seguem em ordem alfabética
+    saida = []
+    for e in fechadas:
+        resumo = dados.resumos.get((e.setor, e.cmpt))
+        apacs = totais_do_resumo(resumo)[0] if resumo else 0
+        saida.append({"setor": e.setor, "cmpt": e.cmpt, "mes": d.rotulo_competencia(e.cmpt, longo=True),
+                      "mes_curto": d.rotulo_competencia(e.cmpt), "apacs": apacs,
+                      "apacs_texto": d.formatar_inteiro(apacs) if apacs else "—", "ver": e.ver, "recebido_em": _quando(e.recebido_em)})
+    return saida
+
+
 def montar_painel(dados: DadosGerais, setores: Sequence[str], cmpt: Optional[str], *, analista: bool) -> Dict[str, Any]:
     """Tudo o que a tela principal mostra para a competência ``cmpt`` (a mais recente, se omitida ou desconhecida)."""
     meses = d.meses_com_dados(dados.entradas, dados.resumos)
@@ -74,6 +88,7 @@ def montar_painel(dados: DadosGerais, setores: Sequence[str], cmpt: Optional[str
              "variacao": linha.variacao, "variacao_texto": d.formatar_variacao(linha.variacao), "ver": linha.ver,
              "recebido_em": _quando(linha.recebido_em), "publicado": linha.publicado, "acoes": _acoes(linha.estado, analista)}
             for linha in visao.linhas],
+        "fechados": _fechados(dados),
         "faixas": [{"rotulo": b.rotulo, "valor": int(b.valor)} for b in ind.faixas],
         "sexos": [{"rotulo": b.rotulo, "valor": int(b.valor)} for b in ind.sexos],
         "municipios": [{"rotulo": b.rotulo, "valor": int(b.valor)} for b in ind.municipios],
