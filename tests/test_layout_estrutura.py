@@ -15,10 +15,10 @@ class TestApacBody(unittest.TestCase):
         with config_em(EXEMPLO.read_text(encoding="utf-8")):
             return body_from_row(LINHA_REFERENCIA if linha is None else linha)
 
-    def test_campos_somam_534_mais_tipo_e_espaco_final(self):
+    def test_campos_somam_535_mais_o_tipo(self):
         corpo = self._corpo()
         total = sum(len(getattr(corpo, f.name)) for f in fields(ApacBody))
-        self.assertEqual(total, BODY_WIDTH - len("14") - 1)
+        self.assertEqual(total, BODY_WIDTH - len("14"))
         self.assertEqual(len(corpo.render()), BODY_WIDTH)
 
     def test_linha_vazia_mantem_a_largura_fixa(self):
@@ -26,9 +26,13 @@ class TestApacBody(unittest.TestCase):
         self.assertEqual(len(corpo.render()), BODY_WIDTH)
         self.assertEqual(corpo.competencia, "000000")
 
+    def test_ultima_posicao_e_sempre_n_de_pessoa_sem_cpf(self):
+        for linha in ({}, LINHA_REFERENCIA, {**LINHA_REFERENCIA, "Cpf_Paciente": ""}):
+            self.assertEqual(self._corpo(linha).render()[536], "N")
+
     def test_ordem_do_layout_e_a_ordem_de_declaracao(self):
         nomes = [f.name for f in fields(ApacBody)]
-        self.assertEqual((nomes[0], nomes[1], nomes[-1]), ("competencia", "numero_apac", "emenda"))
+        self.assertEqual((nomes[0], nomes[1], nomes[-1]), ("competencia", "numero_apac", "sem_cpf"))
         self.assertEqual(len(nomes), len(set(nomes)))
 
 

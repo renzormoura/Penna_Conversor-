@@ -3,7 +3,7 @@
 Estrutura do arquivo:
 
 - ``01#APAC``  cabeçalho (134 caracteres);
-- ``14``       corpo da APAC: 536 caracteres + 1 espaço = 537;
+- ``14``       corpo da APAC: 537 caracteres (o último é o indicador "sem CPF", sempre "N");
 - ``06``       CID principal: tipo + competência + nº da APAC (13) + CID (sem padding);
 - ``13``       procedimento: 44 caracteres de conteúdo + espaços até 97;
 - todas as linhas terminam em CRLF; a última ``13`` fica sem padding (44) e o
@@ -12,6 +12,7 @@ Estrutura do arquivo:
 from __future__ import annotations
 
 BODY_WIDTH = 537            # bloco 14
+SEM_CPF_PADRAO = "N"        # Pessoa sem CPF/Registro Civil (posição 537, layout 07/2026): sempre "N"
 ACTION_WIDTH = 97           # bloco 13 completo
 ACTION_CONTENT_WIDTH = 44   # bloco 13 sem padding
 HEADER_ORGAO_WIDTH = 36

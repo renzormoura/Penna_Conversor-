@@ -1,4 +1,4 @@
-"""Bloco 14: corpo da APAC (537 caracteres).
+"""Bloco 14: corpo da APAC (537 caracteres, o último é o indicador "sem CPF").
 
 A ordem dos campos de :class:`ApacBody` **é** o layout posicional: ``render``
 concatena na ordem de declaração. Cada seção (identificação, paciente,
@@ -22,7 +22,7 @@ from penna.core import (
     text_upper,
 )
 
-from .constants import BODY_WIDTH, LARGURA_TEXTO as L
+from .constants import BODY_WIDTH, LARGURA_TEXTO as L, SEM_CPF_PADRAO
 from .derived import apac_number, competence_from_row, ibge_code, numeric_field, uf_from_row
 
 Row = Dict[str, Any]
@@ -82,6 +82,7 @@ class ApacBody:
     situacao_rua: str
     fonte_orcamento: str
     emenda: str
+    sem_cpf: str
 
     def render(self) -> str:
         """Linha do bloco 14, completada com espaços até 537 caracteres."""
@@ -118,6 +119,8 @@ def _identificacao(row: Row, dfl: Defaults) -> Dict[str, str]:
         ),
         "fonte_orcamento": pad_right(resolve_block_value(row, "Fonte_Orcamentaria", ""), 2),
         "emenda": pad_right(resolve_block_value(row, "Emenda_Parlamentar", ""), 1),
+        # Pessoa sem CPF/Registro Civil (posição 537, válido desde 07/2026): nesta rede é sempre "N".
+        "sem_cpf": SEM_CPF_PADRAO,
     }
 
 
