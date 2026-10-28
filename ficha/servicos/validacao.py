@@ -5,6 +5,7 @@ aparece na hora da digitação e não só na hora de gerar o TXT.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any, Dict, List, Sequence
 
 import pandas as pd
@@ -12,8 +13,12 @@ import pandas as pd
 from penna.layout import COLUNAS_PLANILHA
 from penna.services.validation import resolver_sigtap
 from penna.validation import Ocorrencia, ResultadoValidacao, resumo, validar_planilha
+from penna.validation.model import ERR
 
 Linha = Dict[str, Any]
+
+# Regras que o Conversor só avisa enquanto não há amostra do APAC (planilhas antigas); a ficha é dado novo e as trata como erro.
+CODIGOS_DE_IDENTIFICACAO = frozenset({"010093", "010094", "010095", "010096"})
 
 
 def tabela(linhas: Sequence[Linha]) -> pd.DataFrame:
@@ -29,7 +34,10 @@ def validar(linhas: Sequence[Linha], competencia: str = "") -> ResultadoValidaca
     """Relatório de consistência das linhas (ERR bloqueia a geração do TXT; AVS só avisa)."""
     df = tabela(linhas)
     sigtap = resolver_sigtap("", competencia)
-    return validar_planilha(df, sigtap_competencia=sigtap or None)
+    resultado = validar_planilha(df, sigtap_competencia=sigtap or None)
+    promovidas = ResultadoValidacao(
+        (replace(o, tipo=ERR) if o.cod in CODIGOS_DE_IDENTIFICACAO else o for o in resultado), resultado.regras_desativadas)
+    return promovidas
 
 
 def como_dicts(ocorrencias: Sequence[Ocorrencia]) -> List[Dict[str, Any]]:

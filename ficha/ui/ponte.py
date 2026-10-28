@@ -43,7 +43,7 @@ log = logging.getLogger("penna.ficha")
 Dialogo = Callable[[str, str, str, str], Any]    # (modo, sugestão, descrição do tipo, extensão) -> caminho ou None
 TENTATIVAS_LOGIN = 5
 ESPERA_LOGIN = 30
-RACAS = [("01", "Branca"), ("02", "Preta"), ("03", "Parda"), ("04", "Amarela"), ("05", "Indígena"), ("99", "Sem informação")]
+RACAS = [("01", "Branca"), ("02", "Preta"), ("03", "Parda"), ("04", "Amarela"), ("05", "Indígena")]
 CHAVE_TEMA = "tema"
 # o master só recebe totais: nenhuma outra chamada da tela funciona para ele
 MASTER_PODE = frozenset({"estado", "entrar", "sair", "definir_tema", "trocar_minha_senha", "resumo_master"})

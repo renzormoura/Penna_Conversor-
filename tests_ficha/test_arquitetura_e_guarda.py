@@ -23,6 +23,12 @@ PERMITIDO = {
 }
 CAMINHOS_LIVRES = ("ficha/", "tests_ficha/", "docs/ficha_online/", "ConversorBeta.spec", "build_beta.bat")
 EXCECAO_SO_ACRESCIMO = "src/penna/ui/app.py"
+# mudanças no Conversor pedidas pelo responsável depois do marco (D-79): validação de CPF, CNS e raça/cor do paciente
+LIBERADOS_PELO_RESPONSAVEL = (
+    "src/penna/core/__init__.py", "src/penna/core/identifiers.py", "src/penna/validation/catalog.py",
+    "src/penna/validation/rules/__init__.py", "src/penna/validation/rules/patient.py",
+    "tests/test_identificacao_apac.py", "docs/APAC_REQUISITOS.md",
+)
 # marco: o último commit do Conversor antes do começo do trabalho da ficha
 BASE = "c7bd484"
 
@@ -81,6 +87,8 @@ class TestGuardaDeNaoInterferencia(unittest.TestCase):
             if caminho.startswith(CAMINHOS_LIVRES):
                 continue
             if caminho == EXCECAO_SO_ACRESCIMO and status == "M":
+                continue
+            if caminho in LIBERADOS_PELO_RESPONSAVEL:
                 continue
             fora.append(linha)
         self.assertEqual(fora, [], "o trabalho da ficha tocou em arquivos do Conversor, do Master ou do relé")

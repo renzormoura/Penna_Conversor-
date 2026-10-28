@@ -31,6 +31,38 @@ def normalize_cns(value: Any) -> str:
     return raw.zfill(15) if raw else ""
 
 
+def cpf_valido(value: Any) -> bool:
+    """CPF com 11 dígitos, não repetido e com os dois dígitos verificadores corretos (módulo 11)."""
+    d = normalize_cpf(value)
+    if len(d) != 11 or d == d[0] * 11:
+        return False
+    for tamanho in (9, 10):
+        soma = sum(int(c) * (tamanho + 1 - i) for i, c in enumerate(d[:tamanho]))
+        if (soma * 10 % 11) % 10 != int(d[tamanho]):
+            return False
+    return True
+
+
+def cns_valido(value: Any) -> bool:
+    """CNS de 15 dígitos: definitivo (começa com 1 ou 2, derivado do PIS) ou provisório (7, 8 ou 9)."""
+    d = normalize_cns(value)
+    if len(d) != 15:
+        return False
+    if d[0] in "12":
+        soma = sum(int(c) * (15 - i) for i, c in enumerate(d[:11]))
+        digito = 11 - soma % 11
+        if digito == 11:
+            digito = 0
+        if digito == 10:
+            soma += 2
+            digito = 11 - soma % 11
+            return d == d[:11] + "001" + str(digito)
+        return d == d[:11] + "000" + str(digito)
+    if d[0] in "789":
+        return sum(int(c) * (15 - i) for i, c in enumerate(d)) % 11 == 0
+    return False
+
+
 def normalize_code(value: Any, width: int) -> str:
     """Código numérico completado com zeros à esquerda até ``width``."""
     raw = digits(value)

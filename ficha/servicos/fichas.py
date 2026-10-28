@@ -64,7 +64,7 @@ def montar_linha(
     inicio, fim = datas_de_validade(competencia, int(cfg.get("validade_meses") or 3))
     linha: Dict[str, str] = {
         "Competencia": competencia, "Numero_Apac": numero,
-        "Cpf_Paciente": paciente["cpf"], "Cns_Paciente": paciente["cns"], "Nome_Paciente": paciente["nome"],
+        "Cpf_Paciente": paciente["cpf"], "Cns_Paciente": "" if paciente["cpf"] else paciente["cns"], "Nome_Paciente": paciente["nome"],
         "Nome_Da_Mae": paciente["mae"], "Data_Nascimento": paciente["nascimento"], "Sexo": paciente["sexo"],
         "Raca": paciente["raca"], "Etnia": paciente["etnia"], "Nacionalidade": paciente["nacionalidade"],
         "Situacao_De_Rua": paciente["situacao_rua"], "Cep": paciente["cep"], "Logradouro": paciente["cod_logradouro"],

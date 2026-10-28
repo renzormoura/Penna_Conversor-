@@ -10,9 +10,9 @@ Legenda do Conversor: **Sim** = valida e bloqueia · **Aviso** = só avisa · **
 
 | Regra do APAC | Origem | Conversor |
 |---|---|---|
-| CPF precisa ser válido (dígitos verificadores) | 03.00 (validação do campo CPF/CNS) | **Não** (só normaliza para 11 dígitos) |
-| CNS precisa ser válido (dígito verificador, começa com 1, 2, 7, 8 ou 9) | 03.00 | **Não** |
-| Não pode informar CNS e CPF do paciente ao mesmo tempo | 03.07 | **Não** |
+| CPF precisa ser válido (dígitos verificadores) | 03.00 (validação do campo CPF/CNS) | **Aviso** (010093, desde 28/10/2026; erro na ficha) |
+| CNS precisa ser válido (dígito verificador, começa com 1, 2, 7, 8 ou 9) | 03.00 | **Aviso** (010094; erro na ficha) |
+| Não pode informar CNS e CPF do paciente ao mesmo tempo | 03.07 | **Aviso** (010095; a ficha envia só o CPF) |
 | Procedimento com atributo 058 ("CPF obrigatório"): identificar só por CPF (exceto raça 05 indígena, que pode usar CNS) | 03.13, 03.26, 04.00 | **Não** (a tabela S_PA já traz `PA_CPFPCN`) |
 | Procedimento com "CNS obrigatório": aceita CNS ou CPF | 03.26 | **Não** (S_PA traz `PA_CNSPCN`) |
 | Campo "Pessoa sem CPF/Registro Civil" (S/N), válido desde 07/2026 | 04.00, 04.01 | Preenche sempre "N", conforme decisão sua |
@@ -20,7 +20,7 @@ Legenda do Conversor: **Sim** = valida e bloqueia · **Aviso** = só avisa · **
 | Situação de rua (S/N), obrigatório desde 12/2024 | 03.08 | Preenche "N" quando vazio |
 | Sexo: F, M ou I (indeterminado, desde 01/2026) | 03.20 | **Não** valida o domínio |
 | Data de nascimento inválida | RCONSIST | Sim |
-| **Raça/cor 99 não é permitida** (desde 07/2022 nas notas, 04/2023 nas APAC iniciadas) | 02.44, 02.45, 02.49 | **Conflito**: aceita 99 e usa 99 quando vazio |
+| **Raça/cor 99 não é permitida** (desde 07/2022 nas notas, 04/2023 nas APAC iniciadas) | 02.44, 02.45, 02.49 | **Aviso** (010096, competência 04/2023 em diante; vale também para raça vazia, que sairia 99; erro na ficha, que já não oferece o 99) |
 | Etnia obrigatória só quando raça = 05; em branco nos demais casos | layout | **Não** |
 | CEP precisa existir na tabela do APAC | RCONSIST | Sim (se a base `S_CEP` estiver presente) |
 | Código do logradouro (3 dígitos) | RCONSIST | Sim |
@@ -82,7 +82,11 @@ Legenda do Conversor: **Sim** = valida e bloqueia · **Aviso** = só avisa · **
 - As regras que **exigem outros procedimentos** (0011, 061, 062, 064, 071 e outras) não existem no Conversor. Para as OCI, a 0011 é a mais relevante.
 - A **defasagem do seu APAC** (04.01 e tabelas de 05/2026) também gera erro: ele não conhece as regras e tabelas de 09 e 10/2026.
 
-## 7. Como confirmar de forma segura
+## 7. O que mudou em 28/10/2026
+
+CPF e CNS inválidos, CPF e CNS juntos e raça 99 passaram a ser conferidos (códigos 010093 a 010096). No Conversor entram como **aviso** (hipótese, como as demais regras ainda sem amostra do RCONSIST); na ficha bloqueiam a ficha pronta. Quando a sondagem do item 8 confirmar o comportamento do APAC, basta mover os códigos para o grupo ERR em `catalog.py`.
+
+## 8. Como confirmar de forma segura
 
 1. Atualizar o APAC para a 04.03 e instalar o `BDSIA202610a`.
 2. Gerar TXT **fictício** com um defeito de cada vez (raça 99, CPF com dígito errado, CPF e CNS juntos, datas trocadas, CNS iguais) e importar no APAC. A lista de mensagens que voltar mostra, regra por regra, o que o APAC realmente trata como erro.
