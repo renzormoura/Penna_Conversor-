@@ -3,6 +3,8 @@
 Versão 1, 2026-10-28. Complementa `DECISOES.md` (o que foi decidido) e `PENDENCIAS.md` (o que falta decidir ou receber).
 Os códigos **D-nn** são decisões do usuário; **R-nn**, recomendações do assistente; **P-nn**, pendências.
 
+> **Estado em 2026-10-28:** as Fases 1 a 3 foram construídas por trás do portão de senha (D-71, D-74): núcleo, tela, geração do TXT/Excel/PDF e a entrada no Conversor beta. **Falta** calibrar o dígito verificador com números reais, importar o Excel real, o piloto (Fase 4) e todo o servidor/web (Fase 5). Veja `GUIA_FICHA.md`, seção 5, para o que ainda não foi comprovado.
+
 > **Regra 1 (D-01):** nada do que já existe é alterado. O Penna Conversor, o Penna Master e o relé continuam como estão. Tudo abaixo **acrescenta**.
 
 ---

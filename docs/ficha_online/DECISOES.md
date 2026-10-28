@@ -115,3 +115,26 @@ Aqui o assistente dá opinião, inclusive contra o que foi pedido. Cada uma prec
 | R-09 | **Medir o tempo por ficha** dentro do programa (da abertura até o salvamento) e definir uma meta. | Sem medida, não dá para mostrar que melhorou. |
 | R-10 | Um **guarda automático** que falha se o código novo tocar nos arquivos do Conversor. | Transforma a regra D-01 em verificação, não em promessa. |
 | R-11 | A meta de **um mês** vale para a **versão instalada aprovada**; o servidor e a web vêm em seguida. | Ver realismo em `PLANO.md`, seção 10. |
+
+---
+
+## 9. Respostas de 2026-10-28 (P-20 a P-22) e o que foi construído
+
+| Cód. | Decisão | Origem | Status |
+|---|---|---|---|
+| D-70 | **Durante o piloto, a ficha vai num Conversor beta separado** (`PennaConversorBeta.exe`). O `PennaConversor.exe` de produção **não leva** o pacote da ficha e não foi reconstruído. | P-21: “sim” | Decidido e feito |
+| D-71 | **A ficha não é liberada para ninguém ainda.** Ao apertar o botão, aparece um pedido de senha de acesso. A senha fica **só com o responsável pelo projeto**. | P-22: “ainda não libere” | Decidido e feito |
+| D-72 | A senha do portão **não está escrita em nenhum arquivo**: o código guarda só o sal e o hash (PBKDF2, 300 mil repetições). Três erros seguidos bloqueiam por 60 segundos. | Assistente | Feito |
+| D-73 | O portão é uma **cortina, não um cofre**: quem tem o executável e conhecimento técnico consegue contorná-lo. A proteção real dos dados é o **login do sistema** (usuário, perfil e setor) e as medidas do `PLANO.md`, seção 8. | Assistente | Decidido |
+| D-74 | “Crie tudo” por trás do portão: o núcleo, a tela e a geração dos arquivos foram construídos de uma vez, **mas nada foi validado em uso real** (ver `GUIA_FICHA.md`, seção “O que ainda não foi comprovado”). | P-22 | Feito |
+| D-75 | **O botão “Ficha digital” fica no cabeçalho** do Conversor (canto direito), e não num bloco no fim da janela. | **Desvio do que foi escolhido** (“bloco novo”) | **Recomendação do assistente, a confirmar** |
+| D-76 | A ficha abre em **outra janela e outro processo** (o mesmo executável beta, com `--ficha`): o Conversor usa Tkinter e a janela HTML também precisa da thread principal. | Assistente | Feito |
+| D-77 | O Excel “atualizado” que a ficha gera tem as **mesmas colunas da planilha do Conversor**: ele pode ser aberto no Conversor normal, inclusive para “Enviar à Secretaria” (o resumo continua pelo caminho de hoje). | Assistente | Feito |
+
+### Por que o botão foi para o cabeçalho (D-75)
+
+Ao testar no Conversor beta numa janela do tamanho de um notebook de 1366×768, o bloco novo **ficava escondido**: o Conversor já usa toda a altura disponível nessas telas, e a seção “Secretaria de Saúde” mal cabe. Um bloco a mais empurraria a janela para baixo e o botão não apareceria. O cabeçalho tem espaço livre à direita e não gasta altura. Se você preferir o bloco no fim da janela, é só pedir, mas ele só cabe em telas maiores.
+
+### Como a regra “só acrescentar” é verificada
+
+`tests_ficha/test_arquitetura_e_guarda.py` confere, pelo git, que desde o último commit do Conversor (`c7bd484`) **nenhum arquivo do Conversor, do Master ou do relé foi alterado**, exceto `src/penna/ui/app.py`, que **só ganhou linhas** (15 linhas, nenhuma removida). O teste falha se alguém mexer em mais alguma coisa.

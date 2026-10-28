@@ -1,0 +1,736 @@
+'use strict';
+/* Penna Ficha: tela. Só conversa com window.pywebview.api; nada de rede. O que vem do Python entra na página sempre como texto. */
+
+const S = { est: null, eu: null, tela: 'inicio', setores: [] };
+const $ = (s, r = document) => r.querySelector(s);
+
+/* ---------------------------------------------------------------- utilitários de DOM e formato */
+
+function h(tag, attrs, ...filhos) {
+  const el = document.createElement(tag);
+  let valor;
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'value') valor = v;
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const f of filhos.flat(Infinity)) {
+    if (f === null || f === undefined || f === false) continue;
+    el.append(f.nodeType ? f : document.createTextNode(String(f)));
+  }
+  if (valor !== undefined) el.value = valor;
+  return el;
+}
+function ico(id) {
+  const s = document.importNode($('#t-ico').content.firstElementChild, true);
+  s.firstElementChild.setAttribute('href', '#' + id);
+  return s;
+}
+const LOGO = () => ($('#logo-src') ? $('#logo-src').src : '');
+const limpar = (el) => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
+const apenasDigitos = (t) => String(t || '').replace(/\D/g, '');
+const dataBr = (d) => (d && d.length === 8 ? `${d.slice(6)}/${d.slice(4, 6)}/${d.slice(0, 4)}` : '');
+const compBr = (c) => (c && c.length === 6 ? `${c.slice(4)}/${c.slice(0, 4)}` : c || '');
+function hojeBr() { const d = new Date(); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; }
+function brParaIso(t) {
+  const d = apenasDigitos(t);
+  return d.length === 8 ? `${d.slice(4)}${d.slice(2, 4)}${d.slice(0, 2)}` : '';
+}
+function mascaraData(input) {
+  input.addEventListener('input', () => {
+    const d = apenasDigitos(input.value).slice(0, 8);
+    input.value = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+  });
+}
+function formatarCpf(c) { const d = apenasDigitos(c); return d.length === 11 ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : c || ''; }
+function mmss(s) { s = Math.max(0, Math.round(s || 0)); return s >= 60 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : `${s} s`; }
+function depois(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+function aviso(texto, tipo) {
+  const t = h('div', { class: 'toast ' + (tipo || '') }, texto);
+  $('#avisos').append(t);
+  setTimeout(() => t.remove(), tipo === 'err' ? 9000 : 4500);
+}
+async function chamar(nome, ...args) {
+  const api = window.pywebview && window.pywebview.api;
+  if (!api || !api[nome]) throw new Error('A ponte com o programa não está pronta.');
+  return await api[nome](...args);
+}
+/* chama e, se der erro previsto, mostra a mensagem e devolve null */
+async function ok(nome, ...args) {
+  try {
+    const r = await chamar(nome, ...args);
+    if (!r.ok) { aviso(r.erro || 'Algo deu errado.', 'err'); return null; }
+    return r;
+  } catch (e) { aviso(String(e.message || e), 'err'); return null; }
+}
+function chip(texto, tom) { return h('span', { class: 'chip ' + (tom || '') }, texto); }
+const TOM_ESTADO = { rascunho: '', pronta: 'acc', enviada: 'ok', em_conferencia: 'warn', fechada: 'ok', descartada: 'err' };
+function caixaAviso(tipo, ...filhos) { return h('div', { class: 'aviso ' + tipo }, ico(tipo === 'ok' ? 'i-ok' : 'i-alerta'), h('div', {}, ...filhos)); }
+function campo(rotulo, input, dica, larg) {
+  return h('div', { class: 'campo' + (larg ? ' larg' : '') }, h('label', {}, rotulo), input, dica ? h('div', { class: 'dica' }, dica) : null);
+}
+function modal(titulo, corpo, botoes) {
+  const fundo = h('div', { class: 'modal-fundo', onmousedown: (e) => { if (e.target === fundo) fundo.remove(); } },
+    h('div', { class: 'modal', role: 'dialog' }, h('h2', {}, titulo), corpo, botoes ? h('div', { class: 'acoes' }, botoes) : null));
+  document.body.append(fundo);
+  return fundo;
+}
+function perfilRotulo(p) { return { digitador: 'Digitador', analista: 'Analista', administrador: 'Administrador' }[p] || p; }
+
+/* ---------------------------------------------------------------- início, entrada e estrutura */
+
+async function iniciar() {
+  const r = await ok('estado');
+  if (!r) { limpar($('#app')).append(h('div', { class: 'carga' }, 'Não foi possível iniciar a ficha. Veja o arquivo penna_ficha.log.')); return; }
+  S.est = r;
+  document.documentElement.dataset.tema = r.tema || 'claro';
+  if (!r.tem_usuarios) telaCriarAdministrador();
+  else if (!r.usuario) telaLogin();
+  else { S.eu = r.usuario; telaApp(); }
+}
+
+function cartaoEntrada(titulo, subtitulo, ...corpo) {
+  return h('div', { class: 'entrada' }, h('div', { class: 'card' },
+    h('img', { class: 'logo', alt: 'Penna', src: LOGO() }),
+    h('h1', {}, titulo), h('p', { class: 'suave' }, subtitulo), ...corpo));
+}
+
+function telaLogin() {
+  const login = h('input', { id: 'login', autocomplete: 'username', autofocus: true });
+  const senha = h('input', { id: 'senha', type: 'password', autocomplete: 'current-password' });
+  const erro = h('div', { class: 'erro-campo', role: 'alert' });
+  const entrar = async () => {
+    erro.textContent = '';
+    const r = await chamar('entrar', login.value, senha.value);
+    if (!r.ok) { erro.textContent = r.erro; senha.value = ''; senha.focus(); return; }
+    S.eu = r.usuario; S.est = (await chamar('estado')); telaApp();
+  };
+  for (const i of [login, senha]) i.addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
+  limpar($('#app')).append(cartaoEntrada('Penna Ficha', 'Entre com o seu login.',
+    campo('Login', login), campo('Senha', senha), erro, h('button', { class: 'btn pri', onclick: entrar }, 'Entrar')));
+  setTimeout(() => login.focus(), 50);
+}
+
+function telaCriarAdministrador() {
+  const nome = h('input', { autofocus: true });
+  const login = h('input', { autocomplete: 'username' });
+  const senha = h('input', { type: 'password', autocomplete: 'new-password' });
+  const conf = h('input', { type: 'password', autocomplete: 'new-password' });
+  const erro = h('div', { class: 'erro-campo', role: 'alert' });
+  const criar = async () => {
+    erro.textContent = '';
+    const r = await chamar('criar_administrador', login.value, nome.value, senha.value, conf.value);
+    if (!r.ok) { erro.textContent = r.erro; return; }
+    S.eu = r.usuario; S.est = await chamar('estado'); telaApp();
+  };
+  conf.addEventListener('keydown', (e) => { if (e.key === 'Enter') criar(); });
+  limpar($('#app')).append(cartaoEntrada('Primeiro acesso', 'Crie o administrador. Ele cadastra os outros usuários, as faixas de APAC e os profissionais.',
+    campo('Nome', nome), campo('Login', login), campo('Senha', senha, 'Pelo menos 8 caracteres.'), campo('Repita a senha', conf), erro,
+    h('button', { class: 'btn pri', onclick: criar }, 'Criar administrador')));
+}
+
+const MENU = [
+  { rot: 'Dia a dia' },
+  { id: 'inicio', nome: 'Início', icone: 'i-inicio' },
+  { id: 'nova', nome: 'Nova ficha', icone: 'i-mais' },
+  { id: 'fichas', nome: 'Fichas', icone: 'i-lista' },
+  { id: 'gerar', nome: 'Gerar arquivos', icone: 'i-gerar' },
+  { rot: 'Cadastros' },
+  { id: 'pacientes', nome: 'Pacientes', icone: 'i-pessoa' },
+  { id: 'profissionais', nome: 'Profissionais', icone: 'i-medico', so: 'administra' },
+  { id: 'faixas', nome: 'Faixas de APAC', icone: 'i-faixa' },
+  { rot: 'Administração', so: 'reabre' },
+  { id: 'usuarios', nome: 'Usuários', icone: 'i-usuarios', so: 'administra' },
+  { id: 'auditoria', nome: 'Auditoria', icone: 'i-escudo', so: 'reabre' },
+  { id: 'config', nome: 'Configurações', icone: 'i-eng', so: 'administra' },
+];
+
+function telaApp() {
+  const eu = S.eu;
+  const nav = h('nav', { class: 'nav' });
+  for (const item of MENU) {
+    if (item.so && !eu[item.so]) continue;
+    if (item.rot) { nav.append(h('div', { class: 'rot' }, item.rot)); continue; }
+    nav.append(h('a', { id: 'nav-' + item.id, tabindex: 0, onclick: () => ir(item.id), onkeydown: (e) => { if (e.key === 'Enter') ir(item.id); } }, ico(item.icone), item.nome));
+  }
+  const iniciais = eu.nome.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+  const comp = h('input', { type: 'month', value: `${S.est.competencia.slice(0, 4)}-${S.est.competencia.slice(4)}`, 'aria-label': 'Competência de trabalho',
+    onchange: async (e) => {
+      const v = apenasDigitos(e.target.value);
+      if (v.length !== 6) return;
+      const r = await ok('definir_competencia', v);
+      if (r) { S.est.competencia = v; aviso(`Competência de trabalho: ${compBr(v)}`, 'ok'); if (S.tela !== 'nova') ir(S.tela); }
+    } });
+  limpar($('#app')).append(h('div', { class: 'app' },
+    h('aside', { class: 'lat' },
+      h('div', { class: 'inst' }, h('img', { alt: 'Penna', src: LOGO() }), h('div', {}, h('b', {}, 'Penna Ficha'), h('span', {}, 'Ficha digital'))),
+      nav,
+      h('div', { class: 'base' },
+        h('div', { class: 'eu' }, h('span', { class: 'av' }, iniciais), h('span', {}, h('b', {}, eu.nome), h('small', {}, perfilRotulo(eu.perfil) + (eu.setor ? ' · ' + eu.setor : '')))),
+        h('button', { class: 'lk', id: 'tema', onclick: alternarTema }, ico('i-lua'), 'Tema claro / escuro'),
+        h('button', { class: 'lk', id: 'minha-senha', onclick: trocarMinhaSenha }, ico('i-escudo'), 'Trocar minha senha'),
+        h('button', { class: 'lk', id: 'sair', onclick: async () => { await chamar('sair'); S.eu = null; S.est = await chamar('estado'); telaLogin(); } }, ico('i-sair'), 'Sair'),
+        h('div', { class: 'ver' }, 'versão ' + S.est.versao))),
+    h('div', {},
+      h('header', { class: 'topo' },
+        h('div', { class: 'comp' }, h('span', { class: 'suave peq' }, 'Competência'), comp),
+        eu.administra && !S.est.dv_calibrado ? h('span', { class: 'tag-dv', title: 'Calibre o dígito verificador em Faixas de APAC' }, ico('i-alerta'), 'Dígito verificador da APAC não calibrado') : null,
+        h('div', { class: 'esp' })),
+      h('main', { class: 'cont', id: 'conteudo' }))));
+  ir('inicio');
+}
+
+function trocarMinhaSenha() {
+  const atual = h('input', { type: 'password', autocomplete: 'current-password' }), nova = h('input', { type: 'password', autocomplete: 'new-password' }), conf = h('input', { type: 'password', autocomplete: 'new-password' });
+  const m = modal('Trocar minha senha', h('div', { class: 'grade' }, campo('Senha atual', atual), campo('Nova senha (mín. 8)', nova), campo('Repita a nova senha', conf)),
+    [h('button', { class: 'btn pri', onclick: async () => { if (await ok('trocar_minha_senha', atual.value, nova.value, conf.value)) { m.remove(); aviso('Senha trocada.', 'ok'); } } }, 'Salvar'), h('button', { class: 'btn', onclick: () => m.remove() }, 'Cancelar')]);
+}
+
+async function alternarTema() {
+  const novo = document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro';
+  document.documentElement.dataset.tema = novo;
+  await chamar('definir_tema', novo);
+}
+
+async function ir(tela, arg) {
+  S.tela = tela;
+  for (const a of document.querySelectorAll('.nav a')) a.classList.toggle('on', a.id === 'nav-' + tela);
+  const cont = limpar($('#conteudo'));
+  cont.append(h('div', { class: 'carga' }, 'Carregando…'));
+  const desenhar = TELAS[tela];
+  try { limpar(cont); await desenhar(cont, arg); } catch (e) { limpar(cont).append(caixaAviso('err', 'Não foi possível abrir esta tela: ' + (e.message || e))); }
+}
+function cabecalho(titulo, sub, ...acoes) {
+  return h('div', { class: 'cab' }, h('div', { class: 'esq' }, h('h1', {}, titulo), sub ? h('p', {}, sub) : null), ...acoes);
+}
+
+/* ---------------------------------------------------------------- início */
+
+async function telaInicio(cont) {
+  const r = await ok('painel');
+  if (!r) return;
+  const c = r.contagem;
+  cont.append(cabecalho(`Olá, ${S.eu.nome.split(' ')[0]}`, `Competência de trabalho: ${compBr(r.competencia)}`,
+    h('button', { class: 'btn pri', id: 'ir-nova', onclick: () => ir('nova') }, ico('i-mais'), 'Nova ficha')));
+  const kpi = (rot, val) => h('div', { class: 'kpi' }, h('small', {}, rot), h('b', { class: 'n' }, val));
+  cont.append(h('div', { class: 'kpis' },
+    kpi('Fichas no mês', r.total), kpi('Prontas para gerar', c.pronta || 0), kpi('Rascunhos', c.rascunho || 0), kpi('Enviadas', (c.enviada || 0) + (c.em_conferencia || 0) + (c.fechada || 0)),
+    kpi('Tempo médio por ficha', r.media_segundos ? mmss(r.media_segundos) : '—'), kpi('Números de APAC restantes', r.numeros_restantes), kpi('Pacientes cadastrados', r.pacientes)));
+  if (!S.est.dv_calibrado) cont.append(caixaAviso('warn', 'O dígito verificador da APAC ainda não foi calibrado. ',
+    S.eu.administra ? 'Abra “Faixas de APAC” e informe alguns números reais para o programa descobrir a fórmula. Até lá, as fichas não recebem número.' : 'Peça ao administrador para calibrá-lo. Até lá, as fichas não recebem número.'));
+  if (r.pacientes === 0) cont.append(caixaAviso('info', 'O cadastro de pacientes está vazio. ', S.eu.administra ? 'Em “Pacientes” você importa o Excel do histórico.' : 'O administrador pode importar o histórico em Excel.'));
+  if (r.numeros_restantes === 0 && S.est.dv_calibrado) cont.append(caixaAviso('err', 'Não há números de APAC disponíveis. O administrador precisa cadastrar uma faixa.'));
+}
+
+/* ---------------------------------------------------------------- nova ficha */
+
+const CAMPOS_PACIENTE = [
+  ['cpf', 'CPF', 'text'], ['cns', 'CNS (se tiver)', 'text'], ['nome', 'Nome', 'text', true], ['mae', 'Nome da mãe', 'text', true],
+  ['nascimento', 'Nascimento', 'data'], ['sexo', 'Sexo', 'sexo'], ['raca', 'Raça/cor', 'raca'], ['nacionalidade', 'Nacionalidade (código)', 'text'],
+  ['cep', 'CEP', 'cep'], ['logradouro', 'Rua / logradouro', 'text', true], ['cod_logradouro', 'Tipo de via (081 = rua)', 'text'], ['numero', 'Número', 'text'],
+  ['complemento', 'Complemento', 'text'], ['bairro', 'Bairro', 'text'], ['municipio_nome', 'Município', 'text'], ['municipio_ibge', 'Código IBGE (6 dígitos)', 'text'],
+  ['telefone', 'Telefone (com DDD)', 'text'], ['email', 'E-mail', 'text'], ['prontuario', 'Nº do prontuário', 'text'], ['responsavel', 'Responsável (se menor)', 'text'],
+];
+
+/* formulário do paciente, usado na ficha e no cadastro; devolve {raiz, ler, mostrarErros} */
+function formPaciente(dados) {
+  dados = dados || {};
+  const entradas = {};
+  const raiz = h('div', { class: 'grade' });
+  for (const [chave, rotulo, tipo, larg] of CAMPOS_PACIENTE) {
+    let el;
+    if (tipo === 'sexo') el = h('select', {}, h('option', { value: '' }, 'Escolha'), h('option', { value: 'F' }, 'Feminino'), h('option', { value: 'M' }, 'Masculino'));
+    else if (tipo === 'raca') el = h('select', {}, h('option', { value: '' }, 'Escolha'), (S.est.racas || []).map(([cod, nome]) => h('option', { value: cod }, `${cod} · ${nome}`)));
+    else el = h('input', { type: 'text', autocomplete: 'off' });
+    let valor = dados[chave] || '';
+    if (chave === 'nascimento') { valor = dataBr(valor) || valor; mascaraData(el); }
+    if (chave === 'cpf') valor = formatarCpf(valor);
+    if (chave === 'municipio_ibge' && !valor) valor = S.est.municipio_padrao || '';
+    if (chave === 'nacionalidade' && !valor) valor = '10';
+    if (chave === 'cod_logradouro' && !valor) valor = '081';
+    el.value = valor;
+    entradas[chave] = el;
+    raiz.append(campo(rotulo, el, null, larg));
+  }
+  entradas.cep.addEventListener('blur', async () => {
+    const r = await chamar('endereco_do_cep', entradas.cep.value);
+    if (!r.ok || !r.endereco) return;
+    const e = r.endereco;
+    for (const k of ['logradouro', 'cod_logradouro', 'bairro', 'municipio_ibge', 'municipio_nome']) if (!entradas[k].value || (k === 'cod_logradouro' && entradas[k].value === '081')) entradas[k].value = e[k] || entradas[k].value;
+  });
+  const erros = h('div');
+  return {
+    raiz: h('div', {}, raiz, erros),
+    entradas,
+    ler() { const d = {}; for (const [k, el] of Object.entries(entradas)) d[k] = el.value.trim(); d.nascimento = brParaIso(d.nascimento) || d.nascimento; d.situacao_rua = dados.situacao_rua || 'N'; return d; },
+    mostrarErros(lista) { limpar(erros).append(...(lista && lista.length ? [caixaAviso('err', h('div', {}, lista.map((p) => h('div', {}, p))))] : [])); },
+  };
+}
+
+const F = {};   // estado da ficha em edição
+function zerarFicha(manterLote) {
+  const lote = manterLote ? { proc: F.proc, pacote: F.pacote, profId: F.profId, data: F.data, sec: F.sec } : {};
+  Object.assign(F, { paciente: null, modoPac: 'busca', proc: lote.proc || null, pacote: lote.pacote || null, sec: lote.pacote ? JSON.parse(JSON.stringify(lote.sec || lote.pacote.secundarios)) : [],
+    profId: lote.profId || '', data: lote.data || hojeBr(), cid: '', fichaId: null, inicio: 0, resultados: [], profs: F.profs || [], ultimaConf: null, somenteLeitura: false });
+}
+
+async function telaNova(cont, ficha) {
+  const rp = await ok('profissionais');
+  if (!rp) return;
+  F.profs = rp.profissionais;
+  if (!F.profs.length) { cont.append(cabecalho('Nova ficha'), caixaAviso('warn', 'Não há profissionais cadastrados. ', S.eu.administra ? 'Cadastre em “Profissionais”.' : 'Peça ao administrador para cadastrar.')); return; }
+  zerarFicha(!ficha);
+  if (!F.profId) F.profId = String(F.profs[0].id);
+  cont.append(cabecalho(ficha ? `Ficha ${ficha.numero_apac || '(rascunho)'}` : 'Nova ficha', ficha ? 'Edite e salve de novo.' : 'Busque o paciente, confira os dados e marque o que foi feito.'));
+  cont.append(h('div', { class: 'duas' },
+    h('div', {}, h('div', { class: 'card', id: 'c-pac' }), h('div', { class: 'card off', id: 'c-aten' })),
+    h('div', { class: 'lado' }, h('div', { class: 'card conf', id: 'c-conf' }))));
+  if (ficha) await carregarFicha(ficha);
+  desenharPaciente(); desenharAtendimento(); desenharConferencia();
+  focoInicial();
+}
+
+function focoInicial() { const b = $('#busca-pac'); if (b) b.focus(); }
+
+async function carregarFicha(ficha) {
+  const rp = await ok('obter_paciente', ficha.paciente_id);
+  if (!rp) return;
+  F.paciente = rp.paciente; F.modoPac = 'confirmado'; F.fichaId = ficha.id; F.inicio = Date.now();
+  const e = ficha.entrada || {};
+  F.data = dataBr(e.data) || hojeBr(); F.cid = e.cid || ''; F.profId = String(e.profissional_id || F.profId);
+  const pk = await ok('pacote', e.procedimento);
+  if (pk) {
+    F.proc = pk.pacote.principal; F.pacote = pk.pacote;
+    const salvos = new Map((e.secundarios || []).map((s) => [s.codigo, s]));
+    F.sec = pk.pacote.secundarios.map((s) => { const v = salvos.get(s.codigo); return v ? { ...s, marcado: !!v.marcado, quantidade: v.quantidade || 1 } : { ...s, marcado: false }; });
+  }
+}
+
+function desenharPaciente() {
+  const c = limpar($('#c-pac'));
+  c.append(h('h2', {}, h('span', { class: 'num' }, '1'), 'Paciente'));
+  if (F.modoPac === 'busca') return desenharBusca(c);
+  if (F.modoPac === 'novo' || F.modoPac === 'editar') return desenharFormPaciente(c);
+  const p = F.paciente;
+  if (F.modoPac === 'confirmado') {
+    c.append(h('div', { class: 'acoes', style: 'margin:0' }, h('b', { class: 'mono' }, p.nome), chip(formatarCpf(p.cpf)), h('span', { class: 'suave peq' }, `nasc. ${dataBr(p.nascimento)} · mãe: ${p.mae}`), h('div', { class: 'esp' }),
+      F.fichaId ? null : h('button', { class: 'btn peq', onclick: () => { F.modoPac = 'busca'; F.paciente = null; desenharPaciente(); desenharAtendimento(); focoInicial(); } }, 'Trocar paciente'),
+      h('button', { class: 'btn peq', onclick: () => { F.modoPac = 'editar'; desenharPaciente(); } }, 'Corrigir dados')));
+    return;
+  }
+  /* confirmar */
+  const dl = h('dl', { class: 'dados' });
+  const par = (r, v) => { dl.append(h('div', {}, h('dt', {}, r), h('dd', {}, v || '—'))); };
+  par('Nome', p.nome); par('Nome da mãe', p.mae); par('Nascimento', dataBr(p.nascimento)); par('Sexo', p.sexo === 'F' ? 'Feminino' : p.sexo === 'M' ? 'Masculino' : '');
+  par('CPF', formatarCpf(p.cpf)); par('CNS', p.cns); par('Endereço', [p.logradouro, p.numero, p.complemento].filter(Boolean).join(', ')); par('Bairro', p.bairro);
+  par('CEP', p.cep); par('Município', p.municipio_nome); par('Telefone', p.telefone); par('Dados atualizados em', (p.atualizado_em || '').replace('T', ' ').slice(0, 16));
+  c.append(dl, h('p', { class: 'suave peq' }, 'Confira com o paciente. Se estiver tudo certo, confirme; se mudou algo, corrija.'),
+    h('div', { class: 'acoes' },
+      h('button', { class: 'btn pri', id: 'confirmar-pac', onclick: confirmarPaciente }, 'Está tudo certo ', h('kbd', {}, 'Enter')),
+      h('button', { class: 'btn', onclick: () => { F.modoPac = 'editar'; desenharPaciente(); } }, 'Corrigir'),
+      h('button', { class: 'btn', onclick: () => { F.modoPac = 'busca'; F.paciente = null; desenharPaciente(); focoInicial(); } }, 'Trocar paciente')));
+  const b = $('#confirmar-pac'); if (b) b.focus();
+}
+
+function desenharBusca(c) {
+  const lista = h('div', { id: 'resultados' });
+  const info = h('div', { class: 'suave peq', id: 'info-busca', style: 'margin-top:8px' });
+  const entrada = h('input', { id: 'busca-pac', type: 'text', autocomplete: 'off', placeholder: 'CPF, CNS, nome do paciente ou da mãe', value: F.termo || '' });
+  const buscar = depois(async () => {
+    const termo = entrada.value.trim();
+    F.termo = termo;
+    if (!termo) { limpar(lista); limpar(info); return; }
+    if (!F.inicio) F.inicio = Date.now();
+    const r = await ok('buscar_paciente', termo);
+    if (!r) return;
+    F.resultados = r.pacientes;
+    limpar(lista);
+    if (!r.pacientes.length) {
+      limpar(info).append(`Nenhum paciente encontrado${r.total_base ? '' : ' (o cadastro está vazio)'}. `, h('button', { class: 'btn peq', onclick: () => novoPaciente(termo) }, 'Cadastrar novo paciente'));
+      return;
+    }
+    limpar(info).append(`${r.pacientes.length} encontrado(s). Enter escolhe o primeiro.`);
+    lista.append(h('div', { class: 'lista' }, r.pacientes.map((p, i) => h('div', { class: 'item' + (i === 0 ? ' sel' : ''), tabindex: 0, onclick: () => escolherPaciente(p.id), onkeydown: (e) => { if (e.key === 'Enter') escolherPaciente(p.id); } },
+      h('div', {}, h('b', {}, p.nome), h('small', {}, `mãe: ${p.mae || '—'}`)), h('div', { class: 'dir' }, h('div', {}, `nasc. ${p.nascimento_br || '—'}`), h('div', {}, p.cpf_final ? `CPF …${p.cpf_final}` : ''), p.achado_por === 'mae' ? chip('achado pela mãe', 'warn') : null)))));
+  }, 250);
+  entrada.addEventListener('input', buscar);
+  entrada.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); if (F.resultados && F.resultados.length) escolherPaciente(F.resultados[0].id); else if (entrada.value.trim()) novoPaciente(entrada.value.trim()); }
+    if (e.key === 'Escape') { entrada.value = ''; buscar(); }
+  });
+  c.append(h('div', { class: 'busca' }, ico('i-lupa'), entrada), info, lista);
+  if (F.termo) buscar();
+}
+
+async function escolherPaciente(id) {
+  const r = await ok('obter_paciente', id);
+  if (!r) return;
+  F.paciente = r.paciente; F.modoPac = 'confirmar'; F.termo = '';
+  desenharPaciente();
+}
+function novoPaciente(termo) {
+  const d = apenasDigitos(termo);
+  F.paciente = d.length >= 9 && d.length <= 11 ? { cpf: d.padStart(11, '0') } : { nome: /\d/.test(termo) ? '' : termo };
+  F.modoPac = 'novo'; desenharPaciente();
+}
+async function confirmarPaciente() {
+  if (F.paciente && F.paciente.id) await chamar('confirmar_paciente', F.paciente.id);
+  F.modoPac = 'confirmado'; desenharPaciente(); desenharAtendimento(); agendarConferencia();
+  const p = $('#proc-busca'); if (p && !F.proc) p.focus(); else { const d = $('#data-at'); if (d) d.focus(); }
+}
+
+function desenharFormPaciente(c) {
+  const novo = F.modoPac === 'novo';
+  const f = formPaciente(F.paciente || {});
+  c.append(h('p', { class: 'suave peq' }, novo ? 'Paciente novo. Preencha uma vez e ele ficará salvo.' : 'Corrija o que for preciso.'), f.raiz,
+    h('div', { class: 'acoes' },
+      h('button', { class: 'btn pri', id: 'salvar-pac', onclick: async () => {
+        const r = await chamar('salvar_paciente', f.ler());
+        if (!r.ok) { f.mostrarErros(r.problemas && r.problemas.length ? r.problemas : [r.erro]); return; }
+        F.paciente = r.paciente; F.modoPac = 'confirmado'; if (!F.inicio) F.inicio = Date.now();
+        desenharPaciente(); desenharAtendimento(); agendarConferencia(); aviso(r.criado ? 'Paciente cadastrado.' : 'Dados do paciente atualizados.', 'ok');
+      } }, 'Salvar paciente'),
+      h('button', { class: 'btn', onclick: () => { F.modoPac = F.paciente && F.paciente.id ? 'confirmar' : 'busca'; if (!(F.paciente && F.paciente.id)) F.paciente = null; desenharPaciente(); focoInicial(); } }, 'Cancelar')));
+  const primeiro = Object.values(f.entradas).find((e) => !e.value) || f.entradas.cpf; if (primeiro) primeiro.focus();
+}
+
+function desenharAtendimento() {
+  const c = limpar($('#c-aten'));
+  c.classList.toggle('off', F.modoPac !== 'confirmado');
+  c.append(h('h2', {}, h('span', { class: 'num' }, '2'), 'Atendimento'));
+  /* procedimento */
+  const wrap = h('div', { class: 'sugwrap' });
+  const caixa = h('input', { id: 'proc-busca', type: 'text', autocomplete: 'off', placeholder: 'Procedimento: nome da OCI ou código', value: F.proc ? `${F.proc.codigo} · ${F.proc.nome}` : '' });
+  const sug = h('div', { class: 'sug', style: 'display:none' });
+  let marcado = 0, itens = [];
+  const mostrar = depois(async () => {
+    const termo = F.proc && caixa.value.startsWith(F.proc.codigo) ? '' : caixa.value.trim();
+    const r = await ok('procedimentos', termo);
+    if (!r) return;
+    itens = r.procedimentos; marcado = 0; limpar(sug);
+    if (!itens.length) { sug.append(h('div', { class: 'item' }, 'Nada encontrado.')); }
+    for (const [i, p] of itens.entries()) sug.append(h('div', { class: 'item' + (i === 0 ? ' sel' : ''), onmousedown: (e) => { e.preventDefault(); escolherProc(p.codigo); } }, h('b', {}, p.nome), h('small', {}, p.codigo + (p.oci ? ' · OCI' : '') + (p.recente ? ' · usado com frequência' : ''))));
+    sug.style.display = 'block';
+  }, 200);
+  caixa.addEventListener('focus', () => { caixa.select(); mostrar(); });
+  caixa.addEventListener('input', mostrar);
+  caixa.addEventListener('blur', () => setTimeout(() => { sug.style.display = 'none'; if (F.proc) caixa.value = `${F.proc.codigo} · ${F.proc.nome}`; }, 150));
+  caixa.addEventListener('keydown', (e) => {
+    if (sug.style.display === 'none') return;
+    const els = [...sug.querySelectorAll('.item')];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); marcado = Math.max(0, Math.min(els.length - 1, marcado + (e.key === 'ArrowDown' ? 1 : -1))); els.forEach((x, i) => x.classList.toggle('sel', i === marcado)); }
+    if (e.key === 'Enter' && itens[marcado]) { e.preventDefault(); escolherProc(itens[marcado].codigo); }
+  });
+  wrap.append(caixa, sug);
+  c.append(campo('Procedimento (OCI)', wrap));
+  /* secundários */
+  if (F.pacote) {
+    const bloco = h('div', { style: 'margin:14px 0' }, h('label', { class: 'suave peq' }, 'Procedimentos realizados (desmarque o que não foi feito)'));
+    if (!F.sec.length) bloco.append(h('p', { class: 'suave peq' }, 'Este procedimento não tem secundários compatíveis.'));
+    for (const s of F.sec) {
+      const marca = h('input', { type: 'checkbox', checked: s.marcado ? true : null, onchange: (e) => { s.marcado = e.target.checked; agendarConferencia(); } });
+      const qtd = h('input', { type: 'number', min: 1, max: Math.min(s.qtd_max || 99, 99), value: s.quantidade || 1, 'aria-label': 'Quantidade', onchange: (e) => { s.quantidade = Math.max(1, parseInt(e.target.value, 10) || 1); agendarConferencia(); } });
+      bloco.append(h('label', { class: 'sec' }, marca, h('span', { class: 'nome' }, s.nome, h('small', {}, s.codigo + (s.qtd_max < 99 ? ` · máx. ${s.qtd_max}` : ''))), qtd));
+    }
+    c.append(bloco);
+  }
+  /* data, profissional, CID */
+  const data = h('input', { id: 'data-at', type: 'text', inputmode: 'numeric', placeholder: 'dd/mm/aaaa', value: F.data, onchange: (e) => { F.data = e.target.value; agendarConferencia(); } });
+  mascaraData(data); data.addEventListener('input', () => { F.data = data.value; agendarConferencia(); });
+  const prof = h('select', { id: 'prof-at', value: F.profId, onchange: (e) => { F.profId = e.target.value; agendarConferencia(); } }, F.profs.map((p) => h('option', { value: String(p.id) }, `${p.nome} · CBO ${p.cbo}`)));
+  prof.value = F.profId;
+  const cid = h('input', { id: 'cid-at', type: 'text', maxlength: 4, placeholder: 'ex.: H40', value: F.cid, oninput: (e) => { F.cid = e.target.value.toUpperCase(); agendarConferencia(); } });
+  c.append(h('div', { class: 'grade' }, campo('Data do atendimento', data), campo('Profissional', prof, null, true), campo('CID (só se a regra exigir)', cid)));
+  c.append(h('div', { class: 'acoes' },
+    h('button', { class: 'btn pri', id: 'salvar-ficha', onclick: () => salvarFicha(true) }, 'Salvar e próxima ', h('kbd', {}, 'Ctrl+Enter')),
+    h('button', { class: 'btn', onclick: () => salvarFicha(false) }, 'Salvar como rascunho'),
+    h('div', { class: 'esp' }),
+    h('button', { class: 'btn', onclick: () => ir('nova') }, 'Cancelar')));
+}
+
+async function escolherProc(codigo) {
+  const r = await ok('pacote', codigo);
+  if (!r) return;
+  F.proc = r.pacote.principal; F.pacote = r.pacote; F.sec = JSON.parse(JSON.stringify(r.pacote.secundarios));
+  desenharAtendimento(); agendarConferencia();
+  const d = $('#data-at'); if (d) d.focus();
+}
+
+function entradaAtual() {
+  return {
+    paciente_id: F.paciente ? F.paciente.id : null, procedimento: F.proc ? F.proc.codigo : '', profissional_id: parseInt(F.profId, 10) || null,
+    data: brParaIso(F.data), cid: F.cid, competencia: S.est.competencia, secundarios: F.sec.map((s) => ({ codigo: s.codigo, quantidade: s.quantidade || 1, marcado: !!s.marcado })),
+    segundos: F.inicio ? Math.round((Date.now() - F.inicio) / 1000) : 0,
+  };
+}
+
+function agendarConferencia() { if (S.tela === 'nova' && F.modoPac === 'confirmado' && F.proc) { F.conferindo = true; desenharConferencia(); } conferirDepois(); }
+const conferirDepois = depois(async () => {
+  F.conferindo = false;
+  if (S.tela !== 'nova' || F.modoPac !== 'confirmado' || !F.proc) { F.ultimaConf = null; desenharConferencia(); return; }
+  const r = await chamar('conferir_ficha', entradaAtual(), F.fichaId);
+  F.ultimaConf = r.ok ? r : { incompleta: true, faltam: [r.erro], ocorrencias: [], contagem: { erros: 0, avisos: 0 } };
+  F.conferindo = false;
+  desenharConferencia();
+}, 500);
+
+function desenharConferencia() {
+  const c = $('#c-conf'); if (!c) return;
+  limpar(c).append(h('h2', {}, 'Conferência'));
+  const r = F.ultimaConf;
+  if (F.conferindo) { c.append(h('p', { class: 'esp-conf' }, 'Conferindo as regras…')); if (!r) return; }
+  if (!r) { c.append(h('p', { class: 'suave' }, 'Escolha o paciente e o procedimento. As regras do Conversor são conferidas aqui, enquanto você digita.')); return; }
+  if (r.incompleta) { c.append(h('p', { class: 'suave peq' }, 'Falta preencher:'), ...r.faltam.map((t) => h('div', { class: 'item AVS' }, ico('i-alerta'), t))); return; }
+  if (!r.contagem.erros) c.append(h('div', { class: 'ok' }, ico('i-ok'), r.contagem.avisos ? `Pronta para salvar (${r.contagem.avisos} aviso${r.contagem.avisos > 1 ? 's' : ''})` : 'Pronta para salvar'));
+  else c.append(h('div', { class: 'aviso err' }, ico('i-alerta'), h('div', {}, `${r.contagem.erros} erro${r.contagem.erros > 1 ? 's' : ''} impedem de gerar o arquivo. Corrija para salvar como pronta.`)));
+  for (const o of r.ocorrencias) c.append(h('div', { class: 'item ' + o.tipo }, ico('i-alerta'), h('div', {}, o.descricao, h('div', {}, h('code', {}, `${o.tipo === 'ERR' ? 'erro' : 'aviso'} ${o.codigo}`)))));
+}
+
+async function salvarFicha(pronta) {
+  if (F.modoPac !== 'confirmado' || !F.proc) { aviso('Escolha o paciente e o procedimento antes de salvar.', 'err'); return; }
+  const r = await chamar('salvar_ficha', entradaAtual(), F.fichaId, pronta);
+  if (!r.ok) { aviso(r.erro, 'err'); if (r.problemas && r.problemas.length) { F.ultimaConf = { incompleta: true, faltam: r.problemas, ocorrencias: [], contagem: { erros: 0, avisos: 0 } }; desenharConferencia(); } return; }
+  const ficha = r.ficha;
+  if (ficha.estado === 'pronta') {
+    aviso(`Ficha salva${ficha.numero_apac ? ' · Nº ' + ficha.numero_apac : ''}.`, 'ok');
+    const editando = !!F.fichaId;
+    if (editando) { ir('fichas'); return; }
+    zerarFicha(true); desenharPaciente(); desenharAtendimento(); F.ultimaConf = null; desenharConferencia(); focoInicial();
+  } else {
+    F.fichaId = ficha.id; F.ultimaConf = { incompleta: false, faltam: [], ocorrencias: r.ocorrencias, contagem: r.contagem };
+    aviso(pronta ? 'Há erros: a ficha ficou como rascunho. Corrija e salve de novo.' : 'Rascunho salvo.', pronta ? 'err' : 'ok');
+    desenharConferencia();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (S.tela === 'nova' && (e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); salvarFicha(true); }
+  if (S.tela === 'nova' && e.key === 'Enter' && F.modoPac === 'confirmar' && document.activeElement && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); confirmarPaciente(); }
+});
+
+/* ---------------------------------------------------------------- lista de fichas */
+
+const ESTADOS = [['', 'Todas'], ['rascunho', 'Rascunhos'], ['pronta', 'Prontas'], ['enviada', 'Enviadas'], ['em_conferencia', 'Em conferência'], ['fechada', 'Fechadas']];
+const FL = { estado: '', busca: '', setor: '' };
+
+async function telaFichas(cont) {
+  const dados = await ok('listar_fichas', FL.estado, S.est.competencia, FL.setor, FL.busca);
+  if (!dados) return;
+  const busca = h('input', { type: 'text', placeholder: 'Buscar por nome ou número da APAC', value: FL.busca, onkeydown: (e) => { if (e.key === 'Enter') { FL.busca = e.target.value.trim(); ir('fichas'); } } });
+  cont.append(cabecalho('Fichas', `Competência ${compBr(S.est.competencia)}`, h('button', { class: 'btn pri', onclick: () => ir('nova') }, ico('i-mais'), 'Nova ficha')));
+  cont.append(h('div', { class: 'filtros' }, ESTADOS.map(([v, rot]) => h('button', { class: 'chip' + (FL.estado === v ? ' on' : ''), onclick: () => { FL.estado = v; ir('fichas'); } },
+    rot + (v ? ` · ${dados.contagem[v] || 0}` : ''))), h('div', { style: 'flex:1;min-width:220px;max-width:360px;margin-left:auto' }, h('div', { class: 'campo' }, busca))));
+  if (!dados.fichas.length) { cont.append(h('div', { class: 'card vazio' }, 'Nenhuma ficha encontrada.')); return; }
+  const corpo = h('tbody');
+  for (const f of dados.fichas) {
+    const editavel = f.estado === 'rascunho' || f.estado === 'pronta';
+    corpo.append(h('tr', {}, h('td', { class: 'mono' }, f.numero_apac || '—'), h('td', {}, f.paciente_nome), h('td', { class: 'n' }, f.procedimento), h('td', { class: 'n' }, dataBr(f.data)),
+      S.eu.ve_todos ? h('td', {}, f.setor) : null, h('td', {}, chip(f.estado_rotulo, TOM_ESTADO[f.estado])), h('td', { class: 'n suave' }, f.segundos ? mmss(f.segundos) : ''),
+      h('td', { class: 'r' }, h('div', { class: 'acoes', style: 'margin:0;justify-content:flex-end' },
+        editavel ? h('button', { class: 'btn peq', onclick: async () => { const r = await ok('obter_ficha', f.id); if (r) { S.tela = 'nova'; await abrirNova(r.ficha); } } }, 'Editar') : h('button', { class: 'btn peq', onclick: () => verFicha(f.id) }, 'Ver'),
+        editavel ? h('button', { class: 'btn peq perigo', onclick: () => descartar(f) }, 'Descartar') : null,
+        !editavel && S.eu.reabre ? h('button', { class: 'btn peq', onclick: async () => { if (await ok('reabrir_ficha', f.id)) { aviso('Ficha reaberta para edição.', 'ok'); ir('fichas'); } } }, 'Reabrir') : null,
+        S.eu.reabre && f.estado === 'enviada' ? h('button', { class: 'btn peq', onclick: async () => { if (await ok('mudar_estado_ficha', f.id, 'em_conferencia')) ir('fichas'); } }, 'Conferir') : null,
+        S.eu.reabre && f.estado === 'em_conferencia' ? h('button', { class: 'btn peq pri', onclick: async () => { if (await ok('mudar_estado_ficha', f.id, 'fechada')) ir('fichas'); } }, 'Fechar') : null,
+        h('button', { class: 'btn peq', onclick: () => historico(f.id) }, 'Histórico')))));
+  }
+  cont.append(h('div', { class: 'tabwrap' }, h('table', { class: 'tab' },
+    h('thead', {}, h('tr', {}, h('th', {}, 'Nº APAC'), h('th', {}, 'Paciente'), h('th', {}, 'Procedimento'), h('th', {}, 'Data'), S.eu.ve_todos ? h('th', {}, 'Setor') : null, h('th', {}, 'Estado'), h('th', {}, 'Digitação'), h('th', {}, ''))), corpo)));
+}
+async function abrirNova(ficha) { const cont = limpar($('#conteudo')); for (const a of document.querySelectorAll('.nav a')) a.classList.toggle('on', a.id === 'nav-nova'); await telaNova(cont, ficha); }
+async function descartar(f) {
+  if (!window.confirm(`Descartar a ficha de ${f.paciente_nome}? O número ${f.numero_apac || ''} volta para a faixa.`)) return;
+  if (await ok('descartar_ficha', f.id)) { aviso('Ficha descartada.', 'ok'); ir('fichas'); }
+}
+async function verFicha(id) {
+  const r = await ok('obter_ficha', id); if (!r) return;
+  const f = r.ficha, l = f.linha || {};
+  const dl = h('dl', { class: 'dados' });
+  for (const [rot, val] of [['Nº APAC', f.numero_apac], ['Estado', f.estado_rotulo], ['Paciente', l.Nome_Paciente], ['Procedimento', l.Cod_Procedimento], ['Data', dataBr((f.entrada || {}).data)], ['Competência', compBr(f.competencia)], ['Setor', f.setor], ['Criada por', f.criado_por], ['Atualizada em', (f.atualizado_em || '').replace('T', ' ')]]) dl.append(h('div', {}, h('dt', {}, rot), h('dd', {}, val || '—')));
+  const m = modal('Ficha enviada', h('div', {}, dl, h('p', { class: 'suave peq' }, 'Esta ficha já foi enviada e não pode ser editada. O analista pode reabri-la.')), h('button', { class: 'btn', onclick: () => m.remove() }, 'Fechar'));
+}
+async function historico(id) {
+  const r = await ok('historico_ficha', id); if (!r) return;
+  const corpo = h('div', {}, r.historico.length ? h('div', { class: 'tabwrap' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, h('th', {}, 'Quando'), h('th', {}, 'Quem'), h('th', {}, 'O quê'))),
+    h('tbody', {}, r.historico.map((e) => h('tr', {}, h('td', { class: 'n' }, e.quando.replace('T', ' ')), h('td', {}, e.usuario), h('td', {}, e.acao)))))) : h('p', { class: 'suave' }, 'Sem registros.'));
+  const m = modal('Histórico da ficha', corpo, h('button', { class: 'btn', onclick: () => m.remove() }, 'Fechar'));
+}
+
+/* ---------------------------------------------------------------- gerar arquivos */
+
+async function telaGerar(cont) {
+  const rs = await ok('setores'); if (!rs) return;
+  const setor = h('select', { id: 'g-setor' }, rs.setores.map((s) => h('option', { value: s }, s)));
+  if (S.eu.setor) setor.value = S.eu.setor;
+  const txt = h('input', { type: 'checkbox', checked: true, id: 'g-txt' }), pdf = h('input', { type: 'checkbox', checked: true, id: 'g-pdf' });
+  const area = h('div', { id: 'g-area' });
+  const conferir = async () => {
+    limpar(area).append(h('p', { class: 'suave' }, 'Conferindo…'));
+    const r = await ok('conferir_lote', setor.value, S.est.competencia); if (!r) { limpar(area); return; }
+    limpar(area);
+    if (!r.fichas) { area.append(caixaAviso('info', 'Não há fichas prontas neste setor e competência.')); return; }
+    area.append(h('p', {}, h('b', {}, `${r.fichas} ficha(s) pronta(s)`), ` · ${r.contagem.erros} erro(s) · ${r.contagem.avisos} aviso(s)`));
+    if (r.contagem.erros) area.append(caixaAviso('err', 'Há erros bloqueantes. Abra as fichas com erro e corrija antes de gerar.'));
+    area.append(h('div', { class: 'conf' }, r.ocorrencias.slice(0, 60).map((o) => h('div', { class: 'item ' + o.tipo }, ico('i-alerta'), h('div', {}, `APAC ${o.apac}: ${o.descricao}`)))));
+    area.append(h('div', { class: 'acoes' }, h('button', { class: 'btn pri', id: 'g-gerar', disabled: r.contagem.erros ? true : null, onclick: gerar }, ico('i-gerar'), 'Gerar arquivos')));
+  };
+  const gerar = async () => {
+    const b = $('#g-gerar'); b.disabled = true; b.textContent = 'Gerando…';
+    const r = await chamar('gerar_arquivos', setor.value, S.est.competencia, txt.checked, pdf.checked);
+    if (!r.ok) { aviso(r.erro, 'err'); if (r.ocorrencias) limpar(area).append(h('div', { class: 'conf' }, r.ocorrencias.map((o) => h('div', { class: 'item ' + o.tipo }, ico('i-alerta'), `APAC ${o.apac}: ${o.descricao}`)))); else conferir(); return; }
+    if (r.cancelado) { conferir(); return; }
+    limpar(area).append(caixaAviso('ok', h('div', {}, h('b', {}, `${r.total} ficha(s) enviada(s)`), r.txt ? h('div', {}, 'TXT: ', h('span', { class: 'mono' }, r.txt)) : null, h('div', {}, 'Excel: ', h('span', { class: 'mono' }, r.excel)),
+      r.fichas_pdf ? h('div', {}, 'Fichas (PDF): ', h('span', { class: 'mono' }, r.fichas_pdf)) : null, r.aviso_remessa ? h('div', { class: 'suave' }, 'Aviso: histórico de remessa não registrado (' + r.aviso_remessa + ').') : null)));
+    aviso('Arquivos gerados.', 'ok');
+  };
+  setor.addEventListener('change', conferir);
+  cont.append(cabecalho('Gerar arquivos', `Competência ${compBr(S.est.competencia)}. O TXT, o Excel atualizado e as fichas em PDF saem das fichas prontas.`));
+  cont.append(h('div', { class: 'card' }, h('div', { class: 'grade' }, S.eu.ve_todos ? campo('Setor', setor) : h('div', { style: 'display:none' }, setor),
+    h('div', { class: 'campo' }, h('label', {}, 'O que gerar'), h('div', { class: 'opcoes' }, h('label', {}, txt, 'TXT fiscal'), h('label', {}, pdf, 'Fichas em PDF (um arquivo)')))), area));
+  const lotes = await ok('lotes');
+  if (lotes && lotes.lotes.length) cont.append(h('div', { class: 'card' }, h('h2', {}, 'Lotes já gerados'), h('div', { class: 'tabwrap' }, h('table', { class: 'tab' },
+    h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Setor'), h('th', {}, 'Competência'), h('th', {}, 'Fichas'), h('th', {}, 'Quando'))),
+    h('tbody', {}, lotes.lotes.map((l) => h('tr', {}, h('td', {}, l.id), h('td', {}, l.setor), h('td', {}, compBr(l.competencia)), h('td', {}, l.total), h('td', { class: 'n' }, l.criado_em.replace('T', ' ')))))))));
+  await conferir();
+}
+
+/* ---------------------------------------------------------------- faixas e numeração */
+
+async function telaFaixas(cont) {
+  const r = await ok('faixas'); if (!r) return;
+  cont.append(cabecalho('Faixas de APAC', 'O estado entrega uma faixa por mês; o programa usa o próximo número quando a ficha fica pronta.'));
+  if (!r.dv_calibrado) cont.append(caixaAviso('warn', 'O dígito verificador ainda não foi calibrado. Sem isso o programa não inventa números. ', S.eu.administra ? 'Use o quadro “Calibrar o dígito verificador” abaixo.' : 'Peça ao administrador.'));
+  if (!r.faixas.length) cont.append(h('div', { class: 'card vazio' }, 'Nenhuma faixa cadastrada.'));
+  else cont.append(h('div', { class: 'card' }, h('h2', {}, 'Faixas'), h('div', { class: 'tabwrap' }, h('table', { class: 'tab' },
+    h('thead', {}, h('tr', {}, h('th', {}, 'Setor'), h('th', {}, 'Mês'), h('th', {}, 'De'), h('th', {}, 'Até'), h('th', { class: 'r' }, 'Restam'), h('th', {}, 'Situação'), h('th', {}, ''))),
+    h('tbody', {}, r.faixas.map((f) => h('tr', {}, h('td', {}, f.setor), h('td', {}, compBr(f.mes_ref)), h('td', { class: 'mono' }, f.inicio), h('td', { class: 'mono' }, f.fim),
+      h('td', { class: 'r n' }, `${f.restantes}/${f.total}`, h('div', { class: 'barra' }, h('i', { class: f.alerta ? 'alerta' : '', style: `width:${Math.round(100 * f.restantes / f.total)}%` }))),
+      h('td', {}, f.ativa ? (f.alerta ? chip('acabando', 'warn') : chip('ativa', 'ok')) : chip('desativada')),
+      h('td', { class: 'r' }, S.eu.administra ? h('button', { class: 'btn peq', onclick: async () => { if (await ok('ativar_faixa', f.id, !f.ativa)) ir('faixas'); } }, f.ativa ? 'Desativar' : 'Ativar') : null))))))));
+  if (!S.eu.administra) return;
+  const setor = h('input', { type: 'text', placeholder: 'ex.: FATURAMENTO', id: 'f-setor' }), mes = h('input', { type: 'month', id: 'f-mes', value: `${S.est.competencia.slice(0, 4)}-${S.est.competencia.slice(4)}` });
+  const prim = h('input', { type: 'text', placeholder: '13 dígitos', id: 'f-prim' }), ult = h('input', { type: 'text', placeholder: '13 dígitos', id: 'f-ult' });
+  cont.append(h('div', { class: 'card' }, h('h2', {}, 'Cadastrar faixa recebida'), h('div', { class: 'grade' }, campo('Setor', setor), campo('Mês de referência', mes), campo('Primeiro número', prim), campo('Último número', ult)),
+    h('div', { class: 'acoes' }, h('button', { class: 'btn pri', onclick: async () => {
+      const x = await ok('cadastrar_faixa', setor.value, apenasDigitos(mes.value), apenasDigitos(prim.value), apenasDigitos(ult.value));
+      if (x) { aviso(`Faixa cadastrada: ${x.total} números.`, 'ok'); ir('faixas'); } } }, 'Cadastrar faixa'))));
+  const numeros = h('textarea', { id: 'dv-numeros', placeholder: 'Cole pelo menos 5 números de APAC reais (13 dígitos), um por linha.' }), resultado = h('div', { id: 'dv-res' });
+  cont.append(h('div', { class: 'card' }, h('h2', {}, 'Calibrar o dígito verificador'), h('p', { class: 'suave peq', style: 'margin-bottom:10px' },
+    `Informe números de APAC que o SIA já aceitou. O programa testa as fórmulas conhecidas e mostra as que acertam todos. ${r.algoritmo ? 'Fórmula em uso: ' + r.algoritmo : 'Nenhuma fórmula em uso ainda.'}`),
+    campo('Números reais', numeros), resultado, h('div', { class: 'acoes' }, h('button', { class: 'btn', id: 'dv-descobrir', onclick: async () => {
+      const x = await ok('calibrar_digito', numeros.value); if (!x) return; limpar(resultado);
+      if (!x.formulas.length) { resultado.append(caixaAviso('err', 'Nenhuma fórmula conhecida acerta todos os números. Confira os números ou envie-os para análise.')); return; }
+      resultado.append(caixaAviso('ok', `${x.formulas.length} fórmula(s) acertam os ${x.informados} números.`), ...x.formulas.map((nome) => h('div', { class: 'acoes' }, h('span', { class: 'mono' }, nome), h('button', { class: 'btn peq pri', onclick: async () => { if (await ok('definir_formula', nome)) { aviso('Fórmula definida.', 'ok'); S.est = await chamar('estado'); ir('faixas'); } } }, 'Usar esta'))));
+    } }, 'Descobrir a fórmula'))));
+}
+
+/* ---------------------------------------------------------------- profissionais */
+
+async function telaProfissionais(cont) {
+  const r = await ok('profissionais', true); if (!r) return;
+  cont.append(cabecalho('Profissionais', 'Quem executa e solicita os procedimentos. O CBO vai em cada linha do TXT.', h('button', { class: 'btn pri', onclick: () => formProfissional() }, ico('i-mais'), 'Novo profissional')));
+  if (!r.profissionais.length) { cont.append(h('div', { class: 'card vazio' }, 'Nenhum profissional cadastrado.')); return; }
+  cont.append(h('div', { class: 'tabwrap' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, ['Nome', 'CBO', 'CNS', 'CNES', 'Situação', ''].map((t) => h('th', {}, t)))),
+    h('tbody', {}, r.profissionais.map((p) => h('tr', {}, h('td', {}, p.nome), h('td', { class: 'n' }, p.cbo), h('td', { class: 'n' }, p.cns), h('td', { class: 'n' }, p.cnes), h('td', {}, chip(p.ativo ? 'ativo' : 'inativo', p.ativo ? 'ok' : '')),
+      h('td', { class: 'r' }, h('div', { class: 'acoes', style: 'margin:0;justify-content:flex-end' }, h('button', { class: 'btn peq', onclick: () => formProfissional(p) }, 'Editar'),
+        h('button', { class: 'btn peq', onclick: async () => { if (await ok('ativar_profissional', p.id, !p.ativo)) ir('profissionais'); } }, p.ativo ? 'Desativar' : 'Ativar')))))))));
+}
+function formProfissional(p) {
+  p = p || {};
+  const e = {}; const g = h('div', { class: 'grade' });
+  for (const [k, rot, larg] of [['nome', 'Nome', true], ['cbo', 'CBO (6 dígitos)'], ['cns', 'CNS'], ['cpf', 'CPF'], ['cnes', 'CNES (7 dígitos)'], ['equipe', 'Equipe (INE)'], ['area', 'Área da equipe']]) { e[k] = h('input', { type: 'text', value: p[k] || '' }); g.append(campo(rot, e[k], null, larg)); }
+  const m = modal(p.id ? 'Editar profissional' : 'Novo profissional', g, [h('button', { class: 'btn pri', onclick: async () => {
+    const d = {}; for (const k of Object.keys(e)) d[k] = e[k].value;
+    if (await ok('salvar_profissional', d, p.id || null)) { m.remove(); aviso('Profissional salvo.', 'ok'); ir('profissionais'); } } }, 'Salvar'), h('button', { class: 'btn', onclick: () => m.remove() }, 'Cancelar')]);
+}
+
+/* ---------------------------------------------------------------- pacientes */
+
+async function telaPacientes(cont) {
+  const lista = h('div'); const info = h('p', { class: 'suave peq' });
+  const termo = h('input', { type: 'text', id: 'p-busca', placeholder: 'CPF, CNS, nome do paciente ou da mãe', autofocus: true });
+  const buscar = depois(async () => {
+    const r = await ok('buscar_paciente', termo.value.trim()); if (!r) return; limpar(lista);
+    limpar(info).append(termo.value.trim() ? `${r.pacientes.length} encontrado(s).` : `${r.total_base} paciente(s) no cadastro.`);
+    if (r.pacientes.length) lista.append(h('div', { class: 'lista' }, r.pacientes.map((p) => h('div', { class: 'item', onclick: () => editarPaciente(p.id) }, h('div', {}, h('b', {}, p.nome), h('small', {}, `mãe: ${p.mae || '—'}`)), h('div', { class: 'dir' }, `nasc. ${p.nascimento_br || '—'}`)))));
+  }, 250);
+  termo.addEventListener('input', buscar);
+  const acoes = [h('button', { class: 'btn pri', onclick: () => editarPaciente(null) }, ico('i-mais'), 'Novo paciente')];
+  cont.append(cabecalho('Pacientes', 'O cadastro é compartilhado: quem já foi digitado uma vez não precisa ser digitado de novo.', ...acoes));
+  cont.append(h('div', { class: 'card' }, h('div', { class: 'busca' }, ico('i-lupa'), termo), info, lista));
+  if (S.eu.administra) cont.append(h('div', { class: 'card' }, h('h2', {}, 'Importar, exportar e cópia de segurança'),
+    h('p', { class: 'suave peq', style: 'margin-bottom:10px' }, 'O Excel do histórico é lido nesta máquina e não é alterado. O relatório mostra só números, nunca dados de pessoas.'),
+    h('div', { class: 'acoes', style: 'margin:0' },
+      h('button', { class: 'btn', id: 'imp-excel', onclick: importarExcel }, 'Importar Excel do histórico'),
+      h('button', { class: 'btn', onclick: async () => { const r = await ok('exportar_pacientes_excel'); if (r && !r.cancelado) aviso(`Excel gravado (${r.total} pacientes).`, 'ok'); } }, 'Exportar pacientes para Excel'),
+      h('button', { class: 'btn', onclick: async () => { const r = await ok('backup'); if (r && !r.cancelado) aviso('Cópia de segurança gravada.', 'ok'); } }, 'Cópia de segurança do banco'))));
+  buscar();
+}
+async function editarPaciente(id) {
+  let dados = {};
+  if (id) { const r = await ok('obter_paciente', id); if (!r) return; dados = r.paciente; }
+  const f = formPaciente(dados);
+  const m = modal(id ? 'Dados do paciente' : 'Novo paciente', f.raiz, [h('button', { class: 'btn pri', onclick: async () => {
+    const r = await chamar('salvar_paciente', f.ler());
+    if (!r.ok) { f.mostrarErros(r.problemas && r.problemas.length ? r.problemas : [r.erro]); return; }
+    m.remove(); aviso(r.criado ? 'Paciente cadastrado.' : 'Dados atualizados.', 'ok'); if (S.tela === 'pacientes') ir('pacientes'); } }, 'Salvar'), h('button', { class: 'btn', onclick: () => m.remove() }, 'Cancelar')]);
+}
+async function importarExcel() {
+  const b = $('#imp-excel'); b.disabled = true; b.textContent = 'Importando…';
+  const r = await chamar('importar_excel'); b.disabled = false; b.textContent = 'Importar Excel do histórico';
+  if (!r.ok) { aviso(r.erro, 'err'); return; }
+  if (r.cancelado) return;
+  const x = r.relatorio;
+  const dl = h('dl', { class: 'dados' });
+  for (const [rot, v] of [['Linhas lidas', x.linhas], ['Pacientes novos', x.pacientes_novos], ['Pacientes atualizados', x.pacientes_atualizados], ['Mesma pessoa em várias linhas', x.repetidos_unidos], ['Linhas sem CPF (puladas)', x.sem_cpf], ['CPF inválido (pulados)', x.cpf_invalido],
+    ['CNS inválido (removido)', x.cns_invalido_removido], ['Data de nascimento inválida', x.data_invalida], ['CEP inválido (removido)', x.cep_invalido_removido], ['Sem nome da mãe', x.sem_mae]]) dl.append(h('div', {}, h('dt', {}, rot), h('dd', { class: 'n' }, v)));
+  const puladas = x.total_puladas ? h('p', { class: 'suave peq' }, `Linhas do Excel que precisam de correção (${x.total_puladas}): ${x.linhas_puladas.slice(0, 60).join(', ')}${x.total_puladas > 60 ? '…' : ''}`) : null;
+  const m = modal(`Importação de ${r.arquivo}`, h('div', {}, dl, puladas), h('button', { class: 'btn pri', onclick: () => { m.remove(); ir('pacientes'); } }, 'Fechar'));
+}
+
+/* ---------------------------------------------------------------- usuários, auditoria, configurações */
+
+async function telaUsuarios(cont) {
+  const r = await ok('usuarios'); if (!r) return;
+  cont.append(cabecalho('Usuários', 'Quem pode entrar. Revogar bloqueia o acesso na hora.', h('button', { class: 'btn pri', onclick: formUsuario }, ico('i-mais'), 'Novo usuário')));
+  cont.append(h('div', { class: 'tabwrap' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, ['Nome', 'Login', 'Perfil', 'Setor', 'Acesso', ''].map((t) => h('th', {}, t)))),
+    h('tbody', {}, r.usuarios.map((u) => h('tr', {}, h('td', {}, u.nome), h('td', {}, u.login), h('td', {}, perfilRotulo(u.perfil)), h('td', {}, u.setor || '—'), h('td', {}, chip(u.ativo ? 'ativo' : 'revogado', u.ativo ? 'ok' : 'err')),
+      h('td', { class: 'r' }, h('div', { class: 'acoes', style: 'margin:0;justify-content:flex-end' },
+        h('button', { class: 'btn peq', onclick: () => novaSenha(u.login) }, 'Nova senha'),
+        h('button', { class: 'btn peq', onclick: async () => { if (await ok('ativar_usuario', u.login, !u.ativo)) ir('usuarios'); } }, u.ativo ? 'Revogar' : 'Reativar')))))))));
+}
+function formUsuario() {
+  const nome = h('input', { type: 'text' }), login = h('input', { type: 'text' }), senha = h('input', { type: 'password', autocomplete: 'new-password' });
+  const perfil = h('select', {}, ['digitador', 'analista', 'administrador'].map((p) => h('option', { value: p }, perfilRotulo(p)))), setor = h('input', { type: 'text', placeholder: 'só para digitador' });
+  const m = modal('Novo usuário', h('div', { class: 'grade' }, campo('Nome', nome), campo('Login', login), campo('Senha (mín. 8)', senha), campo('Perfil', perfil), campo('Setor', setor)),
+    [h('button', { class: 'btn pri', onclick: async () => { if (await ok('criar_usuario', login.value, nome.value, senha.value, perfil.value, setor.value)) { m.remove(); aviso('Usuário criado.', 'ok'); ir('usuarios'); } } }, 'Criar'), h('button', { class: 'btn', onclick: () => m.remove() }, 'Cancelar')]);
+}
+function novaSenha(login) {
+  const senha = h('input', { type: 'password', autocomplete: 'new-password' });
+  const m = modal(`Nova senha de ${login}`, campo('Nova senha (mín. 8)', senha), [h('button', { class: 'btn pri', onclick: async () => { if (await ok('redefinir_senha', login, senha.value)) { m.remove(); aviso('Senha redefinida.', 'ok'); } } }, 'Salvar'), h('button', { class: 'btn', onclick: () => m.remove() }, 'Cancelar')]);
+}
+
+async function telaAuditoria(cont) {
+  const r = await ok('auditoria', 300); if (!r) return;
+  cont.append(cabecalho('Auditoria', 'Quem fez o quê e quando. Este registro só recebe acréscimos.'));
+  cont.append(h('div', { class: 'tabwrap' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, ['Quando', 'Quem', 'Onde', 'Ação', 'Detalhe'].map((t) => h('th', {}, t)))),
+    h('tbody', {}, r.eventos.map((e) => h('tr', {}, h('td', { class: 'n' }, e.quando.replace('T', ' ')), h('td', {}, e.usuario), h('td', {}, `${e.entidade} ${e.entidade_id}`), h('td', {}, e.acao), h('td', { class: 'suave peq' }, (e.depois || e.antes || '').slice(0, 90))))))));
+}
+
+async function telaConfig(cont) {
+  const r = await ok('configuracao'); if (!r) return;
+  const v = r.valores;
+  const e = { validade_meses: h('input', { type: 'number', min: 1, max: 12, value: v.validade_meses }), tipo_apac: h('input', { type: 'text', value: v.tipo_apac, placeholder: 'vazio = padrão do penna_config.json' }),
+    autorizador_nome: h('input', { type: 'text', value: v.autorizador_nome }), autorizador_cns: h('input', { type: 'text', value: v.autorizador_cns }), autorizador_cpf: h('input', { type: 'text', value: v.autorizador_cpf }) };
+  cont.append(cabecalho('Configurações', 'O CNES, o órgão e o município continuam vindo do arquivo de configuração do Conversor.'));
+  cont.append(h('div', { class: 'card' }, h('div', { class: 'grade' }, campo('Validade da APAC (competências)', e.validade_meses, 'Desde 04/2026 a validade normal é de 3 competências.'), campo('Tipo de APAC', e.tipo_apac),
+    campo('Autorizador: nome', e.autorizador_nome, null, true), campo('Autorizador: CNS', e.autorizador_cns), campo('Autorizador: CPF', e.autorizador_cpf)),
+    h('div', { class: 'acoes' }, h('button', { class: 'btn pri', onclick: async () => { const d = {}; for (const [k, el] of Object.entries(e)) d[k] = el.value; if (await ok('salvar_configuracao', d)) aviso('Configurações salvas.', 'ok'); } }, 'Salvar'))));
+}
+
+const TELAS = { inicio: telaInicio, nova: telaNova, fichas: telaFichas, gerar: telaGerar, faixas: telaFaixas, profissionais: telaProfissionais, pacientes: telaPacientes, usuarios: telaUsuarios, auditoria: telaAuditoria, config: telaConfig };
+
+window.addEventListener('pywebviewready', iniciar);

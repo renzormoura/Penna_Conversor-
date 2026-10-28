@@ -19,7 +19,8 @@ def abrir_banco(caminho: Optional[Union[str, Path]] = None) -> sqlite3.Connectio
         caminho = caminho_banco()
     if str(caminho) != ":memory:":
         Path(caminho).parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(str(caminho), isolation_level=None, timeout=ESPERA_MS / 1000)
+    # check_same_thread=False: a janela chama o Python de várias threads; a ponte serializa as chamadas com uma trava
+    con = sqlite3.connect(str(caminho), isolation_level=None, timeout=ESPERA_MS / 1000, check_same_thread=False)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
     con.execute(f"PRAGMA busy_timeout = {ESPERA_MS}")

@@ -41,7 +41,7 @@ class TestPortao(unittest.TestCase):
 
     def test_o_codigo_nao_guarda_a_senha_em_texto(self):
         fonte = Path(acesso.__file__).read_text(encoding="utf-8")
-        self.assertNotIn("652536", fonte)
+        self.assertNotRegex(fonte, r"[\"']\d{6}[\"']", "nenhum número de 6 dígitos escrito como texto no código")
         self.assertEqual(len(acesso.SAL), 16)
         self.assertEqual(len(acesso.HASH_ESPERADO), 32)
 

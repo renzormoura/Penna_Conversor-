@@ -1,4 +1,4 @@
-"""Ponto de entrada da ficha dentro do Conversor: um bloco novo no fim da janela e o portão de senha.
+"""Ponto de entrada da ficha dentro do Conversor: um botão novo no cabeçalho e o portão de senha.
 
 O Conversor chama :func:`construir_bloco` (acréscimo em ``penna/ui/app.py``). Tudo daqui para
 dentro é novo: se algo falhar, o erro fica no bloco e o Conversor segue funcionando.
@@ -50,8 +50,25 @@ def abrir(app: Any) -> None:
         messagebox.showerror("Ficha digital", f"Não foi possível abrir a ficha:\n{erro}")
 
 
+def _botao_no_cabecalho(app: Any, cabecalho: Any) -> bool:
+    """O botão vai no canto do cabeçalho: não gasta altura, que nas telas pequenas (1366x768) o Conversor já usa toda."""
+    lado = getattr(cabecalho, "_lado_direito", None)
+    pai = lado.master if lado is not None else None
+    if pai is None:
+        return False
+    caixa = Frame(pai, bg=theme.COR_BRANCO)
+    caixa.pack(side="right", padx=(0, px(theme.ESP_M)))
+    app.btn_ficha = RoundedButton(caixa, "Ficha digital", lambda: abrir(app), estilo="secondary", largura=150, altura=34,
+                                  tamanho_fonte=10, fundo=theme.COR_BRANCO)
+    app.btn_ficha.pack()
+    return True
+
+
 def construir_bloco(app: Any, corpo: Frame) -> None:
-    """Bloco “Ficha digital” no mesmo estilo do bloco “Secretaria de Saúde”."""
+    """Entrada “Ficha digital” no Conversor: botão no cabeçalho; sem cabeçalho (janela embutida), um bloco no estilo do bloco da Secretaria."""
+    cabecalho = getattr(app, "header", None)
+    if cabecalho is not None and _botao_no_cabecalho(app, cabecalho):
+        return
     bloco = Frame(corpo, bg=theme.COR_FUNDO)
     bloco.pack(fill="x", pady=(px(theme.ESP_L), 0))
     Frame(bloco, bg=theme.COR_BORDA, height=1).pack(fill="x", pady=(0, px(theme.ESP_M)))

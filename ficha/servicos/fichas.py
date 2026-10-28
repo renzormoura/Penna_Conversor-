@@ -161,6 +161,16 @@ def listar(
     return [_para_dict(linha) for linha in linhas]
 
 
+def procedimentos_recentes(con: sqlite3.Connection, usuario: Usuario, limite: int = 5) -> List[str]:
+    """Os procedimentos que o setor mais usa (vão no topo da lista, para quem digita escolher com uma tecla)."""
+    filtro, parametros = ("", ()) if usuario.ve_todos_os_setores else ("AND setor = ?", (usuario.setor,))
+    linhas = con.execute(
+        f"SELECT json_extract(dados, '$.entrada.procedimento') AS codigo, COUNT(*) AS n, MAX(atualizado_em) AS ultimo FROM ficha "
+        f"WHERE estado != 'descartada' {filtro} GROUP BY codigo HAVING codigo IS NOT NULL AND codigo != '' ORDER BY n DESC, ultimo DESC LIMIT ?",
+        (*parametros, limite)).fetchall()
+    return [linha["codigo"] for linha in linhas]
+
+
 def contagem_por_estado(con: sqlite3.Connection, usuario: Usuario, competencia: str = "") -> Dict[str, int]:
     condicoes, parametros = ["estado != 'descartada'"], []
     if not usuario.ve_todos_os_setores:
@@ -269,6 +279,27 @@ def salvar(
         auditoria.registrar(con, usuario.login, "ficha", novo_id, acao, depois={"estado": estado, "numero": numero, "setor": setor})
     ficha = _para_dict(con.execute("SELECT * FROM ficha WHERE id = ?", (novo_id,)).fetchone(), completo=True)
     return {"ficha": ficha, "ocorrencias": validacao.como_dicts(ocorrencias), "contagem": validacao.contagem(ocorrencias)}
+
+
+def conferir_entrada(con: sqlite3.Connection, usuario: Usuario, entrada: Dict[str, Any], ficha_id: Optional[int] = None) -> Dict[str, Any]:
+    """Confere o que está sendo digitado com as regras do Conversor, **sem gravar nada** (os erros aparecem ao vivo)."""
+    try:
+        dados_entrada = _entrada_valida(entrada)
+    except ErroFicha as erro:
+        return {"incompleta": True, "faltam": erro.problemas, "ocorrencias": [], "contagem": {"erros": 0, "avisos": 0}}
+    paciente = pacientes.obter(con, int(entrada.get("paciente_id") or 0))
+    profissional = profissionais.obter(con, int(dados_entrada["profissional_id"]))
+    if paciente is None or profissional is None:
+        return {"incompleta": True, "faltam": ["Escolha o paciente e o profissional."], "ocorrencias": [], "contagem": {"erros": 0, "avisos": 0}}
+    problemas = pacientes.validar(paciente)
+    if problemas:
+        return {"incompleta": True, "faltam": [f"Paciente: {p}" for p in problemas], "ocorrencias": [], "contagem": {"erros": 0, "avisos": 0}}
+    anterior = con.execute("SELECT numero_apac, competencia FROM ficha WHERE id = ?", (ficha_id,)).fetchone() if ficha_id else None
+    competencia = entrada.get("competencia") or (anterior["competencia"] if anterior else "") or configuracao.competencia_de_trabalho(con)
+    numero = (anterior["numero_apac"] if anterior else "") or NUMERO_PROVISORIO
+    linha = montar_linha(paciente, dados_entrada, profissional, configuracao.todas(con), competencia, numero)
+    ocorrencias = validacao.validar([linha], competencia)
+    return {"incompleta": False, "faltam": [], "ocorrencias": validacao.como_dicts(ocorrencias), "contagem": validacao.contagem(ocorrencias)}
 
 
 def descartar(con: sqlite3.Connection, usuario: Usuario, ficha_id: int) -> None:

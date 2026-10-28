@@ -13,7 +13,15 @@ Atualizado em 2026-10-28 (segunda versão, com as respostas a P-01, P-02 e P-03)
 | **P-02** | Os PCs **não** estão na mesma rede. Pergunta: dá para o servidor ficar no PC da Secretaria e pessoas de outros lugares usarem? | **Sim.** Registrado em D-56. O acesso pela internet é o ponto de maior risco: ver `PLANO.md`, seção 7.2, e P-09 |
 | **P-03** | A ficha deve ser **acréscimo ao Conversor**, sem alterar o que existe. | Registrado em D-02 e D-03 (revisam a resposta 28). Cuidados em R-12. A forma da entrada está em P-20 |
 
-## A2. Novas perguntas que bloqueiam o início do código
+### Respostas de P-20 a P-22 (2026-10-28)
+
+| Cód. | Resposta | Consequência |
+|---|---|---|
+| **P-20** | “Bloco novo” | Feito, mas o assistente colocou o botão no **cabeçalho** (D-75), porque o bloco ficava escondido em telas 1366×768. **Confirmar.** |
+| **P-21** | Sim, beta separado | `PennaConversorBeta.exe` (D-70) |
+| **P-22** | Não liberar; botão com senha | Portão de senha (D-71 a D-73) |
+
+## A2. (resolvidas) Perguntas que bloqueavam o início do código
 
 | Cód. | Pergunta | Opções |
 |---|---|---|

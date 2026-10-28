@@ -180,5 +180,17 @@ def buscar(con: sqlite3.Connection, termo: str, limite: int = LIMITE_PADRAO) -> 
     return resultados[:limite]
 
 
+def endereco_do_cep(con: sqlite3.Connection, cep: str) -> Optional[Dict[str, str]]:
+    """O endereço mais comum entre os pacientes que já moram nesse CEP (a base de CEP se forma sozinha, sem custo)."""
+    d = normalizar_cep(cep)
+    if len(d) != 8:
+        return None
+    linha = con.execute(
+        "SELECT logradouro, cod_logradouro, bairro, municipio_ibge, municipio_nome, COUNT(*) n FROM paciente "
+        "WHERE cep = ? AND logradouro != '' GROUP BY logradouro, cod_logradouro, bairro, municipio_ibge, municipio_nome "
+        "ORDER BY n DESC LIMIT 1", (d,)).fetchone()
+    return {k: linha[k] for k in ("logradouro", "cod_logradouro", "bairro", "municipio_ibge", "municipio_nome")} if linha else None
+
+
 def total(con: sqlite3.Connection) -> int:
     return con.execute("SELECT COUNT(*) FROM paciente").fetchone()[0]

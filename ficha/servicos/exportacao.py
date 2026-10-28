@@ -14,6 +14,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 import pandas as pd
 
+from penna import cards
 from penna.layout import COLUNAS_PLANILHA, extensao_mes_competencia
 from penna.services import export as exportacao_conversor
 from penna.services.export import PlanoExportacao
@@ -103,13 +104,21 @@ def gerar(
     _tabela_do_mes(con, setor, competencia).to_excel(excel, index=False)
 
     df = validacao.tabela([_linha(p) for p in prontas])
-    plano = PlanoExportacao(txt, fichas_pdf, destino_txt, pasta if fichas_pdf else None)
+    numero_do_lote = con.execute("SELECT COUNT(*) FROM lote WHERE setor = ? AND competencia = ?", (setor, competencia)).fetchone()[0] + 1
+    base = f"{setor}_{competencia}_lote{numero_do_lote}"
+    if txt and destino_txt is None:
+        destino_txt = pasta / f"APAC_{base}.txt"          # a extensão do mês (.OUT, .JUN...) é fixada pelo Conversor
+    plano = PlanoExportacao(txt, False, destino_txt, None)
     resultado = exportacao_conversor.exportar(
         df, excel, plano, competencia, extensao_mes_competencia(competencia), progresso)
+    pdf: Optional[Path] = None
+    if fichas_pdf:
+        progresso("Gerando as fichas em PDF…", f"{len(df)} paciente(s)")
+        pdf, _ = cards.exportar_fichas(df, pasta / f"Fichas_{base}.pdf", progresso=progresso)
 
     with transacao(con):
         agora = auditoria.agora()
-        arquivos = {"txt": str(resultado.txt or ""), "excel": str(excel), "fichas": str(resultado.fichas or "")}
+        arquivos = {"txt": str(resultado.txt or ""), "excel": str(excel), "fichas": str(pdf or "")}
         cursor = con.execute(
             "INSERT INTO lote (setor, competencia, estado, arquivos, total, criado_em, criado_por) VALUES (?, ?, 'enviado', ?, ?, ?, ?)",
             (setor, competencia, json.dumps(arquivos, ensure_ascii=False), len(prontas), agora, usuario.login))
@@ -120,7 +129,7 @@ def gerar(
             numeracao.marcar_enviado(con, ficha["numero_apac"], usuario.login)
             auditoria.registrar(con, usuario.login, "ficha", ficha["id"], "enviar", depois={"lote": lote_id})
         auditoria.registrar(con, usuario.login, "lote", lote_id, "gerar", depois={"total": len(prontas), "setor": setor, "competencia": competencia})
-    return ResultadoLote(lote_id, len(prontas), resultado.txt, excel, resultado.fichas, resultado.comprovante,
+    return ResultadoLote(lote_id, len(prontas), resultado.txt, excel, pdf, resultado.comprovante,
                          resultado.demonstrativo, resultado.aviso_remessa)
 
 
