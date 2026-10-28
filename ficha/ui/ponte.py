@@ -12,7 +12,7 @@ import logging
 import sqlite3
 import threading
 import time
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
@@ -31,6 +31,7 @@ from ..servicos import (
     importador,
     numeracao,
     pacientes,
+    painel,
     profissionais,
     usuarios,
 )
@@ -136,7 +137,7 @@ class Ponte:
         con = self._db()
         return {
             "versao": __version__, "tem_usuarios": usuarios.existe_algum(con), "usuario": self._usuario_dict(),
-            "competencia": configuracao.competencia_de_trabalho(con), "tema": configuracao.obter(con, CHAVE_TEMA) or "claro",
+            "competencia": configuracao.competencia_de_trabalho(con), "tema": configuracao.obter(con, CHAVE_TEMA) or "escuro",
             "dv_calibrado": numeracao.algoritmo_ativo(con) is not None, "racas": RACAS,
             "municipio_padrao": (get_defaults().get("Codigo_Municipio") or "")[:6],
         }
@@ -465,16 +466,12 @@ class Ponte:
 
     @resposta
     def painel(self) -> Dict[str, Any]:
-        """Números do mês para a tela inicial: fichas por estado, tempo médio de digitação e números restantes."""
+        """Tela inicial: fichas por estado, comparação com o mês anterior, série dos últimos meses, mais usados e atividade."""
         eu = self._eu()
         con = self._db()
         competencia = configuracao.competencia_de_trabalho(con)
-        contagem = fichas.contagem_por_estado(con, eu, competencia)
-        filtro, parametros = ("", ()) if eu.ve_todos_os_setores else ("AND setor = ?", (eu.setor,))
-        linha = con.execute(
-            f"SELECT COUNT(*) n, AVG(NULLIF(segundos_digitacao, 0)) media FROM ficha WHERE competencia = ? AND estado != 'descartada' {filtro}",
-            (competencia, *parametros)).fetchone()
-        restantes = sum(f["restantes"] for f in numeracao.situacao(con, None if eu.ve_todos_os_setores else eu.setor) if f["ativa"])
-        return {"competencia": competencia, "contagem": contagem, "total": linha["n"],
-                "media_segundos": round(linha["media"]) if linha["media"] else 0, "numeros_restantes": restantes,
-                "pacientes": pacientes.total(con), "hoje": date.today().strftime("%Y%m%d")}
+        try:
+            nomes = catalogo.carregar(competencia).nomes()
+        except catalogo.CatalogoIndisponivel:
+            nomes = {}
+        return painel.montar(con, eu, competencia, nomes)

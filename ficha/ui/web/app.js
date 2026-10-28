@@ -157,29 +157,34 @@ function telaApp() {
     nav.append(h('a', { id: 'nav-' + item.id, tabindex: 0, onclick: () => ir(item.id), onkeydown: (e) => { if (e.key === 'Enter') ir(item.id); } }, ico(item.icone), item.nome));
   }
   const iniciais = eu.nome.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
-  const comp = h('input', { type: 'month', value: `${S.est.competencia.slice(0, 4)}-${S.est.competencia.slice(4)}`, 'aria-label': 'Competência de trabalho',
+  const comp = h('input', { type: 'month', id: 'comp-trabalho', value: `${S.est.competencia.slice(0, 4)}-${S.est.competencia.slice(4)}`, 'aria-label': 'Competência de trabalho',
     onchange: async (e) => {
       const v = apenasDigitos(e.target.value);
       if (v.length !== 6) return;
       const r = await ok('definir_competencia', v);
       if (r) { S.est.competencia = v; aviso(`Competência de trabalho: ${compBr(v)}`, 'ok'); if (S.tela !== 'nova') ir(S.tela); }
     } });
+  const busca = h('input', { id: 'busca-topo', type: 'text', placeholder: 'Buscar ficha', autocomplete: 'off',
+    onkeydown: (e) => { if (e.key === 'Enter' && e.target.value.trim()) { FL.busca = e.target.value.trim(); FL.estado = ''; e.target.value = ''; e.target.blur(); ir('fichas'); } if (e.key === 'Escape') e.target.blur(); } });
   limpar($('#app')).append(h('div', { class: 'app' },
     h('aside', { class: 'lat' },
-      h('div', { class: 'inst' }, h('img', { alt: 'Penna', src: LOGO() }), h('div', {}, h('b', {}, 'Penna Ficha'), h('span', {}, 'Ficha digital'))),
+      h('div', { class: 'inst' }, h('img', { class: 'logo', alt: 'Penna', src: LOGO() }), h('div', {}, h('b', {}, 'Secretaria Municipal de Saúde'), h('span', {}, 'Penna Ficha'))),
       nav,
       h('div', { class: 'base' },
         h('div', { class: 'eu' }, h('span', { class: 'av' }, iniciais), h('span', {}, h('b', {}, eu.nome), h('small', {}, perfilRotulo(eu.perfil) + (eu.setor ? ' · ' + eu.setor : '')))),
-        h('button', { class: 'lk', id: 'tema', onclick: alternarTema }, ico('i-lua'), 'Tema claro / escuro'),
         h('button', { class: 'lk', id: 'minha-senha', onclick: trocarMinhaSenha }, ico('i-escudo'), 'Trocar minha senha'),
         h('button', { class: 'lk', id: 'sair', onclick: async () => { await chamar('sair'); S.eu = null; S.est = await chamar('estado'); telaLogin(); } }, ico('i-sair'), 'Sair'),
         h('div', { class: 'ver' }, 'versão ' + S.est.versao))),
-    h('div', {},
+    h('div', { class: 'col' },
       h('header', { class: 'topo' },
-        h('div', { class: 'comp' }, h('span', { class: 'suave peq' }, 'Competência'), comp),
-        eu.administra && !S.est.dv_calibrado ? h('span', { class: 'tag-dv', title: 'Calibre o dígito verificador em Faixas de APAC' }, ico('i-alerta'), 'Dígito verificador da APAC não calibrado') : null,
-        h('div', { class: 'esp' })),
-      h('main', { class: 'cont', id: 'conteudo' }))));
+        h('div', { class: 'salu' }, h('h1', { id: 'topo-titulo' }), h('p', { id: 'topo-sub' })),
+        eu.administra && !S.est.dv_calibrado ? h('span', { class: 'tag-dv', title: 'Calibre o dígito verificador em Faixas de APAC' }, ico('i-alerta'), 'Dígito verificador não calibrado') : null,
+        h('label', { class: 'buscatopo' }, ico('i-lupa'), busca, h('kbd', {}, '/')),
+        h('div', { class: 'comp' }, h('span', { class: 'suave' }, 'Competência'), comp),
+        h('button', { class: 'btn pri', id: 'nova-topo', onclick: () => ir('nova') }, ico('i-mais'), 'Nova ficha'),
+        h('button', { class: 'ib', id: 'tema', 'aria-label': 'Alternar tema', onclick: alternarTema }, h('span', { class: 'lua' }, ico('i-lua')), h('span', { class: 'sol' }, ico('i-sol')))),
+      h('main', { class: 'pagina', id: 'conteudo' }))));
+  document.addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && S.eu) { e.preventDefault(); const b = $('#busca-topo'); if (b) b.focus(); } });
   ir('inicio');
 }
 
@@ -198,31 +203,132 @@ async function alternarTema() {
 async function ir(tela, arg) {
   S.tela = tela;
   for (const a of document.querySelectorAll('.nav a')) a.classList.toggle('on', a.id === 'nav-' + tela);
+  const nova = $('#nova-topo'); if (nova) nova.hidden = tela === 'nova';
   const cont = limpar($('#conteudo'));
   cont.append(h('div', { class: 'carga' }, 'Carregando…'));
   const desenhar = TELAS[tela];
   try { limpar(cont); await desenhar(cont, arg); } catch (e) { limpar(cont).append(caixaAviso('err', 'Não foi possível abrir esta tela: ' + (e.message || e))); }
 }
+
+/* o título da tela fica na faixa de cima (como no Master); o que sobra aqui são só os botões da própria tela */
+function definirTopo(titulo, sub) {
+  const t = $('#topo-titulo'); if (!t) return;
+  limpar(t).append(...titulo.split(' ').flatMap((p, k, todas) => [h('span', { class: 'pal', style: `animation-delay:${k * 55}ms` }, p), ...(k < todas.length - 1 ? [' '] : [])]));
+  $('#topo-sub').textContent = sub || '';
+}
 function cabecalho(titulo, sub, ...acoes) {
-  return h('div', { class: 'cab' }, h('div', { class: 'esq' }, h('h1', {}, titulo), sub ? h('p', {}, sub) : null), ...acoes);
+  definirTopo(titulo, sub);
+  return h('div', { class: 'barra-pg', hidden: acoes.length ? null : true }, ...acoes);
+}
+
+/* ---------------------------------------------------------------- gráficos (SVG montado pelo DOM; nada de HTML de texto) */
+
+const NS_SVG = () => $('#t-ico').content.firstElementChild.namespaceURI;
+function sv(tag, attrs, ...filhos) {
+  const el = document.createElementNS(NS_SVG(), tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined) el.setAttribute(k, v);
+  for (const f of filhos.flat()) if (f) el.append(f.nodeType ? f : document.createTextNode(String(f)));
+  return el;
+}
+function suave(p, yMin, yMax) {
+  const preso = (y) => Math.max(yMin, Math.min(yMax, y));   // a curva nunca passa do gráfico (sem “mergulho” abaixo do zero)
+  let d = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+    d += `C${b[0] + (c[0] - a[0]) / 6},${preso(b[1] + (c[1] - a[1]) / 6)} ${c[0] - (e[0] - b[0]) / 6},${preso(c[1] - (e[1] - b[1]) / 6)} ${c[0]},${c[1]}`;
+  }
+  return d;
+}
+function teto(max) {
+  if (max <= 4) return 4;
+  const base = 10 ** Math.floor(Math.log10(max));
+  return [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10].map((k) => k * base).find((v) => v >= max) || 10 * base;
+}
+function graficoArea(el, serie, unidade) {
+  limpar(el);
+  const W = el.clientWidth || 420, H = el.clientHeight || 230;
+  if (!serie.length || !serie.some((s) => s.total)) { el.append(h('div', { class: 'sem-dados' }, 'Ainda não há fichas para mostrar.')); return; }
+  const m = { l: 36, r: 12, t: 12, b: 26 }, ph = H - m.t - m.b, pw = W - m.l - m.r, n = serie.length, vals = serie.map((s) => s.total), max = teto(Math.max(...vals));
+  const x = (i) => m.l + pw * (n > 1 ? i / (n - 1) : 0.5), y = (v) => m.t + ph - (v / max) * ph, pts = vals.map((v, i) => [x(i), y(v)]);
+  const linhas = [];
+  for (let i = 0; i <= 4; i++) { const yy = m.t + ph * (1 - i / 4); linhas.push(sv('line', { class: 'gh', x1: m.l, x2: W - m.r, y1: yy, y2: yy }), sv('text', { class: 'tx', x: m.l - 8, y: yy + 4, 'text-anchor': 'end' }, String(Math.round(max * i / 4)))); }
+  const eixo = serie.map((s, i) => sv('text', { class: 'tx', x: x(i), y: H - 6, 'text-anchor': i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle' }, s.rotulo));
+  const traco = suave(pts, m.t, m.t + ph), area = `${traco}L${x(n - 1)},${m.t + ph}L${x(0)},${m.t + ph}Z`;
+  const cruz = sv('line', { class: 'cruz', y1: m.t, y2: m.t + ph }), ponto = sv('circle', { class: 'pt', r: 5, fill: 'var(--acc)', stroke: 'var(--sf)', 'stroke-width': 2 });
+  const alvo = sv('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent' });
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}` },
+    sv('defs', {}, sv('linearGradient', { id: 'gA', x1: 0, y1: 0, x2: 0, y2: 1 }, sv('stop', { offset: 0, style: 'stop-color:var(--acc);stop-opacity:.30' }), sv('stop', { offset: 1, style: 'stop-color:var(--acc);stop-opacity:0' }))),
+    ...linhas, n > 1 ? sv('path', { class: 'areaA', d: area, fill: 'url(#gA)' }) : null, n > 1 ? sv('path', { class: 'linha draw', pathLength: 1, d: traco, style: 'stroke:var(--acc)' }) : null,
+    sv('circle', { cx: x(n - 1), cy: y(vals[n - 1]), r: 4, fill: 'var(--sf)', stroke: 'var(--acc)', 'stroke-width': 2 }), ...eixo, cruz, ponto, alvo);
+  const dica = h('div', { class: 'dica' });
+  alvo.addEventListener('pointermove', (e) => {
+    const r = el.getBoundingClientRect(), i = n > 1 ? Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) - m.l) / pw * (n - 1)))) : 0, px = x(i);
+    cruz.setAttribute('x1', px); cruz.setAttribute('x2', px); ponto.setAttribute('cx', px); ponto.setAttribute('cy', y(vals[i])); el.classList.add('on');
+    limpar(dica).append(h('b', {}, serie[i].rotulo), h('br'), `${vals[i]} ${unidade}`); dica.classList.add('on');
+    dica.style.left = Math.max(50, Math.min(W - 50, px)) + 'px'; dica.style.top = Math.max(30, y(vals[i]) - 12) + 'px';
+  });
+  alvo.addEventListener('pointerleave', () => { el.classList.remove('on'); dica.classList.remove('on'); });
+  el.append(svg, dica);
+}
+function rosca(el, itens, rotuloCentro) {
+  limpar(el);
+  const total = itens.reduce((s, i) => s + i.valor, 0);
+  if (!total) { el.append(h('div', { class: 'sem-dados' }, 'Ainda não há fichas para mostrar.')); return; }
+  const R = 66, C = 2 * Math.PI * R; let acc = 0;
+  const arcos = itens.map((it, i) => {
+    const len = it.valor / total * C;
+    const c = sv('circle', { class: 'seg-r', r: R, cx: 84, cy: 84, stroke: `var(--d${(i % 6) + 1})`, 'stroke-dasharray': `${Math.max(len - 2, 0)} ${C}`, 'stroke-dashoffset': -acc, transform: 'rotate(-90 84 84)' });
+    acc += len; return c;
+  });
+  const c1 = sv('text', { class: 'c1', x: 84, y: 88 }, String(total)), c2 = sv('text', { class: 'c2', x: 84, y: 106 }, rotuloCentro);
+  el.append(sv('svg', { viewBox: '0 0 168 168' }, ...arcos, c1, c2),
+    h('ul', {}, itens.map((it, i) => h('li', {}, h('i', { style: `background:var(--d${(i % 6) + 1})` }), h('span', {}, it.rotulo), h('b', { class: 'n' }, it.valor)))));
 }
 
 /* ---------------------------------------------------------------- início */
 
+function variacao(atual, anterior, rotuloAnterior) {
+  if (!anterior) return h('div', { class: 'v' }, atual ? 'sem mês anterior para comparar' : 'nenhuma ficha ainda neste mês');
+  const p = Math.round((atual - anterior) / anterior * 100);
+  return h('div', { class: 'v ' + (p >= 0 ? 'up' : 'dn') }, `${p >= 0 ? '▲' : '▼'} ${Math.abs(p)}% sobre ${rotuloAnterior}`);
+}
+function bloco(classe, titulo, extra, ...corpo) { return h('section', { class: 'bloco ' + classe }, h('div', { class: 'bh' }, h('h2', {}, titulo), h('span', { class: 'esp' }), extra ? h('span', {}, extra) : null), ...corpo); }
+
 async function telaInicio(cont) {
   const r = await ok('painel');
   if (!r) return;
-  const c = r.contagem;
-  cont.append(cabecalho(`Olá, ${S.eu.nome.split(' ')[0]}`, `Competência de trabalho: ${compBr(r.competencia)}`,
-    h('button', { class: 'btn pri', id: 'ir-nova', onclick: () => ir('nova') }, ico('i-mais'), 'Nova ficha')));
-  const kpi = (rot, val) => h('div', { class: 'kpi' }, h('small', {}, rot), h('b', { class: 'n' }, val));
-  cont.append(h('div', { class: 'kpis' },
-    kpi('Fichas no mês', r.total), kpi('Prontas para gerar', c.pronta || 0), kpi('Rascunhos', c.rascunho || 0), kpi('Enviadas', (c.enviada || 0) + (c.em_conferencia || 0) + (c.fechada || 0)),
-    kpi('Tempo médio por ficha', r.media_segundos ? mmss(r.media_segundos) : '—'), kpi('Números de APAC restantes', r.numeros_restantes), kpi('Pacientes cadastrados', r.pacientes)));
-  if (!S.est.dv_calibrado) cont.append(caixaAviso('warn', 'O dígito verificador da APAC ainda não foi calibrado. ',
-    S.eu.administra ? 'Abra “Faixas de APAC” e informe alguns números reais para o programa descobrir a fórmula. Até lá, as fichas não recebem número.' : 'Peça ao administrador para calibrá-lo. Até lá, as fichas não recebem número.'));
-  if (r.pacientes === 0) cont.append(caixaAviso('info', 'O cadastro de pacientes está vazio. ', S.eu.administra ? 'Em “Pacientes” você importa o Excel do histórico.' : 'O administrador pode importar o histórico em Excel.'));
-  if (r.numeros_restantes === 0 && S.est.dv_calibrado) cont.append(caixaAviso('err', 'Não há números de APAC disponíveis. O administrador precisa cadastrar uma faixa.'));
+  const c = r.contagem, enviadas = (c.enviada || 0) + (c.em_conferencia || 0) + (c.fechada || 0);
+  const anteriorRotulo = r.serie.length > 1 ? r.serie[r.serie.length - 2].rotulo : 'mês anterior';
+  definirTopo(`Olá, ${S.eu.nome.split(' ')[0]}`, `Competência ${compBr(r.competencia)} · ${r.total} ficha${r.total === 1 ? '' : 's'} no mês`);
+  const kpi = (titulo, valor, ...extra) => h('section', { class: 'bloco kpi' }, h('small', {}, titulo), h('strong', { class: 'n' }, valor), ...extra);
+  const usados = r.numeros_total ? Math.round((r.numeros_total - r.numeros_restantes) / r.numeros_total * 100) : 0;
+  const mediaTxt = r.media_segundos ? mmss(r.media_segundos) : '—';
+  const tela = h('div', { class: 'tela' },
+    kpi('Fichas no mês', r.total, variacao(r.total, r.anterior, anteriorRotulo)),
+    kpi('Prontas para gerar', c.pronta || 0, h('div', { class: 'v' }, `${c.rascunho || 0} rascunho${(c.rascunho || 0) === 1 ? '' : 's'} · ${enviadas} enviada${enviadas === 1 ? '' : 's'}`)),
+    kpi('Tempo médio por ficha', mediaTxt, h('div', { class: 'v' }, r.media_segundos ? 'hoje, no Excel: de 5 a 10 min' : 'a medida aparece com as primeiras fichas')),
+    kpi('Números de APAC', r.numeros_restantes, h('div', { class: 'and' }, h('i', { class: 'c', style: `width:${usados}%` })), h('div', { class: 'v' }, r.numeros_total ? `${usados}% da faixa já usada (de ${r.numeros_total})` : 'nenhuma faixa ativa')),
+    bloco('g-mes', 'Fichas por mês', null, h('div', { class: 'graf', id: 'g-serie' })),
+    bloco('g-fx', 'Situação das fichas', rotuloMes(r), h('div', { class: 'rosca', id: 'g-estados' })),
+    bloco('g-prc', 'Procedimentos mais realizados', rotuloMes(r), procedimentosMais(r.procedimentos)),
+    bloco(r.para_fazer.length ? 'g-atv' : 'g-atv largo', 'Atividade recente', null, atividadeRecente(r.atividade)));
+  if (r.para_fazer.length && r.para_fazer.some((p) => !p.feito)) tela.append(bloco('g-fz', 'Para começar', `${r.para_fazer.filter((p) => p.feito).length} de ${r.para_fazer.length}`, listaParaFazer(r.para_fazer)));
+  else if (r.para_fazer.length) tela.append(bloco('g-fz', 'Para começar', 'tudo pronto', h('p', { class: 'suave' }, 'Calibração, faixa, profissionais, pacientes e usuários estão em dia.')));
+  cont.append(tela);
+  requestAnimationFrame(() => { graficoArea($('#g-serie'), r.serie, 'fichas'); rosca($('#g-estados'), r.estados, 'fichas'); });
+}
+function rotuloMes(r) { return r.rotulo; }
+function procedimentosMais(lista) {
+  if (!lista.length) return h('p', { class: 'suave' }, 'Nenhuma ficha neste mês ainda.');
+  return h('table', { class: 'lt' }, h('tbody', {}, lista.map((p) => h('tr', {}, h('td', {}, h('span', { class: 'cod n' }, p.codigo), p.nome || 'Procedimento'), h('td', { class: 'v n' }, p.total)))));
+}
+function atividadeRecente(lista) {
+  if (!lista.length) return h('p', { class: 'suave' }, 'Sem movimentos ainda.');
+  return h('ul', { class: 'ativ' }, lista.map((e) => h('li', {}, h('time', {}, e.quando), h('span', {}, h('b', {}, e.quem), ' ' + e.texto))));
+}
+function listaParaFazer(itens) {
+  return h('ul', { class: 'fazer' }, itens.map((p) => h('li', { class: p.feito ? 'feito' : '' }, h('span', { class: 'st' }, p.feito ? ico('i-ok') : null),
+    h('span', {}, p.rotulo, h('small', {}, p.detalhe)), p.feito ? null : h('button', { class: 'btn peq', onclick: () => ir(p.tela) }, 'Abrir'))));
 }
 
 /* ---------------------------------------------------------------- nova ficha */
@@ -520,7 +626,7 @@ async function telaFichas(cont) {
   const dados = await ok('listar_fichas', FL.estado, S.est.competencia, FL.setor, FL.busca);
   if (!dados) return;
   const busca = h('input', { type: 'text', placeholder: 'Buscar por nome ou número da APAC', value: FL.busca, onkeydown: (e) => { if (e.key === 'Enter') { FL.busca = e.target.value.trim(); ir('fichas'); } } });
-  cont.append(cabecalho('Fichas', `Competência ${compBr(S.est.competencia)}`, h('button', { class: 'btn pri', onclick: () => ir('nova') }, ico('i-mais'), 'Nova ficha')));
+  cont.append(cabecalho('Fichas', `Competência ${compBr(S.est.competencia)}`));
   cont.append(h('div', { class: 'filtros' }, ESTADOS.map(([v, rot]) => h('button', { class: 'chip' + (FL.estado === v ? ' on' : ''), onclick: () => { FL.estado = v; ir('fichas'); } },
     rot + (v ? ` · ${dados.contagem[v] || 0}` : ''))), h('div', { style: 'flex:1;min-width:220px;max-width:360px;margin-left:auto' }, h('div', { class: 'campo' }, busca))));
   if (!dados.fichas.length) { cont.append(h('div', { class: 'card vazio' }, 'Nenhuma ficha encontrada.')); return; }
@@ -561,6 +667,19 @@ async function historico(id) {
 
 /* ---------------------------------------------------------------- gerar arquivos */
 
+/* a mesma mensagem em várias APACs aparece uma vez só, com a lista dos números */
+function listaOcorrencias(lista) {
+  const grupos = new Map();
+  for (const o of lista) {
+    const g = grupos.get(o.tipo + o.descricao) || { tipo: o.tipo, descricao: o.descricao, apacs: [] };
+    if (o.apac && !g.apacs.includes(o.apac)) g.apacs.push(o.apac);
+    grupos.set(o.tipo + o.descricao, g);
+  }
+  const ordenados = [...grupos.values()].sort((a, b) => (a.tipo !== 'ERR') - (b.tipo !== 'ERR'));
+  return h('div', { class: 'conf' }, ordenados.map((g) => h('div', { class: 'item ' + g.tipo }, ico('i-alerta'), h('div', {}, g.descricao,
+    h('div', {}, h('code', {}, g.apacs.length ? `${g.tipo === 'ERR' ? 'erro' : 'aviso'} em ${g.apacs.length} APAC${g.apacs.length > 1 ? 's' : ''}: ${g.apacs.slice(0, 3).join(', ')}${g.apacs.length > 3 ? '…' : ''}` : (g.tipo === 'ERR' ? 'erro' : 'aviso')))))));
+}
+
 async function telaGerar(cont) {
   const rs = await ok('setores'); if (!rs) return;
   const setor = h('select', { id: 'g-setor' }, rs.setores.map((s) => h('option', { value: s }, s)));
@@ -574,13 +693,13 @@ async function telaGerar(cont) {
     if (!r.fichas) { area.append(caixaAviso('info', 'Não há fichas prontas neste setor e competência.')); return; }
     area.append(h('p', {}, h('b', {}, `${r.fichas} ficha(s) pronta(s)`), ` · ${r.contagem.erros} erro(s) · ${r.contagem.avisos} aviso(s)`));
     if (r.contagem.erros) area.append(caixaAviso('err', 'Há erros bloqueantes. Abra as fichas com erro e corrija antes de gerar.'));
-    area.append(h('div', { class: 'conf' }, r.ocorrencias.slice(0, 60).map((o) => h('div', { class: 'item ' + o.tipo }, ico('i-alerta'), h('div', {}, `APAC ${o.apac}: ${o.descricao}`)))));
+    area.append(listaOcorrencias(r.ocorrencias));
     area.append(h('div', { class: 'acoes' }, h('button', { class: 'btn pri', id: 'g-gerar', disabled: r.contagem.erros ? true : null, onclick: gerar }, ico('i-gerar'), 'Gerar arquivos')));
   };
   const gerar = async () => {
     const b = $('#g-gerar'); b.disabled = true; b.textContent = 'Gerando…';
     const r = await chamar('gerar_arquivos', setor.value, S.est.competencia, txt.checked, pdf.checked);
-    if (!r.ok) { aviso(r.erro, 'err'); if (r.ocorrencias) limpar(area).append(h('div', { class: 'conf' }, r.ocorrencias.map((o) => h('div', { class: 'item ' + o.tipo }, ico('i-alerta'), `APAC ${o.apac}: ${o.descricao}`)))); else conferir(); return; }
+    if (!r.ok) { aviso(r.erro, 'err'); if (r.ocorrencias) limpar(area).append(listaOcorrencias(r.ocorrencias)); else conferir(); return; }
     if (r.cancelado) { conferir(); return; }
     limpar(area).append(caixaAviso('ok', h('div', {}, h('b', {}, `${r.total} ficha(s) enviada(s)`), r.txt ? h('div', {}, 'TXT: ', h('span', { class: 'mono' }, r.txt)) : null, h('div', {}, 'Excel: ', h('span', { class: 'mono' }, r.excel)),
       r.fichas_pdf ? h('div', {}, 'Fichas (PDF): ', h('span', { class: 'mono' }, r.fichas_pdf)) : null, r.aviso_remessa ? h('div', { class: 'suave' }, 'Aviso: histórico de remessa não registrado (' + r.aviso_remessa + ').') : null)));

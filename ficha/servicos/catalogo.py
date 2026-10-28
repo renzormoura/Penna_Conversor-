@@ -78,6 +78,10 @@ class Catalogo:
         d = so_digitos(codigo)
         return self._por_codigo.get(d.zfill(10)) if len(d) >= 10 else self._por_id9.get(d.zfill(9))
 
+    def nomes(self) -> Dict[str, str]:
+        """``{código de 10 dígitos: nome}`` de todos os procedimentos."""
+        return {codigo: p.nome for codigo, p in self._por_codigo.items()}
+
     def ocis(self) -> List[Procedimento]:
         return sorted((p for p in self._por_codigo.values() if p.oci and p.principal), key=lambda p: p.nome)
 

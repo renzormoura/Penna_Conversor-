@@ -15,7 +15,7 @@ PADROES: Dict[str, str] = {
     "autorizador_cpf": "",
     "tipo_apac": "",                # vazio = o padrão do penna_config.json
     "competencia_trabalho": "",     # vazio = o mês atual
-    "tema": "claro",
+    "tema": "escuro",
 }
 
 
