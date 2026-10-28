@@ -172,7 +172,7 @@ svg{display:block}
 .dica{position:absolute;pointer-events:none;padding:8px 11px;background:var(--t1);color:var(--bg);border-radius:6px;font-size:12px;line-height:1.5;white-space:nowrap;opacity:0;transform:translate(-50%,-100%);transition:opacity .12s;z-index:3}
 .dica.on{opacity:1}
 .sem-dados{position:absolute;inset:0;display:grid;place-items:center;color:var(--t4);font-size:13px;text-align:center;padding:0 12px}
-.rosca{display:flex;align-items:center;gap:14px;min-height:230px;flex-direction:column;justify-content:center}
+.rosca{position:relative;display:flex;align-items:center;gap:14px;min-height:230px;flex-direction:column;justify-content:center}
 .rosca svg{width:140px;height:140px;flex:none;overflow:visible}
 .rosca .seg-r{fill:none;stroke-width:22;transition:opacity .15s}
 .rosca .c1{fill:var(--t1);font-size:24px;font-weight:600;text-anchor:middle}.rosca .c2{fill:var(--t3);font-size:11.5px;text-anchor:middle}

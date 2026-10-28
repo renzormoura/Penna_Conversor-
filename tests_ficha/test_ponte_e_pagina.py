@@ -61,6 +61,17 @@ class TestPagina(unittest.TestCase):
         chamados = set(re.findall(r"(?:chamar|ok)\('(\w+)'", JS))
         self.assertEqual(publicos - chamados, set(), "método da ponte que ninguém chama")
 
+    def test_mensagem_de_grafico_vazio_fica_presa_ao_seu_quadro(self):
+        """``.sem-dados`` é absoluta: se o quadro não for posicionado, ela cobre a tela toda e engole os cliques."""
+        css = (PASTA / "estilo.css").read_text(encoding="utf-8")
+        self.assertIn(".sem-dados{position:absolute", css)
+        for quadro in re.findall(r"el\.append\(h\('div', \{ class: 'sem-dados' \}", JS):
+            self.assertTrue(quadro)
+        for classe in ("graf", "rosca"):
+            regra = re.search(r"\." + classe + r"\{([^}]*)\}", css)
+            self.assertIsNotNone(regra, classe)
+            self.assertIn("position:relative", regra.group(1), f".{classe} precisa de position:relative")
+
     @unittest.skipIf(shutil.which("node") is None, "node não instalado")
     def test_sintaxe_do_javascript(self):
         with tempfile.TemporaryDirectory() as tmp:
