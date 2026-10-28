@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from ficha import acesso
-from ficha.dados import abrir_banco, transacao
+from ficha.dados import abrir_banco, esquema, transacao
 from ficha.servicos import auditoria, usuarios
 
 
@@ -50,8 +50,8 @@ class TestBanco(unittest.TestCase):
     def test_migracao_cria_as_tabelas_e_a_versao(self):
         con = abrir_banco(":memory:")
         tabelas = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-        self.assertTrue({"paciente", "ficha", "faixa", "numero_apac", "auditoria", "usuario", "lote"} <= tabelas)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 1)
+        self.assertTrue({"paciente", "ficha", "faixa", "numero_apac", "auditoria", "usuario", "lote", "resumo_master"} <= tabelas)
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], len(esquema.MIGRACOES))
 
     def test_abrir_de_novo_nao_refaz_a_migracao(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -59,7 +59,7 @@ class TestBanco(unittest.TestCase):
             abrir_banco(caminho).close()
             con = abrir_banco(caminho)
             try:
-                self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 1)
+                self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], len(esquema.MIGRACOES))
             finally:
                 con.close()
 

@@ -78,7 +78,7 @@ function modal(titulo, corpo, botoes) {
   document.body.append(fundo);
   return fundo;
 }
-function perfilRotulo(p) { return { digitador: 'Digitador', analista: 'Analista', administrador: 'Administrador' }[p] || p; }
+function perfilRotulo(p) { return { digitador: 'Digitador', analista: 'Analista', administrador: 'Administrador', master: 'Master' }[p] || p; }
 
 /* ---------------------------------------------------------------- início, entrada e estrutura */
 
@@ -143,15 +143,18 @@ const MENU = [
   { id: 'profissionais', nome: 'Profissionais', icone: 'i-medico', so: 'administra' },
   { id: 'faixas', nome: 'Faixas de APAC', icone: 'i-faixa' },
   { rot: 'Administração', so: 'reabre' },
+  { id: 'master', nome: 'Resumo ao Master', icone: 'i-inicio', so: 'reabre' },
   { id: 'usuarios', nome: 'Usuários', icone: 'i-usuarios', so: 'administra' },
   { id: 'auditoria', nome: 'Auditoria', icone: 'i-escudo', so: 'reabre' },
   { id: 'config', nome: 'Configurações', icone: 'i-eng', so: 'administra' },
 ];
 
+const MENU_MASTER = [{ rot: 'Resumo' }, { id: 'master', nome: 'Resumo geral', icone: 'i-inicio' }];
+
 function telaApp() {
   const eu = S.eu;
   const nav = h('nav', { class: 'nav' });
-  for (const item of MENU) {
+  for (const item of eu.master ? MENU_MASTER : MENU) {
     if (item.so && !eu[item.so]) continue;
     if (item.rot) { nav.append(h('div', { class: 'rot' }, item.rot)); continue; }
     nav.append(h('a', { id: 'nav-' + item.id, tabindex: 0, onclick: () => ir(item.id), onkeydown: (e) => { if (e.key === 'Enter') ir(item.id); } }, ico(item.icone), item.nome));
@@ -179,13 +182,13 @@ function telaApp() {
       h('header', { class: 'topo' },
         h('div', { class: 'salu' }, h('h1', { id: 'topo-titulo' }), h('p', { id: 'topo-sub' })),
         eu.administra && !S.est.dv_calibrado ? h('span', { class: 'tag-dv', title: 'Calibre o dígito verificador em Faixas de APAC' }, ico('i-alerta'), 'Dígito verificador não calibrado') : null,
-        h('label', { class: 'buscatopo' }, ico('i-lupa'), busca, h('kbd', {}, '/')),
-        h('div', { class: 'comp' }, h('span', { class: 'suave' }, 'Competência'), comp),
-        h('button', { class: 'btn pri', id: 'nova-topo', onclick: () => ir('nova') }, ico('i-mais'), 'Nova ficha'),
+        eu.master ? null : h('label', { class: 'buscatopo' }, ico('i-lupa'), busca, h('kbd', {}, '/')),
+        eu.master ? null : h('div', { class: 'comp' }, h('span', { class: 'suave' }, 'Competência'), comp),
+        eu.master ? null : h('button', { class: 'btn pri', id: 'nova-topo', onclick: () => ir('nova') }, ico('i-mais'), 'Nova ficha'),
         h('button', { class: 'ib', id: 'tema', 'aria-label': 'Alternar tema', onclick: alternarTema }, h('span', { class: 'lua' }, ico('i-lua')), h('span', { class: 'sol' }, ico('i-sol')))),
       h('main', { class: 'pagina', id: 'conteudo' }))));
   document.addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && S.eu) { e.preventDefault(); const b = $('#busca-topo'); if (b) b.focus(); } });
-  ir('inicio');
+  ir(eu.master ? 'master' : 'inicio');
 }
 
 function trocarMinhaSenha() {
@@ -823,7 +826,7 @@ async function telaUsuarios(cont) {
 }
 function formUsuario() {
   const nome = h('input', { type: 'text' }), login = h('input', { type: 'text' }), senha = h('input', { type: 'password', autocomplete: 'new-password' });
-  const perfil = h('select', {}, ['digitador', 'analista', 'administrador'].map((p) => h('option', { value: p }, perfilRotulo(p)))), setor = h('input', { type: 'text', placeholder: 'só para digitador' });
+  const perfil = h('select', {}, ['digitador', 'analista', 'administrador', 'master'].map((p) => h('option', { value: p }, perfilRotulo(p)))), setor = h('input', { type: 'text', placeholder: 'só para digitador' });
   const m = modal('Novo usuário', h('div', { class: 'grade' }, campo('Nome', nome), campo('Login', login), campo('Senha (mín. 8)', senha), campo('Perfil', perfil), campo('Setor', setor)),
     [h('button', { class: 'btn pri', onclick: async () => { if (await ok('criar_usuario', login.value, nome.value, senha.value, perfil.value, setor.value)) { m.remove(); aviso('Usuário criado.', 'ok'); ir('usuarios'); } } }, 'Criar'), h('button', { class: 'btn', onclick: () => m.remove() }, 'Cancelar')]);
 }
@@ -850,6 +853,55 @@ async function telaConfig(cont) {
     h('div', { class: 'acoes' }, h('button', { class: 'btn pri', onclick: async () => { const d = {}; for (const [k, el] of Object.entries(e)) d[k] = el.value; if (await ok('salvar_configuracao', d)) aviso('Configurações salvas.', 'ok'); } }, 'Salvar'))));
 }
 
-const TELAS = { inicio: telaInicio, nova: telaNova, fichas: telaFichas, gerar: telaGerar, faixas: telaFaixas, profissionais: telaProfissionais, pacientes: telaPacientes, usuarios: telaUsuarios, auditoria: telaAuditoria, config: telaConfig };
+/* ---------------------------------------------------------------- resumo ao master (só totais) */
+
+const RM = { competencia: '' };
+const quandoBr = (s) => { const [d, hh] = String(s).split('T'); return `${d.slice(8, 10)}/${d.slice(5, 7)} ${(hh || '').slice(0, 5)}`; };
+
+function tabelaSetores(lista) {
+  if (!lista.length) return h('p', { class: 'suave' }, 'Nenhuma ficha neste mês ainda.');
+  return h('table', { class: 'lt' }, h('tbody', {}, lista.map((s) => h('tr', {}, h('td', {}, s.setor || '—'), h('td', { class: 'v n' }, s.total)))));
+}
+function resumoEmBlocos(d) {
+  const kpi = (titulo, valor, sub) => h('section', { class: 'bloco kpi' }, h('small', {}, titulo), h('strong', { class: 'n' }, valor), h('div', { class: 'v' }, sub));
+  const caixa = h('div', { class: 'tela' },
+    kpi('Fichas no mês', d.total_fichas, d.rotulo),
+    kpi('Procedimentos', d.total_procedimentos, 'principais e secundários'),
+    kpi('Setores com fichas', d.setores.length, d.rotulo),
+    kpi('Números de APAC', d.numeros_restantes, d.numeros_total ? `restam de ${d.numeros_total}` : 'nenhuma faixa ativa'),
+    bloco('g-mes', 'Fichas por mês', null, h('div', { class: 'graf', id: 'g-serie' })),
+    bloco('g-fx', 'Situação das fichas', d.rotulo, h('div', { class: 'rosca', id: 'g-estados' })),
+    bloco('g-prc', 'Procedimentos realizados', d.rotulo, procedimentosMais(d.procedimentos)),
+    bloco('g-atv largo', 'Fichas por setor', d.rotulo, tabelaSetores(d.setores)));
+  requestAnimationFrame(() => { graficoArea($('#g-serie'), d.serie, 'fichas'); rosca($('#g-estados'), d.estados, 'fichas'); });
+  return caixa;
+}
+async function telaResumoMaster(cont) {
+  const r = await ok('resumo_master', RM.competencia);
+  if (!r) return;
+  const master = S.eu.master;
+  RM.competencia = r.competencia;
+  if (master) {
+    definirTopo('Resumo geral', 'Totais enviados pelo analista. Aqui não aparece nenhum dado de paciente.');
+    if (!r.enviado) { cont.append(caixaAviso('info', 'Ainda não há resumo enviado. Quando o analista enviar, ele aparece aqui.')); return; }
+    const seletor = h('select', { id: 'resumo-comp', 'aria-label': 'Competência do resumo', onchange: (e) => { RM.competencia = e.target.value; ir('master'); } },
+      r.competencias.map((c) => h('option', { value: c.competencia, selected: c.competencia === r.competencia ? true : null }, c.rotulo)));
+    cont.append(h('div', { class: 'acoes' }, h('span', { class: 'suave' }, 'Competência'), seletor,
+      h('span', { class: 'suave' }, `Enviado em ${quandoBr(r.enviado.enviado_em)} por ${r.enviado.enviado_por}`)), resumoEmBlocos(r.enviado));
+    return;
+  }
+  const enviar = h('button', { class: 'btn pri', id: 'enviar-master', onclick: async () => {
+    const x = await ok('enviar_resumo_master', r.competencia);
+    if (x) { aviso(`Resumo de ${compBr(r.competencia)} enviado ao Master.`, 'ok'); ir('master'); }
+  } }, 'Enviar ao Master');
+  cont.append(cabecalho('Resumo ao Master', `Prévia dos totais de ${compBr(r.competencia)}. O Master só vê o que você enviar; nenhum dado de paciente vai junto.`, enviar));
+  cont.append(caixaAviso('info', r.enviado ? `Último envio desta competência: ${quandoBr(r.enviado.enviado_em)}, por ${r.enviado.enviado_por}. Enviar de novo substitui o que o Master vê.`
+    : 'Esta competência ainda não foi enviada ao Master.'));
+  cont.append(resumoEmBlocos(r.previa));
+  if (r.envios.length) cont.append(h('section', { class: 'bloco', style: 'margin-top:16px' }, h('div', { class: 'bh' }, h('h2', {}, 'Envios anteriores')),
+    h('table', { class: 'lt' }, h('tbody', {}, r.envios.map((e) => h('tr', {}, h('td', {}, e.rotulo), h('td', { class: 'n' }, quandoBr(e.enviado_em)), h('td', {}, e.enviado_por)))))));
+}
+
+const TELAS = { master: telaResumoMaster, inicio: telaInicio, nova: telaNova, fichas: telaFichas, gerar: telaGerar, faixas: telaFaixas, profissionais: telaProfissionais, pacientes: telaPacientes, usuarios: telaUsuarios, auditoria: telaAuditoria, config: telaConfig };
 
 window.addEventListener('pywebviewready', iniciar);

@@ -130,6 +130,7 @@ Aqui o assistente dá opinião, inclusive contra o que foi pedido. Cada uma prec
 | D-75 | **O botão “Ficha digital” fica no cabeçalho** do Conversor (canto direito), e não num bloco no fim da janela. | **Desvio do que foi escolhido** (“bloco novo”) | **Recomendação do assistente, a confirmar** |
 | D-76 | A ficha abre em **outra janela e outro processo** (o mesmo executável beta, com `--ficha`): o Conversor usa Tkinter e a janela HTML também precisa da thread principal. | Assistente | Feito |
 | D-77 | O Excel “atualizado” que a ficha gera tem as **mesmas colunas da planilha do Conversor**: ele pode ser aberto no Conversor normal, inclusive para “Enviar à Secretaria” (o resumo continua pelo caminho de hoje). | Assistente | Feito |
+| D-78 | **Novo perfil “Master”** (cumpre a D-35): só recebe totais. O analista (ou administrador) envia um resumo pela tela “Resumo ao Master”; o Master lê o último envio de cada competência. Vê total de fichas, total de procedimentos (principais e secundários), fichas por setor, situação das fichas, série de meses e números de APAC restantes. **Nunca** vê ficha, paciente, CPF, número de APAC nem usuários, e a ponte recusa qualquer outra chamada para ele. Cada envio é uma foto guardada e vai para a auditoria. | Pedido do responsável | Decidido (o que o Master recebe a mais está em P-11) |
 
 ### Por que o botão foi para o cabeçalho (D-75)
 

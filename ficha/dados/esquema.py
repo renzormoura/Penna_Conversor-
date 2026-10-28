@@ -148,6 +148,34 @@ MIGRACOES: List[str] = [
     CREATE TRIGGER auditoria_sem_delete BEFORE DELETE ON auditoria
         BEGIN SELECT RAISE(ABORT, 'a auditoria só recebe acréscimos'); END;
     """,
+    # ---- 2: perfil "master" (só recebe totais) e os resumos que o analista envia a ele
+    """
+    CREATE TABLE usuario_novo (
+        id            INTEGER PRIMARY KEY,
+        login         TEXT NOT NULL UNIQUE,
+        nome          TEXT NOT NULL,
+        perfil        TEXT NOT NULL CHECK (perfil IN ('digitador', 'analista', 'administrador', 'master')),
+        setor         TEXT NOT NULL DEFAULT '',
+        sal           TEXT NOT NULL,
+        hash          TEXT NOT NULL,
+        ativo         INTEGER NOT NULL DEFAULT 1,
+        criado_em     TEXT NOT NULL
+    );
+    INSERT INTO usuario_novo (id, login, nome, perfil, setor, sal, hash, ativo, criado_em)
+        SELECT id, login, nome, perfil, setor, sal, hash, ativo, criado_em FROM usuario;
+    DROP TABLE usuario;
+    ALTER TABLE usuario_novo RENAME TO usuario;
+
+    -- cada envio guarda uma foto dos totais (sem nenhum dado de paciente); o master só enxerga isto
+    CREATE TABLE resumo_master (
+        id           INTEGER PRIMARY KEY,
+        competencia  TEXT NOT NULL,
+        dados        TEXT NOT NULL,
+        enviado_por  TEXT NOT NULL,
+        enviado_em   TEXT NOT NULL
+    );
+    CREATE INDEX resumo_master_competencia ON resumo_master (competencia, id);
+    """,
 ]
 
 

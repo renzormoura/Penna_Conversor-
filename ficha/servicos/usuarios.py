@@ -1,7 +1,8 @@
 """Usuários e perfis (login e senha). Senhas guardadas com scrypt (memória-dura) e sal próprio.
 
 Perfis (D-35): ``digitador`` (vê só o próprio setor), ``analista`` (vê todos os setores e reabre fichas) e
-``administrador`` (tudo, mais cadastro de faixas, usuários e configuração).
+``administrador`` (tudo, mais cadastro de faixas, usuários e configuração). O ``master`` só recebe os totais
+que o analista envia (D-35): nunca vê ficha, paciente nem setor.
 """
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ from typing import Optional
 from ..dados import transacao
 from . import auditoria
 
-PERFIS = ("digitador", "analista", "administrador")
+PERFIS = ("digitador", "analista", "administrador", "master")
 SENHA_MINIMA = 8
 _N, _R, _P = 2 ** 14, 8, 1
 
@@ -47,6 +48,10 @@ class Usuario:
     @property
     def reabre_fichas(self) -> bool:
         return self.perfil in ("analista", "administrador")
+
+    @property
+    def somente_totais(self) -> bool:
+        return self.perfil == "master"
 
 
 def _hash(senha: str, sal: bytes) -> str:

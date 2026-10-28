@@ -33,6 +33,7 @@ from ..servicos import (
     pacientes,
     painel,
     profissionais,
+    resumo_master,
     usuarios,
 )
 from ..servicos.normalizacao import data_br
@@ -44,6 +45,8 @@ TENTATIVAS_LOGIN = 5
 ESPERA_LOGIN = 30
 RACAS = [("01", "Branca"), ("02", "Preta"), ("03", "Parda"), ("04", "Amarela"), ("05", "Indígena"), ("99", "Sem informação")]
 CHAVE_TEMA = "tema"
+# o master só recebe totais: nenhuma outra chamada da tela funciona para ele
+MASTER_PODE = frozenset({"estado", "entrar", "sair", "definir_tema", "trocar_minha_senha", "resumo_master"})
 
 
 def resposta(funcao: Callable[..., Dict[str, Any]]) -> Callable[..., Dict[str, Any]]:
@@ -53,6 +56,8 @@ def resposta(funcao: Callable[..., Dict[str, Any]]) -> Callable[..., Dict[str, A
     def interna(self: "Ponte", *args: Any, **kwargs: Any) -> Dict[str, Any]:
         with self._trava:
             try:
+                if self._usuario is not None and self._usuario.somente_totais and funcao.__name__ not in MASTER_PODE:
+                    raise usuarios.AcessoRecusado("O perfil Master só vê o resumo geral.")
                 return {"ok": True, **funcao(self, *args, **kwargs)}
             except exportacao.LoteComErros as erro:
                 return {"ok": False, "erro": str(erro), "ocorrencias": erro.ocorrencias}
@@ -121,7 +126,7 @@ class Ponte:
         if eu is None:
             return None
         return {"login": eu.login, "nome": eu.nome, "perfil": eu.perfil, "setor": eu.setor,
-                "ve_todos": eu.ve_todos_os_setores, "administra": eu.administra, "reabre": eu.reabre_fichas}
+                "ve_todos": eu.ve_todos_os_setores, "administra": eu.administra, "reabre": eu.reabre_fichas, "master": eu.somente_totais}
 
     def _limite_de_login(self, login: str) -> None:
         agora = time.monotonic()
@@ -475,3 +480,37 @@ class Ponte:
         except catalogo.CatalogoIndisponivel:
             nomes = {}
         return painel.montar(con, eu, competencia, nomes)
+
+    @resposta
+    def resumo_master(self, competencia: str = "") -> Dict[str, Any]:
+        """O que o master enxerga: o último resumo enviado da competência. O analista ainda vê a prévia do que enviaria agora."""
+        eu = self._eu()
+        con = self._db()
+        enviadas = resumo_master.competencias_enviadas(con)
+        trabalho = configuracao.competencia_de_trabalho(con)
+        escolhida = "".join(c for c in (competencia or "") if c.isdigit())
+        if len(escolhida) != 6:
+            escolhida = (enviadas[0] if enviadas else trabalho) if eu.somente_totais else trabalho
+        saida: Dict[str, Any] = {"competencia": escolhida, "enviado": resumo_master.ultimo(con, escolhida),
+                                 "competencias": [{"competencia": c, "rotulo": painel.rotulo_do_mes(c)} for c in enviadas]}
+        if not eu.somente_totais:
+            try:
+                nomes = catalogo.carregar(escolhida).nomes()
+            except catalogo.CatalogoIndisponivel:
+                nomes = {}
+            saida["previa"] = resumo_master.montar(con, escolhida, nomes)
+            saida["envios"] = resumo_master.envios(con)
+        return saida
+
+    @resposta
+    def enviar_resumo_master(self, competencia: str = "") -> Dict[str, Any]:
+        eu = self._gestor()
+        con = self._db()
+        escolhida = "".join(c for c in (competencia or "") if c.isdigit())
+        if len(escolhida) != 6:
+            escolhida = configuracao.competencia_de_trabalho(con)
+        try:
+            nomes = catalogo.carregar(escolhida).nomes()
+        except catalogo.CatalogoIndisponivel:
+            nomes = {}
+        return {"resumo": resumo_master.enviar(con, eu, escolhida, nomes)}
