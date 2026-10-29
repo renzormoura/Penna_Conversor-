@@ -58,6 +58,9 @@ from .theme import (
     MSG_BLOQUEIO,
     WINDOW_TITLE,
 )
+from penna.numeracao import Controle, ler_arquivo
+from penna.numeracao.arquivos import salvar_lista, salvar_planilha_numerada
+from .numeracao_ui import PainelNumeracao, mostrar_distribuicao
 from .widgets.adaptavel import AreaRolavel, EmpilharSeEstreito, GradeDeUmaOuDuas
 from .widgets.dropzone import DropZone
 from .widgets.error_panel import PainelErros
@@ -84,6 +87,14 @@ class _Execucao:
     n_avs: int
     aviso_desativadas: str
     plano: PlanoExportacao
+    distribuicao: object = None
+
+
+def _texto_faltas(distribuicao) -> str:
+    from penna.numeracao import ROTULOS
+
+    linhas = [f"• {ROTULOS.get(t, t)}: faltam números para {len(ls)} linha(s)" for t, ls in distribuicao.faltaram.items()]
+    return "A lista de numerações não tem números suficientes:\n\n" + "\n".join(linhas) + "\n\nCarregue um TXT com mais números."
 
 
 class PennaApp:
@@ -100,6 +111,9 @@ class PennaApp:
         self._conversao_ativa = False
         self._painel_erros: PainelErros | None = None
         self._validada: PlanilhaValidada | None = None   # planilha atual, só se estiver sem erros bloqueantes
+        self._lista_numeros = None                       # lista de números APAC (TXT) recebida, ou None
+        self._distribuicao = None                        # distribuição feita para a planilha atual
+        self._controle = Controle()                      # números já usados (arquivo do usuário)
         self._credencial: CredencialSetor | None = None  # acesso do setor, liberado pela senha nesta sessão
         self._tasks = TaskRunner(root, lambda msg: self._set_status(msg, tipo="erro"))
 
@@ -190,6 +204,10 @@ class PennaApp:
         self.drop_label = DropZone(corpo, texto, on_click_callback=self.open_file_dialog,
                                    on_paste_callback=self.paste_path_from_clipboard)
         self.drop_label.pack(fill="x")
+        self._painel_numeracao = PainelNumeracao(corpo, {
+            "escolher": self.escolher_numeros, "distribuir": self.ver_distribuicao, "excel": self.baixar_excel_numerado,
+            "sobras": self.baixar_sobras, "usados": self.baixar_usados, "remover": self.remover_numeros})
+        self._painel_numeracao.pack(fill="x", pady=(px(theme.ESP_M), 0))
         self._registrar_dnd()
 
     def _construir_exportacao(self, corpo: Frame) -> None:
@@ -283,7 +301,7 @@ class PennaApp:
                 TkinterDnD._require(self.root.winfo_toplevel())
             except (*ERROS_TK, AttributeError):
                 pass
-        for alvo in (self.root, self.drop_label):
+        for alvo in (self.root, self.drop_label, self._painel_numeracao):
             try:
                 alvo.drop_target_register(DND_FILES)
                 alvo.dnd_bind("<<Drop>>", self.on_drop)
@@ -474,7 +492,10 @@ class PennaApp:
                 if os.path.exists(limpo):
                     caminho = limpo
             if caminho:
-                self.set_file(caminho)
+                if Path(caminho).suffix.lower() == ".txt":
+                    self.set_numeros(caminho)
+                else:
+                    self.set_file(caminho)
                 return "break"
         except Exception:  # noqa: BLE001  fronteira de evento de arrastar-e-soltar
             log.exception("falha ao tratar o arquivo solto na janela")
@@ -504,6 +525,7 @@ class PennaApp:
         if not eh_planilha_excel(excel_path):
             return
         escolha = self._escolha_sigtap_manual()
+        lista = self._lista_numeros
 
         def ao_concluir(res: dict) -> None:
             if res.get("cancelada"):
@@ -513,6 +535,8 @@ class PennaApp:
                 return
             validada: PlanilhaValidada = res["valor"]
             n_err, n_avs = resumo_ocorrencias(validada.ocorrencias)
+            self._distribuicao = validada.distribuicao
+            self._atualizar_painel_numeracao()
             self._ocultar_painel_erros()  # descarta qualquer relatório anterior
             self._marcar_validacao(n_err, n_avs)
             self.btn_executar.habilitar(n_err == 0)
@@ -522,7 +546,8 @@ class PennaApp:
             self._sincronizar_sigtap_planilha(validada.competencia_planilha or validada.competencia)
             if n_err:
                 self._mostrar_painel_erros(validada.ocorrencias)
-                self._set_status(f"{n_err} erro(s) bloqueante(s): corrija antes de gerar os arquivos.", tipo="erro")
+                extra = f" {validada.distribuicao.frase()}" if validada.distribuicao is not None else ""
+                self._set_status(f"{n_err} erro(s) bloqueante(s): corrija antes de gerar os arquivos.{extra}", tipo="erro")
             elif n_avs:
                 self._set_status(f"Planilha pronta: {n_avs} aviso(s), nenhum erro bloqueante.")
             else:
@@ -530,9 +555,95 @@ class PennaApp:
 
         self._iniciar_tarefa(
             "Verificando a planilha…", excel_path.name,
-            lambda progresso: validacao.validar_arquivo(excel_path, escolha, progresso),
+            lambda progresso: validacao.validar_arquivo(excel_path, escolha, progresso, lista),
             ao_concluir,
         )
+
+    # ------------------------------------------------------------ NUMERAÇÃO
+
+    def escolher_numeros(self) -> None:
+        escolhido = filedialog.askopenfilename(title="Selecione o TXT com as numerações de APAC",
+                                               filetypes=[("Arquivo TXT", "*.txt"), ("Todos os arquivos", "*.*")])
+        if escolhido:
+            self.set_numeros(escolhido)
+
+    def set_numeros(self, caminho: str) -> None:
+        try:
+            lista = ler_arquivo(Path(caminho))
+        except OSError as exc:
+            messagebox.showerror("Numerações APAC", f"Não foi possível ler o arquivo:\n{exc}")
+            return
+        self._lista_numeros = lista
+        self._distribuicao = None
+        self._controle = Controle()
+        self._atualizar_painel_numeracao()
+        self._set_status(f"Lista de numerações carregada: {len(lista)} número(s).", tipo="sucesso" if len(lista) else "erro")
+        if len(lista) and self.file_var.get().strip() and Path(self.file_var.get().strip()).exists():
+            self.test_load()
+
+    def remover_numeros(self) -> None:
+        self._lista_numeros = None
+        self._distribuicao = None
+        self._atualizar_painel_numeracao()
+        self._set_status("Lista de numerações removida.")
+        if self.file_var.get().strip() and Path(self.file_var.get().strip()).exists():
+            self.test_load()
+
+    def _atualizar_painel_numeracao(self) -> None:
+        d = self._distribuicao
+        resumo = d.frase() if d is not None else ""
+        self._painel_numeracao.definir_resumo(self._lista_numeros, resumo, bool(d is not None and d.novos))
+
+    def ver_distribuicao(self) -> None:
+        if self._distribuicao is None:
+            messagebox.showinfo("Numerações APAC", "Carregue também a planilha Excel para ver a distribuição.")
+            return
+        mostrar_distribuicao(self.root, self._distribuicao)
+
+    def baixar_excel_numerado(self) -> None:
+        d, origem = self._distribuicao, self.file_var.get().strip()
+        if d is None or not d.novos or not origem:
+            return
+        origem_p = Path(origem)
+        sufixo = origem_p.suffix if origem_p.suffix.lower() in (".xlsx", ".xlsm") else ".xlsx"
+        destino = filedialog.asksaveasfilename(
+            title="Salvar a planilha com a numeração", defaultextension=sufixo, filetypes=[("Planilha Excel", "*.xlsx *.xlsm")],
+            initialfile=f"{origem_p.stem}_numerado{sufixo}")
+        if not destino:
+            return
+        try:
+            gravado = salvar_planilha_numerada(origem_p, d, Path(destino))
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Planilha numerada", f"Não foi possível gravar:\n{exc}")
+            return
+        self._set_status(f"Planilha numerada salva: {gravado.name}", tipo="sucesso")
+
+    def _baixar_lista(self, titulo: str, nome: str, numeros: list) -> None:
+        destino = filedialog.asksaveasfilename(title=titulo, defaultextension=".txt", filetypes=[("Arquivo TXT", "*.txt")], initialfile=nome)
+        if not destino:
+            return
+        try:
+            n = salvar_lista(numeros, Path(destino))
+        except OSError as exc:
+            messagebox.showerror("Numerações APAC", f"Não foi possível gravar:\n{exc}")
+            return
+        self._set_status(f"{n} número(s) salvo(s) em {Path(destino).name}.", tipo="sucesso")
+
+    def _numeros_para_baixar(self) -> tuple:
+        """``(sobras, usados)``: pela distribuição da planilha atual ou, sem planilha, só pelo controle."""
+        if self._distribuicao is not None:
+            return self._distribuicao.sobras, self._distribuicao.usados
+        lista = self._lista_numeros
+        if lista is None:
+            return [], []
+        usados = [n for n in lista.numeros if n in self._controle.usados]
+        return [n for n in lista.numeros if n not in self._controle.usados], usados
+
+    def baixar_sobras(self) -> None:
+        self._baixar_lista("Salvar os números que sobraram", "numeros_que_sobraram.txt", self._numeros_para_baixar()[0])
+
+    def baixar_usados(self) -> None:
+        self._baixar_lista("Salvar os números já usados", "numeros_usados.txt", self._numeros_para_baixar()[1])
 
     # ------------------------------------------------------------ SECRETARIA
 
@@ -762,9 +873,10 @@ class PennaApp:
         self._conversao_ativa = True
         self._set_status("Conferindo a consistência da planilha...")
         escolha = self._escolha_sigtap_manual()
+        lista = self._lista_numeros
         self._iniciar_tarefa(
             "Conferindo a consistência…", "validação APAC-MAG da planilha",
-            lambda progresso: validacao.validar_arquivo(excel_path, escolha, progresso),
+            lambda progresso: validacao.validar_arquivo(excel_path, escolha, progresso, lista),
             lambda res: self._ao_validar(res, excel_path, quer_txt, quer_fichas),
         )
 
@@ -781,6 +893,8 @@ class PennaApp:
 
         validada: PlanilhaValidada = res["valor"]
         n_err, n_avs = resumo_ocorrencias(validada.ocorrencias)
+        self._distribuicao = validada.distribuicao
+        self._atualizar_painel_numeracao()
         aviso_desativadas = texto_regras_desativadas(getattr(validada.ocorrencias, "regras_desativadas", ()))
 
         self._marcar_validacao(n_err, n_avs)
@@ -793,6 +907,8 @@ class PennaApp:
                 tipo="erro",
             )
             self._conversao_ativa = False
+            if validada.distribuicao is not None and validada.distribuicao.faltaram:
+                messagebox.showwarning("Faltam números de APAC", _texto_faltas(validada.distribuicao))
             messagebox.showwarning("Consistência reprovada", MSG_BLOQUEIO.format(n_err=n_err))
             return
 
@@ -804,10 +920,16 @@ class PennaApp:
         # Mesmo ao gerar: se o mês ainda não baixou, o download começa agora (e revalida ao concluir).
         self._sincronizar_sigtap_planilha(validada.competencia_planilha or competencia)
 
+        distribuicao = validada.distribuicao
+        if distribuicao is not None and distribuicao.novos:
+            messagebox.showinfo(
+                "Numeração distribuída",
+                f"{distribuicao.frase()}\n\nOs números só ficam marcados como usados quando o TXT for gerado. "
+                "Para guardar a planilha numerada, use \"Baixar Excel numerado\".")
         plano = self._perguntar_destinos(excel_path, competencia, extensao, quer_txt, quer_fichas)
         if plano is None:
             return
-        self._exportar(_Execucao(excel_path, validada.df, competencia, extensao, n_avs, aviso_desativadas, plano))
+        self._exportar(_Execucao(excel_path, validada.df, competencia, extensao, n_avs, aviso_desativadas, plano, distribuicao))
 
     def _cancelar_execucao(self, mensagem: str, tipo: str = "info") -> None:
         self._conversao_ativa = False
@@ -881,6 +1003,13 @@ class PennaApp:
             messagebox.showerror("Erro na conversão", f"Não foi possível gerar a exportação:\n{erro}")
             return
         resultado: ResultadoExportacao = res["valor"]
+        if exe.distribuicao is not None and exe.plano.txt and exe.distribuicao.chaves:
+            try:
+                self._controle.registrar(exe.distribuicao.chaves)
+            except OSError:
+                log.exception("não foi possível gravar o controle de numeração")
+                messagebox.showwarning("Controle de numeração", "O TXT foi gerado, mas não consegui gravar o controle dos números usados.")
+            self._atualizar_painel_numeracao()
         self._set_status(
             status_exportacao(resultado, exe.n_avs, exe.competencia, exe.extensao, exe.aviso_desativadas),
             tipo="sucesso",

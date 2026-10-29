@@ -23,6 +23,7 @@ class PlanilhaValidada:
     competencia: str
     ocorrencias: ResultadoValidacao
     competencia_planilha: str = ""
+    distribuicao: Any = None      # numeração distribuída pelo programa (``None`` sem lista de números)
 
 
 def resolver_sigtap(escolhido: str, competencia_planilha: str = "") -> str:
@@ -43,11 +44,14 @@ def resolver_sigtap(escolhido: str, competencia_planilha: str = "") -> str:
     return competencia_planilha if competencia_planilha in em_cache else ""
 
 
-def validar_arquivo(excel_path: Path, escolha_sigtap: str, progresso: Progresso) -> PlanilhaValidada:
+def validar_arquivo(excel_path: Path, escolha_sigtap: str, progresso: Progresso, numeracao: Any = None) -> PlanilhaValidada:
     """Lê a planilha, define a competência, resolve a base SIGTAP e valida.
 
     ``escolha_sigtap`` é o mês escolhido pelo usuário (vazio = Automático, o mês da planilha). A escolha manda
     sobre a planilha: todas as linhas passam a valer nesse mês, para a validação e para o TXT.
+
+    ``numeracao`` é a lista de números APAC (``penna.numeracao.ListaNumeros``): as linhas sem ``Numero_Apac`` recebem número antes
+    da validação, para o relatório já valer para o que será gerado.
 
     Roda dentro da thread da tarefa; ``progresso(titulo, detalhe)`` atualiza a tela de carregamento.
     """
@@ -57,9 +61,16 @@ def validar_arquivo(excel_path: Path, escolha_sigtap: str, progresso: Progresso)
     competencia = escolha_sigtap or da_planilha
     if escolha_sigtap:
         df = aplicar_competencia(df, escolha_sigtap)
+    distribuicao = None
+    if numeracao is not None and len(numeracao):
+        from penna.numeracao import distribuir
+
+        progresso("Distribuindo a numeração…", f"{len(numeracao)} números na lista")
+        distribuicao = distribuir(df, numeracao)
+        df = distribuicao.df
     sigtap = resolver_sigtap(escolha_sigtap, competencia)
     progresso("Conferindo a consistência…", "aplicando as regras APAC-MAG — pode levar alguns segundos")
-    return PlanilhaValidada(df, competencia, validar_planilha(df, sigtap_competencia=sigtap or None), da_planilha)
+    return PlanilhaValidada(df, competencia, validar_planilha(df, sigtap_competencia=sigtap or None), da_planilha, distribuicao)
 
 
 def texto_regras_desativadas(regras: Iterable[str] | None) -> str:
