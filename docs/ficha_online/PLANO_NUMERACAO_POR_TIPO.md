@@ -1,95 +1,72 @@
-# Plano: importar a lista de numerações e escolher a APAC certa para cada paciente
+# Plano: numeração das APAC no Conversor simples (primeira tela)
 
-Rascunho de 29/10/2026, para aprovação. **Nada disto foi programado.**
+Rascunho de 29/10/2026, versão 2 (substitui a que falava da ficha). **Nada disto foi programado.** Só o Conversor simples muda; a ficha digital e o Master ficam como estão.
 
 ## 1. O que o usuário pede
 
-1. O administrador coloca no programa um **arquivo TXT com todas as numerações** de APAC recebidas.
-2. O programa **entende sozinho de que tipo é cada número** (comum, OCI, cirurgia eletiva, especial, AIH).
-3. Ao gravar uma ficha, o programa **escolhe o número do tipo certo** para aquele paciente e procedimento.
+1. Uma área para soltar o **TXT com todas as numerações** de APAC (um arquivo, todos os tipos misturados), ao lado da área do Excel.
+2. O programa descobre o **tipo** de cada número e escolhe **qual número cada APAC recebe**.
+3. Poder **baixar a versão do Excel preenchida**, com a coluna `Numero_Apac` completa.
+4. Poder **baixar um TXT com os números que sobraram**, para usar em outra sessão.
 
-## 2. O que já existe (e serve de base)
+Hoje o responsável do faturamento escreve `Numero_Apac` à mão, uma linha por APAC. Cada linha recebe um número; se um paciente tem outra APAC, ela vem em outra linha e recebe outro número.
 
-- `ficha/servicos/numeracao.py`: faixas (início a fim) por setor, reserva dentro de transação, devolução, travamento depois de enviado. Cada faixa já guarda o **quinto dígito**.
-- `proximo_numero` hoje escolhe só por **setor**. Não olha o tipo.
-- O dígito verificador ainda não está calibrado (P-05). **A lista de números reais resolve isso**: com o TXT completo, o programa descobre a fórmula sozinho (`calibrar`).
+## 2. Como o programa entende o tipo
 
-## 3. Como o programa entende o tipo
+O quinto dígito do número de 13 dígitos (UF, ano, quinto, sequência de 7, DV). Fontes em `docs/APAC_REQUISITOS.md` e na pesquisa de 29/10/2026:
 
-O tipo sai do **quinto dígito** do número de 13 dígitos (UF, ano, quinto, sequência de 7, DV). Tabela inicial, editável pelo administrador (fontes em `docs/APAC_REQUISITOS.md` e na pesquisa de 29/10/2026):
-
-| Quinto | Tipo | Documento |
+| Quinto | Tipo | Etapa em que entra |
 |---|---|---|
-| 2 | APAC comum | APAC |
-| 6 | Cirurgia eletiva | APAC |
-| 7 | OCI (e imagem do Agora Tem Especialistas) | APAC |
-| 9 | Agora Tem Especialistas, Créditos Financeiros | APAC |
-| 8 | APAC extra de São Paulo | APAC |
-| 0 | Parcela única (não permitida desde 12/2025) | APAC, **recusar** |
-| 1 | AIH comum | AIH, **fora da ficha** |
-| 5 | AIH de cirurgia eletiva | AIH, **fora da ficha** |
-| 8 | AIH de Créditos Financeiros | AIH, **fora da ficha** |
+| 2 | APAC comum | 1 |
+| 6 | Cirurgia eletiva | 1 |
+| 7 | OCI | 1 |
+| 9 | Agora Tem Especialistas, Créditos Financeiros | 2 (depende de regra a confirmar) |
+| 8 | APAC extra de São Paulo | 2 |
+| 0 | Parcela única (não permitida desde 12/2025) | recusado |
+| 1, 5 | AIH | guardado, nunca entregue a uma APAC |
 
-O quinto dígito 8 existe em APAC e AIH. Como o TXT mistura os dois, é preciso uma forma de separar (ver pergunta 3).
+O 8 também existe em AIH. O TXT mistura os dois, então o programa avisa na prévia quando houver 8 e pede para o usuário dizer se são APAC.
 
-## 4. Etapas
+## 3. Como funciona na tela
 
-### Etapa 1: importar o TXT
-- Aceitar: um número por linha; faixas escritas como `início a fim`; números com ou sem pontuação e com ou sem o dígito verificador; linhas em branco e comentários ignorados.
-- **Conferência antes de gravar** (tela de prévia, nada entra sem o administrador confirmar):
-  - quantos números por tipo, por UF e por ano;
-  - números repetidos no arquivo;
-  - números que **já existem** no banco, e se estão reservados ou enviados;
-  - dígito verificador errado (quando a fórmula já estiver calibrada);
-  - linhas que não são número;
-  - tipos desconhecidos, quintos dígitos fora da tabela.
-- Os números seguidos viram **faixas** automaticamente (mesma UF, ano e quinto dígito). Os soltos viram faixas de um número. Não muda o banco de dados no que já existe.
-- Setor: ver pergunta 2.
-- Cada importação fica na auditoria (quem, quando, quantos), e o arquivo original não é guardado, só o resumo.
+1. Uma **segunda área**, "Numerações APAC (TXT)", abaixo da do Excel. As duas aceitam arrastar ou escolher o arquivo, em qualquer ordem.
+2. Ao soltar o TXT: resumo por tipo ("320 números: 200 comuns, 80 OCI, 40 cirurgia, 12 já usados"), com avisos de repetidos, linhas inválidas, tipos desconhecidos e dígito verificador errado.
+3. Ao soltar o Excel: a conferência de sempre, mais uma linha de resumo da distribuição ("37 APAC sem número, 35 com número disponível, 2 sem número do tipo OCI").
+4. Botão **Distribuir numeração**: preenche `Numero_Apac` nas linhas sem número. Mostra o relatório (linha do Excel, tipo, número; sem nome nem CPF).
+5. **Gerar arquivos** continua como hoje, mas só libera depois que toda linha tiver número válido.
+6. Dois botões novos de download:
+   - **Baixar Excel preenchido**: cópia da planilha com `Numero_Apac` completo; o original nunca é alterado.
+   - **Baixar números que sobraram**: TXT no mesmo formato do que foi recebido (um número por linha, só os livres), para soltar em outra sessão.
 
-### Etapa 2: tipo nas faixas e tela de situação
-- A faixa passa a ter o **tipo** (derivado do quinto dígito) e a **origem** (digitada ou importada).
-- Migração 3 do banco: coluna `tipo` em `faixa` e tabela `tipo_apac` (quinto dígito, nome, vale para APAC ou AIH, ativo).
-- A tela de Faixas mostra quantos números restam **por tipo** e por setor, com alerta quando baixar de 20.
+## 4. Regras da distribuição
 
-### Etapa 3: regra "qual tipo esse paciente recebe"
-O tipo vem do **procedimento principal** da ficha, que já fica gravado:
-- procedimento de OCI (grupo 09.01, atributo 053 ou 065): tipo 7;
-- cirurgia eletiva (caráter 01 mais atributo do componente cirúrgico): tipo 6;
-- atributo 052 de Créditos Financeiros (habilitação 38.05): tipo 9;
-- os demais de alta complexidade: tipo 2.
+- O **tipo** vem do procedimento principal da linha (OCI, cirurgia, comum), por uma tabela visível e editável.
+- Para cada linha sem número, entra o **próximo número livre do tipo**, na ordem do Excel.
+- Linha que **já tem número**: mantém. O programa confere se existe no TXT, se o tipo combina e se não repete em outra linha. Se não estiver no TXT, avisa, mas não troca.
+- Sem número do tipo ou tipo que não dá para decidir: a linha fica com **erro**, e o TXT não sai.
+- **Controle de usados**: arquivo local no computador. O número só vira "usado" quando o TXT do APAC é **gerado**, não na conferência; assim quem testa e descarta não gasta números.
+- **Mesmo Excel, mesmos números**: se o usuário corrige um erro e gera de novo, cada linha reconhece a si mesma (paciente, procedimento e data) e reaproveita o número que já recebeu.
+- Número **já enviado** nunca volta.
+- Competência e ano do número precisam combinar com a APAC.
 
-Precisa ler da base SIGTAP os **atributos complementares** de cada procedimento (tabela `S_PADET`), o que o Conversor ainda não usa. Quando mais de um tipo for possível (por exemplo 7 ou 9, que dividem os atributos 052 e 053), o programa **pergunta ao digitador** e guarda a escolha para aquele procedimento.
+## 5. Etapas
 
-A regra fica numa **tabela editável** (`regra_tipo_apac`: condição, tipo), para o administrador corrigir quando uma portaria mudar, sem precisar de nova versão do programa.
+1. **Ler o TXT**: formatos aceitos (um por linha, com ou sem pontuação, com ou sem DV, faixas `início a fim`), prévia com avisos, tipo pelo quinto dígito. Tela com a segunda área e o resumo.
+2. **Distribuir** para os tipos sem dúvida (2, 6, 7), controle de usados, reaproveitamento ao refazer, erro quando faltar número.
+3. **Downloads**: Excel preenchido e TXT dos números que sobraram.
+4. **Tipos delicados** (9, 8): só depois de o usuário confirmar a regra, com exemplos reais do município.
+5. **Aviso extra de conferência**: quinto dígito que não combina com o procedimento (regra que falta em `APAC_REQUISITOS.md`).
 
-### Etapa 4: reservar pelo tipo
-- `proximo_numero(setor, tipo)`: acha a faixa **ativa**, do **setor**, do **tipo**, da **competência** certa (ano e mês), primeiro os números devolvidos, depois a sequência. É o mesmo mecanismo de hoje, só com mais um filtro.
-- Se não houver número do tipo: mensagem clara ("o setor X não tem números de OCI"), e a ficha fica rascunho.
-- Se o procedimento principal muda depois da reserva e o tipo muda, o número antigo é **devolvido** (nunca se já foi enviado) e um novo é reservado.
-- A ficha mostra de que tipo é o número que recebeu.
+Os números reais também alimentam a **calibração do dígito verificador** (P-05), que continua pendente.
 
-### Etapa 5: conferência no Conversor (opcional)
-Regra nova de aviso: o quinto dígito do número da APAC não combina com o procedimento (quinto 7 sem atributo 053, quinto 9 sem 052 ou 053, quinto 0). Já está na lista de regras que faltam em `docs/APAC_REQUISITOS.md`. Só mexe no Conversor se você autorizar.
+## 6. Cuidados
 
-## 5. Riscos
+- Dados reais ficam só no computador do usuário; os testes usam números inventados. Nada no repositório.
+- O arquivo de controle é a "memória" da numeração: se for apagado, o programa perde o que já usou. Por isso a tela avisa e oferece **exportar o controle** junto com os números que sobraram.
+- Muda o código do Conversor simples (`src/penna/ui`, módulo novo de numeração). Os testes de guarda precisam ser liberados para isso, como foi feito para a janela adaptável.
 
-- **Ambiguidade 7 x 9** e eventuais tipos novos de portaria: por isso a tabela de regras editável e a pergunta ao digitador.
-- **Dígito verificador**: a lista real de números resolve, mas só funciona se o TXT trouxer o dígito. Sem ele, o programa não consegue inventar os números e para (como hoje).
-- **Dados reais**: o arquivo de números fica só no computador do usuário. Os testes usam números inventados. Nada vai para o repositório.
-- **Número enviado nunca volta** (P-13): mantido.
+## 7. Ainda em aberto
 
-## 6. Perguntas que preciso que o usuário responda
-
-1. O TXT vem de onde? É um arquivo por mês, entregue pelo estado ou pelo faturamento? Pode mandar **um exemplo só com o formato** (3 linhas com números trocados), para eu ver se é um por linha, faixa ou outro jeito.
-2. O arquivo diz **qual setor** recebe cada número? Se não, o administrador escolhe o setor na hora de importar, ou o arquivo tem uma linha de cabeçalho como "SETOR: ..."?
-3. As **AIH** entram no mesmo arquivo? A ficha só emite APAC. Sugiro **guardar e mostrar** as AIH, mas nunca entregá-las a uma ficha.
-4. Quais tipos o município realmente usa? E o que é o "especial" que você citou?
-5. Na dúvida entre dois tipos (7 ou 9), prefere que o programa **pergunte** ou que use sempre um padrão?
-
-## 7. Ordem sugerida e tamanho
-
-1. Etapas 1 e 2 (importar, conferir, tipo, situação): é o que traz valor imediato e libera a calibração do dígito verificador.
-2. Etapa 3 (regra do tipo) depende de ler `S_PADET` da base SIGTAP.
-3. Etapa 4 (reserva por tipo) é pequena depois da 3.
-4. Etapa 5 só se autorizado.
+- Qual é a regra exata do tipo 9 e do "especial" citado pelo usuário.
+- Se há outras restrições de paciente para receber certo tipo de APAC (por exemplo APAC anterior em OCI). Nada disso está nas notas, então o programa só aplica o que o usuário confirmar.
+- Mais de um TXT por mês: se o usuário solta um segundo arquivo, os números se somam ao controle (sem repetir).
