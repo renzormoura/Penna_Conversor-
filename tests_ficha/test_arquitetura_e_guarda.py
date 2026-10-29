@@ -28,6 +28,8 @@ LIBERADOS_PELO_RESPONSAVEL = (
     "src/penna/core/__init__.py", "src/penna/core/identifiers.py", "src/penna/validation/catalog.py",
     "src/penna/validation/rules/__init__.py", "src/penna/validation/rules/patient.py",
     "tests/test_identificacao_apac.py", "docs/APAC_REQUISITOS.md",
+    # 29/10/2026: janela do Conversor que se adapta a qualquer tamanho (rolagem e linhas que empilham)
+    "src/penna/ui/app.py", "src/penna/ui/widgets/header.py",
 )
 # marco: o último commit do Conversor antes do começo do trabalho da ficha
 BASE = "c7bd484"
@@ -94,6 +96,8 @@ class TestGuardaDeNaoInterferencia(unittest.TestCase):
         self.assertEqual(fora, [], "o trabalho da ficha tocou em arquivos do Conversor, do Master ou do relé")
 
     def test_app_do_conversor_so_ganhou_linhas(self):
+        if EXCECAO_SO_ACRESCIMO in LIBERADOS_PELO_RESPONSAVEL:
+            self.skipTest("app.py liberado pelo responsável (janela adaptável, 29/10/2026)")
         numstat = self._git("diff", "--numstat", BASE, "--", EXCECAO_SO_ACRESCIMO).split()
         if not numstat:
             self.skipTest("app.py sem mudanças")

@@ -18,7 +18,7 @@ log = logging.getLogger("penna.ficha")
 
 TITULO = "Penna Ficha"
 LARGURA, ALTURA = 1200, 700
-LARGURA_MINIMA, ALTURA_MINIMA = 980, 560
+LARGURA_MINIMA, ALTURA_MINIMA = 320, 360       # a página se adapta a qualquer tamanho acima disso
 LINK_WEBVIEW2 = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
 ARGUMENTO = "--ficha"
 

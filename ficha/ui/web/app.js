@@ -157,7 +157,7 @@ function telaApp() {
   for (const item of eu.master ? MENU_MASTER : MENU) {
     if (item.so && !eu[item.so]) continue;
     if (item.rot) { nav.append(h('div', { class: 'rot' }, item.rot)); continue; }
-    nav.append(h('a', { id: 'nav-' + item.id, tabindex: 0, onclick: () => ir(item.id), onkeydown: (e) => { if (e.key === 'Enter') ir(item.id); } }, ico(item.icone), item.nome));
+    nav.append(h('a', { id: 'nav-' + item.id, title: item.nome, tabindex: 0, onclick: () => ir(item.id), onkeydown: (e) => { if (e.key === 'Enter') ir(item.id); } }, ico(item.icone), item.nome));
   }
   const iniciais = eu.nome.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
   const comp = h('input', { type: 'month', id: 'comp-trabalho', value: `${S.est.competencia.slice(0, 4)}-${S.est.competencia.slice(4)}`, 'aria-label': 'Competência de trabalho',
@@ -175,8 +175,8 @@ function telaApp() {
       nav,
       h('div', { class: 'base' },
         h('div', { class: 'eu' }, h('span', { class: 'av' }, iniciais), h('span', {}, h('b', {}, eu.nome), h('small', {}, perfilRotulo(eu.perfil) + (eu.setor ? ' · ' + eu.setor : '')))),
-        h('button', { class: 'lk', id: 'minha-senha', onclick: trocarMinhaSenha }, ico('i-escudo'), 'Trocar minha senha'),
-        h('button', { class: 'lk', id: 'sair', onclick: async () => { await chamar('sair'); S.eu = null; S.est = await chamar('estado'); telaLogin(); } }, ico('i-sair'), 'Sair'),
+        h('button', { class: 'lk', id: 'minha-senha', title: 'Trocar minha senha', onclick: trocarMinhaSenha }, ico('i-escudo'), 'Trocar minha senha'),
+        h('button', { class: 'lk', id: 'sair', title: 'Sair', onclick: async () => { await chamar('sair'); S.eu = null; S.est = await chamar('estado'); telaLogin(); } }, ico('i-sair'), 'Sair'),
         h('div', { class: 'ver' }, 'versão ' + S.est.versao))),
     h('div', { class: 'col' },
       h('header', { class: 'topo' },

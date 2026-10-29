@@ -212,4 +212,49 @@ svg{display:block}
 
 @media(max-width:1180px){.g-mes{grid-column:span 7}.g-fx{grid-column:span 5}.g-prc,.g-atv,.g-fz{grid-column:span 12}.duas{grid-template-columns:1fr}.lado{position:static}.buscatopo{width:170px}}
 @media(max-width:1000px){.kpi{grid-column:span 6}}
+/* ---------- telas pequenas: tudo se adapta à largura da janela ---------- */
+.tabwrap{overflow-x:auto}.tab{min-width:520px}
+.modal{max-width:100%}
+@media(max-width:900px){
+.app{grid-template-columns:60px minmax(0,1fr)}
+.lat{padding:12px 6px;align-items:center}
+.inst{padding:2px 0 12px;justify-content:center;width:100%}.inst>div{display:none}.inst .logo{width:32px}
+.nav{width:100%}.nav .rot{display:none}
+.nav a{font-size:0;justify-content:center;padding:0;gap:0;position:relative}.nav a svg{width:19px;height:19px}
+.nav a.on::before{left:-6px}
+.nav .qt{position:absolute;top:2px;right:2px;font-size:10px;margin:0}
+.lat .base{width:100%}.eu{justify-content:center;padding:6px 0}.eu>span:last-child{display:none}
+.base .lk{font-size:0;justify-content:center;padding:0;gap:0}.base .lk svg{width:18px;height:18px}
+.ver{display:none}
+.topo{padding:0 14px;gap:8px}.buscatopo{display:none}.tag-dv{display:none}
+.pagina{padding:16px 14px 24px}
+.kpi{grid-column:span 6}.g-mes,.g-fx{grid-column:span 12}
+}
+@media(max-width:620px){
+.topo{height:auto;min-height:56px;flex-wrap:wrap;padding:8px 12px}
+.col{grid-template-rows:auto minmax(0,1fr)}
+.salu{flex:1 1 100%;order:-1;margin-right:0}.salu h1{font-size:17px}
+.comp .suave{display:none}.comp input{width:112px}
+.btn.pri#nova-topo{font-size:0;gap:0;padding:0;width:34px}
+.kpi{grid-column:span 12}
+.bloco,.card{padding:14px 14px}
+.grade{grid-template-columns:1fr}.grade .larg{grid-column:auto}
+.dados{grid-template-columns:1fr}
+.filtros .campo{max-width:none;margin-left:0;min-width:0;flex:1 1 100%}
+.barra-pg{gap:8px}
+.ativ time{width:70px}
+.modal-fundo{padding:8px}.modal{padding:16px 14px 12px;max-height:96vh}
+#avisos{left:12px;right:12px;bottom:12px;max-width:none}
+.lista .item{flex-wrap:wrap}
+.tag-dv{display:none}
+}
+@media(max-width:420px){
+.app{grid-template-columns:48px minmax(0,1fr)}
+.lat{padding:10px 3px}.inst .logo{width:26px}
+.comp{flex:1}.comp input{width:100%;min-width:0}
+.pagina{padding:12px 10px 20px}
+.acoes .btn{flex:1 1 auto}
+.entrada{padding:12px}.entrada .card{padding:22px 18px}
+}
+@media(max-height:520px){.lat{padding-top:6px}.inst{padding-bottom:6px}.nav a{height:32px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}

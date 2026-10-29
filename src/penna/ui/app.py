@@ -58,6 +58,7 @@ from .theme import (
     MSG_BLOQUEIO,
     WINDOW_TITLE,
 )
+from .widgets.adaptavel import AreaRolavel, EmpilharSeEstreito, GradeDeUmaOuDuas
 from .widgets.dropzone import DropZone
 from .widgets.error_panel import PainelErros
 from .widgets.header import Header
@@ -69,7 +70,7 @@ log = logging.getLogger("penna.ui")
 
 STATUS_PRONTO = "Pronto. Selecione ou arraste a planilha Excel."
 LARGURA_INICIAL, ALTURA_INICIAL = 900, 720
-LARGURA_MINIMA, ALTURA_MINIMA = 780, 620
+LARGURA_MINIMA, ALTURA_MINIMA = 300, 280      # abaixo do tamanho dos blocos a janela rola e empilha
 
 
 @dataclass
@@ -112,7 +113,9 @@ class PennaApp:
             self.header = Header(root)
             self.header.pack(fill="x")
         self._construir_barra_de_status()
-        corpo = Frame(root, bg=COR_FUNDO)
+        self._rolagem = AreaRolavel(root, COR_FUNDO)
+        self._rolagem.pack(fill="both", expand=True)
+        corpo = Frame(self._rolagem.interno, bg=COR_FUNDO)
         corpo.pack(fill="both", expand=True, padx=px(theme.ESP_XL), pady=(px(theme.ESP_L), px(theme.ESP_M)))
         self._construir_planilha(corpo)
         self._construir_exportacao(corpo)
@@ -195,6 +198,7 @@ class PennaApp:
         linha = Frame(corpo, bg=COR_FUNDO)
         linha.pack(fill="x")
         linha.columnconfigure((0, 1), weight=1, uniform="opcoes")
+        GradeDeUmaOuDuas(linha, 560, theme.ESP_S * 2)
         self.var_exportar_txt = BooleanVar(value=True)
         self.var_exportar_fichas = BooleanVar(value=True)
         OptionTile(linha, "TXT fiscal", "Arquivo APAC-MAG para envio ao DATASUS.",
@@ -215,6 +219,7 @@ class PennaApp:
         self.btn_executar = RoundedButton(linha, "Gerar arquivos", self.run_conversion, largura=210, altura=46,
                                           tamanho_fonte=11, fundo=COR_FUNDO)
         self.btn_executar.pack(side="right")
+        EmpilharSeEstreito(linha, 640)
         self.btn_executar.habilitar(False)  # habilita quando houver planilha sem erros bloqueantes
 
     def _construir_secretaria(self, corpo: Frame) -> None:
@@ -240,6 +245,7 @@ class PennaApp:
         self.btn_painel = RoundedButton(linha, "Painel", self.ver_painel, estilo="ghost",
                                         largura=80, altura=44, tamanho_fonte=10, fundo=COR_FUNDO)
         self.btn_painel.pack(side="right", padx=(0, px(theme.ESP_XS)))
+        EmpilharSeEstreito(linha, 620)
 
     def _construir_ficha(self, corpo: Frame) -> None:
         """Entrada da ficha digital (acréscimo). Só aparece no executável beta, onde o pacote ``ficha`` vai junto;
