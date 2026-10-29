@@ -32,8 +32,8 @@ O 8 também existe em AIH. O TXT mistura os dois, então o programa avisa na pr�
 1. Uma **segunda área**, "Numerações APAC (TXT)", abaixo da do Excel. As duas aceitam arrastar ou escolher o arquivo, em qualquer ordem.
 2. Ao soltar o TXT: resumo por tipo ("320 números: 200 comuns, 80 OCI, 40 cirurgia, 12 já usados"), com avisos de repetidos, linhas inválidas, tipos desconhecidos e dígito verificador errado.
 3. Ao soltar o Excel: a conferência de sempre, mais uma linha de resumo da distribuição ("37 APAC sem número, 35 com número disponível, 2 sem número do tipo OCI").
-4. Botão **Distribuir numeração**: preenche `Numero_Apac` nas linhas sem número. Mostra o relatório (linha do Excel, tipo, número; sem nome nem CPF).
-5. **Gerar arquivos** continua como hoje, mas só libera depois que toda linha tiver número válido.
+4. **Gerar arquivos** faz a distribuição sozinho: preenche `Numero_Apac` nas linhas sem número, **avisa** ("distribuí 35 números: 20 comuns, 15 OCI") e gera o TXT. Quem quiser conferir antes usa o botão **Distribuir numeração**, que só mostra a prévia (linha do Excel, tipo, número; sem nome nem CPF) e deixa baixar o Excel preenchido, sem gastar nenhum número.
+5. Se faltar número de algum tipo, o programa **avisa quais linhas ficaram sem** e bloqueia a geração.
 6. Dois botões novos de download:
    - **Baixar Excel preenchido**: cópia da planilha com `Numero_Apac` completo; o original nunca é alterado.
    - **Baixar números que sobraram**: TXT no mesmo formato do que foi recebido (um número por linha, só os livres), para soltar em outra sessão.
@@ -65,8 +65,18 @@ Os números reais também alimentam a **calibração do dígito verificador** (P
 - O arquivo de controle é a "memória" da numeração: se for apagado, o programa perde o que já usou. Por isso a tela avisa e oferece **exportar o controle** junto com os números que sobraram.
 - Muda o código do Conversor simples (`src/penna/ui`, módulo novo de numeração). Os testes de guarda precisam ser liberados para isso, como foi feito para a janela adaptável.
 
-## 7. Ainda em aberto
+## 7. Decisões do usuário (29/10/2026)
 
-- Qual é a regra exata do tipo 9 e do "especial" citado pelo usuário.
-- Se há outras restrições de paciente para receber certo tipo de APAC (por exemplo APAC anterior em OCI). Nada disso está nas notas, então o programa só aplica o que o usuário confirmar.
-- Mais de um TXT por mês: se o usuário solta um segundo arquivo, os números se somam ao controle (sem repetir).
+- O TXT traz **um número de APAC por linha**, de **um mês só**, todos os tipos misturados. Um segundo arquivo substitui o anterior (um de cada vez).
+- O tipo vem **só do procedimento principal**. A lista de procedimentos por tipo está em `docs/APAC_TIPOS_POR_PROCEDIMENTO.csv`; o usuário confere com o faturamento e devolve a coluna "Confirmado".
+- O campo "APAC anterior" **fica sempre vazio**. Nenhuma restrição extra por paciente.
+- Ordem: **primeiro identifica o tipo** de cada número e de cada linha, **depois** distribui na ordem das linhas do Excel.
+- Número digitado que não está no TXT: **só avisa**.
+- Falta de número de um tipo: **bloqueia e avisa** quais linhas.
+- Excel preenchido: pergunta onde salvar. Números que sobraram e números usados: **dois arquivos separados** (o usuário corta depois).
+- O controle de usados é do usuário, no computador dele; **nada além do pedido**.
+- Testes só com Excel e TXT inventados; o primeiro teste real é do usuário.
+
+## 8. Ainda em aberto
+
+- Tipos 7 ou 9 (imagem e PMAE) e 6 ou 9 (cirurgia ambulatorial): o SIGTAP não diz qual série usar. Até o faturamento confirmar, **o programa não escolhe sozinho** esses procedimentos: a linha fica com aviso e o usuário informa o tipo. Os 36 de OCI (grupo 09) e os 626 comuns são claros.
