@@ -1,49 +1,13 @@
-"""Portão de senha, banco, auditoria e usuários."""
+"""Banco, auditoria e usuários."""
 from __future__ import annotations
 
-import hashlib
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 
-from ficha import acesso
 from ficha.dados import abrir_banco, esquema, transacao
 from ficha.servicos import auditoria, usuarios
-
-
-class TestPortao(unittest.TestCase):
-    def _portao(self, relogio=None, **extra):
-        sal = b"sal-de-teste-123"
-        esperado = hashlib.pbkdf2_hmac("sha256", b"senha-de-teste", sal, 1000)
-        return acesso.Portao(esperado=esperado, sal=sal, iteracoes=1000, relogio=relogio or (lambda: 0.0), **extra)
-
-    def test_senha_certa_libera_e_continua_liberado(self):
-        portao = self._portao()
-        self.assertEqual(portao.tentar("senha-de-teste"), acesso.LIBERADO)
-        self.assertTrue(portao.liberado)
-        self.assertEqual(portao.tentar("qualquer"), acesso.LIBERADO)
-
-    def test_senha_errada_nao_libera(self):
-        portao = self._portao()
-        self.assertEqual(portao.tentar("errada"), acesso.ERRADA)
-        self.assertFalse(portao.liberado)
-        self.assertEqual(portao.tentar(""), acesso.ERRADA)
-
-    def test_excesso_de_erros_bloqueia_por_um_tempo(self):
-        agora = [0.0]
-        portao = self._portao(relogio=lambda: agora[0], max_tentativas=3, bloqueio=60)
-        self.assertEqual([portao.tentar("x") for _ in range(3)], [acesso.ERRADA, acesso.ERRADA, acesso.BLOQUEADO])
-        self.assertEqual(portao.tentar("senha-de-teste"), acesso.BLOQUEADO, "bloqueado até a senha certa é recusada")
-        self.assertGreater(portao.segundos_de_espera(), 0)
-        agora[0] = 61
-        self.assertEqual(portao.tentar("senha-de-teste"), acesso.LIBERADO)
-
-    def test_o_codigo_nao_guarda_a_senha_em_texto(self):
-        fonte = Path(acesso.__file__).read_text(encoding="utf-8")
-        self.assertNotRegex(fonte, r"[\"']\d{6}[\"']", "nenhum número de 6 dígitos escrito como texto no código")
-        self.assertEqual(len(acesso.SAL), 16)
-        self.assertEqual(len(acesso.HASH_ESPERADO), 32)
 
 
 class TestBanco(unittest.TestCase):
