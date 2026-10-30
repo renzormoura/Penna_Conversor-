@@ -290,8 +290,12 @@ class PennaApp:
             try:
                 alvo.drop_target_register(DND_FILES)
                 alvo.dnd_bind("<<Drop>>", self.on_drop)
-                alvo.dnd_bind("<<DragEnter>>", self.on_drag_enter)
-                alvo.dnd_bind("<<DragLeave>>", self.on_drag_leave)
+                if alvo is self._painel_numeracao:
+                    alvo.dnd_bind("<<DragEnter>>", self.on_drag_enter_numeros)
+                    alvo.dnd_bind("<<DragLeave>>", self.on_drag_leave_numeros)
+                else:
+                    alvo.dnd_bind("<<DragEnter>>", self.on_drag_enter)
+                    alvo.dnd_bind("<<DragLeave>>", self.on_drag_leave)
             except (*ERROS_TK, AttributeError):
                 pass
 
@@ -404,6 +408,16 @@ class PennaApp:
         self._set_status("Solte o arquivo Excel para carregá-lo.")
         return "break"
 
+    def on_drag_enter_numeros(self, _event) -> str:
+        self._painel_numeracao.destacar(True)
+        self._set_status("Solte os TXT das numerações APAC.")
+        return "break"
+
+    def on_drag_leave_numeros(self, _event) -> str:
+        self._painel_numeracao.destacar(False)
+        self._set_status(STATUS_PRONTO)
+        return "break"
+
     def on_drag_leave(self, _event) -> str:
         if self.drop_label is not None:
             atual = self.file_var.get()
@@ -456,6 +470,7 @@ class PennaApp:
             messagebox.showwarning("Sem caminho", "Nenhum caminho válido na área de transferência.")
 
     def on_drop(self, event) -> str:
+        self._painel_numeracao.destacar(False)
         try:
             bruto = getattr(event, "data", "")
             widget = getattr(event, "widget", None)

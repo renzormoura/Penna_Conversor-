@@ -34,5 +34,20 @@ class TestBetaAbreDireto(unittest.TestCase):
             self.assertNotIn(marca, texto, f"o Conversor ainda tem um gancho da ficha digital: {marca}")
 
 
+class TestArraste(unittest.TestCase):
+    def test_pega_so_os_arquivos_com_caminho_completo(self):
+        evento = {"dataTransfer": {"files": [{"name": "a.txt", "pywebviewFullPath": "C:/x/a.txt"}, {"name": "b.txt"}]}}
+        self.assertEqual(janela.caminhos_do_arraste(evento), ["C:/x/a.txt"])
+
+    def test_evento_vazio_ou_estranho_nao_quebra(self):
+        for evento in (None, {}, {"dataTransfer": None}, {"dataTransfer": {"files": None}}):
+            self.assertEqual(janela.caminhos_do_arraste(evento), [])
+
+    def test_a_pagina_oferece_o_destino_do_arraste(self):
+        js = (RAIZ / "ficha" / "ui" / "web" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("window.soltouArquivos", js)
+        self.assertIn("num-solte", js)
+
+
 if __name__ == "__main__":
     unittest.main()

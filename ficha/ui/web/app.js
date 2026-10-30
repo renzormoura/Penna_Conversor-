@@ -743,6 +743,8 @@ async function telaNumeros(cont) {
   const sit = r.situacao;
   cont.append(cabecalho('Numerações APAC', 'Os números ficam separados por mês. A ficha usa só os números do mês dela.',
     r.pode_importar ? h('button', { class: 'btn pri', id: 'num-importar', onclick: importarNumeros }, ico('i-mais'), 'Importar TXT') : null));
+  if (r.pode_importar) cont.append(h('div', { class: 'solte', id: 'num-solte' }, ico('i-mais'),
+    h('span', {}, 'Arraste aqui os TXT das numerações (pode soltar vários de uma vez)'), h('small', {}, 'Antes de importar, você confere a prévia de cada arquivo.')));
   const meses = r.meses.slice();
   if (!meses.some((m) => m.competencia === r.competencia)) meses.unshift({ competencia: r.competencia, livres: 0 });
   cont.append(h('div', { class: 'filtros', id: 'num-meses' }, ...meses.map((m) => h('button', { class: 'chip' + (m.competencia === r.competencia ? ' on' : ''),
@@ -772,6 +774,28 @@ async function importarNumeros() {
   const r = await ok('numeros_escolher'); if (!r || r.cancelado) return;
   mostrarPreviaNumeros(r.itens, r.previa);
 }
+
+/* arraste: o Python entrega os caminhos dos arquivos soltos na janela (a página sozinha não os enxerga) */
+window.soltouArquivos = async (caminhos) => {
+  const alvo = $('#num-solte'); if (alvo) alvo.classList.remove('sobre');
+  if (!S.eu) return;
+  if (S.tela !== 'numeros' || !alvo) { aviso('Para importar numerações, abra a tela Numerações (analista ou administrador).', 'warn'); return; }
+  if (!caminhos.length) { aviso('Não consegui ler o arquivo solto. Use o botão Importar TXT.', 'warn'); return; }
+  const txt = caminhos.filter((c) => /\.txt$/i.test(c));
+  if (!txt.length) { aviso('Solte arquivos .txt com as numerações.', 'warn'); return; }
+  if (txt.length < caminhos.length) aviso(`${caminhos.length - txt.length} arquivo(s) que não são .txt foram ignorados.`, 'warn');
+  const itens = txt.map((caminho) => ({ caminho }));
+  const n = await ok('numeros_previa', itens); if (n) mostrarPreviaNumeros(itens, n.previa);
+};
+(() => {
+  let dentro = 0;
+  const marcar = (ligado) => { const a = $('#num-solte'); if (a) a.classList.toggle('sobre', ligado); };
+  const temArquivo = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  document.addEventListener('dragenter', (e) => { if (temArquivo(e)) { dentro++; marcar(true); } });
+  document.addEventListener('dragleave', (e) => { if (temArquivo(e)) { dentro = Math.max(0, dentro - 1); if (!dentro) marcar(false); } });
+  document.addEventListener('dragover', (e) => { if (temArquivo(e)) e.preventDefault(); });
+  document.addEventListener('drop', () => { dentro = 0; marcar(false); });
+})();
 
 function mostrarPreviaNumeros(itens, previa) {
   const corpo = h('div', {});

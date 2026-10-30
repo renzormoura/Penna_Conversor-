@@ -256,3 +256,6 @@ a.link{color:var(--acc);cursor:pointer;text-decoration:underline;font-weight:600
 }
 @media(max-height:520px){.lat{padding-top:6px}.inst{padding-bottom:6px}.nav a{height:32px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+.solte{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;text-align:center;padding:18px 16px;margin-bottom:14px;border:1.5px dashed var(--d4);border-radius:var(--r);background:var(--sf);color:var(--t2);transition:background .15s,border-color .15s}
+.solte svg{width:18px;height:18px;color:var(--acc);flex:none}.solte small{flex-basis:100%;color:var(--t3)}
+.solte.sobre{border-style:solid;border-color:var(--acc);background:var(--tint);color:var(--t1)}

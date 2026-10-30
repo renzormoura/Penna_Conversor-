@@ -46,6 +46,13 @@ class PainelNumeracao(Card):
         self.body.bind("<Configure>", self._quebrar_texto, add="+")
         self.definir_lista(None)
 
+    def destacar(self, ligado: bool) -> None:
+        """Borda azul cheia enquanto um arquivo é arrastado por cima; volta ao tracejado ao sair."""
+        if ligado:
+            self.estilo(borda=theme.COR_AZUL_PRINCIPAL, tracejado=None, espessura=2)
+        else:
+            self.estilo(borda=theme.COR_AZUL_DASH, tracejado=(7, 5), espessura=1.5)
+
     def _quebrar_texto(self, evento) -> None:
         self._texto.configure(wraplength=max(px(160), evento.width - px(8)))
 
