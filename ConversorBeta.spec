@@ -1,12 +1,11 @@
 # -*- mode: python ; coding: utf-8 -*-
 # =====================================================================
-# PENNA CONVERSOR BETA — o Conversor de sempre + a ficha digital (piloto)
+# PENNA BETA — a ficha digital (projeto futuro, ainda nao usado)
 #   pyinstaller ConversorBeta.spec   (ou use build_beta.bat)
 #   -> dist/PennaConversorBeta.exe  (onefile)
 #
-# E o MESMO Conversor (mesmas telas, mesmas regras) com um bloco "Ficha digital" a mais, protegido por senha.
+# Abre direto na tela de login da ficha. Nao mostra a janela do Conversor.
 # O PennaConversor.exe de producao NAO leva a ficha: continua gerado por Conversor.spec, sem nenhuma mudanca.
-# Ao abrir com --ficha, este mesmo executavel mostra so a janela da ficha (outro processo).
 # =====================================================================
 
 import os
@@ -55,8 +54,6 @@ a = Analysis(
         'penna.reference.sigtap',
         # Ficha digital: o Conversor a carrega por import dinamico (importlib), por isso precisa ser listada
         'ficha.beta_main',
-        'ficha.entrada',
-        'ficha.acesso',
         'ficha.config',
         'ficha.dados.banco',
         'ficha.dados.esquema',

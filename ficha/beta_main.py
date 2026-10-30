@@ -1,22 +1,30 @@
-"""Ponto de entrada do **Conversor beta** (o Conversor com a ficha digital).
+"""Ponto de entrada do **Penna Beta**: abre direto a ficha digital, na tela de login.
 
-Sem argumento, abre o Conversor de sempre. Com ``--ficha``, abre só a janela da ficha (outro processo, ver ``ui/janela.py``).
 O Conversor de produção não usa este arquivo: ele continua com o ``src/penna/__main__.py`` de sempre.
 """
 from __future__ import annotations
 
-import sys
-
 
 def main() -> None:
-    from ficha.ui.janela import ARGUMENTO
+    from ficha.ui import janela
 
-    if ARGUMENTO in sys.argv:
-        _abrir_ficha()
+    if not janela.webview2_disponivel():
+        _avisar_sem_webview2(janela.LINK_WEBVIEW2)
         return
-    from penna.ui.main import main as conversor
+    _abrir_ficha()
 
-    conversor()
+
+def _avisar_sem_webview2(link: str) -> None:
+    import tkinter as tk
+    from tkinter import messagebox
+
+    raiz = tk.Tk()
+    raiz.withdraw()
+    messagebox.showwarning(
+        "Penna Beta",
+        "O Penna Beta precisa do Microsoft Edge WebView2, que não foi encontrado neste computador.\n\n"
+        f"Instale em: {link}")
+    raiz.destroy()
 
 
 def _abrir_ficha() -> None:

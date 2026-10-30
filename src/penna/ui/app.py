@@ -135,7 +135,6 @@ class PennaApp:
         self._construir_exportacao(corpo)
         self._construir_acao(corpo)
         self._construir_secretaria(corpo)
-        self._construir_ficha(corpo)
         self._container_rodape = Frame(corpo, bg=COR_FUNDO)
         self._container_rodape.pack(fill="both", expand=True, pady=(px(theme.ESP_M), 0))
         self._registrar_atalhos()
@@ -264,20 +263,6 @@ class PennaApp:
                                         largura=80, altura=44, tamanho_fonte=10, fundo=COR_FUNDO)
         self.btn_painel.pack(side="right", padx=(0, px(theme.ESP_XS)))
         EmpilharSeEstreito(linha, 620)
-
-    def _construir_ficha(self, corpo: Frame) -> None:
-        """Entrada da ficha digital (acréscimo). Só aparece no executável beta, onde o pacote ``ficha`` vai junto;
-        sem ele a janela fica idêntica à de sempre. Falha da ficha nunca afeta o Conversor."""
-        from importlib import import_module
-
-        try:
-            entrada = import_module("ficha.entrada")
-        except ImportError:
-            return
-        try:
-            entrada.construir_bloco(self, corpo)
-        except Exception:  # noqa: BLE001  fronteira: a ficha nunca derruba o Conversor
-            log.exception("falha ao montar a entrada da ficha")
 
     def _registrar_atalhos(self) -> None:
         alvo = self.root.winfo_toplevel() if self.embed else self.root

@@ -1,18 +1,12 @@
 """Janela da ficha digital (pywebview + WebView2).
 
-A ficha roda em **outro processo**: o Conversor usa Tkinter na thread principal e a janela HTML também precisa dela.
-Do lado do Conversor, :func:`abrir` só inicia o processo (``<exe> --ficha``); do lado da ficha, :func:`executar` abre a janela
-e só volta quando ela é fechada. A página é carregada como texto, sem servidor local.
+O Penna Beta abre direto nesta janela (``beta_main``): :func:`executar` mostra a tela de login e só volta quando a janela é
+fechada. A página é carregada como texto, sem servidor local.
 """
 from __future__ import annotations
 
 import logging
-import os
-import subprocess
-import sys
-from pathlib import Path
-from tkinter import messagebox
-from typing import Any, Optional
+from typing import Any
 
 log = logging.getLogger("penna.ficha")
 
@@ -20,10 +14,6 @@ TITULO = "Penna Ficha"
 LARGURA, ALTURA = 1200, 700
 LARGURA_MINIMA, ALTURA_MINIMA = 320, 360       # a página se adapta a qualquer tamanho acima disso
 LINK_WEBVIEW2 = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
-ARGUMENTO = "--ficha"
-
-_processo: Optional[subprocess.Popen] = None
-
 
 _CLIENTE_WEBVIEW2 = r"Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
@@ -57,33 +47,6 @@ def webview2_disponivel() -> bool:
     except ImportError:
         return False
     return bool(versao_webview2())
-
-
-def _comando() -> tuple:
-    """(comando, pasta de trabalho, ambiente) para iniciar a ficha, no executável ou no código-fonte."""
-    if getattr(sys, "frozen", False):
-        return [sys.executable, ARGUMENTO], None, None
-    raiz = Path(__file__).resolve().parents[2]
-    ambiente = dict(os.environ)
-    ambiente["PYTHONPATH"] = os.pathsep.join([str(raiz / "src"), str(raiz), ambiente.get("PYTHONPATH", "")]).strip(os.pathsep)
-    return [sys.executable, "-m", "ficha.beta_main", ARGUMENTO], str(raiz), ambiente
-
-
-def abrir(app: Any) -> None:
-    """Chamado pelo Conversor: inicia a janela da ficha (uma só de cada vez)."""
-    global _processo
-    if _processo is not None and _processo.poll() is None:
-        messagebox.showinfo("Ficha digital", "A ficha já está aberta. Procure a janela “Penna Ficha” na barra de tarefas.")
-        return
-    if not webview2_disponivel():
-        messagebox.showwarning(
-            "Ficha digital",
-            "A ficha precisa do Microsoft Edge WebView2, que não foi encontrado neste computador.\n\n"
-            f"Instale em: {LINK_WEBVIEW2}")
-        return
-    comando, pasta, ambiente = _comando()
-    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    _processo = subprocess.Popen(comando, cwd=pasta, env=ambiente, creationflags=flags)
 
 
 def _escolher(janela: Any, modo: str, sugestao: str, tipo: str, extensao: str) -> Any:

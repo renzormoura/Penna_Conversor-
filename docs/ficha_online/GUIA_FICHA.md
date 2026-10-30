@@ -1,17 +1,16 @@
 # Penna Ficha: guia do piloto
 
-Versão 0.1 (2026-10-28). A ficha digital só existe no **Conversor beta** (`dist\PennaConversorBeta.exe`) e está **atrás de uma senha de acesso**
-que ainda não foi liberada a ninguém (D-71). O `PennaConversor.exe` de produção não foi alterado.
+Versão 0.2 (2026-10-30). O **Penna Beta** (`dist\PennaConversorBeta.exe`) é a ficha digital, um projeto futuro que ainda não está em uso.
+O `PennaConversor.exe` de produção é outro programa e não tem a ficha.
 
 > Nenhum dado real de paciente deve entrar no repositório, em testes ou em conversa (D-05). Os testes usam pacientes **inventados**.
 
 ## 1. Como abrir
 
-1. Abra o `PennaConversorBeta.exe`: é o Conversor de sempre, com um botão **“Ficha digital”** no canto direito do cabeçalho.
-2. Clique nele e digite a senha de acesso (só o responsável pelo projeto a tem). Três erros seguidos bloqueiam por 60 segundos.
-3. A ficha abre em **outra janela** (“Penna Ficha”). Fechar a ficha não fecha o Conversor, e vice-versa.
+1. Abra o `PennaConversorBeta.exe`: ele abre direto na tela de **login** da ficha (janela “Penna Ficha”). Não há senha de acesso extra nem janela do Conversor.
+2. Entre com o seu usuário e a sua senha (o administrador cria os usuários).
 
-Requisito: o **Microsoft Edge WebView2** (já vem no Windows 11). Sem ele, o botão avisa e mostra o link de instalação.
+Requisito: o **Microsoft Edge WebView2** (já vem no Windows 11). Sem ele, o programa avisa e mostra o link de instalação.
 
 Os dados ficam em `%LOCALAPPDATA%\PennaConversor\ficha\ficha.db`. O registro de erros fica em `%LOCALAPPDATA%\PennaConversor\penna_ficha.log`.
 

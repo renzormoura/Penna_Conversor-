@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 
 echo ================================================
-echo  PENNA CONVERSOR BETA - Conversor + ficha digital
+echo  PENNA BETA - ficha digital (abre na tela de login)
 echo ================================================
 echo.
 echo Gera dist\PennaConversorBeta.exe. O PennaConversor.exe de producao NAO e tocado.
