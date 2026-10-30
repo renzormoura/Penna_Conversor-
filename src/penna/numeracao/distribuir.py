@@ -113,7 +113,8 @@ def distribuir(df: Any, lista: ListaNumeros, controle: Optional[Controle] = None
         resultado.avisos.append(f"{len(fora)} número(s) digitado(s) não estão na lista de numerações (linhas {_amostra(fora)}).")
 
     for arquivo in lista.arquivos:
-        if competencia and arquivo.competencia and arquivo.competencia != competencia and not arquivo.ja_utilizado:
+        if (competencia and arquivo.competencia and arquivo.competencia != competencia and not arquivo.ja_utilizado
+                and not arquivo.titulo.upper().startswith("AIH")):      # AIH nunca é distribuída: não precisa avisar
             resultado.avisos.append(
                 f"Os números de {arquivo.titulo or arquivo.nome} são de {arquivo.competencia[4:]}/{arquivo.competencia[:4]} "
                 f"e a planilha é de {competencia[4:]}/{competencia[:4]}.")

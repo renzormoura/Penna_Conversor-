@@ -236,7 +236,7 @@ def mensagens(con: sqlite3.Connection, competencia: str, tipos: Optional[List[Di
         tipos = situacao(con, competencia)["tipos"]
     saida = []
     if not any(t["entregue"] for t in tipos):
-        saida.append(f"Nenhum número de {mes_br(competencia)} foi importado. As fichas desse mês ficam como rascunho até a importação.")
+        saida.append(f"Nenhum número de APAC de {mes_br(competencia)} foi importado. As fichas desse mês ficam como rascunho até a importação.")
     for t in tipos:
         if t["alerta"]:
             saida.append(f"Estoque baixo de {t['rotulo']} em {mes_br(competencia)}: restam {t['livres']} (aviso abaixo de {t['limite']}).")

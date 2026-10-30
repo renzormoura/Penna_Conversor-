@@ -145,7 +145,7 @@ class TestAvisos(BaseEstoque):
         self.assertEqual(por["oci"]["limite"], 20)
 
     def test_mes_sem_nenhum_numero_avisa(self):
-        self.assertIn("Nenhum número de 06/2026", estoque.mensagens(self.con, "202606")[0])
+        self.assertIn("Nenhum número de APAC de 06/2026", estoque.mensagens(self.con, "202606")[0])
 
 
 class TestPelaPonte(BaseEstoque):

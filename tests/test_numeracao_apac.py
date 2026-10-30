@@ -118,6 +118,11 @@ class TestFormatoDaSecretaria(unittest.TestCase):
         sem = distribuir(planilha(OCI), lista, controle_vazio())
         self.assertFalse(any("planilha é de" in a for a in sem.avisos))
 
+    def test_aih_de_outro_mes_nao_gera_aviso_porque_nunca_e_distribuida(self):
+        lista = ler_texto(arquivo_da_secretaria("AIH Eletiva", "04/2026", [numero("5", 1)]))
+        d = distribuir(planilha(OCI), lista, controle_vazio(), competencia="202606")
+        self.assertFalse(any("planilha é de" in a for a in d.avisos))
+
     def test_varios_arquivos_se_juntam_sem_repetir(self):
         a = ler_texto(arquivo_da_secretaria("APAC Comum", "02/2026", [numero("2", 1), numero("2", 2)]))
         b = ler_texto(arquivo_da_secretaria("APAC Comum", "03/2026", [numero("2", 2), numero("2", 3)]))
