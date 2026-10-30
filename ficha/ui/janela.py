@@ -58,12 +58,14 @@ def _escolher(janela: Any, modo: str, sugestao: str, tipo: str, extensao: str) -
         escolhido = janela.create_file_dialog(alvo)
         return str(escolhido[0]) if escolhido else None
     tipos = (f"{tipo} ({';'.join('*.' + e for e in extensao.split(';') if e)})", "Todos os arquivos (*.*)")
-    abrir_arquivo = modo == "abrir"
+    abrir_arquivo = modo in ("abrir", "abrir_varios")
     alvo = (dialogo.OPEN if abrir_arquivo else dialogo.SAVE) if dialogo is not None else (
         webview.OPEN_DIALOG if abrir_arquivo else webview.SAVE_DIALOG)
-    escolhido = janela.create_file_dialog(alvo, save_filename=sugestao, file_types=tipos)
+    escolhido = janela.create_file_dialog(alvo, allow_multiple=modo == "abrir_varios", save_filename=sugestao, file_types=tipos)
     if not escolhido:
         return None
+    if modo == "abrir_varios":
+        return [str(x) for x in escolhido]
     return str(escolhido[0] if isinstance(escolhido, (list, tuple)) else escolhido)
 
 

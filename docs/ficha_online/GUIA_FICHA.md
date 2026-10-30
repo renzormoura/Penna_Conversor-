@@ -74,3 +74,15 @@ ConversorBeta.spec     build do beta;  build_beta.bat
 - **Rodar os testes** (dos dois lados): `python -m unittest discover -s tests` (Conversor, 592) e `python -m unittest discover -s tests_ficha -t .` (ficha).
 - **Guarda de não-interferência**: `tests_ficha/test_arquitetura_e_guarda.py`.
 - **Reconstruir o beta**: `build_beta.bat`. O `build_exe.bat` (produção) **não** inclui a ficha.
+
+
+## Numerações de APAC (atualizado em 30/10/2026)
+
+O **analista** (ou o administrador) importa os TXT que a Secretaria entrega, em **Numerações APAC → Importar TXT** (pode escolher vários de uma vez).
+Cada arquivo traz o mês no cabeçalho; os números ficam guardados **separados por mês**. A tela mostra uma aba por mês, o que sobra de cada tipo
+e quanto cada setor consumiu. Antes de gravar, o programa mostra uma **prévia** (quantos números, avisos, arquivos "JA UTILIZADA").
+
+Quando a ficha fica pronta, ela recebe o próximo número livre **do mês dela** e do tipo do procedimento principal (OCI usa o 7, comum usa o 2).
+Os procedimentos que dependem do programa de pagamento (7 ou 9, 6 ou 9) ainda não recebem número sozinhos: a ficha fica rascunho com um aviso.
+Sem número no mês, a ficha também fica rascunho e avisa. O analista vê um aviso no início quando o estoque de um tipo baixa
+(menos de 20 números ou menos de 15% do que foi importado). Há botões para baixar os números que sobraram e os usados do mês.

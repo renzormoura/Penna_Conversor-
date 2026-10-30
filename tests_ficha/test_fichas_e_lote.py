@@ -9,7 +9,7 @@ import pandas as pd
 
 from penna.services import export as exportacao_conversor
 
-from ficha.servicos import auditoria, exportacao, fichas, numeracao, pacientes, usuarios
+from ficha.servicos import auditoria, estoque, exportacao, fichas, pacientes, usuarios
 from tests_ficha.base import COMPETENCIA, BaseFicha
 
 
@@ -44,8 +44,7 @@ class TestSalvar(BaseFicha):
         self.assertEqual(r["ficha"]["estado"], "rascunho")
         self.assertEqual(r["ficha"]["numero_apac"], "")
         self.assertGreaterEqual(r["contagem"]["erros"], 1)
-        [faixa] = numeracao.situacao(self.con, "FATURAMENTO")
-        self.assertEqual(faixa["restantes"], 50)
+        self.assertEqual(estoque.resumo_do_mes(self.con, COMPETENCIA)["livres"], 100)
 
     def test_corrigir_o_rascunho_vira_pronta(self):
         rascunho = fichas.salvar(self.con, self.ana, self.entrada(self.paciente(raca="77")))["ficha"]
@@ -103,10 +102,32 @@ class TestPermissoesEEstados(BaseFicha):
         self.assertEqual({f["setor"] for f in fichas.listar(self.con, self.analista)}, {"FATURAMENTO", "SAMU"})
         self.assertEqual({f["setor"] for f in fichas.listar(self.con, self.analista, setor="samu")}, {"SAMU"})
 
-    def test_cada_setor_usa_a_propria_faixa(self):
+    def test_os_setores_tiram_do_mesmo_estoque_na_ordem(self):
         a = fichas.salvar(self.con, self.ana, self.entrada(self.paciente()))["ficha"]
         b = fichas.salvar(self.con, self.samu, self.entrada(self.paciente()))["ficha"]
-        self.assertEqual((a["numero_apac"], b["numero_apac"]), (self.num(1), self.num(101)))
+        self.assertEqual((a["numero_apac"], b["numero_apac"]), (self.num(1), self.num(2)))
+        consumo = {s["setor"]: s["reservados"] for s in estoque.situacao(self.con, COMPETENCIA)["setores"]}
+        self.assertEqual(consumo, {"FATURAMENTO": 1, "SAMU": 1})
+
+    def test_so_usa_numero_do_mes_da_ficha(self):
+        self.importar_numeros("7", 500, 510, mes="202607")                       # só julho tem estes
+        r = fichas.salvar(self.con, self.ana, self.entrada(self.paciente(), competencia="202607", data="20260710"))
+        self.assertEqual(r["ficha"]["numero_apac"], self.numero("7", 500, "202607"))
+        r = fichas.salvar(self.con, self.ana, self.entrada(self.paciente(), competencia="202608", data="20260810"))
+        self.assertEqual((r["ficha"]["estado"], r["ficha"]["numero_apac"]), ("rascunho", ""))
+        self.assertIn("08/2026", r["aviso_numeracao"])
+
+    def test_sem_numero_do_tipo_a_ficha_fica_rascunho_com_aviso(self):
+        pronto = self.con.execute("UPDATE numero SET estado = 'enviado' WHERE competencia = ?", (COMPETENCIA,))
+        r = fichas.salvar(self.con, self.ana, self.entrada(self.paciente()))
+        self.assertEqual((r["ficha"]["estado"], r["ficha"]["numero_apac"]), ("rascunho", ""))
+        self.assertIn("Faltam números de OCI", r["aviso_numeracao"])
+        self.assertTrue(pronto.rowcount)
+
+    def test_procedimento_que_depende_do_faturamento_nao_recebe_numero_sozinho(self):
+        r = fichas.salvar(self.con, self.ana, self.entrada(self.paciente(), procedimento="0205010032"))
+        self.assertEqual((r["ficha"]["estado"], r["ficha"]["numero_apac"]), ("rascunho", ""))
+        self.assertIn("programa de pagamento", r["aviso_numeracao"])
 
     def test_descartar_devolve_o_numero(self):
         ficha = fichas.salvar(self.con, self.ana, self.entrada(self.paciente()))["ficha"]
@@ -134,7 +155,7 @@ class TestPermissoesEEstados(BaseFicha):
         fichas.reabrir(self.con, self.analista, ficha["id"])
         editada = fichas.salvar(self.con, self.ana, self.entrada(ficha["paciente_id"], cid="H40"), ficha_id=ficha["id"])["ficha"]
         self.assertEqual((editada["estado"], editada["numero_apac"]), ("pronta", ficha["numero_apac"]))
-        self.assertEqual(numeracao.estado_do_numero(self.con, ficha["numero_apac"]), "enviado", "o número continua travado")
+        self.assertEqual(estoque.estado_do_numero(self.con, ficha["numero_apac"]), "enviado", "o número continua travado")
 
     def test_enviada_nao_pode_ser_descartada(self):
         ficha = fichas.salvar(self.con, self.ana, self.entrada(self.paciente()))["ficha"]
@@ -203,7 +224,7 @@ class TestGerar(BaseFicha):
         for ficha in fichas_criadas:
             atual = fichas.obter(self.con, self.ana, ficha["id"])
             self.assertEqual(atual["estado"], "enviada")
-            self.assertEqual(numeracao.estado_do_numero(self.con, atual["numero_apac"]), "enviado")
+            self.assertEqual(estoque.estado_do_numero(self.con, atual["numero_apac"]), "enviado")
         [lote] = exportacao.lotes(self.con, self.ana)
         self.assertEqual((lote["id"], lote["total"]), (r.lote_id, 2))
 

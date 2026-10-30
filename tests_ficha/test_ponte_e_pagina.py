@@ -206,7 +206,7 @@ class TestFluxoPelaPonte(BaseFicha):
         self.ponte.salvar_ficha(self.entrada(self.paciente(), segundos=120))
         p = self.ponte.painel()
         self.assertEqual((p["total"], p["contagem"]["pronta"], p["media_segundos"]), (1, 1, 120))
-        self.assertEqual(p["numeros_restantes"], 49, "o digitador vê só a faixa do próprio setor")
+        self.assertEqual(p["numeros_restantes"], 99, "todos os setores tiram do mesmo estoque do mês")
 
     def test_competencia_de_trabalho(self):
         self.assertFalse(self.ponte.definir_competencia("202613")["ok"])

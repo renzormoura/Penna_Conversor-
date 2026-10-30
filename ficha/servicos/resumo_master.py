@@ -10,7 +10,7 @@ from collections import Counter
 from typing import Any, Dict, List, Optional
 
 from ..dados import transacao
-from . import auditoria, numeracao, painel
+from . import auditoria, estoque, painel
 from .usuarios import AcessoRecusado, Usuario
 
 LIMITE_PROCEDIMENTOS = 30
@@ -32,7 +32,7 @@ def montar(con: sqlite3.Connection, competencia: str, nomes: Optional[Dict[str, 
         for sec in entrada.get("secundarios") or []:
             if sec.get("marcado") and sec.get("codigo"):
                 quantidades[sec["codigo"]] += int(sec.get("quantidade") or 1)
-    ativas = [f for f in numeracao.situacao(con) if f["ativa"]]
+    numeros = estoque.resumo_do_mes(con, competencia)
     return {
         "competencia": competencia, "rotulo": painel.rotulo_do_mes(competencia),
         "total_fichas": sum(contagem.values()), "total_procedimentos": sum(quantidades.values()),
@@ -41,7 +41,7 @@ def montar(con: sqlite3.Connection, competencia: str, nomes: Optional[Dict[str, 
         "procedimentos": [{"codigo": c, "nome": nomes.get(c, ""), "total": n} for c, n in
                           sorted(quantidades.items(), key=lambda par: (-par[1], par[0]))[:LIMITE_PROCEDIMENTOS]],
         "serie": painel._serie(con, _TODOS, competencia),
-        "numeros_restantes": sum(f["restantes"] for f in ativas), "numeros_total": sum(f["total"] for f in ativas),
+        "numeros_restantes": numeros["livres"], "numeros_total": numeros["total"],
     }
 
 

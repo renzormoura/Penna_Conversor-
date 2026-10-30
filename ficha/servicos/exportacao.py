@@ -20,7 +20,7 @@ from penna.services import export as exportacao_conversor
 from penna.services.export import PlanoExportacao
 
 from ..dados import transacao
-from . import auditoria, numeracao, validacao
+from . import auditoria, estoque, validacao
 from .fichas import ErroFicha, SemPermissao
 from .usuarios import Usuario
 
@@ -126,7 +126,7 @@ def gerar(
         for ficha in prontas:
             con.execute("UPDATE ficha SET estado = 'enviada', lote_id = ?, atualizado_em = ?, atualizado_por = ? WHERE id = ?",
                         (lote_id, agora, usuario.login, ficha["id"]))
-            numeracao.marcar_enviado(con, ficha["numero_apac"], usuario.login)
+            estoque.marcar_enviado(con, ficha["numero_apac"], usuario.login)
             auditoria.registrar(con, usuario.login, "ficha", ficha["id"], "enviar", depois={"lote": lote_id})
         auditoria.registrar(con, usuario.login, "lote", lote_id, "gerar", depois={"total": len(prontas), "setor": setor, "competencia": competencia})
     return ResultadoLote(lote_id, len(prontas), resultado.txt, excel, pdf, resultado.comprovante,

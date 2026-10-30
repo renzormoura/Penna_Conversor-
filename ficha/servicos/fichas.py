@@ -12,9 +12,10 @@ import sqlite3
 from typing import Any, Dict, List, Optional
 
 from penna.layout.constants import MAX_PROCEDIMENTOS_SECUNDARIOS
+from penna.numeracao import tipo_do_procedimento
 
 from ..dados import transacao
-from . import auditoria, configuracao, numeracao, pacientes, profissionais, validacao
+from . import auditoria, configuracao, estoque, pacientes, profissionais, validacao
 from .normalizacao import normalizar_data, so_digitos
 from .usuarios import Usuario
 
@@ -249,11 +250,17 @@ def salvar(
     numero = anterior["numero_apac"] if anterior is not None else ""
     ocorrencias = []
     estado = "rascunho"
+    aviso_numeracao = ""
     if pronta:
         provisoria = montar_linha(paciente, dados_entrada, profissional, cfg, competencia, numero or NUMERO_PROVISORIO)
         ocorrencias = list(validacao.validar([provisoria], competencia))
         if not any(o.bloqueia for o in ocorrencias):
             estado = "pronta"
+    tipo_numero = tipo_do_procedimento(dados_entrada["procedimento"])
+    if estado == "pronta" and not numero and tipo_numero is None:
+        estado = "rascunho"
+        aviso_numeracao = ("Este procedimento depende do programa de pagamento (série 7 ou 9, ou 6 ou 9) e o programa ainda não escolhe "
+                           "o número dele sozinho. A ficha ficou como rascunho.")
     agora = auditoria.agora()
     segundos = int(entrada.get("segundos") or 0)
     with transacao(con):
@@ -267,7 +274,10 @@ def salvar(
         else:
             novo_id, acao = anterior["id"], "alterar"
         if estado == "pronta" and not numero:
-            numero = numeracao.proximo_numero(con, novo_id, setor, usuario.login)
+            try:
+                numero = estoque.reservar(con, novo_id, setor, competencia, tipo_numero, usuario.login)
+            except estoque.SemNumero as erro:
+                estado, aviso_numeracao = "rascunho", str(erro)
         linha = montar_linha(paciente, dados_entrada, profissional, cfg, competencia, numero or NUMERO_PROVISORIO)
         if not numero:
             linha.pop("Numero_Apac", None)
@@ -278,7 +288,8 @@ def salvar(
             (paciente["id"], estado, numero, competencia, dados, agora, usuario.login, segundos if anterior is not None else 0, novo_id))
         auditoria.registrar(con, usuario.login, "ficha", novo_id, acao, depois={"estado": estado, "numero": numero, "setor": setor})
     ficha = _para_dict(con.execute("SELECT * FROM ficha WHERE id = ?", (novo_id,)).fetchone(), completo=True)
-    return {"ficha": ficha, "ocorrencias": validacao.como_dicts(ocorrencias), "contagem": validacao.contagem(ocorrencias)}
+    return {"ficha": ficha, "ocorrencias": validacao.como_dicts(ocorrencias), "contagem": validacao.contagem(ocorrencias),
+            "aviso_numeracao": aviso_numeracao}
 
 
 def conferir_entrada(con: sqlite3.Connection, usuario: Usuario, entrada: Dict[str, Any], ficha_id: Optional[int] = None) -> Dict[str, Any]:
@@ -312,7 +323,7 @@ def descartar(con: sqlite3.Connection, usuario: Usuario, ficha_id: int) -> None:
         raise ErroFicha("Só rascunho e ficha pronta podem ser descartados.")
     with transacao(con):
         if linha["numero_apac"]:
-            numeracao.liberar(con, linha["numero_apac"], usuario.login)
+            estoque.liberar(con, linha["numero_apac"], usuario.login)
         con.execute("UPDATE ficha SET estado = 'descartada', numero_apac = '', atualizado_em = ?, atualizado_por = ? WHERE id = ?",
                     (auditoria.agora(), usuario.login, ficha_id))
         auditoria.registrar(con, usuario.login, "ficha", ficha_id, "descartar", antes={"numero": linha["numero_apac"]})

@@ -141,7 +141,7 @@ const MENU = [
   { rot: 'Cadastros' },
   { id: 'pacientes', nome: 'Pacientes', icone: 'i-pessoa' },
   { id: 'profissionais', nome: 'Profissionais', icone: 'i-medico', so: 'administra' },
-  { id: 'faixas', nome: 'Faixas de APAC', icone: 'i-faixa' },
+  { id: 'numeros', nome: 'Numerações APAC', icone: 'i-faixa' },
   { rot: 'Administração', so: 'reabre' },
   { id: 'master', nome: 'Resumo ao Master', icone: 'i-inicio', so: 'reabre' },
   { id: 'usuarios', nome: 'Usuários', icone: 'i-usuarios', so: 'administra' },
@@ -306,17 +306,19 @@ async function telaInicio(cont) {
   const kpi = (titulo, valor, ...extra) => h('section', { class: 'bloco kpi' }, h('small', {}, titulo), h('strong', { class: 'n' }, valor), ...extra);
   const usados = r.numeros_total ? Math.round((r.numeros_total - r.numeros_restantes) / r.numeros_total * 100) : 0;
   const mediaTxt = r.media_segundos ? mmss(r.media_segundos) : '—';
+  const avisosNum = (r.avisos_numeracao || []).map((m) => caixaAviso('warn', m, ' ', h('a', { class: 'link', onclick: () => ir('numeros') }, 'Abrir numerações')));
+  if (avisosNum.length) cont.append(...avisosNum);
   const tela = h('div', { class: 'tela' },
     kpi('Fichas no mês', r.total, variacao(r.total, r.anterior, anteriorRotulo)),
     kpi('Prontas para gerar', c.pronta || 0, h('div', { class: 'v' }, `${c.rascunho || 0} rascunho${(c.rascunho || 0) === 1 ? '' : 's'} · ${enviadas} enviada${enviadas === 1 ? '' : 's'}`)),
     kpi('Tempo médio por ficha', mediaTxt, h('div', { class: 'v' }, r.media_segundos ? 'hoje, no Excel: de 5 a 10 min' : 'a medida aparece com as primeiras fichas')),
-    kpi('Números de APAC', r.numeros_restantes, h('div', { class: 'and' }, h('i', { class: 'c', style: `width:${usados}%` })), h('div', { class: 'v' }, r.numeros_total ? `${usados}% da faixa já usada (de ${r.numeros_total})` : 'nenhuma faixa ativa')),
+    kpi('Números de APAC', r.numeros_restantes, h('div', { class: 'and' }, h('i', { class: 'c', style: `width:${usados}%` })), h('div', { class: 'v' }, r.numeros_total ? `${usados}% dos números do mês já usados (de ${r.numeros_total})` : 'nenhum número importado neste mês')),
     bloco('g-mes', 'Fichas por mês', null, h('div', { class: 'graf', id: 'g-serie' })),
     bloco('g-fx', 'Situação das fichas', rotuloMes(r), h('div', { class: 'rosca', id: 'g-estados' })),
     bloco('g-prc', 'Procedimentos mais realizados', rotuloMes(r), procedimentosMais(r.procedimentos)),
     bloco(r.para_fazer.length ? 'g-atv' : 'g-atv largo', 'Atividade recente', null, atividadeRecente(r.atividade)));
   if (r.para_fazer.length && r.para_fazer.some((p) => !p.feito)) tela.append(bloco('g-fz', 'Para começar', `${r.para_fazer.filter((p) => p.feito).length} de ${r.para_fazer.length}`, listaParaFazer(r.para_fazer)));
-  else if (r.para_fazer.length) tela.append(bloco('g-fz', 'Para começar', 'tudo pronto', h('p', { class: 'suave' }, 'Calibração, faixa, profissionais, pacientes e usuários estão em dia.')));
+  else if (r.para_fazer.length) tela.append(bloco('g-fz', 'Para começar', 'tudo pronto', h('p', { class: 'suave' }, 'Numerações, profissionais, pacientes e usuários estão em dia.')));
   cont.append(tela);
   requestAnimationFrame(() => { graficoArea($('#g-serie'), r.serie, 'fichas'); rosca($('#g-estados'), r.estados, 'fichas'); });
 }
@@ -610,7 +612,7 @@ async function salvarFicha(pronta) {
     zerarFicha(true); desenharPaciente(); desenharAtendimento(); F.ultimaConf = null; desenharConferencia(); focoInicial();
   } else {
     F.fichaId = ficha.id; F.ultimaConf = { incompleta: false, faltam: [], ocorrencias: r.ocorrencias, contagem: r.contagem };
-    aviso(pronta ? 'Há erros: a ficha ficou como rascunho. Corrija e salve de novo.' : 'Rascunho salvo.', pronta ? 'err' : 'ok');
+    aviso(r.aviso_numeracao || (pronta ? 'Há erros: a ficha ficou como rascunho. Corrija e salve de novo.' : 'Rascunho salvo.'), pronta ? 'err' : 'ok');
     desenharConferencia();
   }
 }
@@ -747,6 +749,73 @@ async function telaFaixas(cont) {
       if (!x.formulas.length) { resultado.append(caixaAviso('err', 'Nenhuma fórmula conhecida acerta todos os números. Confira os números ou envie-os para análise.')); return; }
       resultado.append(caixaAviso('ok', `${x.formulas.length} fórmula(s) acertam os ${x.informados} números.`), ...x.formulas.map((nome) => h('div', { class: 'acoes' }, h('span', { class: 'mono' }, nome), h('button', { class: 'btn peq pri', onclick: async () => { if (await ok('definir_formula', nome)) { aviso('Fórmula definida.', 'ok'); S.est = await chamar('estado'); ir('faixas'); } } }, 'Usar esta'))));
     } }, 'Descobrir a fórmula'))));
+}
+
+
+/* ---------------------------------------------------------------- numerações de APAC (estoque por mês) */
+
+const NUM = { mes: '' };
+
+async function telaNumeros(cont) {
+  const r = await ok('numeros_resumo', NUM.mes || ''); if (!r) return;
+  NUM.mes = r.competencia;
+  const sit = r.situacao;
+  cont.append(cabecalho('Numerações APAC', 'Os números ficam separados por mês. A ficha usa só os números do mês dela.',
+    r.pode_importar ? h('button', { class: 'btn pri', id: 'num-importar', onclick: importarNumeros }, ico('i-mais'), 'Importar TXT') : null));
+  const meses = r.meses.slice();
+  if (!meses.some((m) => m.competencia === r.competencia)) meses.unshift({ competencia: r.competencia, livres: 0 });
+  cont.append(h('div', { class: 'filtros', id: 'num-meses' }, ...meses.map((m) => h('button', { class: 'chip' + (m.competencia === r.competencia ? ' on' : ''),
+    onclick: () => { NUM.mes = m.competencia; ir('numeros'); } }, `${compBr(m.competencia)} · ${m.livres} livres`))));
+  for (const m of sit.mensagens) cont.append(caixaAviso('warn', m));
+  if (!sit.tipos.length) cont.append(h('div', { class: 'card vazio' }, `Nenhum número importado para ${compBr(r.competencia)}.`));
+  else cont.append(h('div', { class: 'card' }, h('h2', {}, `Números de ${compBr(r.competencia)}`), h('div', { class: 'tabwrap' }, h('table', { class: 'tab' },
+    h('thead', {}, h('tr', {}, ['Tipo', 'Livres', 'Reservados', 'Enviados', 'Já usados', 'Situação'].map((t, i) => h('th', { class: i && i < 5 ? 'r' : '' }, t)))),
+    h('tbody', {}, sit.tipos.map((t) => h('tr', {}, h('td', {}, t.rotulo),
+      h('td', { class: 'r n' }, `${t.livres}/${t.importados}`, h('div', { class: 'barra' }, h('i', { class: t.alerta ? 'alerta' : '', style: `width:${t.importados ? Math.round(100 * t.livres / t.importados) : 0}%` }))),
+      h('td', { class: 'r n' }, t.reservados), h('td', { class: 'r n' }, t.enviados), h('td', { class: 'r n' }, t.usados_fora),
+      h('td', {}, !t.entregue ? chip('só guardado') : t.alerta ? chip('estoque baixo', 'warn') : chip('em uso', 'ok')))))))));
+  if (sit.setores.length) cont.append(h('div', { class: 'card' }, h('h2', {}, 'Consumo por setor'), h('div', { class: 'tabwrap' }, h('table', { class: 'tab' },
+    h('thead', {}, h('tr', {}, h('th', {}, 'Setor'), h('th', { class: 'r' }, 'Reservados'), h('th', { class: 'r' }, 'Enviados'), h('th', { class: 'r' }, 'Total'))),
+    h('tbody', {}, sit.setores.map((x) => h('tr', {}, h('td', {}, x.setor), h('td', { class: 'r n' }, x.reservados), h('td', { class: 'r n' }, x.enviados), h('td', { class: 'r n' }, x.total))))))));
+  if (r.pode_importar && sit.tipos.length) cont.append(h('div', { class: 'acoes' },
+    h('button', { class: 'btn', id: 'num-sobras', onclick: () => baixarNumeros(r.competencia, 'sobras') }, 'Baixar números que sobraram'),
+    h('button', { class: 'btn', id: 'num-usados', onclick: () => baixarNumeros(r.competencia, 'usados') }, 'Baixar números usados')));
+}
+
+async function baixarNumeros(mes, quais) {
+  const x = await ok('numeros_baixar', mes, quais);
+  if (x && !x.cancelado) aviso(`${x.total} número(s) salvo(s) em ${x.arquivo}.`, 'ok');
+}
+
+async function importarNumeros() {
+  const r = await ok('numeros_escolher'); if (!r || r.cancelado) return;
+  mostrarPreviaNumeros(r.itens, r.previa);
+}
+
+function mostrarPreviaNumeros(itens, previa) {
+  const corpo = h('div', {});
+  const fundo = modal('Importar numerações', corpo, null);
+  previa.forEach((p, i) => {
+    const caixa = h('div', { class: 'card', style: 'margin-bottom:12px' },
+      h('h2', {}, p.arquivo), h('p', { class: 'suave peq' }, `${p.titulo || 'Arquivo sem cabeçalho'}${p.mes ? ' · ' + compBr(p.mes) : ''} · ${p.lidos} número(s) · ${p.novos} novo(s)${p.existentes ? ' · ' + p.existentes + ' já existiam' : ''}`),
+      p.ja_utilizado ? caixaAviso('info', 'O nome diz que esta lista já foi utilizada: os números ficam guardados como usados, sem serem entregues.') : null,
+      p.por_tipo.length ? h('div', { class: 'filtros' }, ...p.por_tipo.map((t) => chip(`${t.total} de ${t.rotulo}`, 'acc'))) : null,
+      ...p.avisos.map((a) => caixaAviso('warn', a)),
+      p.motivo ? caixaAviso('err', p.motivo) : null);
+    if (!p.mes) {
+      const entrada = h('input', { type: 'month', 'aria-label': 'Mês dos números', onchange: async (e) => {
+        itens[i].mes = apenasDigitos(e.target.value); fundo.remove(); const n = await ok('numeros_previa', itens); if (n) mostrarPreviaNumeros(itens, n.previa); } });
+      caixa.append(campo('Mês dos números', entrada, 'O arquivo não traz o mês no cabeçalho.'));
+    }
+    corpo.append(caixa);
+  });
+  const podeImportar = previa.length && previa.every((p) => !p.motivo) && previa.some((p) => p.importavel);
+  corpo.append(h('div', { class: 'acoes' }, h('span', { class: 'esp' }),
+    h('button', { class: 'btn', onclick: () => fundo.remove() }, 'Cancelar'),
+    h('button', { class: 'btn pri', id: 'num-confirmar', disabled: podeImportar ? null : true, onclick: async () => {
+      const x = await ok('numeros_importar', itens); if (!x) return;
+      fundo.remove(); aviso(`${x.total} número(s) importado(s).`, 'ok');
+      const primeiro = x.importacoes.find((g) => g.inseridos); if (primeiro) NUM.mes = primeiro.mes; ir('numeros'); } }, 'Importar')));
 }
 
 /* ---------------------------------------------------------------- profissionais */
@@ -902,6 +971,6 @@ async function telaResumoMaster(cont) {
     h('table', { class: 'lt' }, h('tbody', {}, r.envios.map((e) => h('tr', {}, h('td', {}, e.rotulo), h('td', { class: 'n' }, quandoBr(e.enviado_em)), h('td', {}, e.enviado_por)))))));
 }
 
-const TELAS = { master: telaResumoMaster, inicio: telaInicio, nova: telaNova, fichas: telaFichas, gerar: telaGerar, faixas: telaFaixas, profissionais: telaProfissionais, pacientes: telaPacientes, usuarios: telaUsuarios, auditoria: telaAuditoria, config: telaConfig };
+const TELAS = { master: telaResumoMaster, inicio: telaInicio, nova: telaNova, fichas: telaFichas, gerar: telaGerar, numeros: telaNumeros, faixas: telaFaixas, profissionais: telaProfissionais, pacientes: telaPacientes, usuarios: telaUsuarios, auditoria: telaAuditoria, config: telaConfig };
 
 window.addEventListener('pywebviewready', iniciar);

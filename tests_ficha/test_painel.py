@@ -26,7 +26,7 @@ class TestPainel(BaseFicha):
         p = painel.montar(self.con, self.ana, COMPETENCIA)
         self.assertEqual((p["total"], p["contagem"]["pronta"], p["media_segundos"]), (3, 3, 61))
         self.assertEqual({e["estado"]: e["valor"] for e in p["estados"]}["pronta"], 3)
-        self.assertEqual((p["numeros_restantes"], p["numeros_total"]), (47, 50))
+        self.assertEqual((p["numeros_restantes"], p["numeros_total"]), (97, 100))
 
     def test_comparacao_com_o_mes_anterior_e_serie_de_seis_meses(self):
         self._fichas(2, competencia="202605")
@@ -66,7 +66,7 @@ class TestPainel(BaseFicha):
     def test_lista_para_fazer_so_para_o_administrador(self):
         self.assertEqual(painel.montar(self.con, self.ana, COMPETENCIA)["para_fazer"], [])
         itens = {i["id"]: i["feito"] for i in painel.montar(self.con, self.adm, COMPETENCIA)["para_fazer"]}
-        self.assertEqual(itens, {"dv": True, "faixa": True, "profissionais": True, "pacientes": False, "usuarios": True})
+        self.assertEqual(itens, {"numeros": True, "profissionais": True, "pacientes": False, "usuarios": True})
         pacientes.salvar(self.con, __import__("tests_ficha.amostras", fromlist=["x"]).paciente_ficticio(), "adm")
         self.assertTrue({i["id"]: i["feito"] for i in painel.montar(self.con, self.adm, COMPETENCIA)["para_fazer"]}["pacientes"])
 

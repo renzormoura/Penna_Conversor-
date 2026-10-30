@@ -19,6 +19,7 @@ from typing import Any, Callable, Dict, List, Optional
 import pandas as pd
 
 from penna.config import get_defaults
+from penna.numeracao.arquivos import salvar_lista
 
 from .. import __version__
 from ..dados import abrir_banco
@@ -26,6 +27,7 @@ from ..servicos import (
     auditoria,
     catalogo,
     configuracao,
+    estoque,
     exportacao,
     fichas,
     importador,
@@ -368,7 +370,46 @@ class Ponte:
         eu = self._eu()
         return (eu.setor if not eu.ve_todos_os_setores else (setor or eu.setor)).strip().upper()
 
-    # ------------------------------------------------------------------ faixas e numeração
+    # ------------------------------------------------------------------ numerações de APAC (estoque por mês)
+
+    @resposta
+    def numeros_resumo(self, competencia: str = "") -> Dict[str, Any]:
+        eu = self._eu()
+        con = self._db()
+        escolhido = competencia or configuracao.competencia_de_trabalho(con)
+        return {"meses": estoque.meses(con), "competencia": escolhido, "situacao": estoque.situacao(con, escolhido), "pode_importar": eu.reabre_fichas}
+
+    @resposta
+    def numeros_escolher(self) -> Dict[str, Any]:
+        """Abre a escolha de arquivos (vários) e devolve a prévia de cada um; nada é gravado."""
+        self._gestor()
+        caminhos = self._escolher("abrir_varios", "", "TXT das numerações de APAC", "txt")
+        if not caminhos:
+            return {"cancelado": True}
+        itens = [{"caminho": c} for c in caminhos]
+        return {"itens": itens, "previa": estoque.previa(self._db(), itens)}
+
+    @resposta
+    def numeros_previa(self, itens: List[Dict[str, Any]]) -> Dict[str, Any]:
+        self._gestor()
+        return {"previa": estoque.previa(self._db(), itens)}
+
+    @resposta
+    def numeros_importar(self, itens: List[Dict[str, Any]]) -> Dict[str, Any]:
+        eu = self._gestor()
+        return estoque.importar(self._db(), eu.login, itens)
+
+    @resposta
+    def numeros_baixar(self, competencia: str, quais: str) -> Dict[str, Any]:
+        """Salva um TXT com os números que sobraram ou que já foram usados no mês (um por linha)."""
+        self._gestor()
+        numeros = estoque.numeros_para_baixar(self._db(), competencia, quais)
+        destino = self._escolher("salvar", f"numeros_{quais}_{competencia}.txt", "Arquivo TXT", "txt")
+        if not destino:
+            return {"cancelado": True}
+        return {"total": salvar_lista(numeros, Path(destino)), "arquivo": Path(destino).name}
+
+    # ------------------------------------------------------------------ faixas e numeração (modelo antigo)
 
     @resposta
     def faixas(self) -> Dict[str, Any]:

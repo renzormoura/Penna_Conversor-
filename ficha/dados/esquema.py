@@ -176,6 +176,32 @@ MIGRACOES: List[str] = [
     );
     CREATE INDEX resumo_master_competencia ON resumo_master (competencia, id);
     """,
+    # ---- 3: estoque de números de APAC importados dos TXT da Secretaria, separados por mês
+    """
+    CREATE TABLE importacao_numeros (
+        id          INTEGER PRIMARY KEY,
+        arquivo     TEXT NOT NULL,
+        titulo      TEXT NOT NULL DEFAULT '',
+        competencia TEXT NOT NULL,
+        total       INTEGER NOT NULL DEFAULT 0,
+        existentes  INTEGER NOT NULL DEFAULT 0,
+        ja_utilizado INTEGER NOT NULL DEFAULT 0,
+        criado_em   TEXT NOT NULL,
+        criado_por  TEXT NOT NULL DEFAULT ''
+    );
+
+    CREATE TABLE numero (
+        numero        TEXT PRIMARY KEY,
+        tipo          TEXT NOT NULL,
+        competencia   TEXT NOT NULL,
+        importacao_id INTEGER REFERENCES importacao_numeros (id),
+        estado        TEXT NOT NULL CHECK (estado IN ('livre', 'reservado', 'enviado', 'usado_fora', 'bloqueado')),
+        setor         TEXT NOT NULL DEFAULT '',
+        ficha_id      INTEGER,
+        atualizado_em TEXT NOT NULL
+    );
+    CREATE INDEX numero_busca ON numero (competencia, tipo, estado);
+    """,
 ]
 
 

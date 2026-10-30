@@ -4,7 +4,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Any, Dict, List
 
-from . import fichas, numeracao, pacientes, profissionais, usuarios
+from . import estoque, fichas, pacientes, profissionais, usuarios
 from .usuarios import Usuario
 
 MESES = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
@@ -60,14 +60,11 @@ def _atividade(con: sqlite3.Connection, usuario: Usuario, limite: int = 8) -> Li
              "texto": TEXTO_DA_ACAO[(r["entidade"], r["acao"])]} for r in linhas]
 
 
-def _para_fazer(con: sqlite3.Connection) -> List[Dict[str, Any]]:
+def _para_fazer(con: sqlite3.Connection, competencia: str) -> List[Dict[str, Any]]:
     """O que falta para a ficha funcionar de ponta a ponta (só o administrador vê)."""
-    faixas = numeracao.situacao(con)
     return [
-        {"id": "dv", "rotulo": "Calibrar o dígito verificador da APAC", "detalhe": "Com números reais, para a ficha poder numerar.",
-         "feito": numeracao.algoritmo_ativo(con) is not None, "tela": "faixas"},
-        {"id": "faixa", "rotulo": "Cadastrar a faixa de APAC do mês", "detalhe": "Os números que o estado entregou.",
-         "feito": any(f["ativa"] and f["restantes"] > 0 for f in faixas), "tela": "faixas"},
+        {"id": "numeros", "rotulo": "Importar as numerações de APAC do mês", "detalhe": "Os TXT que a Secretaria entregou.",
+         "feito": estoque.resumo_do_mes(con, competencia)["livres"] > 0, "tela": "numeros"},
         {"id": "profissionais", "rotulo": "Cadastrar os profissionais", "detalhe": "Quem executa e solicita os procedimentos.",
          "feito": bool(profissionais.listar(con)), "tela": "profissionais"},
         {"id": "pacientes", "rotulo": "Importar o histórico de pacientes", "detalhe": "Do Excel, para ninguém digitar de novo.",
@@ -85,13 +82,14 @@ def montar(con: sqlite3.Connection, usuario: Usuario, competencia: str, nomes_pr
         (competencia, *parametros)).fetchone()
     anterior = con.execute(
         f"SELECT COUNT(*) n FROM ficha WHERE competencia = ? AND estado != 'descartada'{filtro}", (mes_anterior(competencia), *parametros)).fetchone()["n"]
-    ativas = [f for f in numeracao.situacao(con, None if usuario.ve_todos_os_setores else usuario.setor) if f["ativa"]]
+    numeros = estoque.resumo_do_mes(con, competencia)
     return {
         "competencia": competencia, "rotulo": rotulo_do_mes(competencia), "contagem": contagem, "total": linha["n"], "anterior": anterior,
         "media_segundos": round(linha["media"]) if linha["media"] else 0,
-        "numeros_restantes": sum(f["restantes"] for f in ativas), "numeros_total": sum(f["total"] for f in ativas),
+        "numeros_restantes": numeros["livres"], "numeros_total": numeros["total"],
+        "avisos_numeracao": estoque.mensagens(con, competencia) if usuario.reabre_fichas else [],
         "pacientes": pacientes.total(con), "serie": _serie(con, usuario, competencia),
         "estados": [{"estado": e, "rotulo": r, "valor": contagem.get(e, 0)} for e, r in ROTULOS_ESTADO],
         "procedimentos": _mais_usados(con, usuario, competencia, nomes_procedimentos or {}),
-        "atividade": _atividade(con, usuario), "para_fazer": _para_fazer(con) if usuario.administra else [],
+        "atividade": _atividade(con, usuario), "para_fazer": _para_fazer(con, competencia) if usuario.administra else [],
     }
