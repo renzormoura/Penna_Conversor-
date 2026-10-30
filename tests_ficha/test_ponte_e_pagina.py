@@ -11,11 +11,11 @@ from pathlib import Path
 import pandas as pd
 
 from ficha.dados import abrir_banco
-from ficha.servicos import catalogo, numeracao
+from ficha.servicos import catalogo
 from ficha.ui import pagina
 from ficha.ui.ponte import Ponte
 from tests_ficha.amostras import paciente_ficticio
-from tests_ficha.base import ALGORITMO, COMPETENCIA, BaseFicha
+from tests_ficha.base import COMPETENCIA, BaseFicha
 
 PASTA = pagina.pasta_web()
 JS = (PASTA / "app.js").read_text(encoding="utf-8")
@@ -190,9 +190,9 @@ class TestFluxoPelaPonte(BaseFicha):
         self.assertEqual(self.ponte.listar_fichas()["contagem"]["pronta"], 1)
 
     def test_digitador_nao_faz_o_que_e_do_administrador(self):
-        for chamada in (lambda: self.ponte.criar_usuario("x", "X", "senha-segura-1", "analista", ""), lambda: self.ponte.cadastrar_faixa("A", COMPETENCIA, "1", "2"),
+        for chamada in (lambda: self.ponte.criar_usuario("x", "X", "senha-segura-1", "analista", ""), lambda: self.ponte.numeros_importar([]),
                         lambda: self.ponte.salvar_profissional({"nome": "A", "cbo": "225265"}), lambda: self.ponte.importar_excel(), lambda: self.ponte.backup(),
-                        lambda: self.ponte.usuarios(), lambda: self.ponte.salvar_configuracao({}), lambda: self.ponte.calibrar_digito("1")):
+                        lambda: self.ponte.usuarios(), lambda: self.ponte.salvar_configuracao({}), lambda: self.ponte.numeros_baixar(COMPETENCIA, "sobras")):
             self.assertFalse(chamada()["ok"])
         self.assertFalse(self.ponte.auditoria()["ok"], "digitador não vê a auditoria")
 
@@ -222,14 +222,6 @@ class TestAdministracaoPelaPonte(BaseFicha):
         self.escolhas: dict = {"pasta": str(self.pasta)}
         self.ponte = Ponte(banco=self.con, dialogo=lambda modo, sugestao, tipo, ext: self.escolhas.get(modo))
         self.ponte._usuario = self.adm
-
-    def test_faixas_e_calibragem(self):
-        r = self.ponte.calibrar_digito("\n".join(numeracao.numero_completo("33", "26", "7", s, ALGORITMO) for s in range(300, 308)))
-        self.assertIn(ALGORITMO, r["formulas"])
-        self.assertTrue(self.ponte.definir_formula(ALGORITMO)["ok"])
-        self.assertTrue(self.ponte.cadastrar_faixa("HOSPITAL", COMPETENCIA, self.num(201), self.num(210))["ok"])
-        self.assertIn("HOSPITAL", {f["setor"] for f in self.ponte.faixas()["faixas"]})
-        self.assertFalse(self.ponte.cadastrar_faixa("HOSPITAL", COMPETENCIA, self.num(205), self.num(220))["ok"], "sobreposta")
 
     def test_usuarios_profissionais_e_configuracao(self):
         self.assertTrue(self.ponte.criar_usuario("dani", "Dani", "senha-segura-1", "digitador", "HOSPITAL")["ok"])

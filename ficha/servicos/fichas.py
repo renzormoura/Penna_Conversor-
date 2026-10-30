@@ -15,7 +15,7 @@ from penna.layout.constants import MAX_PROCEDIMENTOS_SECUNDARIOS
 from penna.numeracao import tipo_do_procedimento
 
 from ..dados import transacao
-from . import auditoria, configuracao, estoque, pacientes, profissionais, validacao
+from . import auditoria, configuracao, estoque, pacientes, profissionais, programas, validacao
 from .normalizacao import normalizar_data, so_digitos
 from .usuarios import Usuario
 
@@ -85,6 +85,8 @@ def montar_linha(
             "Medico_Cns": profissional["cns"], "Medico_Cpf": profissional["cpf"], "Medico_Nome": profissional["nome"],
             "Cnes_Executante": profissional["cnes"], "Equipe": profissional["equipe"], "Equipe_Area": profissional["area"],
         })
+    if entrada.get("serie") == "9" and entrada.get("fonte_orcamentaria"):
+        linha["Fonte_Orcamentaria"] = entrada["fonte_orcamentaria"]
     marcados = [s for s in entrada.get("secundarios", []) if s.get("marcado", True) and so_digitos(s.get("codigo"))]
     for indice, sec in enumerate(marcados, start=1):
         linha[f"Sec{indice}_Cod_Procedimento"] = so_digitos(sec["codigo"])
@@ -208,11 +210,26 @@ def _entrada_valida(entrada: Dict[str, Any]) -> Dict[str, Any]:
     saida["secundarios"] = secundarios
     saida["quantidade"] = int(entrada.get("quantidade") or 1)
     saida["cid"] = (entrada.get("cid") or "").strip().upper()
+    saida["serie"] = so_digitos(entrada.get("serie"))[:1]
+    saida["fonte_orcamentaria"] = so_digitos(entrada.get("fonte_orcamentaria")).zfill(2) if so_digitos(entrada.get("fonte_orcamentaria")) else ""
     if not entrada.get("profissional_id"):
         problemas.append("Escolha o profissional.")
     if problemas:
         raise ErroFicha(problemas)
     return saida
+
+
+def _tipo_e_problemas(paciente: Dict[str, Any], dados: Dict[str, Any]) -> tuple:
+    """``(tipo do número, problemas)``: o tipo vem do procedimento, ou da série escolhida quando o SIGTAP não decide."""
+    opcoes = programas.opcoes(dados["procedimento"])
+    serie = dados.get("serie") or ""
+    if not opcoes:
+        return tipo_do_procedimento(dados["procedimento"]), []
+    if serie and serie not in {o["serie"] for o in opcoes}:
+        raise ErroFicha("O programa de pagamento escolhido não vale para este procedimento.")
+    if not serie:
+        return None, ["Escolha o programa de pagamento (a série do número da APAC)."]
+    return programas.TIPO_DA_SERIE[serie], programas.problemas_da_serie(serie, dados.get("fonte_orcamentaria", ""), paciente)
 
 
 def salvar(
@@ -256,11 +273,10 @@ def salvar(
         ocorrencias = list(validacao.validar([provisoria], competencia))
         if not any(o.bloqueia for o in ocorrencias):
             estado = "pronta"
-    tipo_numero = tipo_do_procedimento(dados_entrada["procedimento"])
-    if estado == "pronta" and not numero and tipo_numero is None:
-        estado = "rascunho"
-        aviso_numeracao = ("Este procedimento depende do programa de pagamento (série 7 ou 9, ou 6 ou 9) e o programa ainda não escolhe "
-                           "o número dele sozinho. A ficha ficou como rascunho.")
+    tipo_numero, problemas_numeracao = _tipo_e_problemas(paciente, dados_entrada)
+    if estado == "pronta" and problemas_numeracao:
+        estado, aviso_numeracao = "rascunho", " ".join(problemas_numeracao)
+    trocar_numero = estado == "pronta" and bool(numero) and not estoque.confere(con, numero, competencia, tipo_numero)
     agora = auditoria.agora()
     segundos = int(entrada.get("segundos") or 0)
     with transacao(con):
@@ -273,6 +289,9 @@ def salvar(
             acao = "criar"
         else:
             novo_id, acao = anterior["id"], "alterar"
+        if trocar_numero:               # o mês ou o programa de pagamento mudou depois de a ficha receber o número
+            estoque.liberar(con, numero, usuario.login)
+            numero = ""
         if estado == "pronta" and not numero:
             try:
                 numero = estoque.reservar(con, novo_id, setor, competencia, tipo_numero, usuario.login)
@@ -310,11 +329,16 @@ def conferir_entrada(con: sqlite3.Connection, usuario: Usuario, entrada: Dict[st
     numero = (anterior["numero_apac"] if anterior else "") or NUMERO_PROVISORIO
     linha = montar_linha(paciente, dados_entrada, profissional, configuracao.todas(con), competencia, numero)
     ocorrencias = validacao.validar([linha], competencia)
-    return {"incompleta": False, "faltam": [], "ocorrencias": validacao.como_dicts(ocorrencias), "contagem": validacao.contagem(ocorrencias)}
+    try:
+        _, avisos_numeracao = _tipo_e_problemas(paciente, dados_entrada)
+    except ErroFicha as erro:
+        avisos_numeracao = list(erro.problemas)
+    return {"incompleta": False, "faltam": [], "ocorrencias": validacao.como_dicts(ocorrencias), "contagem": validacao.contagem(ocorrencias),
+            "avisos_numeracao": avisos_numeracao}
 
 
 def descartar(con: sqlite3.Connection, usuario: Usuario, ficha_id: int) -> None:
-    """Descarta rascunho ou ficha pronta; o número reservado volta para a faixa (D-42)."""
+    """Descarta rascunho ou ficha pronta; o número reservado volta para o estoque (D-42)."""
     linha = con.execute("SELECT * FROM ficha WHERE id = ?", (ficha_id,)).fetchone()
     if linha is None:
         raise ErroFicha("Ficha não encontrada.")

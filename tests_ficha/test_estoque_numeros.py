@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import shutil
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
-from ficha.servicos import estoque, numeracao, usuarios
+from ficha.servicos import estoque, usuarios
 from ficha.ui.ponte import Ponte
 from tests_ficha.base import COMPETENCIA, BaseFicha, texto_da_secretaria
 
@@ -114,13 +115,6 @@ class TestReservar(BaseEstoque):
             estoque.liberar(self.con, a, "ana")
         self.assertEqual(estoque.estado_do_numero(self.con, a), "enviado")
 
-    def test_numero_de_faixa_antiga_continua_funcionando(self):
-        numeracao.definir_algoritmo(self.con, numeracao.ALGORITMO_CONFIRMADO, "adm")
-        numeracao.cadastrar_faixa(self.con, "SAMU", "202606", self.numero("7", 900), self.numero("7", 905), "adm")
-        antigo = numeracao.proximo_numero(self.con, None, "SAMU", "bia")
-        estoque.marcar_enviado(self.con, antigo, "bia")
-        self.assertEqual(estoque.estado_do_numero(self.con, antigo), "enviado")
-
     def test_baixar_sobras_e_usados(self):
         a = estoque.reservar(self.con, None, "ANA", "202606", "oci", "ana")
         usados = estoque.numeros_para_baixar(self.con, "202606", "usados")
@@ -196,6 +190,44 @@ class TestPelaPonte(BaseEstoque):
 
         self.assertTrue(painel.montar(self.con, self.analista, COMPETENCIA)["avisos_numeracao"])
         self.assertEqual(painel.montar(self.con, self.ana, COMPETENCIA)["avisos_numeracao"], [])
+
+
+class TestConcorrencia(unittest.TestCase):
+    def test_varias_conexoes_ao_mesmo_tempo_nunca_repetem_numero(self):
+        from ficha.dados import abrir_banco
+
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            caminho = Path(tmp) / "ficha.db"
+            base = abrir_banco(caminho)
+            numeros = []
+            for sequencia in range(1, 201):
+                b = f"3326{'7'}{sequencia:07d}"
+                numeros.append(b + str((int(b) % 11) % 10))
+            arquivo = Path(tmp) / "oci.txt"
+            arquivo.write_text(texto_da_secretaria("APAC OCI", COMPETENCIA, numeros), encoding="utf-8")
+            estoque.importar(base, "adm", [{"caminho": str(arquivo)}])
+            base.close()
+            recebidos: list = []
+            erros: list = []
+
+            def trabalhador():
+                con = abrir_banco(caminho)
+                try:
+                    for _ in range(20):
+                        recebidos.append(estoque.reservar(con, None, "FATURAMENTO", COMPETENCIA, "oci", "ana"))
+                except Exception as erro:  # noqa: BLE001
+                    erros.append(erro)
+                finally:
+                    con.close()
+
+            threads = [threading.Thread(target=trabalhador) for _ in range(8)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+        self.assertEqual(erros, [])
+        self.assertEqual(len(recebidos), 160)
+        self.assertEqual(len(set(recebidos)), 160, "números repetidos")
 
 
 if __name__ == "__main__":

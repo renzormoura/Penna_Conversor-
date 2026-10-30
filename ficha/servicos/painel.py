@@ -12,7 +12,7 @@ ROTULOS_ESTADO = (("rascunho", "Rascunhos"), ("pronta", "Prontas"), ("enviada", 
 TEXTO_DA_ACAO = {
     ("ficha", "criar"): "criou uma ficha", ("ficha", "alterar"): "alterou uma ficha", ("ficha", "descartar"): "descartou uma ficha",
     ("ficha", "reabrir"): "reabriu uma ficha", ("lote", "gerar"): "gerou os arquivos", ("paciente", "criar"): "cadastrou um paciente",
-    ("usuario", "entrar"): "entrou no sistema", ("faixa", "cadastrar"): "cadastrou uma faixa de APAC",
+    ("usuario", "entrar"): "entrou no sistema", ("numeros", "importar"): "importou numerações de APAC",
     ("importacao", "importar"): "importou o histórico de pacientes", ("banco", "backup"): "fez a cópia de segurança",
 }
 

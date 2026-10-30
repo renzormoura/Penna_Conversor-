@@ -59,8 +59,6 @@ svg{display:block}
 .ib{width:34px;height:34px;border-radius:var(--r);display:grid;place-items:center;color:var(--t2);border:1px solid var(--ln2);background:var(--sf)}
 .ib:hover{background:var(--sf2)}.ib svg{width:16px;height:16px}
 .sol{display:none}[data-tema="escuro"] .sol{display:block}[data-tema="escuro"] .lua{display:none}
-.tag-dv{display:inline-flex;align-items:center;gap:6px;color:var(--warn);font-size:12.5px;font-weight:600;background:var(--warn-bg);border-radius:6px;padding:4px 9px;white-space:nowrap}
-.tag-dv svg{width:14px;height:14px;flex:none}
 .pagina{overflow:auto;padding:22px 26px 32px}
 .pagina>*{animation:sobe .4s var(--suave) both}
 @keyframes sobe{from{opacity:0;transform:translateY(6px)}}
@@ -227,7 +225,7 @@ a.link{color:var(--acc);cursor:pointer;text-decoration:underline;font-weight:600
 .lat .base{width:100%}.eu{justify-content:center;padding:6px 0}.eu>span:last-child{display:none}
 .base .lk{font-size:0;justify-content:center;padding:0;gap:0}.base .lk svg{width:18px;height:18px}
 .ver{display:none}
-.topo{padding:0 14px;gap:8px}.buscatopo{display:none}.tag-dv{display:none}
+.topo{padding:0 14px;gap:8px}.buscatopo{display:none}
 .pagina{padding:16px 14px 24px}
 .kpi{grid-column:span 6}.g-mes,.g-fx{grid-column:span 12}
 }
@@ -247,7 +245,6 @@ a.link{color:var(--acc);cursor:pointer;text-decoration:underline;font-weight:600
 .modal-fundo{padding:8px}.modal{padding:16px 14px 12px;max-height:96vh}
 #avisos{left:12px;right:12px;bottom:12px;max-width:none}
 .lista .item{flex-wrap:wrap}
-.tag-dv{display:none}
 }
 @media(max-width:420px){
 .app{grid-template-columns:48px minmax(0,1fr)}

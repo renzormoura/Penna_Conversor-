@@ -1,7 +1,7 @@
 """Usuários e perfis (login e senha). Senhas guardadas com scrypt (memória-dura) e sal próprio.
 
 Perfis (D-35): ``digitador`` (vê só o próprio setor), ``analista`` (vê todos os setores e reabre fichas) e
-``administrador`` (tudo, mais cadastro de faixas, usuários e configuração). O ``master`` só recebe os totais
+``administrador`` (tudo, mais cadastro de usuários, importação de numerações e configuração). O ``master`` só recebe os totais
 que o analista envia (D-35): nunca vê ficha, paciente nem setor.
 """
 from __future__ import annotations

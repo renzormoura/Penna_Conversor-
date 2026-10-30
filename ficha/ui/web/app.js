@@ -127,7 +127,7 @@ function telaCriarAdministrador() {
     S.eu = r.usuario; S.est = await chamar('estado'); telaApp();
   };
   conf.addEventListener('keydown', (e) => { if (e.key === 'Enter') criar(); });
-  limpar($('#app')).append(cartaoEntrada('Primeiro acesso', 'Crie o administrador. Ele cadastra os outros usuários, as faixas de APAC e os profissionais.',
+  limpar($('#app')).append(cartaoEntrada('Primeiro acesso', 'Crie o administrador. Ele cadastra os outros usuários, as numerações de APAC e os profissionais.',
     campo('Nome', nome), campo('Login', login), campo('Senha', senha, 'Pelo menos 8 caracteres.'), campo('Repita a senha', conf), erro,
     h('button', { class: 'btn pri', onclick: criar }, 'Criar administrador')));
 }
@@ -181,7 +181,6 @@ function telaApp() {
     h('div', { class: 'col' },
       h('header', { class: 'topo' },
         h('div', { class: 'salu' }, h('h1', { id: 'topo-titulo' }), h('p', { id: 'topo-sub' })),
-        eu.administra && !S.est.dv_calibrado ? h('span', { class: 'tag-dv', title: 'Calibre o dígito verificador em Faixas de APAC' }, ico('i-alerta'), 'Dígito verificador não calibrado') : null,
         eu.master ? null : h('label', { class: 'buscatopo' }, ico('i-lupa'), busca, h('kbd', {}, '/')),
         eu.master ? null : h('div', { class: 'comp' }, h('span', { class: 'suave' }, 'Competência'), comp),
         eu.master ? null : h('button', { class: 'btn pri', id: 'nova-topo', onclick: () => ir('nova') }, ico('i-mais'), 'Nova ficha'),
@@ -383,9 +382,9 @@ function formPaciente(dados) {
 
 const F = {};   // estado da ficha em edição
 function zerarFicha(manterLote) {
-  const lote = manterLote ? { proc: F.proc, pacote: F.pacote, profId: F.profId, data: F.data, sec: F.sec } : {};
+  const lote = manterLote ? { proc: F.proc, pacote: F.pacote, profId: F.profId, data: F.data, sec: F.sec, serie: F.serie, fonte: F.fonte } : {};
   Object.assign(F, { paciente: null, modoPac: 'busca', proc: lote.proc || null, pacote: lote.pacote || null, sec: lote.pacote ? JSON.parse(JSON.stringify(lote.sec || lote.pacote.secundarios)) : [],
-    profId: lote.profId || '', data: lote.data || hojeBr(), cid: '', fichaId: null, inicio: 0, resultados: [], profs: F.profs || [], ultimaConf: null, somenteLeitura: false });
+    profId: lote.profId || '', data: lote.data || hojeBr(), serie: lote.serie || '', fonte: lote.fonte || '', cid: '', fichaId: null, inicio: 0, resultados: [], profs: F.profs || [], ultimaConf: null, somenteLeitura: false });
 }
 
 async function telaNova(cont, ficha) {
@@ -412,6 +411,7 @@ async function carregarFicha(ficha) {
   F.paciente = rp.paciente; F.modoPac = 'confirmado'; F.fichaId = ficha.id; F.inicio = Date.now();
   const e = ficha.entrada || {};
   F.data = dataBr(e.data) || hojeBr(); F.cid = e.cid || ''; F.profId = String(e.profissional_id || F.profId);
+  F.serie = e.serie || ''; F.fonte = e.fonte_orcamentaria || '';
   const pk = await ok('pacote', e.procedimento);
   if (pk) {
     F.proc = pk.pacote.principal; F.pacote = pk.pacote;
@@ -537,6 +537,17 @@ function desenharAtendimento() {
   });
   wrap.append(caixa, sug);
   c.append(campo('Procedimento (OCI)', wrap));
+  /* programa de pagamento: só para os procedimentos em que o SIGTAP não diz qual série usar */
+  if (F.pacote && (F.pacote.programas || []).length) {
+    const escolha = h('select', { id: 'f-serie', value: F.serie || '', onchange: (e) => { F.serie = e.target.value; if (F.serie !== '9') F.fonte = ''; desenharAtendimento(); agendarConferencia(); } },
+      h('option', { value: '' }, 'Escolha o programa…'), ...F.pacote.programas.map((o) => h('option', { value: o.serie }, o.rotulo)));
+    c.append(campo('Programa de pagamento', escolha, 'Define a série do número da APAC.'));
+    if (F.serie === '9') {
+      const fonte = h('select', { id: 'f-fonte', value: F.fonte || '', onchange: (e) => { F.fonte = e.target.value; agendarConferencia(); } },
+        h('option', { value: '' }, 'Escolha a fonte…'), ...F.pacote.fontes.map((o) => h('option', { value: o.codigo }, `${o.codigo} · ${o.rotulo}`)));
+      c.append(campo('Fonte orçamentária', fonte, 'A série 9 exige o CPF do paciente (só indígena pode usar o CNS).'));
+    }
+  }
   /* secundários */
   if (F.pacote) {
     const bloco = h('div', { style: 'margin:14px 0' }, h('label', { class: 'suave peq' }, 'Procedimentos realizados (desmarque o que não foi feito)'));
@@ -565,7 +576,7 @@ function desenharAtendimento() {
 async function escolherProc(codigo) {
   const r = await ok('pacote', codigo);
   if (!r) return;
-  F.proc = r.pacote.principal; F.pacote = r.pacote; F.sec = JSON.parse(JSON.stringify(r.pacote.secundarios));
+  F.proc = r.pacote.principal; F.pacote = r.pacote; F.sec = JSON.parse(JSON.stringify(r.pacote.secundarios)); F.serie = ''; F.fonte = '';
   desenharAtendimento(); agendarConferencia();
   const d = $('#data-at'); if (d) d.focus();
 }
@@ -573,7 +584,7 @@ async function escolherProc(codigo) {
 function entradaAtual() {
   return {
     paciente_id: F.paciente ? F.paciente.id : null, procedimento: F.proc ? F.proc.codigo : '', profissional_id: parseInt(F.profId, 10) || null,
-    data: brParaIso(F.data), cid: F.cid, competencia: S.est.competencia, secundarios: F.sec.map((s) => ({ codigo: s.codigo, quantidade: s.quantidade || 1, marcado: !!s.marcado })),
+    data: brParaIso(F.data), cid: F.cid, serie: F.serie || '', fonte_orcamentaria: F.fonte || '', competencia: S.est.competencia, secundarios: F.sec.map((s) => ({ codigo: s.codigo, quantidade: s.quantidade || 1, marcado: !!s.marcado })),
     segundos: F.inicio ? Math.round((Date.now() - F.inicio) / 1000) : 0,
   };
 }
@@ -595,6 +606,7 @@ function desenharConferencia() {
   if (F.conferindo) { c.append(h('p', { class: 'esp-conf' }, 'Conferindo as regras…')); if (!r) return; }
   if (!r) { c.append(h('p', { class: 'suave' }, 'Escolha o paciente e o procedimento. As regras do Conversor são conferidas aqui, enquanto você digita.')); return; }
   if (r.incompleta) { c.append(h('p', { class: 'suave peq' }, 'Falta preencher:'), ...r.faltam.map((t) => h('div', { class: 'item AVS' }, ico('i-alerta'), t))); return; }
+  for (const t of r.avisos_numeracao || []) c.append(h('div', { class: 'item AVS' }, ico('i-alerta'), t));
   if (!r.contagem.erros) c.append(h('div', { class: 'ok' }, ico('i-ok'), r.contagem.avisos ? `Pronta para salvar (${r.contagem.avisos} aviso${r.contagem.avisos > 1 ? 's' : ''})` : 'Pronta para salvar'));
   else c.append(h('div', { class: 'aviso err' }, ico('i-alerta'), h('div', {}, `${r.contagem.erros} erro${r.contagem.erros > 1 ? 's' : ''} impedem de gerar o arquivo. Corrija para salvar como pronta.`)));
   for (const o of r.ocorrencias) c.append(h('div', { class: 'item ' + o.tipo }, ico('i-alerta'), h('div', {}, o.descricao, h('div', {}, h('code', {}, `${o.tipo === 'ERR' ? 'erro' : 'aviso'} ${o.codigo}`)))));
@@ -653,7 +665,7 @@ async function telaFichas(cont) {
 }
 async function abrirNova(ficha) { const cont = limpar($('#conteudo')); for (const a of document.querySelectorAll('.nav a')) a.classList.toggle('on', a.id === 'nav-nova'); await telaNova(cont, ficha); }
 async function descartar(f) {
-  if (!window.confirm(`Descartar a ficha de ${f.paciente_nome}? O número ${f.numero_apac || ''} volta para a faixa.`)) return;
+  if (!window.confirm(`Descartar a ficha de ${f.paciente_nome}? O número ${f.numero_apac || ''} volta para o estoque.`)) return;
   if (await ok('descartar_ficha', f.id)) { aviso('Ficha descartada.', 'ok'); ir('fichas'); }
 }
 async function verFicha(id) {
@@ -720,37 +732,6 @@ async function telaGerar(cont) {
     h('tbody', {}, lotes.lotes.map((l) => h('tr', {}, h('td', {}, l.id), h('td', {}, l.setor), h('td', {}, compBr(l.competencia)), h('td', {}, l.total), h('td', { class: 'n' }, l.criado_em.replace('T', ' ')))))))));
   await conferir();
 }
-
-/* ---------------------------------------------------------------- faixas e numeração */
-
-async function telaFaixas(cont) {
-  const r = await ok('faixas'); if (!r) return;
-  cont.append(cabecalho('Faixas de APAC', 'O estado entrega uma faixa por mês; o programa usa o próximo número quando a ficha fica pronta.'));
-  if (!r.dv_calibrado) cont.append(caixaAviso('warn', 'O dígito verificador ainda não foi calibrado. Sem isso o programa não inventa números. ', S.eu.administra ? 'Use o quadro “Calibrar o dígito verificador” abaixo.' : 'Peça ao administrador.'));
-  if (!r.faixas.length) cont.append(h('div', { class: 'card vazio' }, 'Nenhuma faixa cadastrada.'));
-  else cont.append(h('div', { class: 'card' }, h('h2', {}, 'Faixas'), h('div', { class: 'tabwrap' }, h('table', { class: 'tab' },
-    h('thead', {}, h('tr', {}, h('th', {}, 'Setor'), h('th', {}, 'Mês'), h('th', {}, 'De'), h('th', {}, 'Até'), h('th', { class: 'r' }, 'Restam'), h('th', {}, 'Situação'), h('th', {}, ''))),
-    h('tbody', {}, r.faixas.map((f) => h('tr', {}, h('td', {}, f.setor), h('td', {}, compBr(f.mes_ref)), h('td', { class: 'mono' }, f.inicio), h('td', { class: 'mono' }, f.fim),
-      h('td', { class: 'r n' }, `${f.restantes}/${f.total}`, h('div', { class: 'barra' }, h('i', { class: f.alerta ? 'alerta' : '', style: `width:${Math.round(100 * f.restantes / f.total)}%` }))),
-      h('td', {}, f.ativa ? (f.alerta ? chip('acabando', 'warn') : chip('ativa', 'ok')) : chip('desativada')),
-      h('td', { class: 'r' }, S.eu.administra ? h('button', { class: 'btn peq', onclick: async () => { if (await ok('ativar_faixa', f.id, !f.ativa)) ir('faixas'); } }, f.ativa ? 'Desativar' : 'Ativar') : null))))))));
-  if (!S.eu.administra) return;
-  const setor = h('input', { type: 'text', placeholder: 'ex.: FATURAMENTO', id: 'f-setor' }), mes = h('input', { type: 'month', id: 'f-mes', value: `${S.est.competencia.slice(0, 4)}-${S.est.competencia.slice(4)}` });
-  const prim = h('input', { type: 'text', placeholder: '13 dígitos', id: 'f-prim' }), ult = h('input', { type: 'text', placeholder: '13 dígitos', id: 'f-ult' });
-  cont.append(h('div', { class: 'card' }, h('h2', {}, 'Cadastrar faixa recebida'), h('div', { class: 'grade' }, campo('Setor', setor), campo('Mês de referência', mes), campo('Primeiro número', prim), campo('Último número', ult)),
-    h('div', { class: 'acoes' }, h('button', { class: 'btn pri', onclick: async () => {
-      const x = await ok('cadastrar_faixa', setor.value, apenasDigitos(mes.value), apenasDigitos(prim.value), apenasDigitos(ult.value));
-      if (x) { aviso(`Faixa cadastrada: ${x.total} números.`, 'ok'); ir('faixas'); } } }, 'Cadastrar faixa'))));
-  const numeros = h('textarea', { id: 'dv-numeros', placeholder: 'Cole pelo menos 5 números de APAC reais (13 dígitos), um por linha.' }), resultado = h('div', { id: 'dv-res' });
-  cont.append(h('div', { class: 'card' }, h('h2', {}, 'Calibrar o dígito verificador'), h('p', { class: 'suave peq', style: 'margin-bottom:10px' },
-    `Informe números de APAC que o SIA já aceitou. O programa testa as fórmulas conhecidas e mostra as que acertam todos. ${r.algoritmo ? 'Fórmula em uso: ' + r.algoritmo : 'Nenhuma fórmula em uso ainda.'}`),
-    campo('Números reais', numeros), resultado, h('div', { class: 'acoes' }, h('button', { class: 'btn', id: 'dv-descobrir', onclick: async () => {
-      const x = await ok('calibrar_digito', numeros.value); if (!x) return; limpar(resultado);
-      if (!x.formulas.length) { resultado.append(caixaAviso('err', 'Nenhuma fórmula conhecida acerta todos os números. Confira os números ou envie-os para análise.')); return; }
-      resultado.append(caixaAviso('ok', `${x.formulas.length} fórmula(s) acertam os ${x.informados} números.`), ...x.formulas.map((nome) => h('div', { class: 'acoes' }, h('span', { class: 'mono' }, nome), h('button', { class: 'btn peq pri', onclick: async () => { if (await ok('definir_formula', nome)) { aviso('Fórmula definida.', 'ok'); S.est = await chamar('estado'); ir('faixas'); } } }, 'Usar esta'))));
-    } }, 'Descobrir a fórmula'))));
-}
-
 
 /* ---------------------------------------------------------------- numerações de APAC (estoque por mês) */
 
@@ -937,7 +918,7 @@ function resumoEmBlocos(d) {
     kpi('Fichas no mês', d.total_fichas, d.rotulo),
     kpi('Procedimentos', d.total_procedimentos, 'principais e secundários'),
     kpi('Setores com fichas', d.setores.length, d.rotulo),
-    kpi('Números de APAC', d.numeros_restantes, d.numeros_total ? `restam de ${d.numeros_total}` : 'nenhuma faixa ativa'),
+    kpi('Números de APAC', d.numeros_restantes, d.numeros_total ? `restam de ${d.numeros_total}` : 'nenhum número importado neste mês'),
     bloco('g-mes', 'Fichas por mês', null, h('div', { class: 'graf', id: 'g-serie' })),
     bloco('g-fx', 'Situação das fichas', d.rotulo, h('div', { class: 'rosca', id: 'g-estados' })),
     bloco('g-prc', 'Procedimentos realizados', d.rotulo, procedimentosMais(d.procedimentos)),
@@ -971,6 +952,6 @@ async function telaResumoMaster(cont) {
     h('table', { class: 'lt' }, h('tbody', {}, r.envios.map((e) => h('tr', {}, h('td', {}, e.rotulo), h('td', { class: 'n' }, quandoBr(e.enviado_em)), h('td', {}, e.enviado_por)))))));
 }
 
-const TELAS = { master: telaResumoMaster, inicio: telaInicio, nova: telaNova, fichas: telaFichas, gerar: telaGerar, numeros: telaNumeros, faixas: telaFaixas, profissionais: telaProfissionais, pacientes: telaPacientes, usuarios: telaUsuarios, auditoria: telaAuditoria, config: telaConfig };
+const TELAS = { master: telaResumoMaster, inicio: telaInicio, nova: telaNova, fichas: telaFichas, gerar: telaGerar, numeros: telaNumeros, profissionais: telaProfissionais, pacientes: telaPacientes, usuarios: telaUsuarios, auditoria: telaAuditoria, config: telaConfig };
 
 window.addEventListener('pywebviewready', iniciar);

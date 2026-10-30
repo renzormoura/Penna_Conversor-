@@ -15,7 +15,6 @@ from ficha.dados import abrir_banco
 from ficha.servicos import catalogo, estoque, pacientes, profissionais, usuarios
 from tests_ficha.amostras import paciente_ficticio
 
-ALGORITMO = "2a9-direita/11-resto(>9=0)"      # só para os testes da calibração antiga (faixas)
 COMPETENCIA = "202606"
 
 

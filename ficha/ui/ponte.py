@@ -31,10 +31,10 @@ from ..servicos import (
     exportacao,
     fichas,
     importador,
-    numeracao,
     pacientes,
     painel,
     profissionais,
+    programas,
     resumo_master,
     usuarios,
 )
@@ -67,7 +67,7 @@ def resposta(funcao: Callable[..., Dict[str, Any]]) -> Callable[..., Dict[str, A
                 return {"ok": False, "erro": str(erro), "problemas": erro.problemas}
             except fichas.ErroFicha as erro:
                 return {"ok": False, "erro": str(erro), "problemas": erro.problemas}
-            except (usuarios.ErroUsuario, usuarios.AcessoRecusado, numeracao.ErroNumeracao, profissionais.ErroProfissional,
+            except (usuarios.ErroUsuario, usuarios.AcessoRecusado, estoque.ErroEstoque, profissionais.ErroProfissional,
                     catalogo.CatalogoIndisponivel) as erro:
                 return {"ok": False, "erro": str(erro)}
             except Exception as erro:  # noqa: BLE001  (a página nunca deve ver um traceback)
@@ -145,7 +145,7 @@ class Ponte:
         return {
             "versao": __version__, "tem_usuarios": usuarios.existe_algum(con), "usuario": self._usuario_dict(),
             "competencia": configuracao.competencia_de_trabalho(con), "tema": configuracao.obter(con, CHAVE_TEMA) or "escuro",
-            "dv_calibrado": numeracao.algoritmo_ativo(con) is not None, "racas": RACAS,
+            "racas": RACAS,
             "municipio_padrao": (get_defaults().get("Codigo_Municipio") or "")[:6],
         }
 
@@ -273,7 +273,9 @@ class Ponte:
         self._eu()
         cat = catalogo.carregar(configuracao.competencia_de_trabalho(self._db()))
         try:
-            return {"pacote": cat.pacote(codigo)}
+            pacote = cat.pacote(codigo)
+            opcoes = programas.opcoes(codigo)
+            return {"pacote": {**pacote, "programas": opcoes, "fontes": programas.fontes() if opcoes else []}}
         except KeyError as erro:
             raise fichas.ErroFicha(str(erro.args[0])) from None
 
@@ -344,7 +346,7 @@ class Ponte:
         if not eu.ve_todos_os_setores:
             return {"setores": [eu.setor]}
         linhas = self._db().execute(
-            "SELECT setor FROM ficha UNION SELECT setor FROM faixa UNION SELECT setor FROM usuario WHERE setor != '' ORDER BY 1").fetchall()
+            "SELECT setor FROM ficha UNION SELECT setor FROM usuario WHERE setor != '' ORDER BY 1").fetchall()
         return {"setores": [r[0] for r in linhas]}
 
     @resposta
@@ -409,38 +411,6 @@ class Ponte:
             return {"cancelado": True}
         return {"total": salvar_lista(numeros, Path(destino)), "arquivo": Path(destino).name}
 
-    # ------------------------------------------------------------------ faixas e numeração (modelo antigo)
-
-    @resposta
-    def faixas(self) -> Dict[str, Any]:
-        eu = self._eu()
-        con = self._db()
-        return {"faixas": numeracao.situacao(con, None if eu.ve_todos_os_setores else eu.setor),
-                "dv_calibrado": numeracao.algoritmo_ativo(con) is not None, "algoritmo": numeracao.algoritmo_ativo(con) or ""}
-
-    @resposta
-    def cadastrar_faixa(self, setor: str, mes_ref: str, primeiro: str, ultimo: str) -> Dict[str, Any]:
-        eu = self._admin()
-        faixa = numeracao.cadastrar_faixa(self._db(), setor, mes_ref, primeiro, ultimo, eu.login)
-        return {"id": faixa.id, "total": faixa.total}
-
-    @resposta
-    def ativar_faixa(self, faixa_id: int, ativa: bool) -> Dict[str, Any]:
-        eu = self._admin()
-        numeracao.definir_ativa(self._db(), int(faixa_id), bool(ativa), eu.login)
-        return {}
-
-    @resposta
-    def calibrar_digito(self, numeros: str) -> Dict[str, Any]:
-        self._admin()
-        lista = [linha for linha in (numeros or "").replace(";", "\n").replace(",", "\n").split() if linha.strip()]
-        return {"formulas": numeracao.calibrar(lista), "informados": len(lista)}
-
-    @resposta
-    def definir_formula(self, nome: str) -> Dict[str, Any]:
-        eu = self._admin()
-        numeracao.definir_algoritmo(self._db(), nome, eu.login)
-        return {}
 
     # ------------------------------------------------------------------ usuários, importação, backup, auditoria
 

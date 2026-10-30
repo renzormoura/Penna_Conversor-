@@ -83,6 +83,10 @@ Cada arquivo traz o mês no cabeçalho; os números ficam guardados **separados 
 e quanto cada setor consumiu. Antes de gravar, o programa mostra uma **prévia** (quantos números, avisos, arquivos "JA UTILIZADA").
 
 Quando a ficha fica pronta, ela recebe o próximo número livre **do mês dela** e do tipo do procedimento principal (OCI usa o 7, comum usa o 2).
-Os procedimentos que dependem do programa de pagamento (7 ou 9, 6 ou 9) ainda não recebem número sozinhos: a ficha fica rascunho com um aviso.
+Alguns procedimentos podem ser pagos por mais de um programa (imagem e PMAE: 7 ou 9; cirurgia ambulatorial: 6 ou 9; radioterapia: 2 ou 9).
+Nesses, a ficha mostra o campo **Programa de pagamento**, e o digitador escolhe a série do número. A série 9 também pede a **fonte
+orçamentária** e o CPF do paciente (só indígena pode usar o CNS). Se mudar o programa ou o mês da ficha, o número é trocado e o antigo volta ao estoque.
 Sem número no mês, a ficha também fica rascunho e avisa. O analista vê um aviso no início quando o estoque de um tipo baixa
 (menos de 20 números ou menos de 15% do que foi importado). Há botões para baixar os números que sobraram e os usados do mês.
+
+A tela de Faixas e a calibração do dígito verificador foram retiradas: o programa confere o dígito de cada número na importação.

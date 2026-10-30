@@ -18,16 +18,16 @@ from penna.numeracao import ROTULOS, ler_arquivo, tipo_da_numeracao
 from penna.numeracao.tipos import AUTOMATICOS
 
 from ..dados import transacao
-from . import auditoria, numeracao
-from .numeracao import ErroNumeracao
+from . import auditoria
 
+ENTREGAVEIS = AUTOMATICOS + ("cirurgia", "creditos")      # os dois últimos só quando o digitador escolhe o programa de pagamento
 ESTADOS = ("livre", "reservado", "enviado", "usado_fora", "bloqueado")
 LIMITE_MINIMO = 20          # aviso de estoque baixo: menos de 20 números...
 LIMITE_PERCENTUAL = 0.15    # ...ou menos de 15% do que foi importado (vale o maior)
 _RE_MES = re.compile(r"^(20\d{2})(0[1-9]|1[0-2])$")
 
 
-class ErroEstoque(ErroNumeracao):
+class ErroEstoque(Exception):
     """Problema com a importação ou com o estoque (mensagem própria para a tela)."""
 
 
@@ -137,8 +137,8 @@ def livres(con: sqlite3.Connection, competencia: str, tipo: str) -> int:
 
 def reservar(con: sqlite3.Connection, ficha_id: Optional[int], setor: str, competencia: str, tipo: str, por: str) -> str:
     """Reserva o próximo número livre do tipo e do mês da ficha (na ordem em que foi importado)."""
-    if tipo not in AUTOMATICOS:
-        raise ErroEstoque("Este tipo de número não é entregue automaticamente.")
+    if tipo not in ENTREGAVEIS:
+        raise ErroEstoque("Este tipo de número não é entregue a uma ficha.")
     setor = (setor or "").strip().upper()
     with transacao(con):
         linha = con.execute(
@@ -160,8 +160,7 @@ def liberar(con: sqlite3.Connection, numero: str, por: str) -> None:
     """Devolve ao estoque o número de uma ficha descartada. Número **enviado** nunca volta."""
     linha = _no_estoque(con, numero)
     if linha is None:
-        numeracao.liberar(con, numero, por)         # número antigo, de uma faixa
-        return
+        return                                      # número que não veio do estoque (rascunho antigo): nada a devolver
     if linha["estado"] == "enviado":
         raise ErroEstoque("Esse número já foi enviado e não pode ser reaproveitado.")
     if linha["estado"] != "reservado":
@@ -174,7 +173,6 @@ def liberar(con: sqlite3.Connection, numero: str, por: str) -> None:
 def marcar_enviado(con: sqlite3.Connection, numero: str, por: str) -> None:
     """Trava o número para sempre (a ficha foi enviada)."""
     if _no_estoque(con, numero) is None:
-        numeracao.marcar_enviado(con, numero, por)
         return
     with transacao(con):
         alterados = con.execute("UPDATE numero SET estado = 'enviado', atualizado_em = ? WHERE numero = ? AND estado = 'reservado'",
@@ -183,9 +181,15 @@ def marcar_enviado(con: sqlite3.Connection, numero: str, por: str) -> None:
             auditoria.registrar(con, por, "numero_apac", numero, "enviar")
 
 
+def confere(con: sqlite3.Connection, numero: str, competencia: str, tipo: Optional[str]) -> bool:
+    """O número reservado ainda serve para a ficha (mesmo mês e mesmo tipo)? Número que não está no estoque conta como certo."""
+    linha = con.execute("SELECT competencia, tipo FROM numero WHERE numero = ?", (numero,)).fetchone()
+    return linha is None or (linha["competencia"] == competencia and (tipo is None or linha["tipo"] == tipo))
+
+
 def estado_do_numero(con: sqlite3.Connection, numero: str) -> Optional[str]:
     linha = _no_estoque(con, numero)
-    return linha["estado"] if linha else numeracao.estado_do_numero(con, numero)
+    return linha["estado"] if linha else None
 
 
 # ---- consulta ----------------------------------------------------------------------------------------------
@@ -206,12 +210,12 @@ def situacao(con: sqlite3.Connection, competencia: str) -> Dict[str, Any]:
     for linha in con.execute("SELECT tipo, estado, COUNT(*) AS n FROM numero WHERE competencia = ? GROUP BY tipo, estado", (competencia,)):
         contagem.setdefault(linha["tipo"], {})[linha["estado"]] = linha["n"]
     tipos = []
-    for tipo in sorted(contagem, key=lambda t: (t not in AUTOMATICOS, t)):
+    for tipo in sorted(contagem, key=lambda t: (t not in ENTREGAVEIS, t)):
         c = contagem[tipo]
         total = sum(c.values())
         importados = total - c.get("usado_fora", 0)
         limite = _limite(importados)
-        entregue = tipo in AUTOMATICOS
+        entregue = tipo in ENTREGAVEIS
         tipos.append({
             "tipo": tipo, "rotulo": ROTULOS.get(tipo, tipo), "entregue": entregue, "total": total, "importados": importados,
             "livres": c.get("livre", 0), "reservados": c.get("reservado", 0), "enviados": c.get("enviado", 0),
@@ -241,10 +245,10 @@ def mensagens(con: sqlite3.Connection, competencia: str, tipos: Optional[List[Di
 
 def resumo_do_mes(con: sqlite3.Connection, competencia: str, setor: Optional[str] = None) -> Dict[str, int]:
     """``livres`` e ``total`` dos tipos que a ficha entrega, para os painéis."""
-    marcas = ",".join("?" * len(AUTOMATICOS))
+    marcas = ",".join("?" * len(ENTREGAVEIS))
     linha = con.execute(
         f"SELECT COUNT(*) AS total, SUM(estado = 'livre') AS livres FROM numero WHERE competencia = ? AND tipo IN ({marcas}) AND estado != 'usado_fora'",
-        (competencia, *AUTOMATICOS)).fetchone()
+        (competencia, *ENTREGAVEIS)).fetchone()
     return {"livres": linha["livres"] or 0, "total": linha["total"] or 0}
 
 
