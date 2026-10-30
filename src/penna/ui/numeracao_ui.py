@@ -12,7 +12,7 @@ from .metrics import px
 from .widgets.primitives import Card, RoundedButton
 
 TITULO = "Numerações APAC (TXT)"
-DICA = "Solte aqui o TXT com os números, um por linha. O programa distribui nas linhas sem número."
+DICA = "Solte aqui os TXT com as numerações (um por tipo; pode soltar vários de uma vez). O programa distribui nas linhas sem número."
 
 
 class PainelNumeracao(Card):
@@ -34,7 +34,7 @@ class PainelNumeracao(Card):
         self._botoes_frame.pack(fill="x")
         self._botoes: Dict[str, RoundedButton] = {}
         for chave, rotulo, largura, estilo in (
-            ("escolher", "Escolher TXT", 120, "primary"), ("distribuir", "Ver distribuição", 140, "secondary"),
+            ("escolher", "Adicionar TXT", 130, "primary"), ("distribuir", "Ver distribuição", 140, "secondary"),
             ("excel", "Baixar Excel numerado", 190, "secondary"), ("sobras", "Baixar sobras", 120, "secondary"),
             ("usados", "Baixar usados", 120, "secondary"), ("remover", "Remover lista", 120, "ghost"),
         ):
@@ -66,8 +66,9 @@ class PainelNumeracao(Card):
         if not tem:
             self._texto.configure(text=DICA if lista is None else "O arquivo não tem nenhum número de 13 dígitos válido.")
         else:
+            texto = "\n".join(_linha_do_arquivo(a) for a in lista.arquivos)
             partes = [f"{n} de {ROTULOS.get(t, t)}" for t, n in sorted(lista.contagem().items())]
-            texto = f"{len(lista)} números: " + ", ".join(partes) + "."
+            texto += "\nDisponíveis: " + (", ".join(partes) if partes else "nenhum") + "."
             if lista.avisos:
                 texto += "\n" + " ".join(lista.avisos)
             if resumo:
@@ -80,6 +81,13 @@ class PainelNumeracao(Card):
     def definir_resumo(self, lista: ListaNumeros, resumo: str, pode_baixar_excel: bool) -> None:
         self.definir_lista(lista, resumo)
         self._botoes["excel"].habilitar(pode_baixar_excel)
+
+
+def _linha_do_arquivo(arquivo) -> str:
+    nome = arquivo.titulo or arquivo.nome or "arquivo"
+    mes = f" {arquivo.competencia[4:]}/{arquivo.competencia[:4]}" if arquivo.competencia else ""
+    sufixo = " · já utilizada, não será distribuída" if arquivo.ja_utilizado else ""
+    return f"• {nome}{mes}: {arquivo.lidos} número(s){sufixo}"
 
 
 def mostrar_distribuicao(pai, distribuicao: Distribuicao) -> None:

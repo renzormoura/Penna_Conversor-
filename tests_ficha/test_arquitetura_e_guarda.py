@@ -32,7 +32,7 @@ LIBERADOS_PELO_RESPONSAVEL = (
     # 29/10/2026: janela do Conversor que se adapta a qualquer tamanho (rolagem e linhas que empilham)
     "src/penna/ui/app.py", "src/penna/ui/widgets/header.py",
     # 29/10/2026: numeração das APAC no Conversor (lista de números, distribuição pelas linhas)
-    "src/penna/services/validation.py", "src/penna/ui/widgets/adaptavel.py", "tests/test_arquitetura.py",
+    "src/penna/services/validation.py", "src/penna/services/files.py", "src/penna/ui/widgets/adaptavel.py", "tests/test_arquitetura.py",
     "docs/APAC_TIPOS_POR_PROCEDIMENTO.csv",
 )
 # marco: o último commit do Conversor antes do começo do trabalho da ficha

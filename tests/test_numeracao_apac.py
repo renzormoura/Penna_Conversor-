@@ -15,8 +15,10 @@ COMUM = "0304020036"        # procedimento comum de alta complexidade
 IMAGEM = "0205010032"       # atributos 053 e 065: série 7 ou 9, o faturamento digita
 
 
-def numero(quinto: str, sequencia: int) -> str:
-    return f"3526{quinto}{sequencia:07d}1"
+def numero(quinto: str, sequencia: int, ano: str = "26", uf: str = "35") -> str:
+    """Número inventado com o dígito verificador certo (12 dígitos como inteiro, módulo 11, 10 vira 0)."""
+    base = f"{uf}{ano}{quinto}{sequencia:07d}"
+    return base + str((int(base) % 11) % 10)
 
 
 def planilha(*procedimentos: str, numeros: tuple = ()) -> pd.DataFrame:
@@ -36,15 +38,22 @@ def controle_vazio() -> Controle:
 
 class TestLista(unittest.TestCase):
     def test_le_um_numero_por_linha_e_ignora_o_resto(self):
-        texto = "\n".join([numero("2", 1), "", "# comentário", "35.26.2000000-12", "abc", numero("7", 1), numero("2", 1)])
+        texto = "\n".join([numero("2", 1), "", "# comentário", "12345", "Cabeçalho qualquer", numero("7", 1), numero("2", 1)])
         lista = ler_texto(texto)
-        self.assertEqual(len(lista), 3)
+        self.assertEqual(len(lista), 2)
         self.assertEqual(lista.invalidas, 1)
         self.assertEqual(lista.repetidos, 1)
-        self.assertEqual(lista.contagem(), {"comum": 2, "oci": 1})
+        self.assertEqual(lista.contagem(), {"comum": 1, "oci": 1})
+
+    def test_digito_verificador_errado_e_ignorado(self):
+        certo = numero("7", 3)
+        errado = certo[:-1] + str((int(certo[-1]) + 1) % 10)
+        lista = ler_texto("\n".join([certo, errado]))
+        self.assertEqual(lista.numeros, [certo])
+        self.assertEqual(lista.dv_errado, 1)
 
     def test_avisa_de_ano_e_estado_misturados(self):
-        lista = ler_texto("3526200000011\n3527200000011\n3126200000011\n")
+        lista = ler_texto("\n".join([numero("2", 1), numero("2", 2, ano="27"), numero("2", 3, uf="31")]))
         self.assertTrue(any("anos diferentes" in a for a in lista.avisos))
         self.assertTrue(any("mais de um estado" in a for a in lista.avisos))
 
@@ -53,6 +62,59 @@ class TestLista(unittest.TestCase):
         for quinto, tipo in casos.items():
             self.assertEqual(tipo_da_numeracao(numero(quinto, 5)), tipo, quinto)
         self.assertEqual(tipo_da_numeracao("123"), "desconhecido")
+
+
+def arquivo_da_secretaria(titulo: str, mes: str, numeros: list) -> str:
+    """Texto no formato que a Secretaria entrega (cabeçalho, município, quatro números por linha), com números inventados."""
+    cab = f'"Distribuição de {titulo} (Competência: {mes} - Quantidade: {len(numeros)})"\nMunicípio: Cidade Inventada(0000000)"\n\n'
+    linhas = []
+    for i in range(0, len(numeros), 4):
+        grupo = " | ".join(f"{n[:12]}-{n[12]}" for n in numeros[i:i + 4])
+        linhas.append(f'"{grupo}"' if len(numeros[i:i + 4]) == 4 else f'"{grupo} | ')
+    return cab + "\n".join(linhas) + "\n"
+
+
+class TestFormatoDaSecretaria(unittest.TestCase):
+    def test_le_cabecalho_numeros_com_hifen_e_ultima_linha_incompleta(self):
+        numeros = [numero("7", i) for i in range(1, 11)]
+        lista = ler_texto(arquivo_da_secretaria("APAC OCI", "02/2026", numeros), "oci.txt")
+        self.assertEqual(lista.numeros, numeros)
+        info = lista.arquivos[0]
+        self.assertEqual((info.titulo, info.competencia, info.declarada, info.lidos), ("APAC OCI", "202602", 10, 10))
+        self.assertEqual(lista.avisos, [])
+
+    def test_quantidade_diferente_e_tipo_trocado_avisam(self):
+        numeros = [numero("2", i) for i in range(1, 5)]
+        texto = arquivo_da_secretaria("APAC OCI", "02/2026", numeros).replace("Quantidade: 4", "Quantidade: 9")
+        avisos = " ".join(ler_texto(texto).avisos)
+        self.assertIn("cabeçalho diz 9", avisos)
+        self.assertIn("não são de APAC OCI", avisos)
+
+    def test_arquivo_ja_utilizado_pelo_nome_nao_e_distribuido(self):
+        from penna.numeracao import ler_arquivo
+
+        pasta = Path(tempfile.mkdtemp())
+        usado = pasta / "APAC OCI - 02 - 2026 - JA UTILIZADA.txt"
+        livre = pasta / "APAC Comum - 02 - 2026.txt"
+        usado.write_text(arquivo_da_secretaria("APAC OCI", "02/2026", [numero("7", 1), numero("7", 2)]), encoding="utf-8")
+        livre.write_text(arquivo_da_secretaria("APAC Comum", "02/2026", [numero("2", 1), numero("2", 2)]), encoding="utf-8")
+        lista = ler_arquivo(usado).juntar(ler_arquivo(livre))
+        self.assertEqual(len(lista), 4)
+        self.assertEqual(lista.ja_utilizados, {numero("7", 1), numero("7", 2)})
+        self.assertEqual(lista.contagem(), {"comum": 2})
+        d = distribuir(planilha(OCI, COMUM), lista, controle_vazio())
+        self.assertEqual(d.faltaram, {"oci": [2]})                       # os OCI estão todos usados
+        self.assertEqual(d.df["Numero_Apac"].tolist(), ["", numero("2", 1)])
+        self.assertEqual(d.sobras, [numero("2", 2)])
+        self.assertEqual(sorted(d.usados), sorted([numero("7", 1), numero("7", 2), numero("2", 1)]))
+
+    def test_varios_arquivos_se_juntam_sem_repetir(self):
+        a = ler_texto(arquivo_da_secretaria("APAC Comum", "02/2026", [numero("2", 1), numero("2", 2)]))
+        b = ler_texto(arquivo_da_secretaria("APAC Comum", "03/2026", [numero("2", 2), numero("2", 3)]))
+        junta = a.juntar(b)
+        self.assertEqual(junta.numeros, [numero("2", 1), numero("2", 2), numero("2", 3)])
+        self.assertEqual(junta.repetidos, 1)
+        self.assertTrue(any("competências diferentes" in x for x in junta.avisos))
 
 
 class TestTipoDoProcedimento(unittest.TestCase):

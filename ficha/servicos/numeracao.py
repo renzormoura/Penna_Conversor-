@@ -85,6 +85,10 @@ def _fabrica(pesos: Callable[[int], List[int]], regra: Callable[[int], int]) -> 
 ALGORITMOS: Dict[str, Callable[[str], int]] = {
     f"{p}/{r}": _fabrica(pf, rf) for p, pf in _PESOS.items() for r, rf in _REGRAS.items()
 }
+# A fórmula que bate com 721 numerações reais da Secretaria (comum, eletiva, OCI e AIH eletiva), sem exceção: os 12 primeiros
+# dígitos lidos como um número inteiro, módulo 11, com 10 virando 0. As demais ficam como candidatas.
+ALGORITMO_CONFIRMADO = "inteiro/mod11(10=0)"
+ALGORITMOS[ALGORITMO_CONFIRMADO] = lambda base12: (int(base12) % 11) % 10
 
 
 def calibrar(numeros: List[str]) -> List[str]:

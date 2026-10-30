@@ -95,7 +95,8 @@ def distribuir(df: Any, lista: ListaNumeros, controle: Optional[Controle] = None
         if numero:
             digitados[excel] = numero
 
-    ocupados = set(controle.usados) | set(digitados.values())
+    ocupados_antes = set(controle.usados) | lista.ja_utilizados
+    ocupados = ocupados_antes | set(digitados.values())
     na_lista = set(lista.numeros)
     piscina: Dict[str, List[str]] = defaultdict(list)
     for numero in lista.numeros:
@@ -143,8 +144,8 @@ def distribuir(df: Any, lista: ListaNumeros, controle: Optional[Controle] = None
     for excel, numero in resultado.novos.items():
         copia.loc[excel - 2, "Numero_Apac"] = numero
     reservados = set(resultado.chaves)
-    resultado.sobras = [n for n in lista.numeros if n not in controle.usados and n not in reservados and tipo_da_numeracao(n) != "desconhecido"]
-    resultado.usados = [n for n in lista.numeros if n in controle.usados or n in reservados]
+    resultado.sobras = [n for n in lista.numeros if n not in ocupados_antes and n not in reservados and tipo_da_numeracao(n) != "desconhecido"]
+    resultado.usados = [n for n in lista.numeros if n in ocupados_antes or n in reservados]
     return resultado
 
 

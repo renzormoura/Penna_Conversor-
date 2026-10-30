@@ -44,6 +44,28 @@ def _limpar(path: str) -> str:
     return path.strip()
 
 
+def parse_dropped_paths(raw_value) -> List[str]:
+    """Todos os caminhos existentes de um arraste de vários arquivos (chaves ``{}`` quando há espaço no nome)."""
+    if isinstance(raw_value, (list, tuple)):
+        raw_value = "\n".join(str(item) for item in raw_value)
+    value = str(raw_value).replace("\0", "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not value:
+        return []
+    candidatos: List[str] = []
+    for grupo in re.findall(r"\{([^{}]*)\}|(\S+)", value) if "{" in value else []:
+        candidatos.append(grupo[0] or grupo[1])
+    if not candidatos:
+        candidatos = [p.strip() for p in value.splitlines() if p.strip()]
+        if len(candidatos) == 1 and not os.path.exists(_limpar(candidatos[0])):
+            candidatos = [p.strip() for p in re.split(r"\s+(?=[A-Za-z]:[\\/])", candidatos[0]) if p.strip()]
+    saida: List[str] = []
+    for candidato in candidatos:
+        limpo = _limpar(candidato)
+        if limpo and os.path.exists(limpo) and limpo not in saida:
+            saida.append(limpo)
+    return saida
+
+
 def parse_dropped_path(raw_value) -> str:
     """Caminho recebido de um evento de arrastar-e-soltar, normalizado.
 

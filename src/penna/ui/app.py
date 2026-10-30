@@ -31,7 +31,7 @@ from penna.services import export as exportacao
 from penna.services import secretaria as envio_secretaria
 from penna.services import validation as validacao
 from penna.services.export import PlanoExportacao, ResultadoExportacao
-from penna.services.files import eh_planilha_excel, formatar_tamanho_bytes, parse_dropped_path
+from penna.services.files import eh_planilha_excel, formatar_tamanho_bytes, parse_dropped_path, parse_dropped_paths
 from penna.services.messages import mensagem_exportacao, status_exportacao
 from penna.services.secretaria import CredencialSetor, ErroEnvio, ResultadoEnvio
 from penna.services.validation import PlanilhaValidada, texto_regras_desativadas
@@ -486,16 +486,21 @@ class PennaApp:
             if not bruto:
                 self._set_status("Nenhum arquivo recebido no arraste.", tipo="erro")
                 return "break"
+            caminhos = parse_dropped_paths(bruto)
+            txts = [c for c in caminhos if Path(c).suffix.lower() == ".txt"]
+            outros = [c for c in caminhos if c not in txts]
+            if txts:
+                self.adicionar_numeros(txts)
+                if outros:
+                    self.set_file(outros[0])
+                return "break"
             caminho = parse_dropped_path(bruto)
             if not caminho:
                 limpo = bruto.strip().strip("{}\"'").replace("/", "\\").replace("\\\\", "\\")
                 if os.path.exists(limpo):
                     caminho = limpo
             if caminho:
-                if Path(caminho).suffix.lower() == ".txt":
-                    self.set_numeros(caminho)
-                else:
-                    self.set_file(caminho)
+                self.set_file(caminho)
                 return "break"
         except Exception:  # noqa: BLE001  fronteira de evento de arrastar-e-soltar
             log.exception("falha ao tratar o arquivo solto na janela")
@@ -562,16 +567,22 @@ class PennaApp:
     # ------------------------------------------------------------ NUMERAÇÃO
 
     def escolher_numeros(self) -> None:
-        escolhido = filedialog.askopenfilename(title="Selecione o TXT com as numerações de APAC",
-                                               filetypes=[("Arquivo TXT", "*.txt"), ("Todos os arquivos", "*.*")])
-        if escolhido:
-            self.set_numeros(escolhido)
+        escolhidos = filedialog.askopenfilenames(title="Selecione os TXT com as numerações de APAC (pode escolher vários)",
+                                                 filetypes=[("Arquivo TXT", "*.txt"), ("Todos os arquivos", "*.*")])
+        if escolhidos:
+            self.adicionar_numeros(list(escolhidos))
 
-    def set_numeros(self, caminho: str) -> None:
-        try:
-            lista = ler_arquivo(Path(caminho))
-        except OSError as exc:
-            messagebox.showerror("Numerações APAC", f"Não foi possível ler o arquivo:\n{exc}")
+    def adicionar_numeros(self, caminhos: list) -> None:
+        """Junta os TXT à lista que já está carregada (um arquivo por tipo; o mesmo número nunca entra duas vezes)."""
+        lista = self._lista_numeros
+        for caminho in caminhos:
+            try:
+                nova = ler_arquivo(Path(caminho))
+            except OSError as exc:
+                messagebox.showerror("Numerações APAC", f"Não foi possível ler o arquivo:\n{exc}")
+                continue
+            lista = nova if lista is None else lista.juntar(nova)
+        if lista is None:
             return
         self._lista_numeros = lista
         self._distribuicao = None

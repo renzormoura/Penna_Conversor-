@@ -82,3 +82,10 @@ Regra: o assistente **não lê dados reais**. Tudo pode ser **inventado**, desde
 - **Anexos** de documentos (D-37).
 - Outros tipos de produção (BPA etc.).
 - Possível **atalho no Conversor** para abrir a ficha, só depois do piloto (D-02).
+
+
+## Atualização de 30/10/2026: dígito verificador da APAC resolvido
+
+O usuário enviou os TXT reais da Secretaria (APAC comum, eletiva, OCI e AIH eletiva, 721 números). **O dígito verificador é os 12 primeiros dígitos lidos como um número inteiro, módulo 11, com 10 virando 0** (721 de 721). A fórmula está em `ficha/servicos/numeracao.py` (`ALGORITMO_CONFIRMADO`) e na leitura da lista de números do Conversor. O administrador ainda precisa **ativar** a fórmula na tela de Faixas (a calibração aceita 5 números ou mais). Os números não foram copiados para o repositório.
+
+Formato do arquivo: cabeçalho com tipo, competência e quantidade; depois números de 13 dígitos (12 + hífen + dígito), quatro por linha, separados por `|`. Um arquivo por tipo. Nome com "JA UTILIZADA" = números já usados.

@@ -51,6 +51,13 @@ class TestDigitoVerificador(unittest.TestCase):
             encontradas = numeracao.calibrar(_numeros_validos(nome))
             self.assertIn(nome, encontradas)
 
+    def test_formula_confirmada_com_numeros_reais_e_o_inteiro_modulo_11(self):
+        """721 numerações reais da Secretaria bateram com esta fórmula; aqui só números inventados."""
+        base = "332670058192"
+        self.assertEqual(numeracao.numero_completo("33", "26", "7", 58192, numeracao.ALGORITMO_CONFIRMADO), base + str((int(base) % 11) % 10))
+        numeros = _numeros_validos(numeracao.ALGORITMO_CONFIRMADO, 30)
+        self.assertEqual(numeracao.calibrar(numeros), [numeracao.ALGORITMO_CONFIRMADO])
+
     def test_calibrar_recusa_poucos_exemplos(self):
         with self.assertRaises(numeracao.ErroNumeracao):
             numeracao.calibrar(_numeros_validos("2a9-direita/11-resto(>9=0)", 3))
