@@ -13,6 +13,7 @@
 #   - dados/bases_sia/   (SIGTAP versionado: S_PA, S_PAPA, S_PAHA, S_CID,
 #     S_PAREGR, S_DEPARA, XUPSHA) — validador com regras SIGTAP ativas
 #   - dados/modelo_ficha_oci_oftalmologia.xlsx (template da ficha PDF)
+#   - dados/modelo_prontuario.xlsx (template do prontuario PDF)
 #
 # Apos o build, compile o instalador com:
 #   ISCC.exe installer.iss   (ou use build_installer.bat)
@@ -49,6 +50,7 @@ a = Analysis(
         ('dados/bases_sia/XUPSHA.DBF', 'dados/bases_sia'),
         # Modelo da ficha PDF (template da aba OCI OFTALMOLOGIA)
         ('dados/modelo_ficha_oci_oftalmologia.xlsx', 'dados'),
+        ('dados/modelo_prontuario.xlsx', 'dados'),
     ],
     hiddenimports=[
         # O PyInstaller segue os imports do pacote penna (src/penna via pathex);

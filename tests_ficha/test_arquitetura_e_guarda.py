@@ -22,7 +22,8 @@ PERMITIDO = {
     "ui": {"dados", "servicos", "ui"},
 }
 CAMINHOS_LIVRES = ("ficha/", "tests_ficha/", "docs/ficha_online/", "ConversorBeta.spec", "build_beta.bat",
-                   "src/penna/numeracao/", "src/penna/ui/numeracao_ui.py", "tests/test_numeracao_apac.py")   # numeração das APAC (29/10/2026)
+                   "src/penna/numeracao/", "src/penna/ui/numeracao_ui.py", "tests/test_numeracao_apac.py",   # numeração das APAC (29/10/2026)
+                   "src/penna/prontuarios/", "dados/modelo_prontuario.xlsx", "tests/test_prontuarios.py")   # prontuário em PDF (30/10/2026)
 EXCECAO_SO_ACRESCIMO = "src/penna/ui/app.py"
 # mudanças no Conversor pedidas pelo responsável depois do marco (D-79): validação de CPF, CNS e raça/cor do paciente
 LIBERADOS_PELO_RESPONSAVEL = (
@@ -34,6 +35,8 @@ LIBERADOS_PELO_RESPONSAVEL = (
     # 29/10/2026: numeração das APAC no Conversor (lista de números, distribuição pelas linhas)
     "src/penna/services/validation.py", "src/penna/services/files.py", "src/penna/ui/widgets/adaptavel.py", "tests/test_arquitetura.py",
     "docs/APAC_TIPOS_POR_PROCEDIMENTO.csv",
+    # 30/10/2026: prontuário em PDF (o desenho das fichas passa a aceitar outro modelo; o da OCI segue igual)
+    "src/penna/cards/template.py", "Conversor.spec",
 )
 # marco: o último commit do Conversor antes do começo do trabalho da ficha
 BASE = "c7bd484"

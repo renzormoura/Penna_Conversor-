@@ -60,6 +60,7 @@ from .theme import (
 )
 from penna.numeracao import Controle, ler_arquivo
 from penna.numeracao.arquivos import salvar_lista, salvar_planilha_numerada
+from penna.prontuarios import eh_arquivo_de_prontuario, exportar_prontuarios, ler_listagem, nome_arquivo_prontuarios
 from .numeracao_ui import PainelNumeracao, mostrar_distribuicao
 from .widgets.adaptavel import AreaRolavel, EmpilharSeEstreito, GradeDeUmaOuDuas
 from .widgets.dropzone import DropZone
@@ -74,6 +75,7 @@ log = logging.getLogger("penna.ui")
 STATUS_PRONTO = "Pronto. Selecione ou arraste a planilha Excel."
 LARGURA_INICIAL, ALTURA_INICIAL = 900, 720
 LARGURA_MINIMA, ALTURA_MINIMA = 300, 280      # abaixo do tamanho dos blocos a janela rola e empilha
+LIMITE_PRONTUARIOS = 200                      # acima disso o filtro da LISTAGEM provavelmente não foi aplicado: pergunta antes
 
 
 @dataclass
@@ -114,6 +116,8 @@ class PennaApp:
         self._lista_numeros = None                       # lista de números APAC (TXT) recebida, ou None
         self._distribuicao = None                        # distribuição feita para a planilha atual
         self._controle = Controle()                      # números já usados (arquivo do usuário)
+        self._modo_prontuario = False                    # o Excel carregado é de prontuário (aba LISTAGEM), não de TXT e ficha
+        self._listagem = None                            # pacientes visíveis da LISTAGEM
         self._credencial: CredencialSetor | None = None  # acesso do setor, liberado pela senha nesta sessão
         self._tasks = TaskRunner(root, lambda msg: self._set_status(msg, tipo="erro"))
 
@@ -211,8 +215,10 @@ class PennaApp:
 
     def _construir_exportacao(self, corpo: Frame) -> None:
         """O usuário escolhe o que gerar: só TXT, só fichas (PDF) ou ambos."""
-        self._secao(corpo, "O que gerar")
-        linha = Frame(corpo, bg=COR_FUNDO)
+        self._bloco_exportacao = Frame(corpo, bg=COR_FUNDO)
+        self._bloco_exportacao.pack(fill="x")
+        self._secao(self._bloco_exportacao, "O que gerar")
+        linha = Frame(self._bloco_exportacao, bg=COR_FUNDO)
         linha.pack(fill="x")
         linha.columnconfigure((0, 1), weight=1, uniform="opcoes")
         GradeDeUmaOuDuas(linha, 560, theme.ESP_S * 2)
@@ -227,8 +233,10 @@ class PennaApp:
         """Base SIGTAP à esquerda (discreta) e a ação principal à direita."""
         linha = Frame(corpo, bg=COR_FUNDO)
         linha.pack(fill="x", pady=(px(theme.ESP_L), 0))
+        self._bloco_acao = linha
         regras = Frame(linha, bg=COR_FUNDO)
         regras.pack(side="left", anchor="w")
+        self._regras_sigtap = regras
         Label(regras, text="Base SIGTAP das regras", bg=COR_FUNDO, fg=COR_TEXTO_MEDIO,
               font=(FONTE_SEMIBOLD, theme.TAM_PEQUENO), anchor="w").pack(side="left", padx=(0, px(theme.ESP_M)))
         self.sigtap_sel = SigtapSelector(regras, on_change=self._on_sigtap_change, fundo=COR_FUNDO)
@@ -458,6 +466,10 @@ class PennaApp:
                 self.drop_label.set_state_loaded(nome, tamanho)
             except ERROS_TK:
                 pass
+        if eh_arquivo_de_prontuario(Path(file_path)):
+            self._entrar_no_modo_prontuario(Path(file_path))
+            return
+        self._sair_do_modo_prontuario()
         self.test_load()
 
     def paste_path_from_clipboard(self) -> None:
@@ -524,7 +536,7 @@ class PennaApp:
     def test_load(self) -> None:
         """Pré-validação da planilha carregada, sem gerar arquivo: painel só para erro bloqueante."""
         caminho = self.file_var.get().strip()
-        if not caminho:
+        if not caminho or self._modo_prontuario:
             return
         excel_path = Path(caminho)
         if not eh_planilha_excel(excel_path):
@@ -574,6 +586,9 @@ class PennaApp:
 
     def adicionar_numeros(self, caminhos: list) -> None:
         """Junta os TXT à lista que já está carregada (um arquivo por tipo; o mesmo número nunca entra duas vezes)."""
+        if self._modo_prontuario:
+            self._set_status("O Excel carregado é de prontuário: as numerações de APAC não se aplicam a ele.", tipo="erro")
+            return
         lista = self._lista_numeros
         for caminho in caminhos:
             try:
@@ -868,6 +883,9 @@ class PennaApp:
         """
         if self._conversao_ativa:
             return
+        if self._modo_prontuario:
+            self._gerar_prontuarios()
+            return
         if not self._configuracao_ok():
             return
         excel_path = self._planilha_escolhida()
@@ -941,6 +959,86 @@ class PennaApp:
         if plano is None:
             return
         self._exportar(_Execucao(excel_path, validada.df, competencia, extensao, n_avs, aviso_desativadas, plano, distribuicao))
+
+    # ------------------------------------------------------------ PRONTUÁRIO
+
+    def _entrar_no_modo_prontuario(self, caminho: Path) -> None:
+        """O Excel tem a aba LISTAGEM: só prontuários em PDF; sem validação de APAC, TXT, fichas nem numeração."""
+        self._modo_prontuario = True
+        self._listagem = None
+        self._painel_numeracao.pack_forget()
+        self._bloco_exportacao.pack_forget()
+        self.btn_executar.texto("Gerar prontuários")
+        self.btn_executar.habilitar(False)
+        self.btn_enviar.habilitar(False)
+        self._regras_sigtap.pack_forget()
+        if self.drop_label is not None:
+            self.drop_label.set_validacao("Arquivo de prontuário", "neutral")
+        self._set_status("Arquivo de prontuário: lendo a aba LISTAGEM…")
+
+        def ao_concluir(res: dict) -> None:
+            if res.get("cancelada") or self.file_var.get().strip() != str(caminho) or not self._modo_prontuario:
+                return
+            if not res.get("ok"):
+                self._set_status(f"Erro ao ler a LISTAGEM: {res.get('erro')}", tipo="erro")
+                return
+            self._listagem = res["valor"]
+            n, total = len(self._listagem.pacientes), self._listagem.total
+            if self.drop_label is not None:
+                self.drop_label.set_validacao(f"Prontuário · {n} paciente{'s' if n != 1 else ''}", "success" if n else "warning")
+            if not n:
+                self._set_status("Arquivo de prontuário: nenhum paciente visível na LISTAGEM. Aplique o filtro e salve o Excel.", tipo="erro")
+                return
+            self.btn_executar.habilitar(True)
+            self._set_status(f"Arquivo de prontuário: {n} paciente(s) visíveis na LISTAGEM, de {total} (o filtro do Excel esconde {total - n}).",
+                             tipo="sucesso")
+
+        self._iniciar_tarefa("Lendo a LISTAGEM…", caminho.name, lambda progresso: ler_listagem(caminho), ao_concluir)
+
+    def _sair_do_modo_prontuario(self) -> None:
+        if not self._modo_prontuario:
+            return
+        self._modo_prontuario = False
+        self._listagem = None
+        self._painel_numeracao.pack(fill="x", pady=(px(theme.ESP_M), 0), after=self.drop_label)
+        self._bloco_exportacao.pack(fill="x", before=self._bloco_acao)
+        self._regras_sigtap.pack(side="left", anchor="w")
+        self.btn_executar.texto("Gerar arquivos")
+
+    def _gerar_prontuarios(self) -> None:
+        listagem = self._listagem
+        if listagem is None or not listagem.pacientes:
+            return
+        n = len(listagem.pacientes)
+        if n > LIMITE_PRONTUARIOS and not messagebox.askyesno(
+                "Muitos pacientes",
+                f"A LISTAGEM tem {n} pacientes visíveis, o que parece a lista inteira.\n\n"
+                "Se você queria só alguns, aplique o filtro no Excel, salve e carregue o arquivo de novo.\n\n"
+                f"Gerar {n} prontuários mesmo assim?"):
+            return
+        excel_path = Path(self.file_var.get().strip())
+        destino = filedialog.asksaveasfilename(
+            title="Salvar os prontuários em PDF", defaultextension=".pdf", filetypes=[("Arquivo PDF", "*.pdf")],
+            initialfile=nome_arquivo_prontuarios(excel_path))
+        if not destino:
+            self._set_status("Nenhum arquivo gerado.")
+            return
+        self._conversao_ativa = True
+
+        def ao_concluir(res: dict) -> None:
+            self._conversao_ativa = False
+            if res.get("cancelada"):
+                return
+            if not res.get("ok"):
+                self._set_status(f"Erro ao gerar os prontuários: {res.get('erro')}", tipo="erro")
+                messagebox.showerror("Prontuários", f"Não foi possível gerar o PDF:\n{res.get('erro')}")
+                return
+            caminho, quantidade = res["valor"]
+            self._set_status(f"{quantidade} prontuário(s) gerado(s) em {caminho.name}.", tipo="sucesso")
+            messagebox.showinfo("Prontuários gerados", f"{quantidade} prontuário(s), duas páginas cada, no arquivo:\n{caminho}")
+
+        self._iniciar_tarefa("Gerando os prontuários em PDF…", f"{n} paciente(s) em um único PDF",
+                             lambda progresso: exportar_prontuarios(listagem.pacientes, Path(destino), progresso), ao_concluir)
 
     def _cancelar_execucao(self, mensagem: str, tipo: str = "info") -> None:
         self._conversao_ativa = False

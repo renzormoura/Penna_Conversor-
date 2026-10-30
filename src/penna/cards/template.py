@@ -61,27 +61,28 @@ def achar_template_original() -> Optional[Path]:
 class Modelo:
     """Layout da aba OCI OFTALMOLOGIA: geometria, estilos e listas do formulário."""
 
-    def __init__(self, caminho: Path) -> None:
+    def __init__(self, caminho: Path, folha: str = FOLHA, colunas: int = NC, enxuto: Optional[bool] = None) -> None:
         import openpyxl as _xl
 
         self.caminho = caminho
-        self._slim = caminho.name == NOME_TEMPLATE
+        self.nc = colunas
+        self._slim = caminho.name == NOME_TEMPLATE if enxuto is None else enxuto
         wb = _xl.load_workbook(caminho, data_only=True)
-        if FOLHA not in wb.sheetnames:
-            raise ValueError(f"aba {FOLHA!r} ausente em {caminho.name}")
-        ws = wb[FOLHA]
+        if folha not in wb.sheetnames:
+            raise ValueError(f"aba {folha!r} ausente em {caminho.name}")
+        ws = wb[folha]
         self.ws = ws
         self._tema = self._ler_tema(wb)
         # válvula de escape: se template slim (dados limpos), tenta ler os
         # valores originais (com acentos) a partir do arquivo modelo completo
         self._valores_originais: dict = {}
-        if self._slim:
+        if self._slim and folha == FOLHA:
             self._carregar_valores_originais()
 
         # --- geometria -----------------------------------------------------
         padrao = ws.sheet_format.defaultColWidth or 8.43
         self.larguras: List[float] = []          # pt, por coluna (1-based via índice)
-        for i in range(1, NC + 1):
+        for i in range(1, self.nc + 1):
             letra = get_column_letter(i)
             dim = ws.column_dimensions.get(letra)
             larg = dim.width if dim is not None and dim.width else padrao
@@ -130,7 +131,7 @@ class Modelo:
         # --- células com valor ou estilo -----------------------------------
         self.celulas: Dict[Tuple[int, int], Dict[str, Any]] = {}
         for row in ws.iter_rows(min_row=1, max_row=self.linhas_total,
-                                min_col=1, max_col=NC):
+                                min_col=1, max_col=self.nc):
             for cel in row:
                 info = self._ler_celula(cel)
                 if info is not None:
@@ -144,7 +145,7 @@ class Modelo:
         usadas = {coluna for (_, coluna), info in self.celulas.items()
                   if info.get("valor") or info.get("fill") or info.get("bordas")}
         usadas |= {faixa[3] for faixa in self.merges.values()}
-        self.n_colunas = max(1, min(NC, max(usadas) if usadas else NC))
+        self.n_colunas = max(1, min(self.nc, max(usadas) if usadas else self.nc))
 
         # --- formatos condicionais (realces do modelo) ------------------------
         self.condicionais: List[Tuple[int, int, int, int, str, str]] = []
@@ -414,7 +415,7 @@ class Modelo:
             m = re.match(r"^([A-Z]{1,2})\d+$", ref)
             if m:
                 ultima = max(ultima, column_index_from_string(m.group(1)))
-        return min(ultima, NC)
+        return min(ultima, self.nc)
 
     def altura_intervalo(self, r1: int, r2: int) -> float:
         r1 = max(1, r1)
