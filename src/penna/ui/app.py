@@ -602,7 +602,7 @@ class PennaApp:
 
     def _atualizar_painel_numeracao(self) -> None:
         d = self._distribuicao
-        resumo = d.frase() if d is not None else ""
+        resumo = (d.frase() + "".join("\n" + a for a in d.avisos)) if d is not None else ""
         self._painel_numeracao.definir_resumo(self._lista_numeros, resumo, bool(d is not None and d.novos))
 
     def ver_distribuicao(self) -> None:

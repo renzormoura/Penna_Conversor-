@@ -108,6 +108,16 @@ class TestFormatoDaSecretaria(unittest.TestCase):
         self.assertEqual(d.sobras, [numero("2", 2)])
         self.assertEqual(sorted(d.usados), sorted([numero("7", 1), numero("7", 2), numero("2", 1)]))
 
+    def test_avisa_quando_os_numeros_sao_de_outro_mes_que_a_planilha(self):
+        lista = ler_texto(arquivo_da_secretaria("APAC OCI", "02/2026", [numero("7", 1)]))
+        d = distribuir(planilha(OCI), lista, controle_vazio(), competencia="202606")
+        self.assertTrue(any("02/2026" in a and "06/2026" in a for a in d.avisos))
+        self.assertEqual(d.df["Numero_Apac"].tolist(), [numero("7", 1)])      # só avisa, continua distribuindo
+        igual = distribuir(planilha(OCI), lista, controle_vazio(), competencia="202602")
+        self.assertFalse(any("planilha é de" in a for a in igual.avisos))
+        sem = distribuir(planilha(OCI), lista, controle_vazio())
+        self.assertFalse(any("planilha é de" in a for a in sem.avisos))
+
     def test_varios_arquivos_se_juntam_sem_repetir(self):
         a = ler_texto(arquivo_da_secretaria("APAC Comum", "02/2026", [numero("2", 1), numero("2", 2)]))
         b = ler_texto(arquivo_da_secretaria("APAC Comum", "03/2026", [numero("2", 2), numero("2", 3)]))

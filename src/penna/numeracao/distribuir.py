@@ -75,11 +75,13 @@ class Distribuicao:
         return "; ".join(partes) or "nenhuma linha precisa de número"
 
 
-def distribuir(df: Any, lista: ListaNumeros, controle: Optional[Controle] = None) -> Distribuicao:
+def distribuir(df: Any, lista: ListaNumeros, controle: Optional[Controle] = None, competencia: str = "") -> Distribuicao:
     """Preenche ``Numero_Apac`` (numa cópia) das linhas sem número, pelo tipo do procedimento principal.
 
     Primeiro separa os números da lista por tipo; depois percorre as linhas na ordem da planilha. Não grava nada: o controle só
     muda quando o chamador usa :meth:`Controle.registrar` com ``Distribuicao.chaves`` (ao gerar o TXT).
+
+    ``competencia`` (AAAAMM da planilha) serve só para avisar quando os números são de outro mês; não bloqueia nada.
     """
     controle = controle or Controle()
     copia = df.copy()
@@ -109,6 +111,12 @@ def distribuir(df: Any, lista: ListaNumeros, controle: Optional[Controle] = None
     fora = [e for e, n in digitados.items() if n not in na_lista]
     if fora and lista.numeros:
         resultado.avisos.append(f"{len(fora)} número(s) digitado(s) não estão na lista de numerações (linhas {_amostra(fora)}).")
+
+    for arquivo in lista.arquivos:
+        if competencia and arquivo.competencia and arquivo.competencia != competencia and not arquivo.ja_utilizado:
+            resultado.avisos.append(
+                f"Os números de {arquivo.titulo or arquivo.nome} são de {arquivo.competencia[4:]}/{arquivo.competencia[:4]} "
+                f"e a planilha é de {competencia[4:]}/{competencia[:4]}.")
 
     vistos: Dict[str, int] = defaultdict(int)
     for excel, linha in registros:

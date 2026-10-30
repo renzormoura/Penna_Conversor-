@@ -66,7 +66,7 @@ def validar_arquivo(excel_path: Path, escolha_sigtap: str, progresso: Progresso,
         from penna.numeracao import distribuir
 
         progresso("Distribuindo a numeração…", f"{len(numeracao)} números na lista")
-        distribuicao = distribuir(df, numeracao)
+        distribuicao = distribuir(df, numeracao, competencia=competencia)
         df = distribuicao.df
     sigtap = resolver_sigtap(escolha_sigtap, competencia)
     progresso("Conferindo a consistência…", "aplicando as regras APAC-MAG — pode levar alguns segundos")
