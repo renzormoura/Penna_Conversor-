@@ -26,6 +26,13 @@ def _tipo_da_via(codigo: str) -> str:
     return TIPOS_LOGRADOURO.get(sem_zeros, codigo)
 
 
+def _endereco(logradouro: str, rua: str, numero: str, bairro: str, cidade: str) -> str:
+    """``RUA NOME, 123 - BAIRRO - CIDADE``: uma linha de texto que o bloco do modelo quebra se for longa."""
+    via = " ".join(parte for parte in (_tipo_da_via(logradouro), rua) if parte)
+    primeira = f"{via}, {numero}" if via and numero else (via or numero)
+    return " - ".join(parte for parte in (primeira, bairro, cidade) if parte)
+
+
 def montar_prontuario(paciente: Dict[str, Any]) -> Dict[str, Any]:
     """Células do modelo preenchidas com os dados do paciente; o restante do prontuário fica em branco."""
     def p(coluna: str) -> str:
@@ -43,12 +50,8 @@ def montar_prontuario(paciente: Dict[str, Any]) -> Dict[str, Any]:
         "E12": RACAS.get(cor, RACAS.get(cor.lstrip("0"), cor)),
         "A15": p("NOME DA MAE"),
         "E15": p("TELEFONE"),
-        "A18": _tipo_da_via(p("LOGRADOURO")),
-        "B18": p("ENDERECO"),
+        "A18": _endereco(p("LOGRADOURO"), p("ENDERECO"), p("NUMERO"), p("BAIRRO"), p("CIDADE")),
         "E18": p("PRONTUARIO"),
-        "A19": p("NUMERO"),
-        "B19": p("BAIRRO"),
-        "D19": p("CIDADE"),
     }
     return {"sobrescritas": {ref: valor for ref, valor in celulas.items() if valor}, "ocultar": set(), "suprimir": set(),
             "extras": []}

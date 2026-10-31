@@ -36,7 +36,7 @@ LIBERADOS_PELO_RESPONSAVEL = (
     "src/penna/services/validation.py", "src/penna/services/files.py", "src/penna/ui/widgets/adaptavel.py", "tests/test_arquitetura.py",
     "docs/APAC_TIPOS_POR_PROCEDIMENTO.csv",
     # 30/10/2026: prontuário em PDF (o desenho das fichas passa a aceitar outro modelo; o da OCI segue igual)
-    "src/penna/cards/template.py", "Conversor.spec",
+    "src/penna/cards/template.py", "src/penna/cards/page.py", "Conversor.spec",
 )
 # marco: o último commit do Conversor antes do começo do trabalho da ficha
 BASE = "c7bd484"

@@ -17,7 +17,7 @@ from .conteudo import montar_prontuario
 NOME_MODELO = "modelo_prontuario.xlsx"
 FOLHA = "PRONTUARIO"
 COLUNAS = 8                               # A..H
-PAGINAS = ((1, 32), (36, 51))             # frente: dados, exames e assinaturas; verso: anotações de enfermagem e observações
+PAGINAS = ((1, 32), (36, 63))             # frente: dados, exames e assinaturas; verso: anotações de enfermagem e observações
 
 _MODELO: Optional[Modelo] = None
 

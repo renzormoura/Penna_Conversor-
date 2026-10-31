@@ -115,7 +115,7 @@ class TestConteudo(unittest.TestCase):
         self.assertEqual((c["E6"], c["E9"], c["E12"]), ("07/02/1981", "FEMININO", "PARDO"))
         self.assertEqual(c["A9"], "123.456.789-01")
         self.assertEqual((c["A12"], c["A15"], c["E15"], c["E18"]), ("PACIENTE INVENTADO 1", "MAE INVENTADA 1", "24999990000", "1001"))
-        self.assertEqual((c["A18"], c["B18"], c["A19"], c["B19"], c["D19"]), ("RUA", "RUA DE TESTE 1", "11", "CENTRO", "MENDES"))
+        self.assertEqual(c["A18"], "RUA RUA DE TESTE 1, 11 - CENTRO - MENDES")        # endereço inteiro num bloco só
 
     def test_zeros_perdidos_no_excel_voltam_e_campo_vazio_fica_em_branco(self):
         c = montar_prontuario({"NOME DO PACIENTE": "X", "CPF": "1234567890", "CNS": "7000000001", "DIA": "", "MES": "", "ANO": "",

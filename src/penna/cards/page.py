@@ -185,7 +185,7 @@ def desenhar_pagina(c, modelo: Modelo, sobrescritas: Dict[str, str],
                 primeira = y1 - (alt - altura_txt) / 2 - ascent
             else:  # bottom (padrão do Excel)
                 ultima = y0 + INSET + descent
-                primeira = ultima - (len(linhas_txt) - 1) * leading
+                primeira = ultima + (len(linhas_txt) - 1) * leading
 
             # área de corte: a célula + vizinhas vazias (transbordamento)
             x_corte = x0 + larg
@@ -197,7 +197,7 @@ def desenhar_pagina(c, modelo: Modelo, sobrescritas: Dict[str, str],
             c.setFillColor(HexColor(cor_txt))
             c.setFont(nome_pdf, tam)
             for i, linha_txt in enumerate(linhas_txt):
-                base = primeira + i * leading
+                base = primeira - i * leading             # cada linha seguinte fica abaixo da anterior
                 if base < y0 - 1:
                     break
                 if al_h == "center":
