@@ -564,8 +564,23 @@ function desenharAtendimento() {
   mascaraData(data); data.addEventListener('input', () => { F.data = data.value; agendarConferencia(); });
   const prof = h('select', { id: 'prof-at', value: F.profId, onchange: (e) => { F.profId = e.target.value; agendarConferencia(); } }, F.profs.map((p) => h('option', { value: String(p.id) }, `${p.nome} · CBO ${p.cbo}`)));
   prof.value = F.profId;
-  const cid = h('input', { id: 'cid-at', type: 'text', maxlength: 4, placeholder: 'ex.: H40', value: F.cid, oninput: (e) => { F.cid = e.target.value.toUpperCase(); agendarConferencia(); } });
-  c.append(h('div', { class: 'grade' }, campo('Data do atendimento', data), campo('Profissional', prof, null, true), campo('CID (só se a regra exigir)', cid)));
+  /* CID: lista dos que o SIGTAP aceita neste procedimento; dá para escolher ou digitar */
+  const aceitos = (F.pacote && F.pacote.cids) || [];
+  const dicaCid = h('div', { class: 'dica' });
+  const cid = h('input', { id: 'cid-at', type: 'text', maxlength: 4, autocomplete: 'off', list: aceitos.length ? 'cids-aceitos' : null, placeholder: aceitos.length ? 'escolha ou digite' : 'ex.: H40', value: F.cid,
+    oninput: (e) => { F.cid = e.target.value.toUpperCase(); avisarCid(); agendarConferencia(); } });
+  const avisarCid = () => {
+    const digitado = (F.cid || '').trim();
+    const nome = (aceitos.find((a) => a.codigo === digitado) || {}).nome;
+    const fora = aceitos.length && digitado.length >= 3 && !aceitos.some((a) => a.codigo.startsWith(digitado));
+    dicaCid.className = 'dica' + (fora ? ' alerta' : '');
+    dicaCid.textContent = fora ? `${digitado} não está entre os ${aceitos.length} CIDs aceitos para este procedimento.`
+      : nome ? nome : aceitos.length ? `${aceitos.length} CIDs aceitos neste procedimento. Escolha na lista ou digite.` : 'Preencha só se a regra exigir.';
+  };
+  avisarCid();
+  const listaCid = aceitos.length ? h('datalist', { id: 'cids-aceitos' }, aceitos.map((a) => h('option', { value: a.codigo, label: a.nome }))) : null;
+  c.append(h('div', { class: 'grade' }, campo('Data do atendimento', data), campo('Profissional', prof, null, true),
+    h('div', { class: 'campo' }, h('label', {}, 'CID principal'), cid, listaCid, dicaCid)));
   c.append(h('div', { class: 'acoes' },
     h('button', { class: 'btn pri', id: 'salvar-ficha', onclick: () => salvarFicha(true) }, 'Salvar e próxima ', h('kbd', {}, 'Ctrl+Enter')),
     h('button', { class: 'btn', onclick: () => salvarFicha(false) }, 'Salvar como rascunho'),

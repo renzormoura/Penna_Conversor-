@@ -26,6 +26,7 @@ from ..dados import abrir_banco
 from ..servicos import (
     auditoria,
     catalogo,
+    cids,
     configuracao,
     estoque,
     exportacao,
@@ -271,11 +272,13 @@ class Ponte:
     @resposta
     def pacote(self, codigo: str) -> Dict[str, Any]:
         self._eu()
-        cat = catalogo.carregar(configuracao.competencia_de_trabalho(self._db()))
+        competencia = configuracao.competencia_de_trabalho(self._db())
+        cat = catalogo.carregar(competencia)
         try:
             pacote = cat.pacote(codigo)
             opcoes = programas.opcoes(codigo)
-            return {"pacote": {**pacote, "programas": opcoes, "fontes": programas.fontes() if opcoes else []}}
+            return {"pacote": {**pacote, "programas": opcoes, "fontes": programas.fontes() if opcoes else [],
+                               "cids": cids.do_procedimento(pacote["principal"]["codigo"], competencia)}}
         except KeyError as erro:
             raise fichas.ErroFicha(str(erro.args[0])) from None
 

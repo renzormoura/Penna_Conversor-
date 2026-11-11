@@ -150,6 +150,7 @@ class TestFluxoPelaPonte(BaseFicha):
         self.assertTrue(self.ponte.confirmar_paciente(achado["id"])["ok"])
         pacote = self.ponte.pacote("0905010035")["pacote"]
         self.assertTrue(pacote["secundarios"])
+        self.assertTrue(all({"codigo", "nome", "principal"} <= set(c) for c in pacote["cids"]))
         entrada = self.entrada(achado["id"])
         conferencia = self.ponte.conferir_ficha(entrada)
         self.assertEqual((conferencia["incompleta"], conferencia["contagem"]["erros"]), (False, 0))
