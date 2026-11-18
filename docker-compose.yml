@@ -24,6 +24,8 @@ services:
       - "127.0.0.1:${PENNA_PORTA:-8000}:8000"                  # o HTTPS fica no proxy reverso, nunca aqui
     volumes:
       - penna_remessas:/app/dados/remessas                     # histórico de remessas gerado pelo programa
+      - penna_dados:/var/penna                                 # controle dos números de APAC já usados (Conversor Excel)
+      - penna_sigtap:/app/dados/sigtap_cache                   # bases SIGTAP baixadas do DATASUS
       - ./config:/config:ro                                    # penna_config.json do estabelecimento (fora do git)
 
   db:
@@ -44,3 +46,5 @@ services:
 volumes:
   penna_pg:
   penna_remessas:
+  penna_dados:
+  penna_sigtap:

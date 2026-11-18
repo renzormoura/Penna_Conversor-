@@ -7,12 +7,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PYTHONPATH=/app/src:/app \
     PENNA_HOST=0.0.0.0 \
-    PENNA_PORT=8000
+    PENNA_PORT=8000 \
+    LOCALAPPDATA=/var/penna
 
 # usuário sem privilégios; /config é onde o programa procura o penna_config.json (pasta de trabalho)
 RUN useradd --system --uid 10001 --user-group --no-create-home penna \
-    && mkdir -p /app /config \
-    && chown penna:penna /config
+    && mkdir -p /app /config /var/penna \
+    && chown penna:penna /config /var/penna
 
 WORKDIR /app
 
@@ -31,7 +32,7 @@ RUN mkdir -p dados/remessas dados/sigtap_cache && chown -R penna:penna dados
 
 USER penna
 WORKDIR /config
-VOLUME ["/app/dados/remessas"]
+VOLUME ["/app/dados/remessas", "/var/penna", "/app/dados/sigtap_cache"]
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

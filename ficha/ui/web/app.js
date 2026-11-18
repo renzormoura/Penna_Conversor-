@@ -174,6 +174,7 @@ const MENU = [
   { id: 'nova', nome: 'Nova ficha', icone: 'i-mais' },
   { id: 'fichas', nome: 'Fichas', icone: 'i-lista' },
   { id: 'gerar', nome: 'Gerar arquivos', icone: 'i-gerar' },
+  { id: 'conversor', nome: 'Conversor Excel', icone: 'i-lista', web: true, so: 'reabre' },
   { rot: 'Cadastros' },
   { id: 'pacientes', nome: 'Pacientes', icone: 'i-pessoa' },
   { id: 'profissionais', nome: 'Profissionais', icone: 'i-medico', so: 'administra' },
@@ -192,6 +193,7 @@ function telaApp() {
   const nav = h('nav', { class: 'nav' });
   for (const item of eu.master ? MENU_MASTER : MENU) {
     if (item.so && !eu[item.so]) continue;
+    if (item.web && !WEB) continue;
     if (item.rot) { nav.append(h('div', { class: 'rot' }, item.rot)); continue; }
     nav.append(h('a', { id: 'nav-' + item.id, title: item.nome, tabindex: 0, onclick: () => ir(item.id), onkeydown: (e) => { if (e.key === 'Enter') ir(item.id); } }, ico(item.icone), item.nome));
   }
@@ -784,6 +786,151 @@ async function telaGerar(cont) {
   await conferir();
 }
 
+/* ---------------------------------------------------------------- Conversor Excel (planilha para TXT), só no navegador */
+
+const CV = { est: null, resultado: null, ocupado: false };
+const EXT_EXCEL = /\.(xlsx|xlsm|xls)$/i;
+
+async function telaConversor(cont) {
+  CV.resultado = null;
+  const r = await ok('conversor_estado'); if (!r) return;
+  CV.est = r;
+  desenharConversor(cont);
+}
+
+function redesenharConversor() { const c = $('#conteudo'); if (c && S.tela === 'conversor') desenharConversor(c); }
+async function conversorChamar(nome, ...args) {
+  if (CV.ocupado) return null;
+  CV.ocupado = true;
+  try {
+    const r = await ok(nome, ...args);
+    if (r && r.arquivo !== undefined && r.configuracao) CV.est = r;
+    return r;
+  } finally { CV.ocupado = false; }
+}
+async function conversorEnviarPlanilha(arquivo) {
+  const itens = await enviarArquivos([arquivo]); if (!itens) return;
+  CV.resultado = null;
+  aviso('Conferindo a planilha…');
+  const r = await conversorChamar('conversor_planilha', itens[0].caminho);
+  if (r) redesenharConversor();
+}
+async function conversorEnviarNumeros(arquivos) {
+  const itens = await enviarArquivos(arquivos); if (!itens) return;
+  CV.resultado = null;
+  const r = await conversorChamar('conversor_numeros_adicionar', itens.map((i) => i.caminho));
+  if (r) { aviso(`Lista de numerações: ${r.numeracao.total} número(s).`, r.numeracao.total ? 'ok' : 'err'); redesenharConversor(); }
+}
+/* o que foi solto (ou escolhido): planilha Excel e/ou TXT de numerações; as numerações entram antes, para a planilha já ser conferida com elas */
+async function conversorReceber(arquivos) {
+  const txt = arquivos.filter((a) => /\.txt$/i.test(a.name)), excel = arquivos.filter((a) => EXT_EXCEL.test(a.name));
+  const outros = arquivos.length - txt.length - excel.length;
+  if (outros) aviso(`${outros} arquivo(s) que não são Excel nem TXT foram ignorados.`, 'warn');
+  if (txt.length) await conversorEnviarNumeros(txt);
+  if (excel.length) await conversorEnviarPlanilha(excel[0]);
+  if (!txt.length && !excel.length) aviso('Solte a planilha Excel (.xlsx, .xlsm ou .xls) e, se quiser, os TXT das numerações.', 'warn');
+}
+
+function desenharConversor(cont) {
+  const e = CV.est;
+  limpar(cont);
+  cont.append(cabecalho('Conversor Excel', 'Envie a planilha Excel e o programa confere, gera o TXT fiscal, o comprovante e as fichas em PDF, como o Penna Conversor.'));
+  if (!e.configuracao.ok) cont.append(caixaAviso('err', h('div', {}, h('b', {}, 'A configuração do estabelecimento do servidor não está pronta. Nada será gerado.'),
+    ...e.configuracao.problemas.map((p) => h('div', {}, '• ' + p)), h('div', { class: 'suave' }, 'O administrador do servidor corrige o arquivo config/penna_config.json e reinicia o site.'))));
+  cont.append(h('div', { class: 'solte', id: 'conv-solte', tabindex: 0, role: 'button', style: 'cursor:pointer',
+    onclick: async () => { const a = await escolherArquivos('.xlsx,.xlsm,.xls,.txt', true); if (a.length) await conversorReceber(a); },
+    onkeydown: (ev) => { if (ev.key === 'Enter') ev.currentTarget.click(); } }, ico('i-mais'),
+  h('span', {}, e.arquivo ? `Planilha: ${e.arquivo}. Solte outra para trocar.` : 'Arraste aqui a planilha Excel (ou clique para escolher)'),
+  h('small', {}, 'Também aceita os TXT das numerações de APAC, juntos ou depois.')));
+  if (e.arquivo && e.prontuario) { conversorProntuario(cont, e); return; }
+  if (e.arquivo && e.conferencia) conversorConferencia(cont, e);
+  conversorNumeracao(cont, e);
+  if (e.arquivo && e.conferencia) conversorGerar(cont, e);
+  if (CV.resultado) conversorResultado(cont, CV.resultado);
+}
+
+function conversorProntuario(cont, e) {
+  const p = e.prontuarios || { pacientes: 0, total: 0, ocultos: 0, limite: 200 };
+  cont.append(h('div', { class: 'card' }, h('h2', {}, 'Planilha de prontuário'),
+    h('p', {}, h('b', {}, `${p.pacientes} paciente(s) visíveis`), ` na aba LISTAGEM, de ${p.total}. O filtro do Excel esconde ${p.ocultos}.`),
+    p.pacientes ? null : caixaAviso('err', 'Nenhum paciente visível. Aplique o filtro no Excel, salve e envie de novo.'),
+    h('div', { class: 'acoes' }, h('button', { class: 'btn pri', id: 'conv-prontuarios', disabled: p.pacientes ? null : true, onclick: async () => {
+      let r = await conversorChamar('conversor_prontuarios', false); if (!r) return;
+      if (r.confirmar) {
+        if (!window.confirm(`A LISTAGEM tem ${r.pacientes} pacientes visíveis, o que parece a lista inteira.\n\nSe você queria só alguns, aplique o filtro no Excel, salve e envie de novo.\n\nGerar ${r.pacientes} prontuários mesmo assim?`)) return;
+        r = await conversorChamar('conversor_prontuarios', true); if (!r) return;
+      }
+      CV.resultado = { prontuarios: r }; aviso('Prontuários gerados.', 'ok'); redesenharConversor();
+    } }, ico('i-gerar'), 'Gerar prontuários'))));
+  if (CV.resultado) conversorResultado(cont, CV.resultado);
+}
+
+function conversorConferencia(cont, e) {
+  const c = e.conferencia, s = e.sigtap;
+  const escolha = h('select', { id: 'conv-sigtap', 'aria-label': 'Base SIGTAP' }, h('option', { value: '' }, 'Automático (o mês da planilha)'),
+    ...s.em_cache.map((m) => h('option', { value: m }, compBr(m))));
+  escolha.value = s.escolha || '';
+  escolha.addEventListener('change', async () => { const r = await conversorChamar('conversor_sigtap', escolha.value); if (r) redesenharConversor(); });
+  cont.append(h('div', { class: 'card' }, h('h2', {}, 'Conferência'),
+    h('div', { class: 'filtros' }, chip(`Competência ${compBr(c.competencia)}${c.extensao ? ' · ' + c.extensao.slice(1) : ''}`, 'acc'), chip(`${c.linhas} linha(s)`),
+      chip(`${c.erros} erro(s)`, c.erros ? 'err' : 'ok'), chip(`${c.avisos} aviso(s)`, c.avisos ? 'warn' : '')),
+    c.erros ? caixaAviso('err', 'Consistência reprovada. Corrija a planilha no Excel e envie de novo: nenhum arquivo é gerado enquanto houver erro.')
+      : caixaAviso('ok', c.avisos ? 'Planilha pronta: sem erros bloqueantes; os avisos não impedem a geração.' : 'Planilha pronta: consistência sem erros.'),
+    c.regras_desativadas ? caixaAviso('warn', c.regras_desativadas.split('\n').map((l) => h('div', {}, l))) : null,
+    c.ocorrencias.length ? listaOcorrencias(c.ocorrencias) : null,
+    h('div', { class: 'grade' }, campo('Base SIGTAP', escolha, 'Automático usa a base do mês da planilha, se já foi baixada.')),
+    s.faltando ? caixaAviso('info', h('div', {}, `A base SIGTAP de ${compBr(s.faltando)} ainda não foi baixada neste servidor; sem ela algumas regras ficam desativadas.`,
+      h('div', { class: 'acoes' }, h('button', { class: 'btn', id: 'conv-baixar-sigtap', onclick: async (ev) => {
+        ev.currentTarget.textContent = 'Baixando do DATASUS… pode levar alguns minutos'; ev.currentTarget.disabled = true;
+        const r = await conversorChamar('conversor_sigtap_baixar', s.faltando); if (r) aviso('Base SIGTAP baixada. Planilha conferida de novo.', 'ok');
+        redesenharConversor(); } }, `Baixar a base de ${compBr(s.faltando)}`)))) : null));
+}
+
+function conversorNumeracao(cont, e) {
+  const n = e.numeracao;
+  const botoes = [h('button', { class: 'btn', id: 'conv-numeros', onclick: async () => { const a = await escolherArquivos('.txt', true); if (a.length) await conversorEnviarNumeros(a); } }, n.total ? 'Adicionar mais TXT' : 'Carregar TXT de numerações')];
+  if (n.total) botoes.push(h('button', { class: 'btn', id: 'conv-numeros-remover', onclick: async () => { const r = await conversorChamar('conversor_numeros_remover'); if (r) redesenharConversor(); } }, 'Remover a lista'));
+  const baixar = (quais, rotulo) => h('button', { class: 'btn', onclick: async () => { const r = await conversorChamar('conversor_numeros_baixar', quais); if (r) { baixarLink(r.url); aviso(`${rotulo}: arquivo salvo.`, 'ok'); } } }, rotulo);
+  if (n.pode_baixar) botoes.push(baixar('excel', 'Baixar Excel numerado'));
+  if (n.total) botoes.push(baixar('sobras', 'Baixar números que sobraram'), baixar('usados', 'Baixar números usados'));
+  cont.append(h('div', { class: 'card' }, h('h2', {}, 'Numerações de APAC'),
+    n.total ? h('div', {}, h('div', { class: 'filtros' }, ...n.por_tipo.map((t) => chip(`${t.livres} de ${t.rotulo}`, 'acc'))),
+      n.resumo ? h('p', {}, n.resumo) : null, ...n.avisos.map((a) => caixaAviso('warn', a)), ...n.avisos_da_distribuicao.map((a) => caixaAviso('warn', a)),
+      ...n.faltam.map((f) => caixaAviso('err', `Faltam números de ${f.rotulo} para ${f.linhas} linha(s). Carregue um TXT com mais números.`)))
+      : h('p', { class: 'suave' }, 'Só é preciso quando a planilha vem sem o Numero_Apac: o programa distribui os números da lista pelas linhas.'),
+    h('div', { class: 'acoes' }, ...botoes)));
+}
+
+function conversorGerar(cont, e) {
+  const c = e.conferencia;
+  const txt = h('input', { type: 'checkbox', checked: true, id: 'conv-txt' }), pdf = h('input', { type: 'checkbox', id: 'conv-pdf' });
+  cont.append(h('div', { class: 'card' }, h('h2', {}, 'O que gerar'),
+    h('div', { class: 'opcoes' }, h('label', {}, txt, 'TXT fiscal'), h('label', {}, pdf, 'Fichas em PDF (um arquivo)')),
+    h('div', { class: 'acoes' }, h('button', { class: 'btn pri', id: 'conv-gerar', disabled: c.erros || !e.configuracao.ok ? true : null, onclick: async (ev) => {
+      const b = ev.currentTarget; b.disabled = true; b.textContent = 'Gerando…';
+      const r = await conversorChamar('conversor_gerar', txt.checked, pdf.checked);
+      if (!r) { redesenharConversor(); return; }
+      CV.est = { ...CV.est, conferencia: r.conferencia, numeracao: r.numeracao };
+      if (r.reprovada) aviso('Consistência reprovada: nenhum arquivo foi gerado.', 'err');
+      else { CV.resultado = { gerado: r }; aviso('Arquivos gerados.', 'ok'); }
+      redesenharConversor(); } }, ico('i-gerar'), 'Gerar arquivos'))));
+}
+
+function conversorResultado(cont, res) {
+  if (res.prontuarios) {
+    cont.append(caixaAviso('ok', h('div', {}, h('b', {}, `${res.prontuarios.quantidade} prontuário(s), duas páginas cada`), h('div', {}, 'PDF: ', arq(res.prontuarios.url)))));
+    return;
+  }
+  const r = res.gerado;
+  cont.append(caixaAviso('ok', h('div', {}, h('b', {}, 'Exportação concluída'),
+    r.txt ? h('div', {}, 'TXT: ', arq(r.txt)) : null, r.comprovante ? h('div', {}, 'Comprovante: ', arq(r.comprovante)) : null,
+    r.demonstrativo ? h('div', {}, 'Demonstrativo: ', arq(r.demonstrativo)) : null,
+    r.fichas ? h('div', {}, `Fichas (PDF, ${r.total_fichas}): `, arq(r.fichas)) : null,
+    r.aviso_remessa ? h('div', { class: 'suave' }, 'Aviso: histórico de remessa não registrado (' + r.aviso_remessa + ').') : null,
+    r.aviso_controle ? h('div', { class: 'suave' }, r.aviso_controle) : null,
+    r.conferencia.avisos ? h('div', { class: 'suave' }, `${r.conferencia.avisos} aviso(s) da conferência seguiram junto.`) : null)));
+}
+
 /* ---------------------------------------------------------------- numerações de APAC (estoque por mês) */
 
 const NUM = { mes: '' };
@@ -845,6 +992,7 @@ window.soltouArquivos = async (caminhos) => {
 };
 async function soltouNoNavegador(arquivos) {
   if (!S.eu) return;
+  if (S.tela === 'conversor' && $('#conv-solte')) { await conversorReceber(arquivos); return; }
   if (S.tela !== 'numeros' || !$('#num-solte')) { aviso('Para importar numerações, abra a tela Numerações (analista ou administrador).', 'warn'); return; }
   const txt = arquivos.filter((a) => /\.txt$/i.test(a.name));
   if (!txt.length) { aviso('Solte arquivos .txt com as numerações.', 'warn'); return; }
@@ -853,7 +1001,7 @@ async function soltouNoNavegador(arquivos) {
 }
 (() => {
   let dentro = 0;
-  const marcar = (ligado) => { const a = $('#num-solte'); if (a) a.classList.toggle('sobre', ligado); };
+  const marcar = (ligado) => { const a = $('#num-solte') || $('#conv-solte'); if (a) a.classList.toggle('sobre', ligado); };
   const temArquivo = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
   document.addEventListener('dragenter', (e) => { if (temArquivo(e)) { dentro++; marcar(true); } });
   document.addEventListener('dragleave', (e) => { if (temArquivo(e)) { dentro = Math.max(0, dentro - 1); if (!dentro) marcar(false); } });
@@ -1046,6 +1194,6 @@ async function telaResumoMaster(cont) {
     h('table', { class: 'lt' }, h('tbody', {}, r.envios.map((e) => h('tr', {}, h('td', {}, e.rotulo), h('td', { class: 'n' }, quandoBr(e.enviado_em)), h('td', {}, e.enviado_por)))))));
 }
 
-const TELAS = { master: telaResumoMaster, inicio: telaInicio, nova: telaNova, fichas: telaFichas, gerar: telaGerar, numeros: telaNumeros, profissionais: telaProfissionais, pacientes: telaPacientes, usuarios: telaUsuarios, auditoria: telaAuditoria, config: telaConfig };
+const TELAS = { master: telaResumoMaster, inicio: telaInicio, nova: telaNova, fichas: telaFichas, gerar: telaGerar, numeros: telaNumeros, conversor: telaConversor, profissionais: telaProfissionais, pacientes: telaPacientes, usuarios: telaUsuarios, auditoria: telaAuditoria, config: telaConfig };
 
 if (WEB) iniciar(); else window.addEventListener('pywebviewready', iniciar);

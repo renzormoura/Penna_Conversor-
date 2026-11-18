@@ -23,7 +23,10 @@ PERMITIDO = {
 }
 CAMINHOS_LIVRES = ("ficha/", "tests_ficha/", "docs/ficha_online/", "ConversorBeta.spec", "build_beta.bat",
                    "src/penna/numeracao/", "src/penna/ui/numeracao_ui.py", "tests/test_numeracao_apac.py",   # numeração das APAC (29/10/2026)
-                   "src/penna/prontuarios/", "dados/modelo_prontuario.xlsx", "tests/test_prontuarios.py")   # prontuário em PDF (30/10/2026)
+                   "src/penna/prontuarios/", "dados/modelo_prontuario.xlsx", "tests/test_prontuarios.py",   # prontuário em PDF (30/10/2026)
+                   # Penna Web (Docker): arquivos novos na raiz e ajustes de .gitignore/.gitattributes para o servidor
+                   ".dockerignore", "Dockerfile", "docker-compose.yml", "requirements-web.txt", "atualizar.sh",
+                   "LEIA-ME_SERVIDOR.txt", "docs/PENNA_WEB.md", ".gitignore", ".gitattributes")
 EXCECAO_SO_ACRESCIMO = "src/penna/ui/app.py"
 # mudanças no Conversor pedidas pelo responsável depois do marco (D-79): validação de CPF, CNS e raça/cor do paciente
 LIBERADOS_PELO_RESPONSAVEL = (

@@ -63,6 +63,17 @@ PARTE 1 - INSTALAR (uma vez so)
      pela propria pagina, entrando como administrador.
 
 
+1.7  Conversor Excel (planilha para TXT):
+
+     No menu "Conversor Excel" (analista e administrador) a pessoa arrasta a planilha Excel e baixa o TXT,
+     o comprovante, o demonstrativo e as fichas em PDF, como no Penna Conversor do computador.
+     No servidor, so precisa de:
+       - config/penna_config.json preenchido (passo 1.4): sem ele o TXT fica bloqueado;
+       - saida para a internet, para baixar a base SIGTAP do mes da planilha (botao na propria tela).
+     O historico de remessas e o controle dos numeros usados ficam nos volumes do Docker (penna_remessas e
+     penna_dados): nao apague esses volumes.
+
+
 PARTE 2 - ABRIR O LINK PARA AS PESSOAS (Tailscale Funnel)
 ---------------------------------------------------------
 

@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional
 
 from ..servicos import estoque, importador, usuarios
 from ..ui.ponte import Ponte, resposta
+from .conversor import ConversorWeb
 
 CHAMADAS_DO_PROGRAMA = frozenset({"numeros_escolher"})      # abrem janela no computador: no navegador a página envia o arquivo
 PREFIXO_DOWNLOAD = "/api/arquivo/"
@@ -34,6 +35,7 @@ class PonteWeb(Ponte):
         self._enviados: Dict[str, Path] = {}                # código do envio -> arquivo recebido
         self._saidas: Dict[str, Path] = {}                  # código do download -> arquivo gerado
         self._ultimo_salvo: Optional[Path] = None
+        self._conversor: Optional[ConversorWeb] = None
 
     # ------------------------------------------------------------------ conexão e chamada
 
@@ -172,6 +174,74 @@ class PonteWeb(Ponte):
         if r.get("ok") and not r.get("cancelado"):
             for chave in ("txt", "excel", "fichas_pdf", "comprovante", "demonstrativo"):
                 r[chave] = self._link(r.get(chave))
+        return r
+
+    # ------------------------------------------------------------------ Conversor (Excel para TXT)
+
+    def _nova_saida(self) -> Path:
+        pasta = self._pasta / "saidas" / secrets.token_urlsafe(8)
+        pasta.mkdir(parents=True, exist_ok=True)
+        return pasta
+
+    def _conv(self) -> ConversorWeb:
+        """O Conversor desta sessão (só analista e administrador, como a geração dos arquivos da ficha)."""
+        self._gestor()
+        if self._conversor is None:
+            self._conversor = ConversorWeb(self._nova_saida)
+        return self._conversor
+
+    @resposta
+    def conversor_estado(self) -> Dict[str, Any]:
+        return self._conv().estado()
+
+    @resposta
+    def conversor_planilha(self, codigo: str) -> Dict[str, Any]:
+        conv = self._conv()
+        return conv.carregar(self._enviado(codigo))
+
+    @resposta
+    def conversor_conferir(self) -> Dict[str, Any]:
+        return self._conv().conferir_de_novo()
+
+    @resposta
+    def conversor_limpar(self) -> Dict[str, Any]:
+        return self._conv().limpar()
+
+    @resposta
+    def conversor_sigtap(self, competencia: str) -> Dict[str, Any]:
+        return self._conv().escolher_sigtap(competencia)
+
+    @resposta
+    def conversor_sigtap_baixar(self, competencia: str) -> Dict[str, Any]:
+        return self._conv().baixar_sigtap(competencia)
+
+    @resposta
+    def conversor_numeros_adicionar(self, codigos: List[str]) -> Dict[str, Any]:
+        conv = self._conv()
+        return conv.adicionar_numeros([self._enviado(c) for c in codigos or []])
+
+    @resposta
+    def conversor_numeros_remover(self) -> Dict[str, Any]:
+        return self._conv().remover_numeros()
+
+    @resposta
+    def conversor_numeros_baixar(self, quais: str) -> Dict[str, Any]:
+        arquivo = self._conv().baixar_numeros(quais)
+        return {"url": self._link(arquivo), "arquivo": arquivo.name}
+
+    @resposta
+    def conversor_gerar(self, txt: bool = True, fichas: bool = False) -> Dict[str, Any]:
+        r = self._conv().gerar(bool(txt), bool(fichas))
+        for chave in ("txt", "comprovante", "demonstrativo", "fichas"):
+            if chave in r:
+                r[chave] = self._link(r[chave])
+        return r
+
+    @resposta
+    def conversor_prontuarios(self, confirmar: bool = False) -> Dict[str, Any]:
+        r = self._conv().gerar_prontuarios(bool(confirmar))
+        if r.get("arquivo"):
+            r["url"] = self._link(r.pop("arquivo"))
         return r
 
     @resposta
