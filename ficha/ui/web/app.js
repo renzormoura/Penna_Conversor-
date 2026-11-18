@@ -1092,13 +1092,36 @@ async function importarExcel() {
   if (WEB) {
     const arquivos = await escolherArquivos('.xlsx,.xlsm,.xls', false);
     const itens = arquivos.length ? await enviarArquivos(arquivos) : null;
-    r = itens ? await chamar('importar_excel', itens[0].caminho) : { ok: true, cancelado: true };
+    r = itens ? await chamar('importar_excel', itens[0].caminho, true) : { ok: true, cancelado: true };
+    if (r.ok && !r.cancelado && r.relatorio.banco && r.relatorio.previa) {       // cadastro antigo: mostra os números e só grava se confirmar
+      b.disabled = false; b.textContent = 'Importar Excel do histórico';
+      previaBanco(r, itens[0].caminho); return;
+    }
   } else r = await chamar('importar_excel');
   b.disabled = false; b.textContent = 'Importar Excel do histórico';
   if (!r.ok) { aviso(r.erro, 'err'); return; }
   if (r.cancelado) return;
+  mostrarRelatorioImportacao(r);
+}
+function previaBanco(r, caminho) {
+  const x = r.relatorio, dl = h('dl', { class: 'dados' });
+  for (const [rot, v] of [['Linhas lidas', x.linhas], ['Pacientes novos', x.pacientes_novos], ['Já cadastrados (seriam atualizados)', x.pacientes_atualizados], ['Mesma pessoa em várias linhas', x.repetidos_unidos],
+    ['Com CPF', x.com_cpf], ['Sem CPF (entram)', x.sem_cpf], ['Sem CPF e sem CNS', x.sem_cpf_nem_cns], ['CPF inválido (entra sem CPF)', x.cpf_invalido], ['CNS inválido (removido)', x.cns_invalido_removido],
+    ['Data de nascimento inválida', x.data_invalida], ['CEP inválido (removido)', x.cep_invalido_removido], ['Sem nome da mãe', x.sem_mae], ['Sem código IBGE do município', x.sem_municipio_ibge]]) dl.append(h('div', {}, h('dt', {}, rot), h('dd', { class: 'n' }, v)));
+  const m = modal(`Prévia da importação de ${r.arquivo}`, h('div', {}, h('p', { class: 'suave peq', style: 'margin-bottom:10px' }, 'Nada foi gravado ainda. Confira os números e, se estiverem certos, grave.'), dl),
+    [h('button', { class: 'btn pri', id: 'imp-gravar', onclick: async () => {
+      m.remove(); const g = await chamar('importar_excel', caminho, false);
+      if (!g.ok) { aviso(g.erro, 'err'); return; } mostrarRelatorioImportacao(g); } }, 'Gravar no banco'), h('button', { class: 'btn', onclick: () => m.remove() }, 'Cancelar')]);
+}
+function mostrarRelatorioImportacao(r) {
   const x = r.relatorio;
   const dl = h('dl', { class: 'dados' });
+  if (x.banco) {
+    for (const [rot, v] of [['Linhas lidas', x.linhas], ['Pacientes novos', x.pacientes_novos], ['Pacientes atualizados', x.pacientes_atualizados], ['Mesma pessoa em várias linhas', x.repetidos_unidos], ['Sem CPF (entraram)', x.sem_cpf],
+      ['Sem CPF e sem CNS', x.sem_cpf_nem_cns], ['Sem código IBGE do município', x.sem_municipio_ibge]]) dl.append(h('div', {}, h('dt', {}, rot), h('dd', { class: 'n' }, v)));
+    const m = modal(`Importação de ${r.arquivo}`, h('div', {}, dl), h('button', { class: 'btn pri', onclick: () => { m.remove(); ir('pacientes'); } }, 'Fechar'));
+    return;
+  }
   for (const [rot, v] of [['Linhas lidas', x.linhas], ['Pacientes novos', x.pacientes_novos], ['Pacientes atualizados', x.pacientes_atualizados], ['Mesma pessoa em várias linhas', x.repetidos_unidos], ['Linhas sem CPF (puladas)', x.sem_cpf], ['CPF inválido (pulados)', x.cpf_invalido],
     ['CNS inválido (removido)', x.cns_invalido_removido], ['Data de nascimento inválida', x.data_invalida], ['CEP inválido (removido)', x.cep_invalido_removido], ['Sem nome da mãe', x.sem_mae]]) dl.append(h('div', {}, h('dt', {}, rot), h('dd', { class: 'n' }, v)));
   const puladas = x.total_puladas ? h('p', { class: 'suave peq' }, `Linhas do Excel que precisam de correção (${x.total_puladas}): ${x.linhas_puladas.slice(0, 60).join(', ')}${x.total_puladas > 60 ? '…' : ''}`) : null;

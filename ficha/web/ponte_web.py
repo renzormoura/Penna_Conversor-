@@ -13,7 +13,7 @@ import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from ..servicos import estoque, importador, usuarios
+from ..servicos import estoque, importador, importador_banco, usuarios
 from ..ui.ponte import Ponte, resposta
 from .conversor import ConversorWeb
 
@@ -156,9 +156,12 @@ class PonteWeb(Ponte):
         return r
 
     @resposta
-    def importar_excel(self, codigo: str = "") -> Dict[str, Any]:
+    def importar_excel(self, codigo: str = "", so_previa: bool = False) -> Dict[str, Any]:
         eu = self._admin()
         caminho = self._enviado(codigo)
+        if importador_banco.eh_banco_de_dados(caminho):      # aba "BANCO DE DADOS" da Secretaria (linhas sem CPF entram)
+            relatorio = importador_banco.importar(self._db(), caminho, eu.login, so_previa=bool(so_previa))
+            return {"relatorio": relatorio.como_dict(), "arquivo": caminho.name}
         relatorio = importador.importar(self._db(), caminho, eu.login)
         return {"relatorio": relatorio.como_dict(), "arquivo": caminho.name}
 

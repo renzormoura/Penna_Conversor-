@@ -102,9 +102,10 @@ def por_cns(con: sqlite3.Connection, cns: str) -> Optional[Dict[str, Any]]:
 
 def salvar(
     con: sqlite3.Connection, dados: Dict[str, Any], usuario: str, origem: str = "ficha", validar_antes: bool = True,
-    auditar: bool = True,
+    auditar: bool = True, paciente_id: Optional[int] = None,
 ) -> Tuple[int, bool]:
-    """Grava o paciente (cria ou atualiza pelo CPF). Devolve ``(id, criado)``. Registra na auditoria o que mudou."""
+    """Grava o paciente (cria ou atualiza pelo CPF, ou pelo ``paciente_id`` quando já se sabe quem é). Devolve ``(id, criado)``.
+    Registra na auditoria o que mudou."""
     d = limpar(dados)
     if validar_antes:
         problemas = validar(d)
@@ -112,15 +113,19 @@ def salvar(
             raise ErroPaciente(problemas)
     agora = auditoria.agora()
     with transacao(con):
-        existente = con.execute("SELECT * FROM paciente WHERE cpf = ?", (d["cpf"],)).fetchone() if d["cpf"] else None
+        if paciente_id is not None:
+            existente = con.execute("SELECT * FROM paciente WHERE id = ?", (paciente_id,)).fetchone()
+        else:
+            existente = con.execute("SELECT * FROM paciente WHERE cpf = ?", (d["cpf"],)).fetchone() if d["cpf"] else None
         if existente:
             antes = _linha_para_dict(existente)
-            mudancas = auditoria.diferencas({c: antes[c] for c in CAMPOS}, d)
+            mudancas = auditoria.diferencas({c: (antes[c] or "") for c in CAMPOS}, d)
             if mudancas:
                 con.execute(
                     f"UPDATE paciente SET {', '.join(c + ' = ?' for c in CAMPOS)}, nome_norm = ?, mae_norm = ?, "
                     "atualizado_em = ?, atualizado_por = ? WHERE id = ?",
-                    (*[d[c] for c in CAMPOS], normalizar_nome(d["nome"]), normalizar_nome(d["mae"]), agora, usuario, existente["id"]))
+                    (*[d[c] if (c != "cpf" or d[c]) else None for c in CAMPOS], normalizar_nome(d["nome"]), normalizar_nome(d["mae"]),
+                     agora, usuario, existente["id"]))
                 if auditar:
                     auditoria.registrar(con, usuario, "paciente", existente["id"], "alterar", depois=mudancas)
             return existente["id"], False
