@@ -55,3 +55,8 @@ src/*.egg-info/
 relay/config*.json
 relay/planilha_ficticia*.xlsx
 planilha_ficticia*.xlsx
+
+# ===== Penna Web (servidor): copias do banco =====
+backups/
+*.dump
+config/

@@ -68,3 +68,8 @@ relay
 Dockerfile
 docker-compose*.yml
 .dockerignore
+
+# copias do banco e scripts do servidor
+backups
+atualizar.sh
+LEIA-ME_SERVIDOR.txt
