@@ -13,7 +13,7 @@ import sqlite3
 from dataclasses import dataclass
 from typing import Optional
 
-from ..dados import transacao
+from ..dados import erros_de_integridade, transacao
 from . import auditoria
 
 PERFIS = ("digitador", "analista", "administrador", "master")
@@ -86,7 +86,7 @@ def criar(
             cursor = con.execute(
                 "INSERT INTO usuario (login, nome, perfil, setor, sal, hash, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (login, nome, perfil, setor, sal.hex(), _hash(senha, sal), auditoria.agora()))
-        except sqlite3.IntegrityError:
+        except erros_de_integridade():
             raise ErroUsuario("Já existe um usuário com esse login.") from None
         auditoria.registrar(con, por, "usuario", cursor.lastrowid, "criar", depois={"login": login, "perfil": perfil, "setor": setor})
     return Usuario(cursor.lastrowid, login, nome, perfil, setor)

@@ -1,22 +1,32 @@
 """Banco, auditoria e usuários."""
 from __future__ import annotations
 
+import os
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 
-from ficha.dados import abrir_banco, esquema, transacao
+from ficha.dados import abrir_banco, esquema, esquema_pg, transacao
 from ficha.servicos import auditoria, usuarios
+
+NO_POSTGRES = bool(os.environ.get("PENNA_TESTE_PG"))      # a mesma bateria roda também no PostgreSQL
+ERRO_DO_BANCO = (sqlite3.DatabaseError, ) if not NO_POSTGRES else (Exception, )
 
 
 class TestBanco(unittest.TestCase):
     def test_migracao_cria_as_tabelas_e_a_versao(self):
         con = abrir_banco(":memory:")
-        tabelas = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if NO_POSTGRES:
+            tabelas = {r[0] for r in con.execute("SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()")}
+            versao = con.execute("SELECT MAX(versao) FROM esquema_versao").fetchone()[0]
+        else:
+            tabelas = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+            versao = con.execute("PRAGMA user_version").fetchone()[0]
         self.assertTrue({"paciente", "ficha", "faixa", "numero_apac", "auditoria", "usuario", "lote", "resumo_master"} <= tabelas)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], len(esquema.MIGRACOES))
+        self.assertEqual(versao, len(esquema_pg.MIGRACOES_PG if NO_POSTGRES else esquema.MIGRACOES))
 
+    @unittest.skipIf(NO_POSTGRES, "arquivo SQLite")
     def test_abrir_de_novo_nao_refaz_a_migracao(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             caminho = Path(tmp) / "ficha.db"
@@ -57,9 +67,9 @@ class TestAuditoria(unittest.TestCase):
     def test_nunca_altera_nem_apaga(self):
         con = abrir_banco(":memory:")
         auditoria.registrar(con, "ana", "ficha", 1, "criar")
-        with self.assertRaises(sqlite3.DatabaseError):
+        with self.assertRaises(ERRO_DO_BANCO):
             con.execute("UPDATE auditoria SET acao = 'x'")
-        with self.assertRaises(sqlite3.DatabaseError):
+        with self.assertRaises(ERRO_DO_BANCO):
             con.execute("DELETE FROM auditoria")
 
     def test_diferencas_so_mostram_o_que_mudou(self):

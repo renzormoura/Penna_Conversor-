@@ -37,6 +37,8 @@ LIBERADOS_PELO_RESPONSAVEL = (
     "docs/APAC_TIPOS_POR_PROCEDIMENTO.csv",
     # 30/10/2026: prontuário em PDF (o desenho das fichas passa a aceitar outro modelo; o da OCI segue igual)
     "src/penna/cards/template.py", "src/penna/cards/page.py", "Conversor.spec",
+    # Penna Web (Docker): seção curta no README
+    "README.md",
 )
 # marco: o último commit do Conversor antes do começo do trabalho da ficha
 BASE = "c7bd484"

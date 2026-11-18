@@ -148,6 +148,17 @@ Os dois dashboards usam a mesma janela, com gráficos desenhados no próprio pro
 
 Combinações com menos de 5 APACs chegam agrupadas pelo envio e aparecem como "N/D" ou "Não detalhado".
 
+### Penna Web (Docker)
+
+A ficha digital também roda no navegador, em servidor com Docker (FastAPI + PostgreSQL). Não altera o Conversor.
+
+```bash
+docker compose up -d --build
+docker compose exec penna-web python -m ficha.web.criar_admin
+```
+
+Variáveis, volumes, cópia de segurança e HTTPS: [docs/PENNA_WEB.md](docs/PENNA_WEB.md).
+
 ## Arquitetura
 
 ```

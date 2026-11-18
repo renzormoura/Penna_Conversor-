@@ -130,9 +130,9 @@ class TestAvisos(BaseEstoque):
         estoque.importar(self.con, "ceci", [self.arquivo("oci.txt", "APAC OCI", "202606", "7", 1, 420)])
         [oci] = estoque.situacao(self.con, "202606")["tipos"]
         self.assertEqual(oci["limite"], 63)
-        self.con.execute("UPDATE numero SET estado = 'enviado' WHERE rowid <= 357")      # sobram 63: ainda não avisa
+        self.con.execute("UPDATE numero SET estado = 'enviado' WHERE rowid <= (SELECT MIN(rowid) + 356 FROM numero)")      # sobram 63: ainda não avisa
         self.assertFalse(estoque.situacao(self.con, "202606")["tipos"][0]["alerta"])
-        self.con.execute("UPDATE numero SET estado = 'enviado' WHERE rowid = 358")       # sobram 62
+        self.con.execute("UPDATE numero SET estado = 'enviado' WHERE rowid = (SELECT MIN(rowid) + 357 FROM numero)")       # sobram 62
         sit = estoque.situacao(self.con, "202606")
         self.assertTrue(sit["tipos"][0]["alerta"])
         self.assertIn("Estoque baixo de OCI (7) em 06/2026", sit["mensagens"][0])

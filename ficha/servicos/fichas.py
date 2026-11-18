@@ -168,8 +168,9 @@ def procedimentos_recentes(con: sqlite3.Connection, usuario: Usuario, limite: in
     """Os procedimentos que o setor mais usa (vão no topo da lista, para quem digita escolher com uma tecla)."""
     filtro, parametros = ("", ()) if usuario.ve_todos_os_setores else ("AND setor = ?", (usuario.setor,))
     linhas = con.execute(
-        f"SELECT json_extract(dados, '$.entrada.procedimento') AS codigo, COUNT(*) AS n, MAX(atualizado_em) AS ultimo FROM ficha "
-        f"WHERE estado != 'descartada' {filtro} GROUP BY codigo HAVING codigo IS NOT NULL AND codigo != '' ORDER BY n DESC, ultimo DESC LIMIT ?",
+        "SELECT codigo, COUNT(*) AS n, MAX(atualizado_em) AS ultimo FROM ("
+        f"SELECT json_extract(dados, '$.entrada.procedimento') AS codigo, atualizado_em FROM ficha WHERE estado != 'descartada' {filtro}) AS f "
+        "GROUP BY codigo HAVING codigo IS NOT NULL AND codigo != '' ORDER BY n DESC, ultimo DESC LIMIT ?",
         (*parametros, limite)).fetchall()
     return [linha["codigo"] for linha in linhas]
 

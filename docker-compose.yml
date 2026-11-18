@@ -1,0 +1,46 @@
+# Penna Web: o site (FastAPI) e o PostgreSQL. Veja docs/PENNA_WEB.md.
+#
+#   docker compose up -d --build
+#   docker compose exec penna-web python -m ficha.web.criar_admin
+#
+# A senha do banco vem do arquivo .env (fora do git) ou do ambiente: POSTGRES_PASSWORD=...
+services:
+  penna-web:
+    build: .
+    image: penna-web:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PENNA_DATABASE_URL: postgresql://penna:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@db:5432/penna
+      PENNA_COOKIE_SEGURO: ${PENNA_COOKIE_SEGURO:-1}          # 0 só para testar sem HTTPS
+      PENNA_SESSAO_MINUTOS: ${PENNA_SESSAO_MINUTOS:-120}
+      FORWARDED_ALLOW_IPS: "*"                                 # a porta só abre para o próprio servidor (proxy reverso)
+    ports:
+      - "127.0.0.1:${PENNA_PORTA:-8000}:8000"                  # o HTTPS fica no proxy reverso, nunca aqui
+    volumes:
+      - penna_remessas:/app/dados/remessas                     # histórico de remessas gerado pelo programa
+      - ./config:/config:ro                                    # penna_config.json do estabelecimento (fora do git)
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: penna
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: penna
+    volumes:
+      - penna_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U penna -d penna"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  penna_pg:
+  penna_remessas:

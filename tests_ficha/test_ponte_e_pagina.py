@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import os
 import unittest
 from pathlib import Path
 
@@ -33,13 +34,21 @@ class TestPagina(unittest.TestCase):
     def test_politica_de_seguranca_proibe_carga_externa(self):
         texto = pagina.montar()
         self.assertIn("default-src 'none'", texto)
-        self.assertNotIn("connect-src", texto)
+        # Penna Web: a página só fala com o próprio servidor ('self'); nunca com outra origem
+        self.assertEqual(re.findall(r"connect-src [^;\"]*", texto), ["connect-src 'self'"])
         self.assertIsNone(re.search(r"https?://", texto), "nenhum endereço externo na página")
 
     def test_o_script_nao_usa_apis_perigosas(self):
-        for proibido in ("eval(", "new Function", "document.write", "fetch(", "XMLHttpRequest", "WebSocket", "innerHTML", "outerHTML",
+        for proibido in ("eval(", "new Function", "document.write", "XMLHttpRequest", "WebSocket", "innerHTML", "outerHTML",
                          "insertAdjacentHTML", "localStorage"):
             self.assertNotIn(proibido, JS, proibido)
+
+    def test_o_fetch_so_vai_para_o_proprio_servidor(self):
+        # Penna Web: toda chamada de rede usa caminho relativo ('/api/...'), nunca endereço completo
+        chamadas = re.findall(r"fetch\(([^,)]*)", JS)
+        self.assertTrue(chamadas)
+        for alvo in chamadas:
+            self.assertRegex(alvo.strip(), r"^'/api/", alvo)
 
     def test_ids_usados_pelo_script_existem(self):
         usados = set(re.findall(r"\$\('#([A-Za-z][\w-]*)'", JS))
@@ -245,6 +254,8 @@ class TestAdministracaoPelaPonte(BaseFicha):
         df = pd.read_excel(saida["arquivo"], dtype=str)
         self.assertEqual(df["nome"].tolist(), ["IMPORTADA TESTE"])
         self.assertNotIn("nome_norm", df.columns)
+        if os.environ.get("PENNA_TESTE_PG"):
+            return                                   # a cópia de segurança do PostgreSQL é o pg_dump do servidor
         copia = self.ponte.backup()
         import sqlite3
         c = sqlite3.connect(copia["arquivo"])

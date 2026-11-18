@@ -41,7 +41,8 @@ def _serie(con: sqlite3.Connection, usuario: Usuario, competencia: str, meses: i
 def _mais_usados(con: sqlite3.Connection, usuario: Usuario, competencia: str, nomes: Dict[str, str], limite: int = 5) -> List[Dict[str, Any]]:
     filtro, parametros = _filtro(usuario)
     linhas = con.execute(
-        f"SELECT json_extract(dados, '$.entrada.procedimento') AS codigo, COUNT(*) AS n FROM ficha WHERE competencia = ? AND estado != 'descartada'{filtro} "
+        "SELECT codigo, COUNT(*) AS n FROM ("
+        f"SELECT json_extract(dados, '$.entrada.procedimento') AS codigo FROM ficha WHERE competencia = ? AND estado != 'descartada'{filtro}) AS f "
         "GROUP BY codigo HAVING codigo IS NOT NULL AND codigo != '' ORDER BY n DESC, codigo LIMIT ?", (competencia, *parametros, limite)).fetchall()
     return [{"codigo": r["codigo"], "nome": nomes.get(r["codigo"], ""), "total": r["n"]} for r in linhas]
 

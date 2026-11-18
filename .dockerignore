@@ -1,0 +1,70 @@
+# O Dockerfile só copia src/, ficha/, dados/, penna_header.png e requirements-web.txt; este arquivo mantém o resto
+# (e qualquer segredo ou dado de paciente) fora do contexto de build. Neste arquivo, "**/" vale em qualquer pasta.
+
+# controle de versão e ambientes
+.git
+.gitignore
+.gitattributes
+.github
+.venv
+venv
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/*.pyo
+.ruff_cache
+.code-review-graph
+.freebuff
+graphify-out
+.claude
+
+# segredos, configuração real e bancos locais
+**/.env
+**/.env.*
+**/*.env
+**/penna_config.json
+config
+**/*.pem
+**/*.key
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+
+# testes e documentação
+tests
+tests_ficha
+docs
+test_*.py
+**/*.md
+LICENSE.txt
+
+# dados de paciente e arquivos gerados
+dados/remessas
+Temp
+Formatado
+APCEO*
+**/*.PRN
+**/*.pdf
+**/*.xlsx
+!dados/*.xlsx
+**/*.docx
+**/~$*
+apac estudo
+
+# build do executável do Windows e instalador
+build
+dist
+installer_output
+*.spec
+*.bat
+*.iss
+*.ico
+penna.png
+penna.icon.png
+apac_icon*.png
+relay
+
+# o próprio Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore

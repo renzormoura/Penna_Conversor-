@@ -53,7 +53,43 @@ function aviso(texto, tipo) {
   $('#avisos').append(t);
   setTimeout(() => t.remove(), tipo === 'err' ? 9000 : 4500);
 }
+/* No navegador (Penna Web) a página fala com o servidor por HTTP; na janela instalada, com a ponte do pywebview */
+const WEB = /^https?:$/.test(location.protocol);
+async function chamarWeb(nome, args) {
+  const resp = await fetch('/api/' + encodeURIComponent(nome), { method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-Penna': '1' }, body: JSON.stringify({ args }) });
+  if (!resp.ok) throw new Error(resp.status === 413 ? 'Pedido grande demais.' : `O servidor não respondeu (${resp.status}).`);
+  const r = await resp.json();
+  if (!r.ok && S.eu && nome !== 'entrar' && /Entre com o seu login primeiro/.test(r.erro || '')) {
+    S.eu = null; aviso('Sua sessão terminou. Entre de novo.', 'warn'); telaLogin(); throw new Error('Sessão terminada.');
+  }
+  return r;
+}
+async function enviarArquivos(arquivos) {
+  const itens = [];
+  for (const a of arquivos) {
+    const f = new FormData(); f.append('arquivo', a, a.name);
+    const resp = await fetch('/api/enviar', { method: 'POST', credentials: 'same-origin', headers: { 'X-Penna': '1' }, body: f });
+    const j = await resp.json().catch(() => ({ ok: false, erro: 'O servidor não respondeu.' }));
+    if (!j.ok) { aviso(j.erro || 'Não consegui enviar o arquivo.', 'err'); return null; }
+    itens.push({ caminho: j.codigo });
+  }
+  return itens;
+}
+function escolherArquivos(aceita, varios) {
+  return new Promise((resolver) => {
+    const entrada = h('input', { type: 'file', accept: aceita, multiple: varios ? true : null, style: 'display:none' });
+    entrada.addEventListener('change', () => { resolver([...entrada.files]); entrada.remove(); });
+    entrada.addEventListener('cancel', () => { resolver([]); entrada.remove(); });
+    document.body.append(entrada); entrada.click();
+  });
+}
+function baixarLink(url) { const a = h('a', { href: url, download: '' }); document.body.append(a); a.click(); a.remove(); }
+function nomeDoLink(url) { return decodeURIComponent(String(url).split('/').pop()); }
+/* arquivo gerado: no navegador é um link de download; na janela instalada, o caminho no disco */
+function arq(valor) { return typeof valor === 'string' && valor.startsWith('/api/arquivo/') ? h('a', { class: 'mono', href: valor, download: nomeDoLink(valor) }, nomeDoLink(valor)) : h('span', { class: 'mono' }, valor); }
 async function chamar(nome, ...args) {
+  if (WEB) return await chamarWeb(nome, args);
   const api = window.pywebview && window.pywebview.api;
   if (!api || !api[nome]) throw new Error('A ponte com o programa não está pronta.');
   return await api[nome](...args);
@@ -733,8 +769,8 @@ async function telaGerar(cont) {
     const r = await chamar('gerar_arquivos', setor.value, S.est.competencia, txt.checked, pdf.checked);
     if (!r.ok) { aviso(r.erro, 'err'); if (r.ocorrencias) limpar(area).append(listaOcorrencias(r.ocorrencias)); else conferir(); return; }
     if (r.cancelado) { conferir(); return; }
-    limpar(area).append(caixaAviso('ok', h('div', {}, h('b', {}, `${r.total} ficha(s) enviada(s)`), r.txt ? h('div', {}, 'TXT: ', h('span', { class: 'mono' }, r.txt)) : null, h('div', {}, 'Excel: ', h('span', { class: 'mono' }, r.excel)),
-      r.fichas_pdf ? h('div', {}, 'Fichas (PDF): ', h('span', { class: 'mono' }, r.fichas_pdf)) : null, r.aviso_remessa ? h('div', { class: 'suave' }, 'Aviso: histórico de remessa não registrado (' + r.aviso_remessa + ').') : null)));
+    limpar(area).append(caixaAviso('ok', h('div', {}, h('b', {}, `${r.total} ficha(s) enviada(s)`), r.txt ? h('div', {}, 'TXT: ', arq(r.txt)) : null, h('div', {}, 'Excel: ', arq(r.excel)),
+      r.fichas_pdf ? h('div', {}, 'Fichas (PDF): ', arq(r.fichas_pdf)) : null, r.aviso_remessa ? h('div', { class: 'suave' }, 'Aviso: histórico de remessa não registrado (' + r.aviso_remessa + ').') : null)));
     aviso('Arquivos gerados.', 'ok');
   };
   setor.addEventListener('change', conferir);
@@ -782,10 +818,15 @@ async function telaNumeros(cont) {
 
 async function baixarNumeros(mes, quais) {
   const x = await ok('numeros_baixar', mes, quais);
-  if (x && !x.cancelado) aviso(`${x.total} número(s) salvo(s) em ${x.arquivo}.`, 'ok');
+  if (x && !x.cancelado) { if (x.url) baixarLink(x.url); aviso(`${x.total} número(s) salvo(s) em ${x.arquivo}.`, 'ok'); }
 }
 
+async function previaDosEnviados(arquivos) {
+  const itens = await enviarArquivos(arquivos); if (!itens) return;
+  const n = await ok('numeros_previa', itens); if (n) mostrarPreviaNumeros(itens, n.previa);
+}
 async function importarNumeros() {
+  if (WEB) { const arquivos = await escolherArquivos('.txt', true); if (arquivos.length) await previaDosEnviados(arquivos); return; }
   const r = await ok('numeros_escolher'); if (!r || r.cancelado) return;
   mostrarPreviaNumeros(r.itens, r.previa);
 }
@@ -802,6 +843,14 @@ window.soltouArquivos = async (caminhos) => {
   const itens = txt.map((caminho) => ({ caminho }));
   const n = await ok('numeros_previa', itens); if (n) mostrarPreviaNumeros(itens, n.previa);
 };
+async function soltouNoNavegador(arquivos) {
+  if (!S.eu) return;
+  if (S.tela !== 'numeros' || !$('#num-solte')) { aviso('Para importar numerações, abra a tela Numerações (analista ou administrador).', 'warn'); return; }
+  const txt = arquivos.filter((a) => /\.txt$/i.test(a.name));
+  if (!txt.length) { aviso('Solte arquivos .txt com as numerações.', 'warn'); return; }
+  if (txt.length < arquivos.length) aviso(`${arquivos.length - txt.length} arquivo(s) que não são .txt foram ignorados.`, 'warn');
+  await previaDosEnviados(txt);
+}
 (() => {
   let dentro = 0;
   const marcar = (ligado) => { const a = $('#num-solte'); if (a) a.classList.toggle('sobre', ligado); };
@@ -809,7 +858,7 @@ window.soltouArquivos = async (caminhos) => {
   document.addEventListener('dragenter', (e) => { if (temArquivo(e)) { dentro++; marcar(true); } });
   document.addEventListener('dragleave', (e) => { if (temArquivo(e)) { dentro = Math.max(0, dentro - 1); if (!dentro) marcar(false); } });
   document.addEventListener('dragover', (e) => { if (temArquivo(e)) e.preventDefault(); });
-  document.addEventListener('drop', () => { dentro = 0; marcar(false); });
+  document.addEventListener('drop', (e) => { dentro = 0; marcar(false); if (WEB && temArquivo(e)) { e.preventDefault(); soltouNoNavegador([...e.dataTransfer.files]); } });
 })();
 
 function mostrarPreviaNumeros(itens, previa) {
@@ -876,8 +925,8 @@ async function telaPacientes(cont) {
     h('p', { class: 'suave peq', style: 'margin-bottom:10px' }, 'O Excel do histórico é lido nesta máquina e não é alterado. O relatório mostra só números, nunca dados de pessoas.'),
     h('div', { class: 'acoes', style: 'margin:0' },
       h('button', { class: 'btn', id: 'imp-excel', onclick: importarExcel }, 'Importar Excel do histórico'),
-      h('button', { class: 'btn', onclick: async () => { const r = await ok('exportar_pacientes_excel'); if (r && !r.cancelado) aviso(`Excel gravado (${r.total} pacientes).`, 'ok'); } }, 'Exportar pacientes para Excel'),
-      h('button', { class: 'btn', onclick: async () => { const r = await ok('backup'); if (r && !r.cancelado) aviso('Cópia de segurança gravada.', 'ok'); } }, 'Cópia de segurança do banco'))));
+      h('button', { class: 'btn', onclick: async () => { const r = await ok('exportar_pacientes_excel'); if (r && !r.cancelado) { if (r.url) baixarLink(r.url); aviso(`Excel gravado (${r.total} pacientes).`, 'ok'); } } }, 'Exportar pacientes para Excel'),
+      WEB ? null : h('button', { class: 'btn', onclick: async () => { const r = await ok('backup'); if (r && !r.cancelado) aviso('Cópia de segurança gravada.', 'ok'); } }, 'Cópia de segurança do banco'))));
   buscar();
 }
 async function editarPaciente(id) {
@@ -891,7 +940,13 @@ async function editarPaciente(id) {
 }
 async function importarExcel() {
   const b = $('#imp-excel'); b.disabled = true; b.textContent = 'Importando…';
-  const r = await chamar('importar_excel'); b.disabled = false; b.textContent = 'Importar Excel do histórico';
+  let r;
+  if (WEB) {
+    const arquivos = await escolherArquivos('.xlsx,.xlsm,.xls', false);
+    const itens = arquivos.length ? await enviarArquivos(arquivos) : null;
+    r = itens ? await chamar('importar_excel', itens[0].caminho) : { ok: true, cancelado: true };
+  } else r = await chamar('importar_excel');
+  b.disabled = false; b.textContent = 'Importar Excel do histórico';
   if (!r.ok) { aviso(r.erro, 'err'); return; }
   if (r.cancelado) return;
   const x = r.relatorio;
@@ -993,4 +1048,4 @@ async function telaResumoMaster(cont) {
 
 const TELAS = { master: telaResumoMaster, inicio: telaInicio, nova: telaNova, fichas: telaFichas, gerar: telaGerar, numeros: telaNumeros, profissionais: telaProfissionais, pacientes: telaPacientes, usuarios: telaUsuarios, auditoria: telaAuditoria, config: telaConfig };
 
-window.addEventListener('pywebviewready', iniciar);
+if (WEB) iniciar(); else window.addEventListener('pywebviewready', iniciar);

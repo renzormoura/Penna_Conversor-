@@ -1,0 +1,17 @@
+# PENNA WEB — dependências da imagem Docker (servidor). Versões iguais às do requirements.txt do projeto.
+#
+# Fora de propósito: pywebview, tkinterdnd2 e pyinstaller (só a janela e o .exe usam).
+# Instalação: pip install -r requirements-web.txt
+
+# Regras e arquivos (os mesmos do Conversor)
+pandas==2.3.3
+openpyxl==3.1.5
+reportlab==5.0.1
+cryptography==50.0.2
+Pillow==11.3.0
+
+# Servidor e banco
+fastapi==0.115.14
+uvicorn==0.35.0
+python-multipart==0.0.20      # recebe os arquivos enviados pela página
+psycopg[binary,pool]==3.2.9   # PostgreSQL

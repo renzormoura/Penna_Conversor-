@@ -89,7 +89,7 @@ def _resumo_paciente(p: Dict[str, Any]) -> Dict[str, Any]:
 class Ponte:
     def __init__(self, *, banco: Any = None, dialogo: Optional[Dialogo] = None) -> None:
         self._banco = banco                  # caminho do banco ou conexão pronta (testes); None usa o padrão
-        self._con: Optional[sqlite3.Connection] = banco if isinstance(banco, sqlite3.Connection) else None
+        self._con: Any = banco if hasattr(banco, "execute") else None      # conexão pronta (SQLite ou PostgreSQL)
         self._dialogo = dialogo
         self._trava = threading.RLock()
         self._usuario: Optional[usuarios.Usuario] = None
@@ -456,7 +456,8 @@ class Ponte:
         pasta = self._escolher("pasta", "", "Pasta para salvar o Excel de pacientes", "")
         if not pasta:
             return {"cancelado": True}
-        df = pd.read_sql_query("SELECT * FROM paciente ORDER BY nome", con).drop(columns=["nome_norm", "mae_norm"])
+        df = pd.DataFrame([dict(r) for r in con.execute("SELECT * FROM paciente ORDER BY nome").fetchall()]).drop(
+            columns=["nome_norm", "mae_norm"], errors="ignore")
         destino = Path(pasta) / f"Pacientes_{datetime.now():%Y%m%d_%H%M}.xlsx"
         df.to_excel(destino, index=False)
         auditoria.registrar(con, eu.login, "paciente", "todos", "exportar", depois={"total": len(df)})
