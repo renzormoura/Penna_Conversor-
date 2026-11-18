@@ -65,7 +65,7 @@ class TestPagina(unittest.TestCase):
         self.assertTrue(chamados)
         from ficha.web.ponte_web import PonteWeb        # as chamadas do Conversor Excel só existem no navegador (Penna Web)
         self.assertEqual({c for c in chamados if not hasattr(PonteWeb, c)}, set())
-        self.assertEqual({c for c in chamados if not hasattr(Ponte, c) and not c.startswith("conversor_")}, set())
+        self.assertEqual({c for c in chamados if not hasattr(Ponte, c) and not c.startswith("conversor_") and c != "importar_profissionais"}, set())
 
     def test_todos_os_metodos_publicos_da_ponte_sao_usados_pela_tela(self):
         publicos = {n for n in dir(Ponte) if not n.startswith("_") and callable(getattr(Ponte, n))}

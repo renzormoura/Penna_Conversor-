@@ -1039,12 +1039,30 @@ function mostrarPreviaNumeros(itens, previa) {
 
 async function telaProfissionais(cont) {
   const r = await ok('profissionais', true); if (!r) return;
-  cont.append(cabecalho('Profissionais', 'Quem executa e solicita os procedimentos. O CBO vai em cada linha do TXT.', h('button', { class: 'btn pri', onclick: () => formProfissional() }, ico('i-mais'), 'Novo profissional')));
+  cont.append(cabecalho('Profissionais', 'Quem executa e solicita os procedimentos. O CBO vai em cada linha do TXT.',
+    WEB ? h('button', { class: 'btn', id: 'imp-prof', onclick: importarProfissionais }, 'Importar do Excel') : null,
+    h('button', { class: 'btn pri', onclick: () => formProfissional() }, ico('i-mais'), 'Novo profissional')));
   if (!r.profissionais.length) { cont.append(h('div', { class: 'card vazio' }, 'Nenhum profissional cadastrado.')); return; }
   cont.append(h('div', { class: 'tabwrap' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, ['Nome', 'CBO', 'CNS', 'CNES', 'Situação', ''].map((t) => h('th', {}, t)))),
     h('tbody', {}, r.profissionais.map((p) => h('tr', {}, h('td', {}, p.nome), h('td', { class: 'n' }, p.cbo), h('td', { class: 'n' }, p.cns), h('td', { class: 'n' }, p.cnes), h('td', {}, chip(p.ativo ? 'ativo' : 'inativo', p.ativo ? 'ok' : '')),
       h('td', { class: 'r' }, h('div', { class: 'acoes', style: 'margin:0;justify-content:flex-end' }, h('button', { class: 'btn peq', onclick: () => formProfissional(p) }, 'Editar'),
         h('button', { class: 'btn peq', onclick: async () => { if (await ok('ativar_profissional', p.id, !p.ativo)) ir('profissionais'); } }, p.ativo ? 'Desativar' : 'Ativar')))))))));
+}
+async function importarProfissionais() {
+  const arquivos = await escolherArquivos('.xlsx,.xlsm,.xls', false); if (!arquivos.length) return;
+  const itens = await enviarArquivos(arquivos); if (!itens) return;
+  const codigo = itens[0].caminho, r = await chamar('importar_profissionais', codigo, true);
+  if (!r.ok) { aviso(r.erro, 'err'); return; }
+  const mostrar = (x, rotuloNovos) => { const dl = h('dl', { class: 'dados' });
+    for (const [rot, v] of [['Linhas lidas', x.linhas], [rotuloNovos, x.novos], ['Já cadastrados (atualizados)', x.atualizados], ['Mesmo profissional em várias linhas', x.repetidos_unidos], ['Sem CBO (não entram)', x.sem_cbo],
+      ['Sem nome (não entram)', x.sem_nome], ['CNS inválido (removido)', x.cns_invalido_removido], ['CPF inválido (removido)', x.cpf_invalido_removido], ['Médico solicitante diferente (sem CBO, não entra)', x.solicitantes_diferentes]]) dl.append(h('div', {}, h('dt', {}, rot), h('dd', { class: 'n' }, v)));
+    return dl; };
+  const m = modal(`Prévia da importação de ${r.arquivo}`, h('div', {}, h('p', { class: 'suave peq', style: 'margin-bottom:10px' }, 'Nada foi gravado ainda. Confira os números e, se estiverem certos, grave.'), mostrar(r.relatorio, 'Profissionais novos')),
+    [h('button', { class: 'btn pri', id: 'imp-prof-gravar', onclick: async () => {
+      m.remove(); const g = await chamar('importar_profissionais', codigo, false);
+      if (!g.ok) { aviso(g.erro, 'err'); return; }
+      const f = modal(`Importação de ${g.arquivo}`, h('div', {}, mostrar(g.relatorio, 'Profissionais novos')), h('button', { class: 'btn pri', onclick: () => { f.remove(); ir('profissionais'); } }, 'Fechar')); } }, 'Gravar no banco'),
+     h('button', { class: 'btn', onclick: () => m.remove() }, 'Cancelar')]);
 }
 function formProfissional(p) {
   p = p || {};
