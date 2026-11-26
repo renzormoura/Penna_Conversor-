@@ -169,6 +169,63 @@ Apos reiniciar o servidor (a maquina), os contêineres voltam sozinhos (restart:
 o servico do Docker inicie com a maquina (sudo systemctl enable docker).
 
 
+PARTE 6 - ATUALIZACAO AUTOMATICA (GitHub Actions)
+-------------------------------------------------
+
+Com isto, cada "git push" na branch publicacao atualiza o site sozinho (o arquivo e .github/workflows/deploy.yml):
+
+  1. os testes rodam na nuvem do GitHub (a planilha e a ficha);
+  2. se passarem, o servidor roda o ./atualizar.sh (copia do banco, git pull, nova imagem, reinicio);
+  3. se o site novo nao ficar saudavel, o servidor volta sozinho para a versao anterior.
+     O banco nao e tocado no retorno. Mudanca de estrutura do banco feita pela versao nova NAO e desfeita.
+
+Pull Request nunca atualiza o servidor. Para atualizar na mao, o ./atualizar.sh continua valendo.
+
+6.1  Instalar o runner (uma vez so), no servidor, com o mesmo usuario que e dono da pasta do projeto
+     e que usa o Docker sem sudo (grupo docker):
+
+         sudo usermod -aG docker $USER      # se ainda nao estiver no grupo; saia e entre de novo
+
+     No GitHub: repositorio > Settings > Actions > Runners > New self-hosted runner > Linux.
+     A pagina mostra os comandos de download com a versao atual e o token (vale cerca de 1 hora).
+     Rode-os no servidor. Na etapa "./config.sh", use estes labels extras (digite quando ele perguntar):
+
+         penna
+
+     Depois deixe o runner como servico (sobe junto com o servidor):
+
+         sudo ./svc.sh install
+         sudo ./svc.sh start
+         sudo ./svc.sh status
+
+     Na pagina de Runners ele deve aparecer como "Idle" (verde). Nao rode o runner como root.
+
+6.2  O projeto precisa estar na pasta ~/penna (o padrao). Se estiver em outra, crie a variavel
+     PENNA_DIR com o caminho completo em: Settings > Secrets and variables > Actions > Variables.
+
+6.3  PROTECOES (o repositorio e PUBLICO, e o runner executa codigo no servidor que guarda os dados):
+
+         Settings > Actions > General > "Fork pull request workflows from outside collaborators":
+         marque "Require approval for all outside collaborators".
+
+         Settings > Branches > proteger a branch publicacao (exigir o check "Testes da ficha").
+
+         Ative a verificacao em duas etapas (2FA) na conta do GitHub.
+
+         Nunca aprove a execucao de workflow vindo de Pull Request de desconhecido.
+
+     Quem estiver no grupo docker tem, na pratica, poder de administrador no servidor: trate esse usuario
+     com cuidado. Para desligar o deploy automatico: Settings > Actions > Runners > remover o runner
+     (ou "sudo ./svc.sh stop" no servidor).
+
+6.4  Primeiro teste: aba Actions > "Deploy do Penna Web" > Run workflow. Os dois blocos devem ficar verdes
+     e o servidor mostrar o commit novo ("git log -1 --oneline").
+
+6.5  Se o deploy ficar em "Waiting for a runner": o runner esta desligado ou sem o label "penna"
+     (sudo ./svc.sh status, dentro da pasta actions-runner). "permission denied" no Docker: o usuario do
+     runner nao esta no grupo docker; adicione e reinicie o servico (sudo ./svc.sh stop && sudo ./svc.sh start).
+
+
 PROBLEMAS COMUNS
 ----------------
 

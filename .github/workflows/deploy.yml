@@ -1,0 +1,75 @@
+name: Deploy do Penna Web
+
+# Cada push na branch "publicacao" roda os testes na nuvem do GitHub. Se passarem, o servidor (runner self-hosted)
+# executa ./atualizar.sh: copia do banco, git pull, nova imagem, reinicio e espera ficar saudavel.
+# Se o site novo nao ficar saudavel, volta sozinho para a versao anterior.
+# Pull Request NUNCA faz deploy. Roteiro de instalacao do runner: LEIA-ME_SERVIDOR.txt (PARTE 6).
+
+on:
+  push:
+    branches: [publicacao]
+  workflow_dispatch:   # botao "Run workflow" na aba Actions (so quem tem permissao de escrita no repositorio)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: penna-deploy
+  cancel-in-progress: false   # nunca interrompe um deploy em andamento; o seguinte espera a vez
+
+jobs:
+  testes:
+    name: Testes da ficha
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # o teste de guarda compara com um commit antigo do historico
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: pip install -e . -r requirements-web.txt
+      # O penna_config.json real nao e versionado: os testes usam o modelo ficticio.
+      - run: Copy-Item penna_config.example.json penna_config.json
+        shell: powershell
+      - run: python -m unittest discover -s tests
+      - run: python -m unittest discover -s tests_ficha -t .
+
+  deploy:
+    name: Deploy no servidor
+    needs: testes
+    if: github.repository == 'renzormoura/Penna_Conversor-' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: [self-hosted, linux, penna]
+    timeout-minutes: 20
+    env:
+      # pasta do projeto no servidor; para outra pasta, crie a variavel PENNA_DIR em Settings > Variables > Actions
+      PENNA_DIR: ${{ vars.PENNA_DIR }}
+    steps:
+      # 1. guarda o commit em uso: e para ele que o rollback volta
+      - name: Registrar o commit atual (ponto de volta)
+        id: antes
+        run: |
+          cd "${PENNA_DIR:-$HOME/penna}"
+          echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # 2. o proprio atualizar.sh: copia do banco, git pull, build, up e espera ficar healthy
+      - name: Atualizar (atualizar.sh)
+        id: atualizar
+        run: |
+          cd "${PENNA_DIR:-$HOME/penna}"
+          chmod +x atualizar.sh
+          ./atualizar.sh
+
+      # 3. so roda se o passo 2 falhou: volta o codigo e refaz a imagem anterior (o banco nao e tocado)
+      - name: Rollback para a versao anterior
+        if: failure() && steps.atualizar.outcome == 'failure'
+        run: |
+          cd "${PENNA_DIR:-$HOME/penna}"
+          if [ "$(git rev-parse HEAD)" = "${{ steps.antes.outputs.ref }}" ]; then
+            echo "O codigo nao mudou; nada para desfazer."
+            docker compose up -d --remove-orphans
+          else
+            git checkout --quiet "${{ steps.antes.outputs.ref }}"
+            docker compose up -d --build --remove-orphans
+          fi
+          docker compose ps
