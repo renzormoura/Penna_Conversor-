@@ -1,7 +1,7 @@
 {
   "python": {
-    "commit": "78e28d80d6c7a8347f5bfe5b8aee1f28c9e291f5",
-    "codigo_python_com_mudancas_nao_commitadas": true
+    "commit": "bab414f7fad709fc43102cc59877991aa7d1e943",
+    "codigo_python_com_mudancas_nao_commitadas": false
   },
   "casos": [
     "01_referencia",
