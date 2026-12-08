@@ -339,6 +339,32 @@ Ordem obrigatória (cada item só começa com o anterior verde):
   - Diferença conhecida, fora do alcance dos dados: o Java 21 usa o Unicode 15 e o Python 3.10 o Unicode 13. Dígitos de alfabetos novos (Tangsa, Kawi e Nag Mundari, 30 caracteres) contam como dígito só no Java. Vale também para o `core` desde o 2.1.
   - O `LARGURA_TEXTO` do `layout` virou mapa ordenado: a validação percorre os campos na ordem do Python, e essa ordem decide a das ocorrências. O `Txt.cabeNoCp1252` usa uma tabela calculada uma vez.
 
+- [x] 2.6 `remessa` (2026-12-08): `br.com.penna.nucleo.remessa` com:
+  - `Formatacao` (DV, datas, CPF, CEP, CGC e o cp1252 tolerante dos relatórios);
+  - `Estabelecimento` (S_SS com o `header` do config no que faltar) e `Referencias` (descrições da S_PA e regras condicionadas da S_PAREGR, lidas uma vez);
+  - `Resumo`, `Remessa` (o `remessa.json`, escrito como o `json.dumps` do Python), `Comprovante`, `Demonstrativo` e `Historico` (registro da remessa e `apacsExportadas`, que alimenta o aviso "APAC já enviada").
+
+  Paridade: `paridade/esperado/vetores/remessa/` (gerado por `paridade/vetores_remessa.py`):
+  - a formatação para entradas difíceis;
+  - o estabelecimento com os 15 configs da 2.2 × 5 S_SS fictícias;
+  - as descrições e regras das tabelas do projeto (tamanho e SHA-256);
+  - 13 comprovantes e 70 seções do demonstrativo, byte a byte;
+  - 7 registros de remessa com o relógio fixo (o que é gravado e o que volta, inclusive a quebra por APAC fora do cp1252);
+  - o histórico lido de uma árvore fictícia com os dois layouts de pasta.
+
+  De ponta a ponta, o `comprovante.txt` e o `demonstrativo.txt` das 5 planilhas aprovadas do corpus saem iguais, byte a byte, assim como o resumo do `resultado.json`. Os testes do Python estão portados em `RemessaTest`. As 17 mutações de propósito (formatos, larguras, ordem das regras, layouts do histórico, escape do JSON etc.) derrubam algum teste; duas só caíram depois de ganhar vetor (código com exatamente N dígitos no `com_dv` e sigla curta no comprovante).
+  - Diferenças de propósito:
+    - o config, as tabelas, a pasta base das remessas e o relógio chegam por parâmetro; o Python usava a pasta padrão do programa e o `datetime.now()`, chamado duas vezes;
+    - os relatórios devolvem bytes, e o `gravar` é à parte.
+    - Na validação, o `Supplier` do histórico passa a ser `() -> Historico.apacsExportadas(base)`, que nunca lança exceção (pasta ilegível é pulada, como no glob do Python).
+  - Igual ao Python, de propósito:
+    - o `apacs.txt` e o `remessa.json` usam o fim de linha do sistema (modo texto); os vetores normalizam para `\n`;
+    - APAC com dígito de outro alfabeto quebra o registro e deixa o `apacs.txt` vazio, sem o `remessa.json`;
+    - no demonstrativo, `Nome_Do_Responsavel` NaN é "verdadeiro" e sai vazio;
+    - a S_SS usa o `upper()` completo (`ß` vira `SS`), o config usa só o ASCII;
+    - `destino_indicador` que não é texto quebra.
+  - Fora da paridade: a busca do `apacs.txt` diferencia maiúsculas como o sistema de arquivos (no Windows, `APACS.TXT` conta nos dois lados).
+
 
 ### F3. Banco (`penna-web/dados`)
 

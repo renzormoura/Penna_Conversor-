@@ -1,0 +1,647 @@
+{
+ "s_ss": {
+  "sem_s_ss": null,
+  "completa": [
+   {
+    "SS_UFNOME": " secretaria exemplo ",
+    "SS_SIGL": " sesex ",
+    "SS_CGC": "12.345.678/0001-95",
+    "SS_NM": " fundo municipal ",
+    "SS_IN": " e ",
+    "SS_UPS": "1234567"
+   }
+  ],
+  "vazia": [
+   {
+    "SS_UFNOME": "",
+    "SS_SIGL": "",
+    "SS_CGC": "",
+    "SS_NM": "",
+    "SS_IN": "",
+    "SS_UPS": ""
+   }
+  ],
+  "acentos": [
+   {
+    "SS_UFNOME": "saúde straße",
+    "SS_SIGL": "ß",
+    "SS_CGC": "abc",
+    "SS_NM": "ǅ",
+    "SS_IN": "ﬁ",
+    "SS_UPS": "٣٣"
+   }
+  ],
+  "duas_linhas": [
+   {
+    "SS_UFNOME": "PRIMEIRA",
+    "SS_IN": "M"
+   },
+   {
+    "SS_UFNOME": "SEGUNDA",
+    "SS_IN": "E"
+   }
+  ]
+ },
+ "casos": {
+  "01_ausente/sem_s_ss": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "01_ausente/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "01_ausente/vazia": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "01_ausente/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "01_ausente/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "02_json_quebrado/sem_s_ss": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "02_json_quebrado/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "02_json_quebrado/vazia": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "02_json_quebrado/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "02_json_quebrado/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "03_nao_e_objeto/sem_s_ss": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "03_nao_e_objeto/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "03_nao_e_objeto/vazia": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "03_nao_e_objeto/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "03_nao_e_objeto/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "04_exemplo/sem_s_ss": {
+   "nome": "ESTABELECIMENTO EXEMPLO",
+   "sigla": "",
+   "cgc": "12345678000195",
+   "destino": "SECRETARIA MUNICIPAL DE SAUDE EXEMPLO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "04_exemplo/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "04_exemplo/vazia": {
+   "nome": "ESTABELECIMENTO EXEMPLO",
+   "sigla": "",
+   "cgc": "12345678000195",
+   "destino": "SECRETARIA MUNICIPAL DE SAUDE EXEMPLO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "04_exemplo/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "04_exemplo/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "12345678000195",
+   "destino": "SECRETARIA MUNICIPAL DE SAUDE EXEMPLO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "05_parcial/sem_s_ss": {
+   "nome": "MEU ORGAO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "05_parcial/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "05_parcial/vazia": {
+   "nome": "MEU ORGAO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "05_parcial/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "05_parcial/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "06_secoes_de_tipo_errado/sem_s_ss": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "06_secoes_de_tipo_errado/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "06_secoes_de_tipo_errado/vazia": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "06_secoes_de_tipo_errado/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "06_secoes_de_tipo_errado/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "07_versoes/sem_s_ss": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "07_versoes/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "07_versoes/vazia": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "07_versoes/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "07_versoes/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "08_zeros_e_vazios/sem_s_ss": {
+   "nome": "X",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "08_zeros_e_vazios/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "08_zeros_e_vazios/vazia": {
+   "nome": "X",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "08_zeros_e_vazios/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "08_zeros_e_vazios/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "09_numeros_e_logicos/sem_s_ss": {
+   "nome": "TRUE",
+   "sigla": "",
+   "cgc": "12345678000195",
+   "destino": "D",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "09_numeros_e_logicos/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "09_numeros_e_logicos/vazia": {
+   "nome": "TRUE",
+   "sigla": "",
+   "cgc": "12345678000195",
+   "destino": "D",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "09_numeros_e_logicos/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "09_numeros_e_logicos/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "12345678000195",
+   "destino": "D",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "10_com_bom/sem_s_ss": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "10_com_bom/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "10_com_bom/vazia": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "10_com_bom/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "10_com_bom/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "11_utf8_invalido/sem_s_ss": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "11_utf8_invalido/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "11_utf8_invalido/vazia": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "11_utf8_invalido/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "11_utf8_invalido/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "12_nan/sem_s_ss": {
+   "nome": "A",
+   "sigla": "",
+   "cgc": "",
+   "destino": "B",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "12_nan/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "12_nan/vazia": {
+   "nome": "A",
+   "sigla": "",
+   "cgc": "",
+   "destino": "B",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "12_nan/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "12_nan/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "",
+   "destino": "B",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "13_chave_repetida/sem_s_ss": {
+   "nome": "Y",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "13_chave_repetida/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "13_chave_repetida/vazia": {
+   "nome": "Y",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "13_chave_repetida/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "13_chave_repetida/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "14_lixo_no_fim/sem_s_ss": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "14_lixo_no_fim/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "14_lixo_no_fim/vazia": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "14_lixo_no_fim/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "14_lixo_no_fim/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "15_secao_vazia_e_mapa_errado/sem_s_ss": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "15_secao_vazia_e_mapa_errado/completa": {
+   "nome": "SECRETARIA EXEMPLO",
+   "sigla": "SESEX",
+   "cgc": "12345678000195",
+   "destino": "FUNDO MUNICIPAL",
+   "indicador": "E",
+   "cnes": "1234567"
+  },
+  "15_secao_vazia_e_mapa_errado/vazia": {
+   "nome": "NAO CONFIGURADO",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  },
+  "15_secao_vazia_e_mapa_errado/acentos": {
+   "nome": "SAÚDE STRASSE",
+   "sigla": "SS",
+   "cgc": "",
+   "destino": "Ǆ",
+   "indicador": "FI",
+   "cnes": "٣٣"
+  },
+  "15_secao_vazia_e_mapa_errado/duas_linhas": {
+   "nome": "PRIMEIRA",
+   "sigla": "",
+   "cgc": "00000000000000",
+   "destino": "NAO CONFIGURADO",
+   "indicador": "M",
+   "cnes": ""
+  }
+ }
+}

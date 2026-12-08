@@ -1,0 +1,25 @@
+{
+ "arvore": {
+  "202605/apacs.txt": "MzMyNjcwMDAwMDAxNwoxMjMKCiBhYmMgCm5hbgo=",
+  "202606/20260701_102030/apacs.txt": "MzMyNjcwMDAwMDA5OQ0KgSAzMzI2NzAwMDAwMDk4DDMzMjY3MDAwMDAwOTccMTItMzQK",
+  "202606/20260701_102030/remessa.json": "e30=",
+  "202606/x/y/apacs.txt": "MTExMTExMTExMTExMQo=",
+  "apacs.txt": "MjIyMjIyMjIyMjIyMgo=",
+  ".oculta/apacs.txt": "MzMzMzMzMzMzMzMzMwo=",
+  "202607/apacs.txt/": null,
+  "202609/a/apacs.txt": "MTIzNDU2Nzg5MDEyMzQ1NjcKoKA1oAo=",
+  "202610/b/apacs.txt": ""
+ },
+ "apacs": [
+  "0000000000005",
+  "0000000000123",
+  "0000000001234",
+  "1234567890123",
+  "3326700000017",
+  "3326700000097",
+  "3326700000098",
+  "3326700000099",
+  "3333333333333"
+ ],
+ "base_inexistente": []
+}
