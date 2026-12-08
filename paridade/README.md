@@ -10,7 +10,7 @@ Esta é a régua da migração para Java (plano em `docs/migracao_spring/PLANO_S
 |---|---|
 | `corpus/*.xlsx` | Planilhas fictícias do Conversor, uma por caso (`gerar_corpus.py`) |
 | `esperado/<caso>/` | Saídas do Python para cada planilha (`gerar_esperado.py`) |
-| `esperado/vetores/` | Dígito verificador da APAC, CPF e CNS para uma lista fixa de entradas |
+| `esperado/vetores/` | Dígito verificador da APAC, CPF e CNS, e as funções do pacote core (`core.tsv`: texto, datas, competência, CPF e CNS), para uma lista fixa de entradas. Barra, tabulação e quebra de linha vêm escapadas (`\\`, `\t`, `\n`, `\r`) |
 | `esperado/MANIFESTO.json` | Commit do Python que gerou as saídas |
 | `INVENTARIO_TESTES.md` | Os 900 testes do Python e o destino de cada um no Java (`inventario.py`) |
 | `test_paridade.py` | Roda no CI: o Python de hoje ainda gera exatamente o que está em `esperado/` |

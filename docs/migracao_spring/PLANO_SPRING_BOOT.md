@@ -312,6 +312,12 @@ Ordem obrigatória (cada item só começa com o anterior verde):
 
 **Volta:** nenhuma (nada em produção usa o Java ainda).
 
+**Andamento:**
+- [x] 2.1 `core` (2026-12-08): `br.com.penna.nucleo.core` com `Texto`, `Datas`, `Identificadores`, `Competencia` e `Linhas`; cada método cita no Javadoc o nome da função Python. Paridade: `paridade/esperado/vetores/core.tsv` (79 entradas difíceis × 17 funções, gerado pelo Python) e `cpf_cns.tsv` conferidos pelo `CoreParidadeTest`; os testes do Python sobre o core estão portados em `CoreTest`. Conferido também que uma regra quebrada de propósito derruba a paridade.
+  - Regras do Python que o Java imita de propósito: o texto conta **caracteres**, não unidades UTF-16; `strip()` tira também o espaço sem quebra (U+00A0); `\d` aceita dígitos de outros alfabetos (`３`, `٣`); o ponto da expressão regular só não casa com `\n`; número vira texto como o `str()` do Python (`12345.0`, `1e+16`).
+  - O leitor de planilha (2.12) tem de entregar ao core os mesmos textos que o `pd.read_excel(dtype=str)` entrega hoje.
+- [ ] 2.2 `config`
+
 ### F3. Banco (`penna-web/dados`)
 
 **Entrada:** F2 até 2.7 pronta (os serviços dependem de numeração e validação).

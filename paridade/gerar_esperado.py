@@ -7,7 +7,8 @@ Para cada planilha de ``paridade/corpus/`` grava em ``paridade/esperado/<caso>/`
 - ``comprovante.txt`` e ``demonstrativo.txt``: os relatórios da remessa (bytes exatos, cp1252);
 - ``resultado.json``: competência, nome do TXT, contagens, resumo da remessa e o SHA-256 de cada arquivo.
 
-E em ``paridade/esperado/vetores/``: dígito verificador da APAC, CPF e CNS para uma lista fixa de entradas.
+E em ``paridade/esperado/vetores/``: dígito verificador da APAC, CPF e CNS, e as funções do pacote core (``core.tsv``),
+para uma lista fixa de entradas.
 
 O ambiente é fixado para o resultado não depender da máquina:
 - configuração: ``penna_config.example.json`` (fictícia);
@@ -27,6 +28,7 @@ import os
 os.environ["PENNA_APAC_DIR"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_sem_instalacao_apac")
 
 import hashlib  # noqa: E402
+import importlib  # noqa: E402
 import json  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
@@ -37,6 +39,8 @@ from typing import Any, Dict, Iterator, List  # noqa: E402
 from unittest import mock  # noqa: E402
 
 from penna.config import settings as config  # noqa: E402
+import penna.core.competence as core_competence  # noqa: E402
+import penna.core.dates as core_dates  # noqa: E402
 from penna.core import identifiers  # noqa: E402
 from penna.layout import carregar_planilha, competencia_da_planilha, exportar_txt, nome_saida_sugerido  # noqa: E402
 from penna.numeracao.lista import dv_confere  # noqa: E402
@@ -46,6 +50,8 @@ from penna.remittance.receipt import montar_comprovante  # noqa: E402
 from penna.remittance.statement import secao_apac  # noqa: E402
 from penna.validation import validar_planilha  # noqa: E402
 from penna.validation.model import formatar_linha_rconsist, tem_erros  # noqa: E402
+
+core_text = importlib.import_module("penna.core.text")  # o __init__ do core troca o nome text pela função
 
 RAIZ = Path(__file__).resolve().parent.parent
 CORPUS = RAIZ / "paridade" / "corpus"
@@ -159,6 +165,55 @@ def gerar_vetores(base: Path = ESPERADO) -> None:
     ids = _entradas_identificadores()
     linhas = [f"{e}\t{'S' if identifiers.cpf_valido(e) else 'N'}\t{'S' if identifiers.cns_valido(e) else 'N'}" for e in ids]
     (pasta / "cpf_cns.tsv").write_text("entrada\tcpf_valido\tcns_valido\n" + "\n".join(linhas) + "\n", encoding="utf-8")
+    gerar_vetores_core(pasta)
+
+
+# Entradas difíceis para o pacote core (F2.1): espaços Unicode, acentos, dígitos não ASCII, os nulos textuais do pandas,
+# datas e competências em todos os formatos que aparecem, e formatos quase certos que têm de ser recusados.
+ENTRADAS_CORE = [
+    "", " ", "nan", "None", "NaT", " nan ", "NAN", "none", "abc", "\u00a0Maria\u00a0", "\u2003José\u3000", "\tAna\n",
+    "José da Conceição", "JOãO", "joão", "çÇ ñ", "ß", "ǅ", "Ω", "MÃE DE JOSÉ", "  dois  espaços  ", "a\tb", "a\nb",
+    "nome muito comprido que passa da largura do campo", "１２３", "٣٤", "x²", "1.234,56", "-12", "+7",
+    "20260615", "15/06/2026", "15062026", "2026-06-15", "2026-06-15 00:00:00", "2026-06-15T10:30:00", "2026-6-5",
+    "5/6/2026", "15.06.2026", "15-06-2026", "31/02/2026", "29/02/2024", "29/02/2025", "20261340", "99999999",
+    "00000000", "0000-01-01", "0001-01-01", "9999-12-31", "24011958", "31121899", "01011800", "01012199", "18000101",
+    "202606", "202613", "199912", "210001", "20260601", "30062026", "01/06/2026", "06/2026", "2026-06",
+    "2026-06-01 00:00:00", "123", "000000", "132026", "2026-06-15 x\ny", "２０２６-06-15", "2026-06-15\n",
+    "000.000.001-91", "00000000191", "191", "1234567890", "123456789012", "12345678909", "111.111.111-11",
+    "898 0011 6066 0006", "700000000000000", "100000000000007",
+]
+
+FUNCOES_CORE = [
+    ("text", core_text.text),
+    ("digits", core_text.digits),
+    ("text_upper", core_text.text_upper),
+    ("pad_right_10", lambda v: core_text.pad_right(v, 10)),
+    ("pad_left_10", lambda v: core_text.pad_left(v, 10)),
+    ("pad_right_5_x", lambda v: core_text.pad_right(v, 5, "x")),
+    ("normalize_date", core_dates.normalize_date),
+    ("date_to_txt", core_dates.date_to_txt),
+    ("birth_date_to_txt", core_dates.birth_date_to_txt),
+    ("is_real_date", lambda v: "S" if core_dates.is_real_date(v) else "N"),
+    ("normalize_competence", core_competence.normalize_competence),
+    ("normalize_cpf", identifiers.normalize_cpf),
+    ("format_cpf", identifiers.format_cpf),
+    ("normalize_cns", identifiers.normalize_cns),
+    ("normalize_code_10", lambda v: identifiers.normalize_code(v, 10)),
+    ("cpf_valido", lambda v: "S" if identifiers.cpf_valido(v) else "N"),
+    ("cns_valido", lambda v: "S" if identifiers.cns_valido(v) else "N"),
+]
+
+
+def _esc(s: str) -> str:
+    """Escapa barra, tabulação e quebras para caber numa célula do TSV (o Java desfaz igual)."""
+    return s.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n").replace("\r", "\\r")
+
+
+def gerar_vetores_core(pasta: Path) -> None:
+    linhas = ["entrada\t" + "\t".join(nome for nome, _ in FUNCOES_CORE)]
+    for entrada in ENTRADAS_CORE:
+        linhas.append("\t".join([_esc(entrada)] + [_esc(f(entrada)) for _, f in FUNCOES_CORE]))
+    (pasta / "core.tsv").write_text("\n".join(linhas) + "\n", encoding="utf-8")
 
 
 def _commit_do_python() -> Dict[str, Any]:
