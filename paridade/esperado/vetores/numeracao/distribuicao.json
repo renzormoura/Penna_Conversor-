@@ -1,0 +1,3065 @@
+[
+ {
+  "nome": "tipo_depois_ordem",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0304020036",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000003",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0304020036",
+      "Cpf_Paciente": "00000000004",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526200000015\n3526700000021\n3526200000026"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526200000015",
+     "3526700000010",
+     "3526700000021",
+     "3526200000026"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526200000015"
+     ],
+     [
+      3,
+      "3526700000010"
+     ],
+     [
+      4,
+      "3526700000021"
+     ],
+     [
+      5,
+      "3526200000026"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526200000015",
+      "d77509a188d5f259d56c"
+     ],
+     [
+      "3526700000010",
+      "110ac1ca07cc9d7f312d"
+     ],
+     [
+      "3526700000021",
+      "8a4b5415e7324cd9eec3"
+     ],
+     [
+      "3526200000026",
+      "71801a00239bdebdf01c"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "comum"
+     ],
+     [
+      3,
+      "oci"
+     ],
+     [
+      4,
+      "oci"
+     ],
+     [
+      5,
+      "comum"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010",
+     "3526200000015",
+     "3526700000021",
+     "3526200000026"
+    ],
+    "completa": true,
+    "distribuidos": 4,
+    "resumo": "4 número(s) distribuído(s) (2 APAC comum (2), 2 OCI (7))",
+    "frase": "4 número(s) distribuído(s) (2 APAC comum (2), 2 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "digitado_mantido",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "3526700000010",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      3,
+      "3526700000021"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [
+     2
+    ],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ],
+     [
+      "3526700000021",
+      "110ac1ca07cc9d7f312d"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      3,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7)); 1 já vinham com número",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7)); 1 já vinham com número."
+   }
+  ]
+ },
+ {
+  "nome": "digitado_fora_da_lista",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "3526700000054",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000054"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [],
+    "reaproveitados": [],
+    "digitados": [
+     2
+    ],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [
+     "1 número(s) digitado(s) não estão na lista de numerações (linhas 2)."
+    ],
+    "chaves": [
+     [
+      "3526700000054",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [],
+    "sobras": [
+     "3526700000010"
+    ],
+    "usados": [],
+    "completa": true,
+    "distribuidos": 0,
+    "resumo": "1 já vinham com número",
+    "frase": "1 já vinham com número."
+   }
+  ]
+ },
+ {
+  "nome": "muitos_digitados_fora_da_lista",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "3526700000505",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "3526700000516",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "3526700000527",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000003",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "3526700000538",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000004",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "3526700000549",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000005",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "3526700000550",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000006",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "3526700000560",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000007",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000505",
+     "3526700000516",
+     "3526700000527",
+     "3526700000538",
+     "3526700000549",
+     "3526700000550",
+     "3526700000560"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [],
+    "reaproveitados": [],
+    "digitados": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [
+     "7 número(s) digitado(s) não estão na lista de numerações (linhas 2, 3, 4, 5, 6 …)."
+    ],
+    "chaves": [
+     [
+      "3526700000505",
+      "01fb7f65b3ec67180e70"
+     ],
+     [
+      "3526700000516",
+      "110ac1ca07cc9d7f312d"
+     ],
+     [
+      "3526700000527",
+      "8a4b5415e7324cd9eec3"
+     ],
+     [
+      "3526700000538",
+      "16fc38eefa6242756dc6"
+     ],
+     [
+      "3526700000549",
+      "88251ee83ac53716b03d"
+     ],
+     [
+      "3526700000550",
+      "c3a4c46ca85a6e4f31cd"
+     ],
+     [
+      "3526700000560",
+      "1153d3beee2e7acda60b"
+     ]
+    ],
+    "tipos_das_linhas": [],
+    "sobras": [
+     "3526700000010"
+    ],
+    "usados": [],
+    "completa": true,
+    "distribuidos": 0,
+    "resumo": "7 já vinham com número",
+    "frase": "7 já vinham com número."
+   }
+  ]
+ },
+ {
+  "nome": "digitado_fora_da_lista_vazia",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "3526700000054",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": ""
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000054"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [],
+    "reaproveitados": [],
+    "digitados": [
+     2
+    ],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000054",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [],
+    "sobras": [],
+    "usados": [],
+    "completa": true,
+    "distribuidos": 0,
+    "resumo": "1 já vinham com número",
+    "frase": "1 já vinham com número."
+   }
+  ]
+ },
+ {
+  "nome": "digitados_repetidos",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "3526700000010",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "3526700000010 ",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "33267-00000017",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000003",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000021"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010",
+     "3526700000010 ",
+     "33267-00000017"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [],
+    "reaproveitados": [],
+    "digitados": [
+     2,
+     3,
+     4
+    ],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [
+     "1 número(s) digitado(s) aparecem em mais de uma linha.",
+     "3 número(s) digitado(s) não estão na lista de numerações (linhas 2, 3, 4)."
+    ],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ],
+     [
+      "3326700000017",
+      "8a4b5415e7324cd9eec3"
+     ]
+    ],
+    "tipos_das_linhas": [],
+    "sobras": [
+     "3526700000021"
+    ],
+    "usados": [],
+    "completa": true,
+    "distribuidos": 0,
+    "resumo": "3 já vinham com número",
+    "frase": "3 já vinham com número."
+   }
+  ]
+ },
+ {
+  "nome": "digitado_zeros",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "0000000000000",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "000",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010",
+     "000"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [
+     [
+      "oci",
+      [
+       3
+      ]
+     ]
+    ],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ],
+     [
+      3,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": false,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7)); faltam números de OCI (7) para 1 linha(s)",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7)); faltam números de OCI (7) para 1 linha(s)."
+   }
+  ]
+ },
+ {
+  "nome": "digitado_com_texto",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "APAC 3526700000010",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "APAC 3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [],
+    "reaproveitados": [],
+    "digitados": [
+     2
+    ],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [],
+    "sobras": [],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 0,
+    "resumo": "1 já vinham com número",
+    "frase": "1 já vinham com número."
+   }
+  ]
+ },
+ {
+  "nome": "sem_tipo",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0205010032",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526900000019"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "",
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      3,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [
+     2
+    ],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "110ac1ca07cc9d7f312d"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      3,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526900000019"
+    ],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": false,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7)); 1 linha(s) com procedimento sem tipo definido: digite o número",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7)); 1 linha(s) com procedimento sem tipo definido: digite o número."
+   }
+  ]
+ },
+ {
+  "nome": "faltou",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000003",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0304020036",
+      "Cpf_Paciente": "00000000004",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010",
+     "",
+     "",
+     ""
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [
+     [
+      "oci",
+      [
+       3,
+       4
+      ]
+     ],
+     [
+      "comum",
+      [
+       5
+      ]
+     ]
+    ],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ],
+     [
+      3,
+      "oci"
+     ],
+     [
+      4,
+      "oci"
+     ],
+     [
+      5,
+      "comum"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": false,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7)); faltam números de OCI (7) para 2 linha(s); faltam números de APAC comum (2) para 1 linha(s)",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7)); faltam números de OCI (7) para 2 linha(s); faltam números de APAC comum (2) para 1 linha(s)."
+   }
+  ]
+ },
+ {
+  "nome": "outro_mes",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "\"Distribuição de APAC OCI (Competência: 02/2026 - Quantidade: 1)\"\nMunicípio: Cidade Inventada(0000000)\"\n\n\"352670000001-0 | \n",
+    "competencia": "202606"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [
+     "Os números de APAC OCI são de 02/2026 e a planilha é de 06/2026."
+    ],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7))",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "mesmo_mes",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "\"Distribuição de APAC OCI (Competência: 02/2026 - Quantidade: 1)\"\nMunicípio: Cidade Inventada(0000000)\"\n\n\"352670000001-0 | \n",
+    "competencia": "202602"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7))",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "aih_outro_mes",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "\"Distribuição de AIH Eletiva (Competência: 04/2026 - Quantidade: 1)\"\nMunicípio: Cidade Inventada(0000000)\"\n\n\"352650000001-2 | \n",
+    "competencia": "202606"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     ""
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [
+     [
+      "oci",
+      [
+       2
+      ]
+     ]
+    ],
+    "avisos": [],
+    "chaves": [],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526500000012"
+    ],
+    "usados": [],
+    "completa": false,
+    "distribuidos": 0,
+    "resumo": "faltam números de OCI (7) para 1 linha(s)",
+    "frase": "Faltam números de OCI (7) para 1 linha(s)."
+   }
+  ]
+ },
+ {
+  "nome": "competencia_curta",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "\"Distribuição de APAC OCI (Competência: 02/2026 - Quantidade: 1)\"\nMunicípio: Cidade Inventada(0000000)\"\n\n\"352670000001-0 | \n",
+    "competencia": "2026"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [
+     "Os números de APAC OCI são de 02/2026 e a planilha é de /2026."
+    ],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7))",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "ja_utilizado",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0304020036",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "arquivo:usado+livre"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "",
+     "3526200000015"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      3,
+      "3526200000015"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [
+     [
+      "oci",
+      [
+       2
+      ]
+     ]
+    ],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526200000015",
+      "8731e893f46a0ba354df"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ],
+     [
+      3,
+      "comum"
+     ]
+    ],
+    "sobras": [
+     "3526200000026"
+    ],
+    "usados": [
+     "3526700000010",
+     "3526700000021",
+     "3526200000015"
+    ],
+    "completa": false,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 APAC comum (2)); faltam números de OCI (7) para 1 linha(s)",
+    "frase": "1 número(s) distribuído(s) (1 APAC comum (2)); faltam números de OCI (7) para 1 linha(s)."
+   }
+  ]
+ },
+ {
+  "nome": "ja_utilizado_outro_mes",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0304020036",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "arquivo:usado+livre",
+    "competencia": "202606"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "",
+     "3526200000015"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      3,
+      "3526200000015"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [
+     [
+      "oci",
+      [
+       2
+      ]
+     ]
+    ],
+    "avisos": [
+     "Os números de APAC Comum são de 02/2026 e a planilha é de 06/2026."
+    ],
+    "chaves": [
+     [
+      "3526200000015",
+      "8731e893f46a0ba354df"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ],
+     [
+      3,
+      "comum"
+     ]
+    ],
+    "sobras": [
+     "3526200000026"
+    ],
+    "usados": [
+     "3526700000010",
+     "3526700000021",
+     "3526200000015"
+    ],
+    "completa": false,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 APAC comum (2)); faltam números de OCI (7) para 1 linha(s)",
+    "frase": "1 número(s) distribuído(s) (1 APAC comum (2)); faltam números de OCI (7) para 1 linha(s)."
+   }
+  ]
+ },
+ {
+  "nome": "reaproveita_e_registra",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021\n3526700000032",
+    "registrar": true
+   },
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021\n3526700000032"
+   },
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000003",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021\n3526700000032"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ],
+     [
+      3,
+      "3526700000021"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ],
+     [
+      "3526700000021",
+      "110ac1ca07cc9d7f312d"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ],
+     [
+      3,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526700000032"
+    ],
+    "usados": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "completa": true,
+    "distribuidos": 2,
+    "resumo": "2 número(s) distribuído(s) (2 OCI (7))",
+    "frase": "2 número(s) distribuído(s) (2 OCI (7)).",
+    "gravado": "{\n\"usados\": {\n\"3526700000010\": {\n\"chave\": \"01fb7f65b3ec67180e70\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000021\": {\n\"chave\": \"110ac1ca07cc9d7f312d\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}"
+   },
+   {
+    "numero_apac": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ],
+     [
+      3,
+      "3526700000021"
+     ]
+    ],
+    "reaproveitados": [
+     2,
+     3
+    ],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ],
+     [
+      "3526700000021",
+      "110ac1ca07cc9d7f312d"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ],
+     [
+      3,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526700000032"
+    ],
+    "usados": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "completa": true,
+    "distribuidos": 2,
+    "resumo": "2 número(s) distribuído(s) (2 OCI (7))",
+    "frase": "2 número(s) distribuído(s) (2 OCI (7))."
+   },
+   {
+    "numero_apac": [
+     "3526700000010",
+     "3526700000021",
+     "3526700000032"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ],
+     [
+      3,
+      "3526700000021"
+     ],
+     [
+      4,
+      "3526700000032"
+     ]
+    ],
+    "reaproveitados": [
+     2,
+     3
+    ],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ],
+     [
+      "3526700000021",
+      "110ac1ca07cc9d7f312d"
+     ],
+     [
+      "3526700000032",
+      "8a4b5415e7324cd9eec3"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ],
+     [
+      3,
+      "oci"
+     ],
+     [
+      4,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010",
+     "3526700000021",
+     "3526700000032"
+    ],
+    "completa": true,
+    "distribuidos": 3,
+    "resumo": "3 número(s) distribuído(s) (3 OCI (7))",
+    "frase": "3 número(s) distribuído(s) (3 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "outra_apac_nao_herda",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021",
+    "registrar": true
+   },
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "99999999999",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526700000021"
+    ],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7))",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7)).",
+    "gravado": "{\n\"usados\": {\n\"3526700000010\": {\n\"chave\": \"01fb7f65b3ec67180e70\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}"
+   },
+   {
+    "numero_apac": [
+     "3526700000021"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000021"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000021",
+      "51dc488e5d1debfd0864"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7))",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "digitado_usado_por_outra",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021",
+    "registrar": true
+   },
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "3526700000010",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "99999999999",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526700000021"
+    ],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7))",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7)).",
+    "gravado": "{\n\"usados\": {\n\"3526700000010\": {\n\"chave\": \"01fb7f65b3ec67180e70\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}"
+   },
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [],
+    "reaproveitados": [],
+    "digitados": [
+     2
+    ],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [
+     "Linha 2: o número digitado já foi usado antes por outra APAC."
+    ],
+    "chaves": [
+     [
+      "3526700000010",
+      "51dc488e5d1debfd0864"
+     ]
+    ],
+    "tipos_das_linhas": [],
+    "sobras": [
+     "3526700000021"
+    ],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 0,
+    "resumo": "1 já vinham com número",
+    "frase": "1 já vinham com número."
+   }
+  ]
+ },
+ {
+  "nome": "reaproveitado_de_outro_tipo",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0304020036",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526200000015\n3526700000010",
+    "registrar": true
+   },
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526200000015\n3526700000010\n3526700000021"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526200000015"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526200000015"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526200000015",
+      "d77509a188d5f259d56c"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "comum"
+     ]
+    ],
+    "sobras": [
+     "3526700000010"
+    ],
+    "usados": [
+     "3526200000015"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 APAC comum (2))",
+    "frase": "1 número(s) distribuído(s) (1 APAC comum (2)).",
+    "gravado": "{\n\"usados\": {\n\"3526200000015\": {\n\"chave\": \"d77509a188d5f259d56c\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}"
+   },
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526700000021"
+    ],
+    "usados": [
+     "3526200000015",
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7))",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "digitado_de_outro_tipo_nao_volta",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "3526200000015",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526200000015\n3526700000010",
+    "registrar": true
+   },
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526200000015\n3526700000010\n3526700000021"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526200000015"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [],
+    "reaproveitados": [],
+    "digitados": [
+     2
+    ],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526200000015",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [],
+    "sobras": [
+     "3526700000010"
+    ],
+    "usados": [
+     "3526200000015"
+    ],
+    "completa": true,
+    "distribuidos": 0,
+    "resumo": "1 já vinham com número",
+    "frase": "1 já vinham com número.",
+    "gravado": "{\n\"usados\": {\n\"3526200000015\": {\n\"chave\": \"01fb7f65b3ec67180e70\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}"
+   },
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526700000021"
+    ],
+    "usados": [
+     "3526200000015",
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7))",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "reaproveitado_ja_digitado",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021\n3526700000032",
+    "registrar": true
+   },
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "3526700000010",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021\n3526700000032"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ],
+     [
+      3,
+      "3526700000021"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ],
+     [
+      "3526700000021",
+      "110ac1ca07cc9d7f312d"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ],
+     [
+      3,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526700000032"
+    ],
+    "usados": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "completa": true,
+    "distribuidos": 2,
+    "resumo": "2 número(s) distribuído(s) (2 OCI (7))",
+    "frase": "2 número(s) distribuído(s) (2 OCI (7)).",
+    "gravado": "{\n\"usados\": {\n\"3526700000010\": {\n\"chave\": \"01fb7f65b3ec67180e70\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000021\": {\n\"chave\": \"110ac1ca07cc9d7f312d\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}"
+   },
+   {
+    "numero_apac": [
+     "3526700000032",
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000032"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [
+     3
+    ],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [
+     "Linha 3: o número digitado já foi usado antes por outra APAC."
+    ],
+    "chaves": [
+     [
+      "3526700000032",
+      "01fb7f65b3ec67180e70"
+     ],
+     [
+      "3526700000010",
+      "110ac1ca07cc9d7f312d"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010",
+     "3526700000021",
+     "3526700000032"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7)); 1 já vinham com número",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7)); 1 já vinham com número."
+   }
+  ]
+ },
+ {
+  "nome": "linhas_iguais",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "1",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "1",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "1",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021\n3526700000032",
+    "registrar": true
+   },
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "1",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "1",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021\n3526700000032"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010",
+     "3526700000021",
+     "3526700000032"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ],
+     [
+      3,
+      "3526700000021"
+     ],
+     [
+      4,
+      "3526700000032"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "ad06781b73021ca156b1"
+     ],
+     [
+      "3526700000021",
+      "761e58e9fc84ca044522"
+     ],
+     [
+      "3526700000032",
+      "f4c7b42fd5244b2b308c"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ],
+     [
+      3,
+      "oci"
+     ],
+     [
+      4,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010",
+     "3526700000021",
+     "3526700000032"
+    ],
+    "completa": true,
+    "distribuidos": 3,
+    "resumo": "3 número(s) distribuído(s) (3 OCI (7))",
+    "frase": "3 número(s) distribuído(s) (3 OCI (7)).",
+    "gravado": "{\n\"usados\": {\n\"3526700000010\": {\n\"chave\": \"ad06781b73021ca156b1\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000021\": {\n\"chave\": \"761e58e9fc84ca044522\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000032\": {\n\"chave\": \"f4c7b42fd5244b2b308c\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}"
+   },
+   {
+    "numero_apac": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ],
+     [
+      3,
+      "3526700000021"
+     ]
+    ],
+    "reaproveitados": [
+     2,
+     3
+    ],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "ad06781b73021ca156b1"
+     ],
+     [
+      "3526700000021",
+      "761e58e9fc84ca044522"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ],
+     [
+      3,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010",
+     "3526700000021",
+     "3526700000032"
+    ],
+    "completa": true,
+    "distribuidos": 2,
+    "resumo": "2 número(s) distribuído(s) (2 OCI (7))",
+    "frase": "2 número(s) distribuído(s) (2 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "sobras_e_usados",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021\n3526200000015\n3526300000014"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526700000021",
+     "3526200000015"
+    ],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7))",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "nenhuma_linha",
+  "passos": [
+   {
+    "linhas": [],
+    "lista": "3526700000010\n3526700000021"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [],
+    "colunas": [
+     "Numero_Apac"
+    ],
+    "novos": [],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [],
+    "tipos_das_linhas": [],
+    "sobras": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "usados": [],
+    "completa": true,
+    "distribuidos": 0,
+    "resumo": "nenhuma linha precisa de número",
+    "frase": "Nenhuma linha precisa de número."
+   }
+  ]
+ },
+ {
+  "nome": "sem_coluna_numero",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "1"
+     }
+    ],
+    "lista": "3526700000010"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Numero_Apac"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "90f20a59c92bae61ced4"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7))",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "valores_faltando",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": null,
+      "Cod_Procedimento": "0901010014"
+     },
+     {
+      "Cod_Procedimento": null
+     },
+     {
+      "Numero_Apac": 3326700000017.0,
+      "Cod_Procedimento": "0304020036"
+     }
+    ],
+    "lista": "3526700000010\n3526200000015"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010",
+     "",
+     "3326700000017.0"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [
+     4
+    ],
+    "sem_tipo": [
+     3
+    ],
+    "faltaram": [],
+    "avisos": [
+     "1 número(s) digitado(s) não estão na lista de numerações (linhas 4)."
+    ],
+    "chaves": [
+     [
+      "3526700000010",
+      "d1e0b007e7e9dc3f8315"
+     ],
+     [
+      "33267000000170",
+      "24f1a56ebeaa89d9e5f1"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526200000015"
+    ],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": false,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7)); 1 já vinham com número; 1 linha(s) com procedimento sem tipo definido: digite o número",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7)); 1 já vinham com número; 1 linha(s) com procedimento sem tipo definido: digite o número."
+   }
+  ]
+ },
+ {
+  "nome": "indice_proprio",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0304020036",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000003",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526200000015\n3526700000021",
+    "indice": [
+     5,
+     9,
+     2
+    ]
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010",
+     "3526200000015",
+     "3526700000021"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      7,
+      "3526700000010"
+     ],
+     [
+      11,
+      "3526200000015"
+     ],
+     [
+      4,
+      "3526700000021"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ],
+     [
+      "3526200000015",
+      "8731e893f46a0ba354df"
+     ],
+     [
+      "3526700000021",
+      "8a4b5415e7324cd9eec3"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      7,
+      "oci"
+     ],
+     [
+      11,
+      "comum"
+     ],
+     [
+      4,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010",
+     "3526200000015",
+     "3526700000021"
+    ],
+    "completa": true,
+    "distribuidos": 3,
+    "resumo": "3 número(s) distribuído(s) (1 APAC comum (2), 2 OCI (7))",
+    "frase": "3 número(s) distribuído(s) (1 APAC comum (2), 2 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "procedimentos_variados",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "09",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": " 0901010014",
+      "Cpf_Paciente": "00000000003",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0²01010014",
+      "Cpf_Paciente": "00000000004",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "٠٩٠١٠١٠٠١٤",
+      "Cpf_Paciente": "00000000005",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "1234567890",
+      "Cpf_Paciente": "00000000006",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021\n3526700000032\n3526200000015\n3526200000026\n3526200000037"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "",
+     "",
+     "3526700000010",
+     "3526200000015",
+     "3526200000026",
+     "3526200000037"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      4,
+      "3526700000010"
+     ],
+     [
+      5,
+      "3526200000015"
+     ],
+     [
+      6,
+      "3526200000026"
+     ],
+     [
+      7,
+      "3526200000037"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [
+     2,
+     3
+    ],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "8a4b5415e7324cd9eec3"
+     ],
+     [
+      "3526200000015",
+      "03c4f3fdb50b90c4d625"
+     ],
+     [
+      "3526200000026",
+      "29566e0f0bce05c6a075"
+     ],
+     [
+      "3526200000037",
+      "696f5284b0974ad15dce"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      4,
+      "oci"
+     ],
+     [
+      5,
+      "comum"
+     ],
+     [
+      6,
+      "comum"
+     ],
+     [
+      7,
+      "comum"
+     ]
+    ],
+    "sobras": [
+     "3526700000021",
+     "3526700000032"
+    ],
+    "usados": [
+     "3526700000010",
+     "3526200000015",
+     "3526200000026",
+     "3526200000037"
+    ],
+    "completa": false,
+    "distribuidos": 4,
+    "resumo": "4 número(s) distribuído(s) (3 APAC comum (2), 1 OCI (7)); 2 linha(s) com procedimento sem tipo definido: digite o número",
+    "frase": "4 número(s) distribuído(s) (3 APAC comum (2), 1 OCI (7)); 2 linha(s) com procedimento sem tipo definido: digite o número."
+   }
+  ]
+ },
+ {
+  "nome": "controle_previo",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     },
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000002",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021\n3526700000032",
+    "controle": "normal"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000021",
+     "3526700000032"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000021"
+     ],
+     [
+      3,
+      "3526700000032"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000021",
+      "01fb7f65b3ec67180e70"
+     ],
+     [
+      "3526700000032",
+      "110ac1ca07cc9d7f312d"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ],
+     [
+      3,
+      "oci"
+     ]
+    ],
+    "sobras": [],
+    "usados": [
+     "3526700000010",
+     "3526700000021",
+     "3526700000032"
+    ],
+    "completa": true,
+    "distribuidos": 2,
+    "resumo": "2 número(s) distribuído(s) (2 OCI (7))",
+    "frase": "2 número(s) distribuído(s) (2 OCI (7))."
+   }
+  ]
+ },
+ {
+  "nome": "digitado_com_chave_nan",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "3526700000010",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021",
+    "controle": "chave_nan"
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [],
+    "reaproveitados": [],
+    "digitados": [
+     2
+    ],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [
+     "Linha 2: o número digitado já foi usado antes por outra APAC."
+    ],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [],
+    "sobras": [
+     "3526700000021"
+    ],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 0,
+    "resumo": "1 já vinham com número",
+    "frase": "1 já vinham com número."
+   }
+  ]
+ },
+ {
+  "nome": "controle_estranho",
+  "passos": [
+   {
+    "linhas": [
+     {
+      "Numero_Apac": "",
+      "Cod_Procedimento": "0901010014",
+      "Cpf_Paciente": "00000000001",
+      "Cns_Paciente": "",
+      "Inicio_Validade": "20260601"
+     }
+    ],
+    "lista": "3526700000010\n3526700000021",
+    "controle": "valores_estranhos",
+    "registrar": true
+   }
+  ],
+  "resultados": [
+   {
+    "numero_apac": [
+     "3526700000010"
+    ],
+    "colunas": [
+     "Numero_Apac",
+     "Cod_Procedimento",
+     "Cpf_Paciente",
+     "Cns_Paciente",
+     "Inicio_Validade"
+    ],
+    "novos": [
+     [
+      2,
+      "3526700000010"
+     ]
+    ],
+    "reaproveitados": [],
+    "digitados": [],
+    "sem_tipo": [],
+    "faltaram": [],
+    "avisos": [],
+    "chaves": [
+     [
+      "3526700000010",
+      "01fb7f65b3ec67180e70"
+     ]
+    ],
+    "tipos_das_linhas": [
+     [
+      2,
+      "oci"
+     ]
+    ],
+    "sobras": [
+     "3526700000021"
+    ],
+    "usados": [
+     "3526700000010"
+    ],
+    "completa": true,
+    "distribuidos": 1,
+    "resumo": "1 número(s) distribuído(s) (1 OCI (7))",
+    "frase": "1 número(s) distribuído(s) (1 OCI (7)).",
+    "gravado": "{\n\"usados\": {\n\"1\": {\n\"chave\": NaN,\n\"quando\": 1e+20,\n\"x\": [\n1,\n{\n\"a\": true\n},\n[]\n],\n\"y\": null,\n\"z\": -Infinity,\n\"w\": 0.1,\n\"v\": \"ção\\u0001\\\"\\\\\",\n\"u\": {}\n},\n\"3526700000010\": {\n\"chave\": \"01fb7f65b3ec67180e70\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}"
+   }
+  ]
+ }
+]

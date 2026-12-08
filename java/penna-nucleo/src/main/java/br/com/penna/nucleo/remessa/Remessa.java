@@ -1,5 +1,6 @@
 package br.com.penna.nucleo.remessa;
 
+import br.com.penna.nucleo.core.JsonPython;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -44,38 +45,6 @@ public record Remessa(Resumo resumo, String arquivo, String copia, String pasta,
 
     /** O {@code json.dumps(registro, ensure_ascii=False, indent=2)} do Python, caractere a caractere. */
     public String json() {
-        StringBuilder sb = new StringBuilder("{");
-        String sep = "\n";
-        for (Map.Entry<String, Object> e : comoMapa().entrySet()) {
-            sb.append(sep).append("  ").append(texto(e.getKey())).append(": ");
-            sb.append(e.getValue() instanceof Integer i ? i.toString() : texto((String) e.getValue()));
-            sep = ",\n";
-        }
-        return sb.append("\n}").toString();
-    }
-
-    /** Uma string JSON como o Python escreve com {@code ensure_ascii=False}. */
-    static String texto(String s) {
-        StringBuilder sb = new StringBuilder("\"");
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            switch (c) {
-                case '"' -> sb.append("\\\"");
-                case '\\' -> sb.append("\\\\");
-                case '\n' -> sb.append("\\n");
-                case '\r' -> sb.append("\\r");
-                case '\t' -> sb.append("\\t");
-                case '\b' -> sb.append("\\b");
-                case '\f' -> sb.append("\\f");
-                default -> {
-                    if (c < 0x20) {
-                        sb.append(String.format("\\u%04x", (int) c));
-                    } else {
-                        sb.append(c);
-                    }
-                }
-            }
-        }
-        return sb.append('"').toString();
+        return JsonPython.dumps(comoMapa(), 2);
     }
 }

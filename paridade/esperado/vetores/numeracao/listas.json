@@ -1,0 +1,2106 @@
+{
+ "textos": {
+  "simples": "3526200000015\n\n# comentário\n12345\nCabeçalho qualquer\n3526700000010\n3526200000015",
+  "dv_errado": "3526700000032\n3526700000033",
+  "anos_e_estados": "3526200000015\n3527200000027\n3126200000033",
+  "secretaria_oci": "\"Distribuição de APAC OCI (Competência: 02/2026 - Quantidade: 5)\"\nMunicípio: Cidade Inventada(0000000)\"\n\n\"352670000001-0 | 352670000002-1 | 352670000003-2 | 352670000004-3\"\n\"352670000005-4 | \n",
+  "quantidade_e_tipo_trocados": "\"Distribuição de APAC OCI (Competência: 02/2026 - Quantidade: 9)\"\nMunicípio: Cidade Inventada(0000000)\"\n\n\"352620000001-5 | 352620000002-6 | 352620000003-7 | 352620000004-8\"\n",
+  "comum_com_espacos_no_titulo": "\"Distribuição de APAC   Comum (Competência: 03/2026 - Quantidade: 3)\"\nMunicípio: Cidade Inventada(0000000)\"\n\n\"352620000001-5 | 352620000002-6 | 352620000003-7 | \n",
+  "aih": "\"Distribuição de AIH Eletiva (Competência: 04/2026 - Quantidade: 1)\"\nMunicípio: Cidade Inventada(0000000)\"\n\n\"352650000001-2 | \n",
+  "cabecalho_maiusculo": "DISTRIBUIÇÃO DE APAC OCI (COMPETÊNCIA: 05/2026 - QUANTIDADE: 1)\n3526700000010",
+  "cabecalho_mes_de_um_digito": "Distribuição de APAC OCI (Competência: 5/2026 - Quantidade: 1)\n3526700000010",
+  "cabecalho_digitos_arabes": "Distribuição de APAC OCI (Competência: ٠٢/٢٠٢٦ - Quantidade: ٣)\n3526700000010",
+  "cabecalho_sem_acento": "Distribuicao de APAC OCI (Competencia: 02/2026 - Quantidade: 1)\n3526700000010",
+  "cabecalho_espacos_unicode": "Distribuição de APAC OCI　(Competência: 02/2026 - Quantidade: 1)\n3526200000015",
+  "cabecalho_titulo_vazio": "Distribuição de  (Competência: 02/2026 - Quantidade: 1)\n3526700000010",
+  "cabecalho_duas_vezes": "\"Distribuição de APAC OCI (Competência: 02/2026 - Quantidade: 1)\"\nMunicípio: Cidade Inventada(0000000)\"\n\n\"352670000001-0 | \n\"Distribuição de APAC Comum (Competência: 03/2026 - Quantidade: 1)\"\nMunicípio: Cidade Inventada(0000000)\"\n\n\"352620000001-5 | \n",
+  "bom_e_aspas": "﻿3526200000015\n\"3526200000026\"\n ﻿\"3526200000037\" ",
+  "quebras_de_linha": "3526200000015\r\n3526200000026\r3526200000037\u000b3526200000048\u001c3526700000010 3526700000021",
+  "separadores": "3526200000015;3526200000026\n3526200000037|3526200000048||3526700000010\t3526700000021",
+  "digitos_arabes": "٣٥٢٦٢٠٠٠٠٠٠١٥\n3526200000026",
+  "digitos_matematicos": "𝟑𝟓𝟐𝟔𝟐𝟎𝟎𝟎𝟎𝟎𝟎𝟏𝟓",
+  "letras_do_latin1": "×3526200000015\nĀ3526200000026\nß3526200000037\n÷3526200000048",
+  "quinto_desconhecido": "3526300000014\n3526400000013\n3526200000015",
+  "so_cabecalho": "Distribuição de APAC OCI (Competência: 02/2026 - Quantidade: 0)\n",
+  "vazio": "",
+  "nenhum": null,
+  "comentario_com_espaco": "  # 3526200000015\n3526200000026",
+  "hifen_e_pontos": "3326.2000.0001-0\n33.26.2.0000001.0",
+  "linha_de_espacos_unicode": "　3526200000015 \n\u001f3526200000026\u001f"
+ },
+ "ler_texto": {
+  "simples": {
+   "numeros": [
+    "3526200000015",
+    "3526700000010"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "simples",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 2,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 1,
+   "invalidas": 1,
+   "dv_errado": 0,
+   "avisos": [
+    "1 trecho(s) não são um número de 13 dígitos e foram ignorados.",
+    "1 número(s) repetido(s) no arquivo; cada um vale uma vez só."
+   ],
+   "contagem": [
+    [
+     "comum",
+     1
+    ],
+    [
+     "oci",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "comum",
+     [
+      "3526200000015"
+     ]
+    ],
+    [
+     "oci",
+     [
+      "3526700000010"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 2
+  },
+  "dv_errado": {
+   "numeros": [
+    "3526700000032"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "dv_errado",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 1,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 1,
+   "avisos": [
+    "1 número(s) com dígito verificador que não confere foram ignorados."
+   ],
+   "contagem": [
+    [
+     "oci",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "oci",
+     [
+      "3526700000032"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 1
+  },
+  "anos_e_estados": {
+   "numeros": [
+    "3526200000015",
+    "3527200000027",
+    "3126200000033"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "anos_e_estados",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 3,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [
+    "Há números de anos diferentes no arquivo (26, 27).",
+    "Há números de mais de um estado no arquivo (31, 35)."
+   ],
+   "contagem": [
+    [
+     "comum",
+     3
+    ]
+   ],
+   "por_tipo": [
+    [
+     "comum",
+     [
+      "3526200000015",
+      "3527200000027",
+      "3126200000033"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 3
+  },
+  "secretaria_oci": {
+   "numeros": [
+    "3526700000010",
+    "3526700000021",
+    "3526700000032",
+    "3526700000043",
+    "3526700000054"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "secretaria_oci",
+     "titulo": "APAC OCI",
+     "competencia": "202602",
+     "declarada": 5,
+     "lidos": 5,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [
+    [
+     "oci",
+     5
+    ]
+   ],
+   "por_tipo": [
+    [
+     "oci",
+     [
+      "3526700000010",
+      "3526700000021",
+      "3526700000032",
+      "3526700000043",
+      "3526700000054"
+     ]
+    ]
+   ],
+   "competencias": [
+    "202602"
+   ],
+   "tamanho": 5
+  },
+  "quantidade_e_tipo_trocados": {
+   "numeros": [
+    "3526200000015",
+    "3526200000026",
+    "3526200000037",
+    "3526200000048"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "quantidade_e_tipo_trocados",
+     "titulo": "APAC OCI",
+     "competencia": "202602",
+     "declarada": 9,
+     "lidos": 4,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [
+    "O cabeçalho diz 9 números, mas li 4.",
+    "Há números que não são de APAC OCI (o quinto dígito deveria ser 7)."
+   ],
+   "contagem": [
+    [
+     "comum",
+     4
+    ]
+   ],
+   "por_tipo": [
+    [
+     "comum",
+     [
+      "3526200000015",
+      "3526200000026",
+      "3526200000037",
+      "3526200000048"
+     ]
+    ]
+   ],
+   "competencias": [
+    "202602"
+   ],
+   "tamanho": 4
+  },
+  "comum_com_espacos_no_titulo": {
+   "numeros": [
+    "3526200000015",
+    "3526200000026",
+    "3526200000037"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "comum_com_espacos_no_titulo",
+     "titulo": "APAC   Comum",
+     "competencia": "202603",
+     "declarada": 3,
+     "lidos": 3,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [
+    [
+     "comum",
+     3
+    ]
+   ],
+   "por_tipo": [
+    [
+     "comum",
+     [
+      "3526200000015",
+      "3526200000026",
+      "3526200000037"
+     ]
+    ]
+   ],
+   "competencias": [
+    "202603"
+   ],
+   "tamanho": 3
+  },
+  "aih": {
+   "numeros": [
+    "3526500000012"
+   ],
+   "ja_utilizados": [
+    "3526500000012"
+   ],
+   "arquivos": [
+    {
+     "nome": "aih",
+     "titulo": "AIH Eletiva",
+     "competencia": "202604",
+     "declarada": 1,
+     "lidos": 1,
+     "ja_utilizado": true
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [],
+   "por_tipo": [
+    [
+     "aih_cirurgia",
+     [
+      "3526500000012"
+     ]
+    ]
+   ],
+   "competencias": [
+    "202604"
+   ],
+   "tamanho": 1
+  },
+  "cabecalho_maiusculo": {
+   "numeros": [
+    "3526700000010"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "cabecalho_maiusculo",
+     "titulo": "APAC OCI",
+     "competencia": "202605",
+     "declarada": 1,
+     "lidos": 1,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [
+    [
+     "oci",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "oci",
+     [
+      "3526700000010"
+     ]
+    ]
+   ],
+   "competencias": [
+    "202605"
+   ],
+   "tamanho": 1
+  },
+  "cabecalho_mes_de_um_digito": {
+   "numeros": [
+    "3526700000010"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "cabecalho_mes_de_um_digito",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 1,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [
+    [
+     "oci",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "oci",
+     [
+      "3526700000010"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 1
+  },
+  "cabecalho_digitos_arabes": {
+   "numeros": [
+    "3526700000010"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "cabecalho_digitos_arabes",
+     "titulo": "APAC OCI",
+     "competencia": "٢٠٢٦٠٢",
+     "declarada": 3,
+     "lidos": 1,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [
+    "O cabeçalho diz 3 números, mas li 1."
+   ],
+   "contagem": [
+    [
+     "oci",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "oci",
+     [
+      "3526700000010"
+     ]
+    ]
+   ],
+   "competencias": [
+    "٢٠٢٦٠٢"
+   ],
+   "tamanho": 1
+  },
+  "cabecalho_sem_acento": {
+   "numeros": [
+    "3526700000010"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "cabecalho_sem_acento",
+     "titulo": "APAC OCI",
+     "competencia": "202602",
+     "declarada": 1,
+     "lidos": 1,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [
+    [
+     "oci",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "oci",
+     [
+      "3526700000010"
+     ]
+    ]
+   ],
+   "competencias": [
+    "202602"
+   ],
+   "tamanho": 1
+  },
+  "cabecalho_espacos_unicode": {
+   "numeros": [
+    "3526200000015"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "cabecalho_espacos_unicode",
+     "titulo": "APAC OCI",
+     "competencia": "202602",
+     "declarada": 1,
+     "lidos": 1,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [
+    "Há números que não são de APAC OCI (o quinto dígito deveria ser 7)."
+   ],
+   "contagem": [
+    [
+     "comum",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "comum",
+     [
+      "3526200000015"
+     ]
+    ]
+   ],
+   "competencias": [
+    "202602"
+   ],
+   "tamanho": 1
+  },
+  "cabecalho_titulo_vazio": {
+   "numeros": [
+    "3526700000010"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "cabecalho_titulo_vazio",
+     "titulo": "",
+     "competencia": "202602",
+     "declarada": 1,
+     "lidos": 1,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [
+    [
+     "oci",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "oci",
+     [
+      "3526700000010"
+     ]
+    ]
+   ],
+   "competencias": [
+    "202602"
+   ],
+   "tamanho": 1
+  },
+  "cabecalho_duas_vezes": {
+   "numeros": [
+    "3526700000010",
+    "3526200000015"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "cabecalho_duas_vezes",
+     "titulo": "APAC Comum",
+     "competencia": "202603",
+     "declarada": 1,
+     "lidos": 2,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [
+    "O cabeçalho diz 1 números, mas li 2.",
+    "Há números que não são de APAC Comum (o quinto dígito deveria ser 2)."
+   ],
+   "contagem": [
+    [
+     "oci",
+     1
+    ],
+    [
+     "comum",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "oci",
+     [
+      "3526700000010"
+     ]
+    ],
+    [
+     "comum",
+     [
+      "3526200000015"
+     ]
+    ]
+   ],
+   "competencias": [
+    "202603"
+   ],
+   "tamanho": 2
+  },
+  "bom_e_aspas": {
+   "numeros": [
+    "3526200000015",
+    "3526200000026",
+    "3526200000037"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "bom_e_aspas",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 3,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [
+    [
+     "comum",
+     3
+    ]
+   ],
+   "por_tipo": [
+    [
+     "comum",
+     [
+      "3526200000015",
+      "3526200000026",
+      "3526200000037"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 3
+  },
+  "quebras_de_linha": {
+   "numeros": [
+    "3526200000015",
+    "3526200000026",
+    "3526200000037",
+    "3526200000048",
+    "3526700000010",
+    "3526700000021"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "quebras_de_linha",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 6,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [
+    [
+     "comum",
+     4
+    ],
+    [
+     "oci",
+     2
+    ]
+   ],
+   "por_tipo": [
+    [
+     "comum",
+     [
+      "3526200000015",
+      "3526200000026",
+      "3526200000037",
+      "3526200000048"
+     ]
+    ],
+    [
+     "oci",
+     [
+      "3526700000010",
+      "3526700000021"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 6
+  },
+  "separadores": {
+   "numeros": [
+    "3526200000037",
+    "3526200000048"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "separadores",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 2,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 2,
+   "dv_errado": 0,
+   "avisos": [
+    "2 trecho(s) não são um número de 13 dígitos e foram ignorados."
+   ],
+   "contagem": [
+    [
+     "comum",
+     2
+    ]
+   ],
+   "por_tipo": [
+    [
+     "comum",
+     [
+      "3526200000037",
+      "3526200000048"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 2
+  },
+  "digitos_arabes": {
+   "numeros": [
+    "٣٥٢٦٢٠٠٠٠٠٠١٥",
+    "3526200000026"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "digitos_arabes",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 2,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [
+    "Há números de anos diferentes no arquivo (26, ٢٦).",
+    "Há números de mais de um estado no arquivo (35, ٣٥).",
+    "1 número(s) com quinto dígito desconhecido não serão usados."
+   ],
+   "contagem": [
+    [
+     "desconhecido",
+     1
+    ],
+    [
+     "comum",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "desconhecido",
+     [
+      "٣٥٢٦٢٠٠٠٠٠٠١٥"
+     ]
+    ],
+    [
+     "comum",
+     [
+      "3526200000026"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 2
+  },
+  "digitos_matematicos": {
+   "numeros": [
+    "𝟑𝟓𝟐𝟔𝟐𝟎𝟎𝟎𝟎𝟎𝟎𝟏𝟓"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "digitos_matematicos",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 1,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [
+    "1 número(s) com quinto dígito desconhecido não serão usados."
+   ],
+   "contagem": [
+    [
+     "desconhecido",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "desconhecido",
+     [
+      "𝟑𝟓𝟐𝟔𝟐𝟎𝟎𝟎𝟎𝟎𝟎𝟏𝟓"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 1
+  },
+  "letras_do_latin1": {
+   "numeros": [
+    "3526200000026"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "letras_do_latin1",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 1,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [
+    [
+     "comum",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "comum",
+     [
+      "3526200000026"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 1
+  },
+  "quinto_desconhecido": {
+   "numeros": [
+    "3526300000014",
+    "3526400000013",
+    "3526200000015"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "quinto_desconhecido",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 3,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [
+    "2 número(s) com quinto dígito desconhecido não serão usados."
+   ],
+   "contagem": [
+    [
+     "desconhecido",
+     2
+    ],
+    [
+     "comum",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "desconhecido",
+     [
+      "3526300000014",
+      "3526400000013"
+     ]
+    ],
+    [
+     "comum",
+     [
+      "3526200000015"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 3
+  },
+  "so_cabecalho": {
+   "numeros": [],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "so_cabecalho",
+     "titulo": "APAC OCI",
+     "competencia": "202602",
+     "declarada": 0,
+     "lidos": 0,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [],
+   "por_tipo": [],
+   "competencias": [
+    "202602"
+   ],
+   "tamanho": 0
+  },
+  "vazio": {
+   "numeros": [],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "vazio",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 0,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [],
+   "por_tipo": [],
+   "competencias": [],
+   "tamanho": 0
+  },
+  "nenhum": {
+   "numeros": [],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "nenhum",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 0,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [],
+   "por_tipo": [],
+   "competencias": [],
+   "tamanho": 0
+  },
+  "comentario_com_espaco": {
+   "numeros": [
+    "3526200000026"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "comentario_com_espaco",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 1,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [
+    [
+     "comum",
+     1
+    ]
+   ],
+   "por_tipo": [
+    [
+     "comum",
+     [
+      "3526200000026"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 1
+  },
+  "hifen_e_pontos": {
+   "numeros": [],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "hifen_e_pontos",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 0,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 2,
+   "avisos": [
+    "2 número(s) com dígito verificador que não confere foram ignorados."
+   ],
+   "contagem": [],
+   "por_tipo": [],
+   "competencias": [],
+   "tamanho": 0
+  },
+  "linha_de_espacos_unicode": {
+   "numeros": [
+    "3526200000015",
+    "3526200000026"
+   ],
+   "ja_utilizados": [],
+   "arquivos": [
+    {
+     "nome": "linha_de_espacos_unicode",
+     "titulo": "",
+     "competencia": "",
+     "declarada": null,
+     "lidos": 2,
+     "ja_utilizado": false
+    }
+   ],
+   "repetidos": 0,
+   "invalidas": 0,
+   "dv_errado": 0,
+   "avisos": [],
+   "contagem": [
+    [
+     "comum",
+     2
+    ]
+   ],
+   "por_tipo": [
+    [
+     "comum",
+     [
+      "3526200000015",
+      "3526200000026"
+     ]
+    ]
+   ],
+   "competencias": [],
+   "tamanho": 2
+  }
+ },
+ "ler_arquivo": [
+  {
+   "nome": "APAC OCI - 02 - 2026 - JA UTILIZADA.txt",
+   "bytes": "IkRpc3RyaWJ1acOnw6NvIGRlIEFQQUMgT0NJIChDb21wZXTDqm5jaWE6IDAyLzIwMjYgLSBRdWFudGlkYWRlOiAyKSIKTXVuaWPDrXBpbzogQ2lkYWRlIEludmVudGFkYSgwMDAwMDAwKSIKCiIzNTI2NzAwMDAwMDEtMCB8IDM1MjY3MDAwMDAwMi0xIHwgCg==",
+   "lista": {
+    "numeros": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "ja_utilizados": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "arquivos": [
+     {
+      "nome": "APAC OCI - 02 - 2026 - JA UTILIZADA.txt",
+      "titulo": "APAC OCI",
+      "competencia": "202602",
+      "declarada": 2,
+      "lidos": 2,
+      "ja_utilizado": true
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [],
+    "por_tipo": [
+     [
+      "oci",
+      [
+       "3526700000010",
+       "3526700000021"
+      ]
+     ]
+    ],
+    "competencias": [
+     "202602"
+    ],
+    "tamanho": 2
+   }
+  },
+  {
+   "nome": "APAC Comum - 02 - 2026.txt",
+   "bytes": "IkRpc3RyaWJ1acOnw6NvIGRlIEFQQUMgQ29tdW0gKENvbXBldMOqbmNpYTogMDIvMjAyNiAtIFF1YW50aWRhZGU6IDIpIgpNdW5pY8OtcGlvOiBDaWRhZGUgSW52ZW50YWRhKDAwMDAwMDApIgoKIjM1MjYyMDAwMDAwMS01IHwgMzUyNjIwMDAwMDAyLTYgfCAK",
+   "lista": {
+    "numeros": [
+     "3526200000015",
+     "3526200000026"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "APAC Comum - 02 - 2026.txt",
+      "titulo": "APAC Comum",
+      "competencia": "202602",
+      "declarada": 2,
+      "lidos": 2,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [
+     [
+      "comum",
+      2
+     ]
+    ],
+    "por_tipo": [
+     [
+      "comum",
+      [
+       "3526200000015",
+       "3526200000026"
+      ]
+     ]
+    ],
+    "competencias": [
+     "202602"
+    ],
+    "tamanho": 2
+   }
+  },
+  {
+   "nome": "com_bom.txt",
+   "bytes": "77u/IkRpc3RyaWJ1acOnw6NvIGRlIEFQQUMgQ29tdW0gKENvbXBldMOqbmNpYTogMDIvMjAyNiAtIFF1YW50aWRhZGU6IDEpIgpNdW5pY8OtcGlvOiBDaWRhZGUgSW52ZW50YWRhKDAwMDAwMDApIgoKIjM1MjYyMDAwMDAwMS01IHwgCg==",
+   "lista": {
+    "numeros": [
+     "3526200000015"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "com_bom.txt",
+      "titulo": "APAC Comum",
+      "competencia": "202602",
+      "declarada": 1,
+      "lidos": 1,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [
+     [
+      "comum",
+      1
+     ]
+    ],
+    "por_tipo": [
+     [
+      "comum",
+      [
+       "3526200000015"
+      ]
+     ]
+    ],
+    "competencias": [
+     "202602"
+    ],
+    "tamanho": 1
+   }
+  },
+  {
+   "nome": "cp1252.txt",
+   "bytes": "IkRpc3RyaWJ1aefjbyBkZSBBUEFDIENvbXVtIChDb21wZXTqbmNpYTogMDIvMjAyNiAtIFF1YW50aWRhZGU6IDIpIgpNdW5pY+1waW86IENpZGFkZSBJbnZlbnRhZGEoMDAwMDAwMCkiCgoiMzUyNjIwMDAwMDAxLTUgfCAzNTI2MjAwMDAwMDItNiB8IAo=",
+   "lista": {
+    "numeros": [
+     "3526200000015",
+     "3526200000026"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "cp1252.txt",
+      "titulo": "APAC Comum",
+      "competencia": "202602",
+      "declarada": 2,
+      "lidos": 2,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [
+     [
+      "comum",
+      2
+     ]
+    ],
+    "por_tipo": [
+     [
+      "comum",
+      [
+       "3526200000015",
+       "3526200000026"
+      ]
+     ]
+    ],
+    "competencias": [
+     "202602"
+    ],
+    "tamanho": 2
+   }
+  },
+  {
+   "nome": "cp1252_titulo.txt",
+   "bytes": "IkRpc3RyaWJ1aefjbyBkZSBBUEFDIENvbXVtIJYgk2V4dHJhlCAoQ29tcGV06m5jaWE6IDAyLzIwMjYgLSBRdWFudGlkYWRlOiAxKSIKTXVuaWPtcGlvOiBDaWRhZGUgSW52ZW50YWRhKDAwMDAwMDApIgoKIjM1MjYyMDAwMDAwMS01IHwgCg==",
+   "lista": {
+    "numeros": [
+     "3526200000015"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "cp1252_titulo.txt",
+      "titulo": "APAC Comum – “extra”",
+      "competencia": "202602",
+      "declarada": 1,
+      "lidos": 1,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [
+     [
+      "comum",
+      1
+     ]
+    ],
+    "por_tipo": [
+     [
+      "comum",
+      [
+       "3526200000015"
+      ]
+     ]
+    ],
+    "competencias": [
+     "202602"
+    ],
+    "tamanho": 1
+   }
+  },
+  {
+   "nome": "latin1_com_81.txt",
+   "bytes": "gSJEaXN0cmlidWnn428gZGUgQVBBQyBDb211bSAoQ29tcGV06m5jaWE6IDAyLzIwMjYgLSBRdWFudGlkYWRlOiAxKSIKTXVuaWPtcGlvOiBDaWRhZGUgSW52ZW50YWRhKDAwMDAwMDApIgoKIjM1MjYyMDAwMDAwMS01IHwgCg==",
+   "lista": {
+    "numeros": [
+     "3526200000015"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "latin1_com_81.txt",
+      "titulo": "APAC Comum",
+      "competencia": "202602",
+      "declarada": 1,
+      "lidos": 1,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [
+     [
+      "comum",
+      1
+     ]
+    ],
+    "por_tipo": [
+     [
+      "comum",
+      [
+       "3526200000015"
+      ]
+     ]
+    ],
+    "competencias": [
+     "202602"
+    ],
+    "tamanho": 1
+   }
+  },
+  {
+   "nome": "Já Utilizádo.TXT",
+   "bytes": "MzUyNjcwMDAwMDAxMAozNTI2NzAwMDAwMDIx",
+   "lista": {
+    "numeros": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "ja_utilizados": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "arquivos": [
+     {
+      "nome": "Já Utilizádo.TXT",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 2,
+      "ja_utilizado": true
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [],
+    "por_tipo": [
+     [
+      "oci",
+      [
+       "3526700000010",
+       "3526700000021"
+      ]
+     ]
+    ],
+    "competencias": [],
+    "tamanho": 2
+   }
+  },
+  {
+   "nome": "naoutilizado",
+   "bytes": "MzUyNjcwMDAwMDAxMA==",
+   "lista": {
+    "numeros": [
+     "3526700000010"
+    ],
+    "ja_utilizados": [
+     "3526700000010"
+    ],
+    "arquivos": [
+     {
+      "nome": "naoutilizado",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 1,
+      "ja_utilizado": true
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [],
+    "por_tipo": [
+     [
+      "oci",
+      [
+       "3526700000010"
+      ]
+     ]
+    ],
+    "competencias": [],
+    "tamanho": 1
+   }
+  },
+  {
+   "nome": "x.utilizada",
+   "bytes": "MzUyNjcwMDAwMDAxMA==",
+   "lista": {
+    "numeros": [
+     "3526700000010"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "x.utilizada",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 1,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [
+     [
+      "oci",
+      1
+     ]
+    ],
+    "por_tipo": [
+     [
+      "oci",
+      [
+       "3526700000010"
+      ]
+     ]
+    ],
+    "competencias": [],
+    "tamanho": 1
+   }
+  },
+  {
+   "nome": "UTILIZAD.txt",
+   "bytes": "MzUyNjcwMDAwMDAxMA==",
+   "lista": {
+    "numeros": [
+     "3526700000010"
+    ],
+    "ja_utilizados": [
+     "3526700000010"
+    ],
+    "arquivos": [
+     {
+      "nome": "UTILIZAD.txt",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 1,
+      "ja_utilizado": true
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [],
+    "por_tipo": [
+     [
+      "oci",
+      [
+       "3526700000010"
+      ]
+     ]
+    ],
+    "competencias": [],
+    "tamanho": 1
+   }
+  },
+  {
+   "nome": "util.txt",
+   "bytes": "MzUyNjcwMDAwMDAxMA==",
+   "lista": {
+    "numeros": [
+     "3526700000010"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "util.txt",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 1,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [
+     [
+      "oci",
+      1
+     ]
+    ],
+    "por_tipo": [
+     [
+      "oci",
+      [
+       "3526700000010"
+      ]
+     ]
+    ],
+    "competencias": [],
+    "tamanho": 1
+   }
+  },
+  {
+   "nome": "UTİLİZADA.txt",
+   "bytes": "MzUyNjcwMDAwMDAxMA==",
+   "lista": {
+    "numeros": [
+     "3526700000010"
+    ],
+    "ja_utilizados": [
+     "3526700000010"
+    ],
+    "arquivos": [
+     {
+      "nome": "UTİLİZADA.txt",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 1,
+      "ja_utilizado": true
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [],
+    "por_tipo": [
+     [
+      "oci",
+      [
+       "3526700000010"
+      ]
+     ]
+    ],
+    "competencias": [],
+    "tamanho": 1
+   }
+  },
+  {
+   "nome": "vazio.txt",
+   "bytes": "",
+   "lista": {
+    "numeros": [],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "vazio.txt",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 0,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [],
+    "por_tipo": [],
+    "competencias": [],
+    "tamanho": 0
+   }
+  },
+  {
+   "nome": "utf16.txt",
+   "bytes": "//4zADUAMgA2ADIAMAAwADAAMAAwADAAMQA1AA==",
+   "lista": {
+    "numeros": [],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "utf16.txt",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 0,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [],
+    "por_tipo": [],
+    "competencias": [],
+    "tamanho": 0
+   }
+  }
+ ],
+ "juntar": [
+  {
+   "a": "secretaria_oci",
+   "b": "comum_com_espacos_no_titulo",
+   "lista": {
+    "numeros": [
+     "3526700000010",
+     "3526700000021",
+     "3526700000032",
+     "3526700000043",
+     "3526700000054",
+     "3526200000015",
+     "3526200000026",
+     "3526200000037"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "secretaria_oci",
+      "titulo": "APAC OCI",
+      "competencia": "202602",
+      "declarada": 5,
+      "lidos": 5,
+      "ja_utilizado": false
+     },
+     {
+      "nome": "comum_com_espacos_no_titulo",
+      "titulo": "APAC   Comum",
+      "competencia": "202603",
+      "declarada": 3,
+      "lidos": 3,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [
+     "Os arquivos são de competências diferentes (02/2026, 03/2026)."
+    ],
+    "contagem": [
+     [
+      "oci",
+      5
+     ],
+     [
+      "comum",
+      3
+     ]
+    ],
+    "por_tipo": [
+     [
+      "oci",
+      [
+       "3526700000010",
+       "3526700000021",
+       "3526700000032",
+       "3526700000043",
+       "3526700000054"
+      ]
+     ],
+     [
+      "comum",
+      [
+       "3526200000015",
+       "3526200000026",
+       "3526200000037"
+      ]
+     ]
+    ],
+    "competencias": [
+     "202602",
+     "202603"
+    ],
+    "tamanho": 8
+   }
+  },
+  {
+   "a": "simples",
+   "b": "simples",
+   "lista": {
+    "numeros": [
+     "3526200000015",
+     "3526700000010"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "simples",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 2,
+      "ja_utilizado": false
+     },
+     {
+      "nome": "simples",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 2,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 3,
+    "invalidas": 2,
+    "dv_errado": 0,
+    "avisos": [
+     "1 trecho(s) não são um número de 13 dígitos e foram ignorados.",
+     "3 número(s) repetido(s); cada um vale uma vez só."
+    ],
+    "contagem": [
+     [
+      "comum",
+      1
+     ],
+     [
+      "oci",
+      1
+     ]
+    ],
+    "por_tipo": [
+     [
+      "comum",
+      [
+       "3526200000015"
+      ]
+     ],
+     [
+      "oci",
+      [
+       "3526700000010"
+      ]
+     ]
+    ],
+    "competencias": [],
+    "tamanho": 2
+   }
+  },
+  {
+   "a": "anos_e_estados",
+   "b": "quantidade_e_tipo_trocados",
+   "lista": {
+    "numeros": [
+     "3526200000015",
+     "3527200000027",
+     "3126200000033",
+     "3526200000026",
+     "3526200000037",
+     "3526200000048"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "anos_e_estados",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 3,
+      "ja_utilizado": false
+     },
+     {
+      "nome": "quantidade_e_tipo_trocados",
+      "titulo": "APAC OCI",
+      "competencia": "202602",
+      "declarada": 9,
+      "lidos": 4,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 1,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [
+     "Há números de anos diferentes no arquivo (26, 27).",
+     "Há números de mais de um estado no arquivo (31, 35).",
+     "O cabeçalho diz 9 números, mas li 4.",
+     "Há números que não são de APAC OCI (o quinto dígito deveria ser 7).",
+     "1 número(s) repetido(s); cada um vale uma vez só."
+    ],
+    "contagem": [
+     [
+      "comum",
+      6
+     ]
+    ],
+    "por_tipo": [
+     [
+      "comum",
+      [
+       "3526200000015",
+       "3527200000027",
+       "3126200000033",
+       "3526200000026",
+       "3526200000037",
+       "3526200000048"
+      ]
+     ]
+    ],
+    "competencias": [
+     "202602"
+    ],
+    "tamanho": 6
+   }
+  },
+  {
+   "a": "vazio",
+   "b": "secretaria_oci",
+   "lista": {
+    "numeros": [
+     "3526700000010",
+     "3526700000021",
+     "3526700000032",
+     "3526700000043",
+     "3526700000054"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "vazio",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 0,
+      "ja_utilizado": false
+     },
+     {
+      "nome": "secretaria_oci",
+      "titulo": "APAC OCI",
+      "competencia": "202602",
+      "declarada": 5,
+      "lidos": 5,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [
+     [
+      "oci",
+      5
+     ]
+    ],
+    "por_tipo": [
+     [
+      "oci",
+      [
+       "3526700000010",
+       "3526700000021",
+       "3526700000032",
+       "3526700000043",
+       "3526700000054"
+      ]
+     ]
+    ],
+    "competencias": [
+     "202602"
+    ],
+    "tamanho": 5
+   }
+  },
+  {
+   "a": "dv_errado",
+   "b": "separadores",
+   "lista": {
+    "numeros": [
+     "3526700000032",
+     "3526200000037",
+     "3526200000048"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "dv_errado",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 1,
+      "ja_utilizado": false
+     },
+     {
+      "nome": "separadores",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 2,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 2,
+    "dv_errado": 1,
+    "avisos": [
+     "1 número(s) com dígito verificador que não confere foram ignorados.",
+     "2 trecho(s) não são um número de 13 dígitos e foram ignorados."
+    ],
+    "contagem": [
+     [
+      "oci",
+      1
+     ],
+     [
+      "comum",
+      2
+     ]
+    ],
+    "por_tipo": [
+     [
+      "oci",
+      [
+       "3526700000032"
+      ]
+     ],
+     [
+      "comum",
+      [
+       "3526200000037",
+       "3526200000048"
+      ]
+     ]
+    ],
+    "competencias": [],
+    "tamanho": 3
+   }
+  },
+  {
+   "a": "arquivo:usado",
+   "b": "arquivo:livre",
+   "lista": {
+    "numeros": [
+     "3526700000010",
+     "3526700000021",
+     "3526200000015",
+     "3526200000026"
+    ],
+    "ja_utilizados": [
+     "3526700000010",
+     "3526700000021"
+    ],
+    "arquivos": [
+     {
+      "nome": "APAC OCI - 02 - 2026 - JA UTILIZADA.txt",
+      "titulo": "APAC OCI",
+      "competencia": "202602",
+      "declarada": 2,
+      "lidos": 2,
+      "ja_utilizado": true
+     },
+     {
+      "nome": "APAC Comum - 02 - 2026.txt",
+      "titulo": "APAC Comum",
+      "competencia": "202602",
+      "declarada": 2,
+      "lidos": 2,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 0,
+    "invalidas": 0,
+    "dv_errado": 0,
+    "avisos": [],
+    "contagem": [
+     [
+      "comum",
+      2
+     ]
+    ],
+    "por_tipo": [
+     [
+      "oci",
+      [
+       "3526700000010",
+       "3526700000021"
+      ]
+     ],
+     [
+      "comum",
+      [
+       "3526200000015",
+       "3526200000026"
+      ]
+     ]
+    ],
+    "competencias": [
+     "202602"
+    ],
+    "tamanho": 4
+   }
+  },
+  {
+   "a": "simples+simples",
+   "b": "secretaria_oci",
+   "lista": {
+    "numeros": [
+     "3526200000015",
+     "3526700000010",
+     "3526700000021",
+     "3526700000032",
+     "3526700000043",
+     "3526700000054"
+    ],
+    "ja_utilizados": [],
+    "arquivos": [
+     {
+      "nome": "",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 2,
+      "ja_utilizado": false
+     },
+     {
+      "nome": "",
+      "titulo": "",
+      "competencia": "",
+      "declarada": null,
+      "lidos": 2,
+      "ja_utilizado": false
+     },
+     {
+      "nome": "",
+      "titulo": "APAC OCI",
+      "competencia": "202602",
+      "declarada": 5,
+      "lidos": 5,
+      "ja_utilizado": false
+     }
+    ],
+    "repetidos": 4,
+    "invalidas": 2,
+    "dv_errado": 0,
+    "avisos": [
+     "1 trecho(s) não são um número de 13 dígitos e foram ignorados.",
+     "4 número(s) repetido(s); cada um vale uma vez só."
+    ],
+    "contagem": [
+     [
+      "comum",
+      1
+     ],
+     [
+      "oci",
+      5
+     ]
+    ],
+    "por_tipo": [
+     [
+      "comum",
+      [
+       "3526200000015"
+      ]
+     ],
+     [
+      "oci",
+      [
+       "3526700000010",
+       "3526700000021",
+       "3526700000032",
+       "3526700000043",
+       "3526700000054"
+      ]
+     ]
+    ],
+    "competencias": [
+     "202602"
+    ],
+    "tamanho": 6
+   }
+  }
+ ]
+}

@@ -147,7 +147,7 @@ class RemessaTest {
 
     @Test
     void jsonEscapaComoOPython() {
-        assertThat(Remessa.texto("a\"b\\c\nd\u0001é ")).isEqualTo("\"a\\\"b\\\\c\\nd\\u0001é \"");
+        assertThat(br.com.penna.nucleo.core.JsonPython.texto("a\"b\\c\nd\u0001é ")).isEqualTo("\"a\\\"b\\\\c\\nd\\u0001é \"");
     }
 
     @Test

@@ -1,0 +1,416 @@
+[
+ {
+  "nome": "ausente",
+  "conteudo": null,
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "normal",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjM1MjY3MDAwMDAwMTAiOiB7ImNoYXZlIjogImExIiwgInF1YW5kbyI6ICIyMDI2LTA2LTAxVDA4OjAwOjAwIn0sICIzNTI2MjAwMDAwMDE1IjogeyJjaGF2ZSI6ICJiMiIsICJxdWFuZG8iOiAiMjAyNi0wNi0wMlQwOTowMDowMCJ9fX0=",
+  "lido": "{\n\"usados\": {\n\"3526700000010\": {\n\"chave\": \"a1\",\n\"quando\": \"2026-06-01T08:00:00\"\n},\n\"3526200000015\": {\n\"chave\": \"b2\",\n\"quando\": \"2026-06-02T09:00:00\"\n}\n}\n}",
+  "achados": {
+   "a1": "3526700000010",
+   "b2": "3526200000015",
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000010\": {\n\"chave\": \"a1\",\n\"quando\": \"2026-06-01T08:00:00\"\n},\n\"3526200000015\": {\n\"chave\": \"b2\",\n\"quando\": \"2026-06-02T09:00:00\"\n},\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "vazio",
+  "conteudo": "eyJ1c2Fkb3MiOiB7fX0=",
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "sem_usados",
+  "conteudo": "eyJvdXRyYSI6IDF9",
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "bom",
+  "conteudo": "77u/eyJ1c2Fkb3MiOiB7fX0=",
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "invalido",
+  "conteudo": "eyJ1c2Fkb3MiOiA=",
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "lista",
+  "conteudo": "W10=",
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "nulo",
+  "conteudo": "bnVsbA==",
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "usados_lista",
+  "conteudo": "eyJ1c2Fkb3MiOiBbXX0=",
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "info_pares",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiBbWyJjaGF2ZSIsICJ4Il0sIFsicXVhbmRvIiwgInkiXV19fQ==",
+  "lido": "{\n\"usados\": {\n\"1\": {\n\"chave\": \"x\",\n\"quando\": \"y\"\n}\n}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": "1",
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"1\": {\n\"chave\": \"x\",\n\"quando\": \"y\"\n},\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "info_par_texto",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiBbImFiIiwgImNkIl19fQ==",
+  "lido": "{\n\"usados\": {\n\"1\": {\n\"a\": \"b\",\n\"c\": \"d\"\n}\n}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"1\": {\n\"a\": \"b\",\n\"c\": \"d\"\n},\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "info_texto",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiAiYWIifX0=",
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "info_numero",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiA1fX0=",
+  "lido": "ERRO: TypeError"
+ },
+ {
+  "nome": "info_nulo",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiBudWxsfX0=",
+  "lido": "ERRO: TypeError"
+ },
+ {
+  "nome": "info_mapa_de_dois",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiBbeyJhIjogMSwgImIiOiAyfV19fQ==",
+  "lido": "{\n\"usados\": {\n\"1\": {\n\"a\": \"b\"\n}\n}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"1\": {\n\"a\": \"b\"\n},\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "info_chave_lista",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiBbW1sxXSwgMl1dfX0=",
+  "lido": "ERRO: TypeError"
+ },
+ {
+  "nome": "info_chaves_nao_texto",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiBbWzEsICJ4Il0sIFtudWxsLCAyXSwgWzEuNSwgdHJ1ZV0sIFtmYWxzZSwgImYiXV19fQ==",
+  "lido": "{\n\"usados\": {\n\"1\": {\n\"1\": \"x\",\n\"null\": 2,\n\"1.5\": true,\n\"false\": \"f\"\n}\n}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"1\": {\n\"1\": \"x\",\n\"null\": 2,\n\"1.5\": true,\n\"false\": \"f\"\n},\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "valores_estranhos",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiB7ImNoYXZlIjogTmFOLCAicXVhbmRvIjogMWUyMCwgIngiOiBbMSwgeyJhIjogdHJ1ZX0sIFtdXSwgInkiOiBudWxsLCAieiI6IC1JbmZpbml0eSwgInciOiAwLjEsICJ2IjogIsOnw6NvXHUwMDAxXCJcXCIsICJ1Ijoge319fX0=",
+  "lido": "{\n\"usados\": {\n\"1\": {\n\"chave\": NaN,\n\"quando\": 1e+20,\n\"x\": [\n1,\n{\n\"a\": true\n},\n[]\n],\n\"y\": null,\n\"z\": -Infinity,\n\"w\": 0.1,\n\"v\": \"ção\\u0001\\\"\\\\\",\n\"u\": {}\n}\n}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"1\": {\n\"chave\": NaN,\n\"quando\": 1e+20,\n\"x\": [\n1,\n{\n\"a\": true\n},\n[]\n],\n\"y\": null,\n\"z\": -Infinity,\n\"w\": 0.1,\n\"v\": \"ção\\u0001\\\"\\\\\",\n\"u\": {}\n},\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "chave_repetida",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiB7ImNoYXZlIjogImEifSwgIjEiOiB7ImNoYXZlIjogImIiLCAiZXh0cmEiOiAyfX19",
+  "lido": "{\n\"usados\": {\n\"1\": {\n\"chave\": \"b\",\n\"extra\": 2\n}\n}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": "1",
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"1\": {\n\"chave\": \"b\",\n\"extra\": 2\n},\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "utf8_invalido",
+  "conteudo": "eyJ1c2Fkb3MiOiB7Iv8iOiB7fX19",
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "lixo_no_fim",
+  "conteudo": "eyJ1c2Fkb3MiOiB7fX0geA==",
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "numero_grande",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiB7ImNoYXZlIjogMTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwLCAicXVhbmRvIjogLTAuMH19fQ==",
+  "lido": "{\n\"usados\": {\n\"1\": {\n\"chave\": 123456789012345678901234567890,\n\"quando\": -0.0\n}\n}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"1\": {\n\"chave\": 123456789012345678901234567890,\n\"quando\": -0.0\n},\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "bom_e_par_ruim",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjEiOiB7ImNoYXZlIjogImEifSwgIjIiOiBbWyJ4Il1dfX0=",
+  "lido": "{\n\"usados\": {}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"3526700000010\": {\n\"chave\": \"outra\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ },
+ {
+  "nome": "chave_nan",
+  "conteudo": "eyJ1c2Fkb3MiOiB7IjM1MjY3MDAwMDAwMTAiOiB7ImNoYXZlIjogTmFOfX19",
+  "lido": "{\n\"usados\": {\n\"3526700000010\": {\n\"chave\": NaN\n}\n}\n}",
+  "achados": {
+   "a1": null,
+   "b2": null,
+   "x": null,
+   "b": null,
+   "a": null,
+   "zz": null,
+   "": null,
+   "f": null
+  },
+  "gravado": "{\n\"usados\": {\n\"3526700000010\": {\n\"chave\": NaN\n},\n\"3526700000043\": {\n\"chave\": \"nova\",\n\"quando\": \"2026-07-01T10:20:30\"\n},\n\"1\": {\n\"chave\": \"nao_troca\",\n\"quando\": \"2026-07-01T10:20:30\"\n}\n}\n}",
+  "sobras_na_pasta": [
+   "numeracao_usada.json"
+  ]
+ }
+]

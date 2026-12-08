@@ -366,6 +366,40 @@ Ordem obrigatória (cada item só começa com o anterior verde):
   - Fora da paridade: a busca do `apacs.txt` diferencia maiúsculas como o sistema de arquivos (no Windows, `APACS.TXT` conta nos dois lados).
 
 
+- [x] 2.7 `numeracao` (2026-12-08): `br.com.penna.nucleo.numeracao` com:
+  - `Tipos` (tipo pelo quinto dígito e pelo procedimento principal) e `Indefinidos` (os procedimentos em que o faturamento digita o número);
+  - `ListaNumeros` (lê o TXT da Secretaria, com cabeçalho, competência e quantidade, e junta vários arquivos; o arquivo "utilizado(a)" marca os números como já usados);
+  - `Controle` (o `numeracao_usada.json`, lido e gravado **no mesmo formato** do Python: `indent=0`, UTF-8, gravação por arquivo temporário e troca);
+  - `Distribuicao` (distribui por tipo, reaproveita o número da mesma linha, avisa repetidos, números fora da lista e competência diferente) e `Arquivos.salvarLista`.
+  - O `json.dumps` do Python virou `core.JsonPython`, usado também pelo `remessa.json` do 2.6; por isso `numeracao` pode usar o `core` (ArquiteturaTest).
+
+  Paridade: `paridade/esperado/vetores/numeracao/` (gerado por `paridade/vetores_numeracao.py`):
+  - tipos e dígito verificador para entradas difíceis;
+  - listas lidas de texto e de arquivo (UTF-8 com e sem BOM, cp1252, Latin-1, nomes "utilizado") e juntadas;
+  - o `numeracao_usada.json` lido de 24 arquivos (bons, quebrados e de formato estranho), com o que é achado por chave e o que é gravado com o relógio fixo, byte a byte;
+  - 32 cenários de distribuição em um ou mais passos (registrar e distribuir de novo).
+
+  Os testes do Python estão portados em `NumeracaoTest`. Das 24 mutações de propósito, 23 derrubam algum teste. Seis só caíram depois de ganhar vetor:
+  - chave NaN no controle;
+  - par ruim depois de um item bom;
+  - número de outro tipo digitado e registrado;
+  - mais de 5 linhas no aviso;
+  - espaço não ASCII no cabeçalho;
+  - título cp1252 que o Latin-1 lê errado.
+
+  A que sobra (não tirar o BOM no `lerArquivo`) é equivalente, porque o `lerTexto` também tira o BOM de cada linha.
+  - Diferenças de propósito:
+    - o caminho do controle e o relógio chegam por parâmetro; o Python usava a pasta do usuário e o `datetime.now()`;
+    - a planilha entra como lista de mapas, com as linhas do Excel à parte; no Python era um DataFrame e o índice.
+  - Ficam para o 2.12, junto com a leitura do Excel: `salvar_planilha_numerada`, `carregar_planilha` e `apacs_sem_numero`.
+  - Igual ao Python, de propósito:
+    - um item do controle que não é objeto nem lista de pares (`5`, `null`) quebra a leitura (TypeError);
+    - um par de tamanho errado zera o controle todo (ValueError);
+    - chaves que não são texto viram texto, como no `dict(pares)` gravado pelo `json`;
+    - NaN é verdadeiro;
+    - dígitos de outros alfabetos são aceitos onde o `isdigit` aceita, e quebram onde o `int()` não aceita (`²` no dígito verificador);
+    - o controle usa o fim de linha do sistema (modo texto); os vetores normalizam para `\n`.
+
 ### F3. Banco (`penna-web/dados`)
 
 **Entrada:** F2 até 2.7 pronta (os serviços dependem de numeração e validação).
