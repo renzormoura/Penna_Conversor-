@@ -62,3 +62,6 @@ planilha_ficticia*.xlsx
 backups/
 *.dump
 config/
+
+# ===== Java (migracao): saida do Maven =====
+java/**/target/

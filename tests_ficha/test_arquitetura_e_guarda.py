@@ -30,7 +30,8 @@ CAMINHOS_LIVRES = ("ficha/", "tests_ficha/", "docs/ficha_online/", "ConversorBet
                    ".github/workflows/deploy.yml",   # deploy automatico do Penna Web (07/12/2026)
                    ".github/workflows/ci.yml",       # passo da paridade no CI (07/12/2026)
                    "docs/migracao_spring/",          # plano da migracao para Java (07/12/2026), so documento
-                   "paridade/")                      # F0 da migracao: corpus ficticio, saidas de referencia e inventario
+                   "paridade/",                      # F0 da migracao: corpus ficticio, saidas de referencia e inventario
+                   "java/")                          # F1 em diante: o codigo Java da migracao
 EXCECAO_SO_ACRESCIMO = "src/penna/ui/app.py"
 # mudanças no Conversor pedidas pelo responsável depois do marco (D-79): validação de CPF, CNS e raça/cor do paciente
 LIBERADOS_PELO_RESPONSAVEL = (

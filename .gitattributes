@@ -3,3 +3,5 @@ tests/fixtures/* -text
 # paridade Python x Java: saidas de referencia comparadas byte a byte (sem conversao de fim de linha)
 paridade/esperado/** -text
 paridade/corpus/** binary
+# wrapper do Maven: script de shell, precisa de LF para rodar no Linux (CI e servidor)
+java/mvnw text eol=lf

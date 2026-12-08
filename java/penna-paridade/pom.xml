@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Paridade: compara a saída do Java com paridade/esperado (gerada pelo Python, o oráculo).
+  Cresce junto com a F2: cada parte do núcleo que fica pronta ganha a sua comparação aqui.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>br.com.penna</groupId>
+        <artifactId>penna-pai</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>penna-paridade</artifactId>
+    <name>Penna (paridade)</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>br.com.penna</groupId>
+            <artifactId>penna-nucleo</artifactId>
+        </dependency>
+    </dependencies>
+</project>

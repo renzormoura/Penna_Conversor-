@@ -137,7 +137,7 @@ Esta é a lista de conferência das regras que **não podem mudar** na conversã
 | Item | Escolha | Por quê |
 |---|---|---|
 | Java | **21 LTS** (Eclipse Temurin) | Suporte longo, records, pattern matching, threads virtuais |
-| Spring Boot | **3.x mais recente estável** no dia de começar (conferir em spring.io) | Exige Java 17+, Jakarta EE |
+| Spring Boot | **4.2.0** (fixado na F1, em 2026-12-08) | A linha 3.x saiu do suporte gratuito em 06/2026; a 4.0 sai em 12/2026; a 4.2 tem suporte até 12/2027. Spring Framework 7, Jakarta EE 11, JUnit 6 |
 | Build | **Maven** (multi-módulo) | Mais comum, mais exemplos, fácil no CI |
 | Banco | **PostgreSQL 16** (o mesmo de hoje) | M-05 |
 | Migrações de banco | **Flyway** | Versiona o esquema; adota o banco existente sem recriar |
@@ -279,6 +279,13 @@ Estimativas são grosseiras: o tamanho do trabalho depende de quantas horas por 
 **Saída:** `mvn verify` verde no CI com um teste vazio por módulo e as regras de arquitetura ativas.
 
 **Volta:** apagar a pasta `java/` (nada em produção depende dela).
+
+**Andamento (2026-12-08):**
+- [x] 1. `java/` com o `pom.xml` pai (Java 21, Spring Boot 4.2.0, versões fixas) e os três módulos, com o wrapper do Maven (`mvnw`).
+- [x] 2. ArchUnit (o mesmo mapa de camadas do Python, e o núcleo proibido de usar Spring, banco, rede e tela). Checkstyle no lugar de Error Prone ou SpotBugs: é mais simples e cobre exatamente o BLE001 e o S110 (catch genérico e catch vazio), com o escape `// permitido: IllegalCatch - motivo`. JaCoCo só com relatório. **Spotless ficou para depois**: a formatação automática entra quando houver código de verdade (F2), para não reformatar à toa.
+- [x] 3. Job `java` no `ci.yml`, com `./mvnw -B verify` no `ubuntu-latest`.
+- [x] 4. `java/Dockerfile` em rascunho (multiestágio, Temurin 21 JRE, uid 10001, healthcheck em `/healthz`). Ainda não foi construído.
+- Conferido: `verify` verde, com 17 testes. Também conferi que uma classe errada derruba o build (camada proibida, catch genérico, catch vazio) e que o escape funciona.
 
 ### F2. Núcleo puro (`penna-nucleo`)
 
