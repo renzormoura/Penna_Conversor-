@@ -35,7 +35,7 @@ class ArquiteturaTest {
         PERMITIDO.put("caminhos", Set.of());                                          // penna.paths
         PERMITIDO.put("core", Set.of());
         PERMITIDO.put("config", Set.of("caminhos", "core"));
-        PERMITIDO.put("referencia", Set.of("caminhos"));                              // penna.reference
+        PERMITIDO.put("referencia", Set.of("caminhos", "core"));  // penna.reference (+ core: as regras do Python)
         PERMITIDO.put("layout", Set.of("config", "core"));
         PERMITIDO.put("validacao", Set.of("config", "core", "layout", "referencia", "remessa"));
         PERMITIDO.put("remessa", Set.of("config", "core", "layout", "referencia", "caminhos"));
@@ -84,7 +84,8 @@ class ArquiteturaTest {
     void nucleoNaoUsaSpringBancoRedeNemTela() {
         noClasses().should().dependOnClassesThat().resideInAnyPackage(
                         "org.springframework..", "jakarta..", "javax.servlet..", "java.sql..", "javax.sql..",
-                        "java.awt..", "javax.swing..", "javafx..", "java.net.http..")
+                        "java.awt..", "javax.swing..", "javafx..", "java.net.http..",
+                        "org.apache.commons.net..")  // FTP do SIGTAP: fica no penna-web
                 .allowEmptyShould(true)
                 .check(nucleo);
     }

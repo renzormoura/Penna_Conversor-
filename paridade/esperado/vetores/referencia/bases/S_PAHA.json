@@ -1,0 +1,39 @@
+{
+  "arquivo": "S_PAHA.ZBF",
+  "registros": 65417,
+  "sha256": "8f097de116cadf88b3299fe11b910b9d1b5893c814aaa81b735dfbe89854a846",
+  "primeiros": [
+    {
+      "PAHA_CMP": "202512",
+      "PAHA_PA": "020101012",
+      "PAHA_GRP": "",
+      "PAHA_HA": "1706",
+      "N": "",
+      "PAHA_CHKSM": ".,(.)/"
+    },
+    {
+      "PAHA_CMP": "202512",
+      "PAHA_PA": "020101012",
+      "PAHA_GRP": "",
+      "PAHA_HA": "1707",
+      "N": "",
+      "PAHA_CHKSM": ".,(.):"
+    },
+    {
+      "PAHA_CMP": "202512",
+      "PAHA_PA": "020101012",
+      "PAHA_GRP": "",
+      "PAHA_HA": "1708",
+      "N": "",
+      "PAHA_CHKSM": ".,(.),"
+    }
+  ],
+  "ultimo": {
+    "PAHA_CMP": "202605",
+    "PAHA_PA": "090601005",
+    "PAHA_GRP": "",
+    "PAHA_HA": "3806",
+    "N": "",
+    "PAHA_CHKSM": "./;:.("
+  }
+}

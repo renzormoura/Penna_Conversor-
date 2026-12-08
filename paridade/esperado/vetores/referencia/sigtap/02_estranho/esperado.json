@@ -1,0 +1,100 @@
+{
+  "tabelas": {
+    "S_PAREGR": [],
+    "S_PAPA": [],
+    "S_PAHA": [],
+    "S_PA": [
+      {
+        "PA_ID": "905010035",
+        "PA_DV": "",
+        "PA_DC": "NOME ����� FIM",
+        "PA_SEXO": "F",
+        "PA_QTDMAX": "0003",
+        "PA_IDADEMN": "2",
+        "PA_IDADEMX": "3",
+        "PA_SECOBRI": "",
+        "PA_CMP": "202606"
+      },
+      {
+        "PA_ID": "301010072",
+        "PA_DV": "",
+        "PA_DC": "B",
+        "PA_SEXO": "M",
+        "PA_QTDMAX": "1",
+        "PA_IDADEMN": "0",
+        "PA_IDADEMX": "0",
+        "PA_SECOBRI": "",
+        "PA_CMP": "202606"
+      },
+      {
+        "PA_ID": "301010099",
+        "PA_DV": "",
+        "PA_DC": "C",
+        "PA_SEXO": "F",
+        "PA_QTDMAX": "2",
+        "PA_IDADEMN": "0",
+        "PA_IDADEMX": "0",
+        "PA_SECOBRI": "",
+        "PA_CMP": "202606"
+      },
+      {
+        "PA_ID": "301010100",
+        "PA_DV": "",
+        "PA_DC": "D",
+        "PA_SEXO": "A",
+        "PA_QTDMAX": "3",
+        "PA_IDADEMN": "0",
+        "PA_IDADEMX": "0",
+        "PA_SECOBRI": "",
+        "PA_CMP": "202606"
+      }
+    ],
+    "S_CID": [
+      {
+        "CD_COD": "A000",
+        "RESTRSEXO": "5",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "A001",
+        "RESTRSEXO": "1",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "B001",
+        "RESTRSEXO": "2",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "C002",
+        "RESTRSEXO": "1",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "A00",
+        "RESTRSEXO": "5",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "B00",
+        "RESTRSEXO": "5",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "C00",
+        "RESTRSEXO": "5",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      }
+    ]
+  },
+  "competencias_em_cache": [
+    "202606"
+  ]
+}

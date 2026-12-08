@@ -1,0 +1,138 @@
+{
+  "tabelas": {
+    "S_PAREGR": [
+      {
+        "REG_PA": "090501003",
+        "REG_REGRA": "0001",
+        "REG_CMP": "202606",
+        "REG_CHKSM": ""
+      }
+    ],
+    "S_PAPA": [
+      {
+        "PAPA_PRINC": "090501003",
+        "PAPA_SECUN": "021106001",
+        "PAPA_QTMAX": "0001",
+        "PAPA_CMP": "202606"
+      },
+      {
+        "PAPA_PRINC": "090501003",
+        "PAPA_SECUN": "021106002",
+        "PAPA_QTMAX": "",
+        "PAPA_CMP": "202606"
+      }
+    ],
+    "S_PAHA": [
+      {
+        "PAHA_PA": "090501003",
+        "PAHA_HA": "1706",
+        "PAHA_CMP": "202606"
+      },
+      {
+        "PAHA_PA": "090501003",
+        "PAHA_HA": "1707",
+        "PAHA_CMP": "202606"
+      }
+    ],
+    "S_PA": [
+      {
+        "PA_ID": "090501003",
+        "PA_DV": "5",
+        "PA_DC": "OCI AVALIACAO INICIAL",
+        "PA_SEXO": "A",
+        "PA_QTDMAX": "0001",
+        "PA_IDADEMN": "9",
+        "PA_IDADEMX": "130",
+        "PA_SECOBRI": "",
+        "PA_CMP": "202606"
+      },
+      {
+        "PA_ID": "030101007",
+        "PA_DV": "2",
+        "PA_DC": "CONSULTA MÉDICA",
+        "PA_SEXO": "F",
+        "PA_QTDMAX": "0002",
+        "PA_IDADEMN": "0",
+        "PA_IDADEMX": "999",
+        "PA_SECOBRI": "",
+        "PA_CMP": "202606"
+      },
+      {
+        "PA_ID": "030101008",
+        "PA_DV": "0",
+        "PA_DC": "SEM QTD",
+        "PA_SEXO": "M",
+        "PA_QTDMAX": "9999",
+        "PA_IDADEMN": "999",
+        "PA_IDADEMX": "999",
+        "PA_SECOBRI": "",
+        "PA_CMP": "202606"
+      }
+    ],
+    "S_CID": [
+      {
+        "CD_COD": "H400",
+        "RESTRSEXO": "5",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "H401",
+        "RESTRSEXO": "5",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "N400",
+        "RESTRSEXO": "1",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "O800",
+        "RESTRSEXO": "2",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "Z99",
+        "RESTRSEXO": "2",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "H500",
+        "RESTRSEXO": "1",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "H40",
+        "RESTRSEXO": "5",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "H50",
+        "RESTRSEXO": "5",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "N40",
+        "RESTRSEXO": "5",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      },
+      {
+        "CD_COD": "O80",
+        "RESTRSEXO": "5",
+        "CMP_INI": "000000",
+        "CMP_FIM": "999999"
+      }
+    ]
+  },
+  "competencias_em_cache": [
+    "202606"
+  ]
+}

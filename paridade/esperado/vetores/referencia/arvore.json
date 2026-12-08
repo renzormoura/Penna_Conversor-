@@ -1,0 +1,28 @@
+{
+  "S_SO_BACKUP": [
+    {
+      "ORIGEM": "BACKUP 202603"
+    }
+  ],
+  "s_so_backup": [
+    {
+      "ORIGEM": "BACKUP 202603"
+    }
+  ],
+  "S_AVULSO": [
+    {
+      "ORIGEM": "DBF AVULSO"
+    }
+  ],
+  "S_VAZIO": [
+    {
+      "ORIGEM": "ZBF DEPOIS DO VAZIO"
+    }
+  ],
+  "S_RUIM": [
+    {
+      "ORIGEM": "BACKUP DO RUIM"
+    }
+  ],
+  "S_INEXISTENTE": null
+}

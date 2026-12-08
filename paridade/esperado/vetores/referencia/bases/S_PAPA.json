@@ -1,0 +1,39 @@
+{
+  "arquivo": "S_PAPA.ZBF",
+  "registros": 4084,
+  "sha256": "88e3e8458db6daec08d10253ee01699d350c5d6bb271b3dc1ca817b80183c3da",
+  "primeiros": [
+    {
+      "PAPA_CMP": "202605",
+      "PAPA_TRAT": "01",
+      "PAPA_PRINC": "021107009",
+      "PAPA_SECUN": "021107004",
+      "PAPA_QTMAX": "0001",
+      "PAPA_CHKSM": ".:(**/"
+    },
+    {
+      "PAPA_CMP": "202605",
+      "PAPA_TRAT": "01",
+      "PAPA_PRINC": "021107009",
+      "PAPA_SECUN": "021107020",
+      "PAPA_QTMAX": "0001",
+      "PAPA_CHKSM": ".:(**;"
+    },
+    {
+      "PAPA_CMP": "202605",
+      "PAPA_TRAT": "01",
+      "PAPA_PRINC": "021107009",
+      "PAPA_SECUN": "021107021",
+      "PAPA_QTMAX": "0001",
+      "PAPA_CHKSM": ".:(**?"
+    }
+  ],
+  "ultimo": {
+    "PAPA_CMP": "202605",
+    "PAPA_TRAT": "01",
+    "PAPA_PRINC": "090601005",
+    "PAPA_SECUN": "030101030",
+    "PAPA_QTMAX": "0001",
+    "PAPA_CHKSM": ".>;*(*"
+  }
+}

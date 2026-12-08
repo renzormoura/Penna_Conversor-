@@ -1,0 +1,31 @@
+{
+  "arquivo": "S_PAREGR.ZBF",
+  "registros": 19888,
+  "sha256": "3bd46e4b671ae1d8f4f9e2448fa26a79a28f983ef016fa7d70fb44bd7876700d",
+  "primeiros": [
+    {
+      "REG_CMP": "202512",
+      "REG_PA": "010102005",
+      "REG_REGRA": "0001",
+      "REG_CHKSM": "./;>:/"
+    },
+    {
+      "REG_CMP": "202512",
+      "REG_PA": "010102006",
+      "REG_REGRA": "0001",
+      "REG_CHKSM": "./;>::"
+    },
+    {
+      "REG_CMP": "202512",
+      "REG_PA": "010102007",
+      "REG_REGRA": "0001",
+      "REG_CHKSM": "./;>:,"
+    }
+  ],
+  "ultimo": {
+    "REG_CMP": "202605",
+    "REG_PA": "090601005",
+    "REG_REGRA": "0015",
+    "REG_CHKSM": ".:;:>*"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "arquivo": "S_CID.ZBF",
+  "registros": 14270,
+  "sha256": "aa9423226fbfd2002235d2566e101df369f40ccc4469e234bbe98b965a33788a",
+  "primeiros": [
+    {
+      "CD_COD": "A00",
+      "OPC": "",
+      "CAT": "S",
+      "SUBCAT": "N",
+      "CD_DESCR": "A00   Colera",
+      "RESTRSEXO": "5",
+      "CAMPOS_RAD": "000",
+      "ESTADIO": "N",
+      "REPETE_RAD": "N",
+      "CMP_INI": "200801",
+      "CMP_FIM": "999999",
+      "CID_CHKSM": ".;(:),"
+    },
+    {
+      "CD_COD": "A000",
+      "OPC": "",
+      "CAT": "N",
+      "SUBCAT": "S",
+      "CD_DESCR": "A00.0 Colera dev Vibrio cholerae 01 biot cholerae",
+      "RESTRSEXO": "5",
+      "CAMPOS_RAD": "000",
+      "ESTADIO": "N",
+      "REPETE_RAD": "N",
+      "CMP_INI": "200801",
+      "CMP_FIM": "999999",
+      "CID_CHKSM": ".;(>?>"
+    },
+    {
+      "CD_COD": "A001",
+      "OPC": "",
+      "CAT": "N",
+      "SUBCAT": "S",
+      "CD_DESCR": "A00.1 Colera dev Vibrio cholerae 01 biot El Tor",
+      "RESTRSEXO": "5",
+      "CAMPOS_RAD": "000",
+      "ESTADIO": "N",
+      "REPETE_RAD": "N",
+      "CMP_INI": "200801",
+      "CMP_FIM": "999999",
+      "CID_CHKSM": ".;(>?("
+    }
+  ],
+  "ultimo": {
+    "CD_COD": "C826",
+    "OPC": "",
+    "CAT": "S",
+    "SUBCAT": "S",
+    "CD_DESCR": "Linfoma cutaneo do centro do foliculo",
+    "RESTRSEXO": "5",
+    "CAMPOS_RAD": "040",
+    "ESTADIO": "S",
+    "REPETE_RAD": "",
+    "CMP_INI": "202411",
+    "CMP_FIM": "999999",
+    "CID_CHKSM": ".??;*/"
+  }
+}

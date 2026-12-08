@@ -1,0 +1,31 @@
+{
+  "arquivo": "S_DEPARA.DBF",
+  "registros": 5576,
+  "sha256": "dfd6d5824d4a7775d29b23cc0173f6a7384247b8e8e39bdfaca50675f6319468",
+  "primeiros": [
+    {
+      "ORIGEM": "36011010",
+      "DESTINO": "36723010",
+      "CMP_INI": "200611",
+      "CMP_FIM": "200612"
+    },
+    {
+      "ORIGEM": "36021016",
+      "DESTINO": "36741019",
+      "CMP_INI": "200611",
+      "CMP_FIM": "200612"
+    },
+    {
+      "ORIGEM": "36031020",
+      "DESTINO": "36731080",
+      "CMP_INI": "200611",
+      "CMP_FIM": "200612"
+    }
+  ],
+  "ultimo": {
+    "ORIGEM": "0702090034",
+    "DESTINO": "0702090093",
+    "CMP_INI": "202605",
+    "CMP_FIM": "202605"
+  }
+}
