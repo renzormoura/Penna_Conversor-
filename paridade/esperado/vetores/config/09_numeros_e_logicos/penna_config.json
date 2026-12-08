@@ -1,0 +1,18 @@
+{
+  "header": {
+    "orgao_responsavel": true,
+    "cgc": 12345678000195,
+    "destino": "D",
+    "versao": 4.01,
+    "extra": [
+      1,
+      "a"
+    ]
+  },
+  "defaults": {
+    "Cnes_Executante": "1234567",
+    "Cod_Orgao_Emiss": "M",
+    "Codigo_Municipio": 1.0,
+    "Novo_Campo": "x"
+  }
+}

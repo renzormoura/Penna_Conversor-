@@ -65,3 +65,7 @@ config/
 
 # ===== Java (migracao): saida do Maven =====
 java/**/target/
+# o pacote config do Java e os penna_config.json FICTICIOS da paridade nao sao a pasta config/ do servidor
+!java/**/config/
+!paridade/esperado/vetores/config/
+!paridade/esperado/vetores/config/*/penna_config.json

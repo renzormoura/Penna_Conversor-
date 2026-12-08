@@ -1,0 +1,53 @@
+{
+  "erro_leitura": false,
+  "problemas_identidade": [
+    "header.cgc não foi preenchido (valor: 00.000.000/0000-00).",
+    "header.destino não foi preenchido (valor: vazio).",
+    "defaults.Cnes_Executante não foi preenchido (valor: vazio).",
+    "defaults.Cod_Orgao_Emiss não foi preenchido (valor: vazio)."
+  ],
+  "header": {
+    "orgao_responsavel": "X",
+    "cgc": "00.000.000/0000-00",
+    "destino": "  ",
+    "destino_indicador": "M",
+    "versao": "Versao 04.01",
+    "versao_por_mes": {
+      "202510": "Versao 03.18",
+      "202511": "Versao 03.18",
+      "202512": "Versao 03.18",
+      "202601": "Versao 03.19",
+      "202602": "Versao 03.21",
+      "202603": "Versao 03.21",
+      "202605": "Versao 04.01",
+      "202606": "Versao 04.01"
+    },
+    "versao_escolhas": {}
+  },
+  "defaults": {
+    "Codigo_Municipio": 3304557,
+    "Cns_Executante": "000000000000000",
+    "Numero_Apac_Anterior": "000000000000/0",
+    "Cnes_Solicitante": "0000000",
+    "Cnes_Executante": 0,
+    "Tipo_Apac": "003",
+    "Nacionalidade": "10",
+    "No_Prontuario": "",
+    "Cns_Paciente": "",
+    "Situacao_De_Rua": "N",
+    "Complemento": "",
+    "Motivo_Saida": "11",
+    "Carater_Atend": "01",
+    "Cod_Orgao_Emiss": null
+  },
+  "versoes": {
+    "": "Versao 04.01",
+    "202606": "Versao 04.01",
+    "202601": "Versao 03.19",
+    "202607": "Versao 04.01",
+    "202604": "Versao 04.01",
+    "06/2026": "Versao 04.01",
+    "2026-06-01 00:00:00": "Versao 04.01",
+    "abc": "Versao 04.01"
+  }
+}

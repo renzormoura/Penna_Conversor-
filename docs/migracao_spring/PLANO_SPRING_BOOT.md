@@ -316,7 +316,10 @@ Ordem obrigatória (cada item só começa com o anterior verde):
 - [x] 2.1 `core` (2026-12-08): `br.com.penna.nucleo.core` com `Texto`, `Datas`, `Identificadores`, `Competencia` e `Linhas`; cada método cita no Javadoc o nome da função Python. Paridade: `paridade/esperado/vetores/core.tsv` (79 entradas difíceis × 17 funções, gerado pelo Python) e `cpf_cns.tsv` conferidos pelo `CoreParidadeTest`; os testes do Python sobre o core estão portados em `CoreTest`. Conferido também que uma regra quebrada de propósito derruba a paridade.
   - Regras do Python que o Java imita de propósito: o texto conta **caracteres**, não unidades UTF-16; `strip()` tira também o espaço sem quebra (U+00A0); `\d` aceita dígitos de outros alfabetos (`３`, `٣`); o ponto da expressão regular só não casa com `\n`; número vira texto como o `str()` do Python (`12345.0`, `1e+16`).
   - O leitor de planilha (2.12) tem de entregar ao core os mesmos textos que o `pd.read_excel(dtype=str)` entrega hoje.
-- [ ] 2.2 `config`
+- [x] 2.2 `config` (2026-12-08): `br.com.penna.nucleo.config` com `Configuracao`, `Fabrica` e `ConfigInvalidaException`; JSON com Jackson 3 (a versão do Spring Boot 4.2, sem trazer o Spring). Paridade: `paridade/esperado/vetores/config/`, 15 arquivos de config fictícios (ausente, quebrado, com BOM, UTF-8 inválido, NaN, chave repetida, número no lugar de texto, seção de tipo errado...) com o que o Python lê, mescla, acusa e escolhe de versão; comparação em JSON, inclusive a ordem das chaves. Testes do Python portados em `ConfiguracaoTest`. Conferido que uma regra quebrada de propósito derruba a paridade.
+  - Diferenças de propósito: sem cache global (cada `Configuracao` é imutável; o servidor guarda a instância); quem chama diz onde está o arquivo (a busca ao lado do `.exe` era do programa de mesa); **sem `set_versao_mes`** (só a tela Tk gravava a versão escolhida; se a web precisar, entra com gravação atômica e o mesmo formato do arquivo).
+  - Igual ao Python, de propósito: `versao_escolhas` ou `versao_por_mes` que não é mapa faz o Python quebrar; o Java também recusa (exceção), em vez de consertar em silêncio. O texto do motivo de leitura (mensagem do leitor de JSON) é diferente entre as linguagens; só a existência do erro é comparada.
+- [ ] 2.3 `referencia`
 
 ### F3. Banco (`penna-web/dados`)
 

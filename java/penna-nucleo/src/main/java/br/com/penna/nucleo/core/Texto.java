@@ -120,7 +120,7 @@ public final class Texto {
     // ------------------------------------------------------------------ regras do Python
 
     /** O {@code str.strip()} do Python: tira das pontas tudo o que o Python chama de espaço. */
-    static String tirarEspacos(String s) {
+    public static String tirarEspacos(String s) {
         int ini = 0;
         int fim = s.length();
         while (ini < fim && espacoPython(s.codePointAt(ini))) {
@@ -142,7 +142,7 @@ public final class Texto {
     }
 
     /** O {@code str()} do Python para os tipos que chegam aqui. */
-    static String comoPython(Object valor) {
+    public static String comoPython(Object valor) {
         return switch (valor) {
             case CharSequence cs -> cs.toString();
             case Boolean b -> b ? "True" : "False";

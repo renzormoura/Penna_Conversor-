@@ -18,6 +18,11 @@
     <name>Penna (núcleo)</name>
 
     <dependencies>
+        <!-- JSON (penna_config.json e afins). Jackson 3, a versão vem do Spring Boot (BOM no pom pai); não traz Spring. -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit</artifactId>

@@ -214,6 +214,87 @@ def gerar_vetores_core(pasta: Path) -> None:
     for entrada in ENTRADAS_CORE:
         linhas.append("\t".join([_esc(entrada)] + [_esc(f(entrada)) for _, f in FUNCOES_CORE]))
     (pasta / "core.tsv").write_text("\n".join(linhas) + "\n", encoding="utf-8")
+    gerar_vetores_config(pasta / "config")
+
+
+# Conteúdos fictícios do penna_config.json (F2.2): None = arquivo ausente; bytes = conteúdo exato do arquivo.
+CASOS_CONFIG: Dict[str, Any] = {
+    "01_ausente": None,
+    "02_json_quebrado": b"{json quebrado",
+    "03_nao_e_objeto": b"[1, 2]",
+    "04_exemplo": CONFIG_FICTICIA.read_bytes(),
+    "05_parcial": {"header": {"orgao_responsavel": "MEU ORGAO"}, "defaults": {"Cnes_Executante": "7654321"}},
+    "06_secoes_de_tipo_errado": {"header": "lixo", "defaults": []},
+    "07_versoes": {"header": {"versao_por_mes": {"202607": "Versao 05.00"}, "versao": "",
+                              "versao_escolhas": {"202606": " Versao 03.21 ", "202601": ""}}},
+    "08_zeros_e_vazios": {"header": {"orgao_responsavel": "X", "cgc": "00.000.000/0000-00", "destino": "  "},
+                          "defaults": {"Cnes_Executante": 0, "Cod_Orgao_Emiss": None, "Codigo_Municipio": 3304557}},
+    "09_numeros_e_logicos": {"header": {"orgao_responsavel": True, "cgc": 12345678000195, "destino": "D",
+                                        "versao": 4.01, "extra": [1, "a"]},
+                             "defaults": {"Cnes_Executante": "1234567", "Cod_Orgao_Emiss": "M", "Codigo_Municipio": 1.0,
+                                          "Novo_Campo": "x"}},
+    "10_com_bom": b"\xef\xbb\xbf{}",
+    "11_utf8_invalido": b"{\"header\": {\"destino\": \"\xff\"}}",
+    "12_nan": b'{"header": {"cgc": NaN, "orgao_responsavel": "A", "destino": "B"}}',
+    "13_chave_repetida": b'{"header": {"cgc": "1"}, "header": {"orgao_responsavel": "Y"}}',
+    "14_lixo_no_fim": b"{} x",
+    "15_secao_vazia_e_mapa_errado": {"header": {"versao_por_mes": "nao e mapa", "versao_escolhas": None},
+                                     "defaults": {}},
+}
+COMPETENCIAS_VERSAO = ["", "202606", "202601", "202607", "202604", "06/2026", "2026-06-01 00:00:00", "abc"]
+ENTRADAS_VERSAO = ["", "04.01", "versao 03.21", "VERSAO 1", "  Versao 04.01 ", "x", "versaoX", "Versão 1", "Versao"]
+
+
+def _versao_ou_erro(competencia: str) -> str:
+    """A versão do mês; quando o Python quebra (mapa de versões que não é mapa), a referência é o erro."""
+    try:
+        return config.get_versao(competencia)
+    except AttributeError as erro:
+        return f"ERRO: {type(erro).__name__}"
+
+
+def _caso_config(conteudo: Any) -> Dict[str, Any]:
+    with tempfile.TemporaryDirectory() as td:
+        caminho = Path(td) / "penna_config.json"
+        if conteudo is not None:
+            caminho.write_bytes(conteudo if isinstance(conteudo, bytes) else
+                                json.dumps(conteudo, ensure_ascii=False, indent=2).encode("utf-8"))
+        original = config._config_path
+        config._config_path = lambda: caminho
+        try:
+            with mock.patch("warnings.warn"):
+                config.reload()
+                problemas = config.problemas_configuracao()
+                erro = config._erro_leitura
+                saida = {
+                    "erro_leitura": bool(erro),
+                    "problemas_identidade": [p for p in problemas if p != erro],
+                    "header": config.get_header(),
+                    "defaults": config.get_defaults(),
+                    "versoes": {c: _versao_ou_erro(c) for c in COMPETENCIAS_VERSAO},
+                }
+                entrada = caminho.read_bytes() if caminho.exists() else None
+        finally:
+            config._config_path = original
+            config.reload()
+    return {"entrada": entrada, "saida": saida}
+
+
+def gerar_vetores_config(pasta: Path) -> None:
+    """Um diretório por caso: o ``penna_config.json`` de entrada (se houver) e o ``esperado.json`` do Python."""
+    if pasta.exists():
+        shutil.rmtree(pasta)
+    for nome, conteudo in CASOS_CONFIG.items():
+        caso = _caso_config(conteudo)
+        destino = pasta / nome
+        destino.mkdir(parents=True)
+        if caso["entrada"] is not None:
+            (destino / "penna_config.json").write_bytes(caso["entrada"])
+        (destino / "esperado.json").write_bytes(
+            (json.dumps(caso["saida"], ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    versoes = [[e, config.normalizar_versao(e)] for e in ENTRADAS_VERSAO]
+    (pasta / "normalizar_versao.json").write_bytes(
+        (json.dumps(versoes, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
 
 
 def _commit_do_python() -> Dict[str, Any]:

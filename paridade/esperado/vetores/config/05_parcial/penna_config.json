@@ -1,0 +1,8 @@
+{
+  "header": {
+    "orgao_responsavel": "MEU ORGAO"
+  },
+  "defaults": {
+    "Cnes_Executante": "7654321"
+  }
+}
