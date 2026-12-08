@@ -1,0 +1,522 @@
+[
+ {
+  "nome": "corpus_01_referencia",
+  "texto": "01#APAC2026060000011942ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000019351234567202606012026050120260630000PACIENTE FICTICIO 001         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000013700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 001         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000191          N   N\r\n062026063326700000019H40\r\n13202606332670000001909050100352252650000001                                                     \r\n13202606332670000001902110602322252650000001                                                     \r\n13202606332670000001902110601002252650000002\r\n\r\n",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000019",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    }
+   ]
+  }
+ },
+ {
+  "nome": "corpus_02_varias_apacs",
+  "texto": "01#APAC2026060000061440ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000019351234567202606012026050120260630000PACIENTE FICTICIO 001         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000013700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 001         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000191          N   N\r\n062026063326700000019H40\r\n13202606332670000001909050100352252650000001                                                     \r\n13202606332670000001902110602322252650000001                                                     \r\n13202606332670000001902110601002252650000002                                                     \r\n142026063326700000020351234567202606012026050120260630000PACIENTE FICTICIO 002         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615FPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000021700000000090012700000000090020              12345672026060120260602M35503000101000000000000003PACIENTE FICTICIO 002         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000272          N   N\r\n062026063326700000020H40\r\n13202606332670000002009050100352252650000001                                                     \r\n13202606332670000002002110602322252650000001                                                     \r\n13202606332670000002002110601002252650000002                                                     \r\n142026063326700000030351234567202606012026050120260630000PACIENTE FICTICIO 003         MAE FICTICIA DA SILVA         RUA DAS FLORES                340            01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000048700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 003         010    081CENTRO                                                                           70000000009001200000000353          N   N\r\n062026063326700000030H40\r\n13202606332670000003009050100352252650000001                                                     \r\n13202606332670000003002110602322252650000001                                                     \r\n13202606332670000003002110601002252650000002                                                     \r\n142026063326700000041351234567202606012026050120260630000PACIENTE FICTICIO 004         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000048700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 004         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000434          N   N\r\n062026063326700000041H40\r\n13202606332670000004109050100352252650000001                                                     \r\n142026063326700000052351234567202606012026050120260630000PACIENTE FICTICIO 005         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000056700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 005         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000515          N   N\r\n062026063326700000052H40\r\n13202606332670000005209050100352252650000003                                                     \r\n13202606332670000005202110602322252650000001                                                     \r\n13202606332670000005202110601002252650000005                                                     \r\n142026063326700000063351234567202606012026050120260630000PACIENTE FICTICIO 006         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615FPROFISSIONAL FICTICIO         09050100351220260630AUTORIZADOR FICTICIO          700000000000064700000000090012700000000090020              12345672026060120260602M35503000101000000000000005PACIENTE FICTICIO 006         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000604          N   N\r\n062026063326700000063H40\r\n13202606332670000006309050100352252650000001                                                     \r\n13202606332670000006302110602322252650000001                                                     \r\n13202606332670000006302110601002252650000002\r\n\r\n",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000019",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000020",
+     "Data_Nascimento": "19550615",
+     "Sexo": "F",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000030",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000041",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001"
+    },
+    {
+     "Numero_Apac": "3326700000052",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000003",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000005"
+    },
+    {
+     "Numero_Apac": "3326700000063",
+     "Data_Nascimento": "19550615",
+     "Sexo": "F",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    }
+   ]
+  }
+ },
+ {
+  "nome": "corpus_03_textos",
+  "texto": "01#APAC2026060000041136ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000019351234567202606012026050120260630000JOÃO DA CONCEIÇÃO ÁVILA       INÊS DE ÓRFÃ ÜBER             AVENIDA BRASÍLIA              340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000013700000000090012700000000090020              12345672026060120260602M35503000101000000000000001JOÃO DA CONCEIÇÃO ÁVILA       010    081SÃO CRISTÓVÃO                 21987654321fulano@example.com                      70000000009001200000000191          N   N\r\n062026063326700000019H40\r\n13202606332670000001909050100352252650000001                                                     \r\n13202606332670000001902110602322252650000001                                                     \r\n13202606332670000001902110601002252650000002                                                     \r\n142026063326700000020351234567202606012026050120260630000JOSE   DA  SILVA              MARIA DAS DORES               RUA SEM NOME                  340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000021700000000090012700000000090020              12345672026060120260602M35503000101000000000000001JOSE   DA  SILVA              010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000272          N   N\r\n062026063326700000020H40\r\n13202606332670000002009050100352252650000001                                                     \r\n13202606332670000002002110602322252650000001                                                     \r\n13202606332670000002002110601002252650000002                                                     \r\n142026063326700000030351234567202606012026050120260630000MARIA DE DE DE DE DE DE DE DE MARIA DE DE DE DE DE DE DE DE RUA MUITO MUITO MUITO MUITO MU340  BLOCO B AP01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000048700000000090012700000000090020              12345672026060120260602M35503000101000000000000001MARIA DE DE DE DE DE DE DE DE 010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000353          N   N\r\n062026063326700000030H40\r\n13202606332670000003009050100352252650000001                                                     \r\n13202606332670000003002110602322252650000001                                                     \r\n13202606332670000003002110601002252650000002                                                     \r\n142026063326700000041351234567202606012026050120260630000ANA D'ÁVILA SANT'ANNA         LUIZA FERREIRA-LIMA           RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000048700000000090012700000000090020              12345672026060120260602M35503000101000000000000001ANA D'ÁVILA SANT'ANNA         010    081CENTRO                        21987654321FULANO@EXAMPLE.COM                      70000000009001200000000434          N   N\r\n062026063326700000041H40\r\n13202606332670000004109050100352252650000001                                                     \r\n13202606332670000004102110602322252650000001                                                     \r\n13202606332670000004102110601002252650000002\r\n\r\n",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000019",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000020",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000030",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000041",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    }
+   ]
+  }
+ },
+ {
+  "nome": "corpus_04_datas",
+  "texto": "01#APAC2026060000052033ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000019351234567202606012026050120260630000PACIENTE FICTICIO 001         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000013700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 001         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000191          N   N\r\n062026063326700000019H40\r\n13202606332670000001909050100352252650000001                                                     \r\n13202606332670000001902110602322252650000001                                                     \r\n13202606332670000001902110601002252650000002                                                     \r\n142026063326700000020351234567202606012026050120260630000PACIENTE FICTICIO 002         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000021700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 002         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000272          N   N\r\n062026063326700000020H40\r\n13202606332670000002009050100352252650000001                                                     \r\n13202606332670000002002110602322252650000001                                                     \r\n13202606332670000002002110601002252650000002                                                     \r\n142026063326700000041351234567202606012026050120260630000PACIENTE FICTICIO 004         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000048700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 004         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000434          N   N\r\n062026063326700000041H40\r\n13202606332670000004109050100352252650000001                                                     \r\n13202606332670000004102110602322252650000001                                                     \r\n13202606332670000004102110601002252650000002                                                     \r\n142026063326700000052351234567202606012026050120260630000PACIENTE FICTICIO 005         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000056700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 005         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000515          N   N\r\n062026063326700000052H40\r\n13202606332670000005209050100352252650000001                                                     \r\n13202606332670000005202110602322252650000001                                                     \r\n13202606332670000005202110601002252650000002                                                     \r\n142026063326700000063351234567202606012026050120260630000PACIENTE FICTICIO 006         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000064700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 006         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000604          N   N\r\n062026063326700000063H40\r\n13202606332670000006309050100352252650000001                                                     \r\n13202606332670000006302110602322252650000001                                                     \r\n13202606332670000006302110601002252650000002\r\n\r\n",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000019",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000020",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000041",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000052",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000063",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    }
+   ]
+  }
+ },
+ {
+  "nome": "corpus_05_identificacao",
+  "texto": "01#APAC2026060000071539ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000019351234567202606012026050120260630000PACIENTE FICTICIO 001         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000013700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 001         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000787          N   N\r\n062026063326700000019H40\r\n13202606332670000001909050100352252650000001                                                     \r\n13202606332670000001902110602322252650000001                                                     \r\n13202606332670000001902110601002252650000002                                                     \r\n142026063326700000020351234567202606012026050120260630000PACIENTE FICTICIO 002         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000021700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 002         010    081CENTRO                        21987654321fulano@example.com                      700000000090012                     N   N\r\n062026063326700000020H40\r\n13202606332670000002009050100352252650000001                                                     \r\n13202606332670000002002110602322252650000001                                                     \r\n13202606332670000002002110601002252650000002                                                     \r\n142026063326700000030351234567202606012026050120260630000PACIENTE FICTICIO 003         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000048700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 003         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000300          N   N\r\n062026063326700000030H40\r\n13202606332670000003009050100352252650000001                                                     \r\n13202606332670000003002110602322252650000001                                                     \r\n13202606332670000003002110601002252650000002                                                     \r\n142026063326700000041351234567202606012026050120260630000PACIENTE FICTICIO 004         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO                         700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 004         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000434          N   N\r\n062026063326700000041H40\r\n13202606332670000004109050100352252650000001                                                     \r\n13202606332670000004102110602322252650000001                                                     \r\n13202606332670000004102110601002252650000002                                                     \r\n142026063326700000052351234567202606012026050120260630000PACIENTE FICTICIO 005         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          700000000000000700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 005         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000515          N   N\r\n062026063326700000052H40\r\n13202606332670000005209050100352252650000001                                                     \r\n13202606332670000005202110602322252650000001                                                     \r\n13202606332670000005202110601002252650000002                                                     \r\n142026063326700000063351234567202606012026050120260630000PACIENTE FICTICIO 006         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO                         700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 006         010    081CENTRO                        21987654321fulano@example.com                      700000000090012                     N   N\r\n062026063326700000063H40\r\n13202606332670000006309050100352252650000001                                                     \r\n13202606332670000006302110602322252650000001                                                     \r\n13202606332670000006302110601002252650000002                                                     \r\n142026063326700000074351234567202606012026050120260630000PACIENTE FICTICIO 007         MAE FICTICIA DA SILVA         RUA DAS FLORES                340  CASA 2    01001000355030 19550615MPROFISSIONAL FICTICIO         09050100351120260630AUTORIZADOR FICTICIO          800000000000079700000000090012700000000090020              12345672026060120260602M35503000101000000000000001PACIENTE FICTICIO 007         010    081CENTRO                        21987654321fulano@example.com                      70000000009001200000000787          N   N\r\n062026063326700000074H40\r\n13202606332670000007409050100352252650000001                                                     \r\n13202606332670000007402110602322252650000001                                                     \r\n13202606332670000007402110601002252650000002\r\n\r\n",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000019",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000020",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000030",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000041",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000052",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000063",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000074",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    }
+   ]
+  }
+ },
+ {
+  "nome": "vazio",
+  "texto": "",
+  "resultado": "ERRO: TxtInvalido"
+ },
+ {
+  "nome": "lixo",
+  "texto": "isto nao e um TXT\r\n",
+  "resultado": "ERRO: TxtInvalido"
+ },
+ {
+  "nome": "14_com_99_caracteres",
+  "texto": "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APAREC\r\n",
+  "resultado": "ERRO: TxtInvalido"
+ },
+ {
+  "nome": "separado_por_vt_e_ff",
+  "texto": "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\u000b062026063326700000017H40\u000b13202606332670000001709050100352252650000001                                                     \u000b13202606332670000001702110602322252650000001                                                     \u000b13202606332670000001702110601002252650000002                                                     \f",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000017",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    }
+   ]
+  }
+ },
+ {
+  "nome": "13_antes_do_14",
+  "texto": "13202606332670000001709050100352252650000001                                                     \r\n142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000017",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": ""
+    }
+   ]
+  }
+ },
+ {
+  "nome": "13_de_outra_apac",
+  "texto": "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n13202606332670000009909050100352252650000001                                                     ",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000017",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": ""
+    }
+   ]
+  }
+ },
+ {
+  "nome": "apac_repetida",
+  "texto": "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n13202606332670000001709050100352252650000001                                                     \r\n13202606332670000001702110602322252650000001                                                     \r\n13202606332670000001702110601002252650000002                                                     \r\n142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n13202606332670000001709050100352252650000001                                                     \r\n13202606332670000001702110602322252650000001                                                     \r\n13202606332670000001702110601002252650000002                                                     ",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000017",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    },
+    {
+     "Numero_Apac": "3326700000017",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    }
+   ]
+  }
+ },
+ {
+  "nome": "mais_de_nove_secundarios",
+  "texto": "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n13202606332670000001709050100352252650000001                                                     \r\n13202606332670000001702110601012252650000001                                                     \r\n13202606332670000001702110601022252650000002                                                     \r\n13202606332670000001702110601032252650000003                                                     \r\n13202606332670000001702110601042252650000004                                                     \r\n13202606332670000001702110601052252650000005                                                     \r\n13202606332670000001702110601062252650000006                                                     \r\n13202606332670000001702110601072252650000007                                                     \r\n13202606332670000001702110601082252650000008                                                     \r\n13202606332670000001702110601092252650000009                                                     \r\n13202606332670000001702110601092252650000009                                                     \r\n13202606332670000001702110601092252650000009                                                     \r\n13202606332670000001702110601092252650000009                                                     ",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000017",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060101",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060102",
+     "Sec2_Quantidade": "0000002",
+     "Sec3_Cod_Procedimento": "0211060103",
+     "Sec3_Quantidade": "0000003",
+     "Sec4_Cod_Procedimento": "0211060104",
+     "Sec4_Quantidade": "0000004",
+     "Sec5_Cod_Procedimento": "0211060105",
+     "Sec5_Quantidade": "0000005",
+     "Sec6_Cod_Procedimento": "0211060106",
+     "Sec6_Quantidade": "0000006",
+     "Sec7_Cod_Procedimento": "0211060107",
+     "Sec7_Quantidade": "0000007",
+     "Sec8_Cod_Procedimento": "0211060108",
+     "Sec8_Quantidade": "0000008",
+     "Sec9_Cod_Procedimento": "0211060109",
+     "Sec9_Quantidade": "0000009"
+    }
+   ]
+  }
+ },
+ {
+  "nome": "indefinida_e_depois_real",
+  "texto": "140000003326700000017331234567000000000000000000000000000SEM DATA                                                                                                 00000000355030 00000000                               00000000001100000000                                             000000000000000000000000000000              12345670000000000000000M35503000101000000000000099SEM DATA                      010                                                                                        123456789012345                     N   N\r\n13000000332670000001700000000000000000000000                                                     \r\n142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n13202606332670000001709050100352252650000001                                                     \r\n13202606332670000001702110602322252650000001                                                     \r\n13202606332670000001702110601002252650000002                                                     ",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000017",
+     "Data_Nascimento": "00000000",
+     "Sexo": "",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0000000000",
+     "Quantidade": "0000000"
+    },
+    {
+     "Numero_Apac": "3326700000017",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0211060232",
+     "Sec1_Quantidade": "0000001",
+     "Sec2_Cod_Procedimento": "0211060100",
+     "Sec2_Quantidade": "0000002"
+    }
+   ]
+  }
+ },
+ {
+  "nome": "principal_repetido",
+  "texto": "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n13202606332670000001709050100352252650000001                                                     \r\n13202606332670000001709050100352252650000001                                                     ",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000017",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": "0000001",
+     "Sec1_Cod_Procedimento": "0905010035",
+     "Sec1_Quantidade": "0000001"
+    }
+   ]
+  }
+ },
+ {
+  "nome": "13_curto",
+  "texto": "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n1320260633267000000170905010035225265000000",
+  "resultado": {
+   "competencia": "202606",
+   "apacs": [
+    {
+     "Numero_Apac": "3326700000017",
+     "Data_Nascimento": "19550615",
+     "Sexo": "M",
+     "IBGE": "355030",
+     "Cod_Procedimento": "0905010035",
+     "Quantidade": ""
+    }
+   ]
+  }
+ }
+]

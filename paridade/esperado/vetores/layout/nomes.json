@@ -1,0 +1,286 @@
+{
+ "sigla": {
+  "202606": "JUN",
+  "": "",
+  "abc": "",
+  "06/2026": "JUN",
+  "202613": "",
+  "2026-06-15": "JUN",
+  "15062026": "JUN",
+  "202612": "DEZ",
+  "202601": "JAN"
+ },
+ "extensao": {
+  "202606": ".JUN",
+  "": "",
+  "abc": "",
+  "06/2026": ".JUN",
+  "202613": "",
+  "2026-06-15": ".JUN",
+  "15062026": ".JUN",
+  "202612": ".DEZ",
+  "202601": ".JAN"
+ },
+ "nome_base": {
+  "base exemplo.xlsx": "base_exemplo_formatado.txt",
+  "BASE EXEMPLO.XLSX": "base_exemplo_formatado.txt",
+  "planilha.xlsx": "planilha_formatado.txt",
+  "minha.planilha.xlsx": "minha.planilha_formatado.txt",
+  ".xlsx": ".xlsx_formatado.txt",
+  "semextensao": "semextensao_formatado.txt",
+  "a.": "a._formatado.txt",
+  "a..": "a.._formatado.txt",
+  "relatório junho.xlsx": "relatório junho_formatado.txt",
+  "x.tar.gz": "x.tar_formatado.txt",
+  "ÁGUA.XLSX": "ÁGUA_formatado.txt"
+ },
+ "nome_sugerido": [
+  [
+   "base exemplo.xlsx",
+   "202606",
+   "base_exemplo_formatado.JUN"
+  ],
+  [
+   "base exemplo.xlsx",
+   "",
+   "base_exemplo_formatado.txt"
+  ],
+  [
+   "base exemplo.xlsx",
+   "x",
+   "base_exemplo_formatado.txt"
+  ],
+  [
+   "BASE EXEMPLO.XLSX",
+   "202606",
+   "base_exemplo_formatado.JUN"
+  ],
+  [
+   "BASE EXEMPLO.XLSX",
+   "",
+   "base_exemplo_formatado.txt"
+  ],
+  [
+   "BASE EXEMPLO.XLSX",
+   "x",
+   "base_exemplo_formatado.txt"
+  ],
+  [
+   "planilha.xlsx",
+   "202606",
+   "planilha_formatado.JUN"
+  ],
+  [
+   "planilha.xlsx",
+   "",
+   "planilha_formatado.txt"
+  ],
+  [
+   "planilha.xlsx",
+   "x",
+   "planilha_formatado.txt"
+  ],
+  [
+   "minha.planilha.xlsx",
+   "202606",
+   "minha.planilha_formatado.JUN"
+  ],
+  [
+   "minha.planilha.xlsx",
+   "",
+   "minha.planilha_formatado.txt"
+  ],
+  [
+   "minha.planilha.xlsx",
+   "x",
+   "minha.planilha_formatado.txt"
+  ],
+  [
+   ".xlsx",
+   "202606",
+   ".xlsx_formatado.JUN"
+  ],
+  [
+   ".xlsx",
+   "",
+   ".xlsx_formatado.txt"
+  ],
+  [
+   ".xlsx",
+   "x",
+   ".xlsx_formatado.txt"
+  ],
+  [
+   "semextensao",
+   "202606",
+   "semextensao_formatado.JUN"
+  ],
+  [
+   "semextensao",
+   "",
+   "semextensao_formatado.txt"
+  ],
+  [
+   "semextensao",
+   "x",
+   "semextensao_formatado.txt"
+  ],
+  [
+   "a.",
+   "202606",
+   "a._formatado.JUN"
+  ],
+  [
+   "a.",
+   "",
+   "a._formatado.txt"
+  ],
+  [
+   "a.",
+   "x",
+   "a._formatado.txt"
+  ],
+  [
+   "a..",
+   "202606",
+   "a.._formatado.JUN"
+  ],
+  [
+   "a..",
+   "",
+   "a.._formatado.txt"
+  ],
+  [
+   "a..",
+   "x",
+   "a.._formatado.txt"
+  ],
+  [
+   "relatório junho.xlsx",
+   "202606",
+   "relatório junho_formatado.JUN"
+  ],
+  [
+   "relatório junho.xlsx",
+   "",
+   "relatório junho_formatado.txt"
+  ],
+  [
+   "relatório junho.xlsx",
+   "x",
+   "relatório junho_formatado.txt"
+  ],
+  [
+   "x.tar.gz",
+   "202606",
+   "x.tar_formatado.JUN"
+  ],
+  [
+   "x.tar.gz",
+   "",
+   "x.tar_formatado.txt"
+  ],
+  [
+   "x.tar.gz",
+   "x",
+   "x.tar_formatado.txt"
+  ],
+  [
+   "ÁGUA.XLSX",
+   "202606",
+   "ÁGUA_formatado.JUN"
+  ],
+  [
+   "ÁGUA.XLSX",
+   "",
+   "ÁGUA_formatado.txt"
+  ],
+  [
+   "ÁGUA.XLSX",
+   "x",
+   "ÁGUA_formatado.txt"
+  ]
+ ],
+ "forcar_extensao": [
+  [
+   "saida.txt",
+   "202606",
+   "saida.JUN"
+  ],
+  [
+   "saida.txt",
+   "",
+   "saida.txt"
+  ],
+  [
+   "saida",
+   "202606",
+   "saida.JUN"
+  ],
+  [
+   "saida",
+   "",
+   "saida"
+  ],
+  [
+   "saida.JUN",
+   "202606",
+   "saida.JUN"
+  ],
+  [
+   "saida.JUN",
+   "",
+   "saida.JUN"
+  ],
+  [
+   ".hidden",
+   "202606",
+   ".hidden.JUN"
+  ],
+  [
+   ".hidden",
+   "",
+   ".hidden"
+  ],
+  [
+   "a.b.c",
+   "202606",
+   "a.b.JUN"
+  ],
+  [
+   "a.b.c",
+   "",
+   "a.b.c"
+  ],
+  [
+   "a.",
+   "202606",
+   "a..JUN"
+  ],
+  [
+   "a.",
+   "",
+   "a."
+  ],
+  [
+   "fim..",
+   "202606",
+   "fim...JUN"
+  ],
+  [
+   "fim..",
+   "",
+   "fim.."
+  ],
+  [
+   "relatório.txt",
+   "202606",
+   "relatório.JUN"
+  ],
+  [
+   "relatório.txt",
+   "",
+   "relatório.txt"
+  ]
+ ]
+}

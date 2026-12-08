@@ -1,0 +1,185 @@
+[
+ {
+  "nome": "vazio",
+  "linhas": [],
+  "render": "\r\n",
+  "cabecalho": "01#APAC0000000000001111ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1111"
+ },
+ {
+  "nome": "so_brancos",
+  "linhas": [
+   "",
+   "   ",
+   "\t"
+  ],
+  "render": "\r\n",
+  "cabecalho": "01#APAC0000000000001111ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1111"
+ },
+ {
+  "nome": "referencia",
+  "linhas": [
+   "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N",
+   "062026063326700000017H40",
+   "13202606332670000001709050100352252650000001                                                     ",
+   "13202606332670000001702110602322252650000001                                                     ",
+   "13202606332670000001702110601002252650000002                                                     "
+  ],
+  "render": "01#APAC2026060000011940ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n13202606332670000001709050100352252650000001                                                     \r\n13202606332670000001702110602322252650000001                                                     \r\n13202606332670000001702110601002252650000002\r\n\r\n",
+  "cabecalho": "01#APAC2026060000011940ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1940"
+ },
+ {
+  "nome": "duas_apacs",
+  "linhas": [
+   "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N",
+   "062026063326700000017H40",
+   "13202606332670000001709050100352252650000001                                                     ",
+   "13202606332670000001702110602322252650000001                                                     ",
+   "13202606332670000001702110601002252650000002                                                     ",
+   "142026053326700000028351234567202605012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N",
+   "062026053326700000028H40",
+   "13202605332670000002809050100352252650000001                                                     ",
+   "13202605332670000002802110602322252650000001                                                     ",
+   "13202605332670000002802110601002252650000002                                                     "
+  ],
+  "render": "01#APAC2026060000021669ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n13202606332670000001709050100352252650000001                                                     \r\n13202606332670000001702110602322252650000001                                                     \r\n13202606332670000001702110601002252650000002                                                     \r\n142026053326700000028351234567202605012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026053326700000028H40\r\n13202605332670000002809050100352252650000001                                                     \r\n13202605332670000002802110602322252650000001                                                     \r\n13202605332670000002802110601002252650000002\r\n\r\n",
+  "cabecalho": "01#APAC2026060000021669ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1669"
+ },
+ {
+  "nome": "competencia_indefinida_primeiro",
+  "linhas": [
+   "140000003326700000017331234567000000000000000000000000000SEM DATA                                                                                                 00000000355030 00000000                               00000000001100000000                                             000000000000000000000000000000              12345670000000000000000M35503000101000000000000099SEM DATA                      010                                                                                        123456789012345                     N   N",
+   "13000000332670000001700000000000000000000000                                                     ",
+   "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N",
+   "062026063326700000017H40",
+   "13202606332670000001709050100352252650000001                                                     ",
+   "13202606332670000001702110602322252650000001                                                     ",
+   "13202606332670000001702110601002252650000002                                                     "
+  ],
+  "render": "01#APAC2026060000021894ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n140000003326700000017331234567000000000000000000000000000SEM DATA                                                                                                 00000000355030 00000000                               00000000001100000000                                             000000000000000000000000000000              12345670000000000000000M35503000101000000000000099SEM DATA                      010                                                                                        123456789012345                     N   N\r\n13000000332670000001700000000000000000000000                                                     \r\n142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n13202606332670000001709050100352252650000001                                                     \r\n13202606332670000001702110602322252650000001                                                     \r\n13202606332670000001702110601002252650000002\r\n\r\n",
+  "cabecalho": "01#APAC2026060000021894ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1894"
+ },
+ {
+  "nome": "so_indefinida",
+  "linhas": [
+   "140000003326700000017331234567000000000000000000000000000SEM DATA                                                                                                 00000000355030 00000000                               00000000001100000000                                             000000000000000000000000000000              12345670000000000000000M35503000101000000000000099SEM DATA                      010                                                                                        123456789012345                     N   N",
+   "13000000332670000001700000000000000000000000                                                     "
+  ],
+  "render": "01#APAC0000000000012176ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n140000003326700000017331234567000000000000000000000000000SEM DATA                                                                                                 00000000355030 00000000                               00000000001100000000                                             000000000000000000000000000000              12345670000000000000000M35503000101000000000000099SEM DATA                      010                                                                                        123456789012345                     N   N\r\n13000000332670000001700000000000000000000000\r\n\r\n",
+  "cabecalho": "01#APAC0000000000012176ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "2176"
+ },
+ {
+  "nome": "so_um_13",
+  "linhas": [
+   "13202606332670000001709050100352252650000001                                                     "
+  ],
+  "render": "01#APAC0000000000001657ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n13202606332670000001709050100352252650000001\r\n\r\n",
+  "cabecalho": "01#APAC0000000000001657ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1657"
+ },
+ {
+  "nome": "ultimo_e_14",
+  "linhas": [
+   "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N"
+  ],
+  "render": "01#APAC2026060000012176ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n\r\n",
+  "cabecalho": "01#APAC2026060000012176ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "2176"
+ },
+ {
+  "nome": "ultimo_13_curto",
+  "linhas": [
+   "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N",
+   "062026063326700000017H40",
+   "13202606332670000001709050100352252650000001                "
+  ],
+  "render": "01#APAC2026060000011611ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n13202606332670000001709050100352252650000001                \r\n\r\n",
+  "cabecalho": "01#APAC2026060000011611ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1611"
+ },
+ {
+  "nome": "13_com_letra_na_quantidade",
+  "linhas": [
+   "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N",
+   "062026063326700000017H40",
+   "132026063326700000017090501003522526500a0b01                                                     "
+  ],
+  "render": "01#APAC2026060000011611ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n132026063326700000017090501003522526500a0b01\r\n\r\n",
+  "cabecalho": "01#APAC2026060000011611ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1611"
+ },
+ {
+  "nome": "14_numero_com_letra",
+  "linhas": [
+   "14202606ABC0000000017                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "
+  ],
+  "render": "ERRO: ValueError",
+  "cabecalho": "ERRO: ValueError",
+  "checksum": "ERRO: ValueError"
+ },
+ {
+  "nome": "14_numero_com_sinal_e_espaco",
+  "linhas": [
+   "14202606  -0000000012                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ",
+   "14202606 +00000000_99                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "
+  ],
+  "render": "01#APAC2026060000021198ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n14202606  -0000000012                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    \r\n14202606 +00000000_99                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    \r\n\r\n",
+  "cabecalho": "01#APAC2026060000021198ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1198"
+ },
+ {
+  "nome": "14_numero_digitos_arabes",
+  "linhas": [
+   "14202606٣٣٣٣٣٣٣٣٣٣٣٣٣                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "
+  ],
+  "render": "01#APAC2026060000011114ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n14202606٣٣٣٣٣٣٣٣٣٣٣٣٣                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    \r\n\r\n",
+  "cabecalho": "01#APAC2026060000011114ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1114"
+ },
+ {
+  "nome": "14_curto",
+  "linhas": [
+   "14202606123"
+  ],
+  "render": "01#APAC2026060000011234ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n14202606123\r\n\r\n",
+  "cabecalho": "01#APAC2026060000011234ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1234"
+ },
+ {
+  "nome": "13_curto",
+  "linhas": [
+   "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N",
+   "062026063326700000017H40",
+   "13202606332670000001709050100"
+  ],
+  "render": "01#APAC2026060000012070ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n13202606332670000001709050100\r\n\r\n",
+  "cabecalho": "01#APAC2026060000012070ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "2070"
+ },
+ {
+  "nome": "linhas_com_espacos_no_meio",
+  "linhas": [
+   "142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N",
+   "  ",
+   "062026063326700000017H40",
+   "13202606332670000001709050100352252650000001                                                     "
+  ],
+  "render": "01#APAC2026060000011611ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n142026063326700000017351234567202606012026050120260630000JOÃO DA SILVA SAURO           MARIA APARECIDA DA SILVA      RUA DAS FLORES                340  CASA 2    01001000355030 19550615MBELTRANO DE TAL               09050100351120260630CICRANO DE TAL                700000000000001700000000000002700000000000003              12345672026060120260602M35503000101000000000000001JOÃO DA SILVA SAURO           010    081CENTRO                        21987654321fulano@example.com                      70000000000000212345678909          N   N\r\n062026063326700000017H40\r\n13202606332670000001709050100352252650000001\r\n\r\n",
+  "cabecalho": "01#APAC2026060000011611ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "1611"
+ },
+ {
+  "nome": "emoji_na_competencia",
+  "linhas": [
+   "14😀026063326700000017                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "
+  ],
+  "render": "01#APAC😀026060000012176ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01\r\n14😀026063326700000017                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    \r\n\r\n",
+  "cabecalho": "01#APAC😀026060000012176ESTABELECIMENTO EXEMPLO             12345678000195SECRETARIA MUNICIPAL DE SAUDE EXEMPLO   M20260701Versao 04.01",
+  "checksum": "2176"
+ }
+]

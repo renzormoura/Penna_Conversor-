@@ -115,6 +115,41 @@ public final class ComoPython {
         return new BigInteger(sb.toString());
     }
 
+    /**
+     * {@code int(s)} de um texto qualquer: espaços nas pontas, sinal, dígitos de qualquer alfabeto e {@code _} entre
+     * dígitos são aceitos, como no Python.
+     *
+     * @throws NumberFormatException onde o Python levantaria {@code ValueError}
+     */
+    public static BigInteger paraInt(String s) {
+        String t = strip(s);
+        int i = 0;
+        boolean negativo = false;
+        if (!t.isEmpty() && (t.charAt(0) == '+' || t.charAt(0) == '-')) {
+            negativo = t.charAt(0) == '-';
+            i = 1;
+        }
+        StringBuilder sb = new StringBuilder();
+        boolean anteriorDigito = false;
+        while (i < t.length()) {
+            int c = t.codePointAt(i);
+            if (Character.isDigit(c)) {
+                sb.append(Character.digit(c, 10));
+                anteriorDigito = true;
+            } else if (c == '_' && anteriorDigito && i + 1 < t.length() && Character.isDigit(t.codePointAt(i + 1))) {
+                anteriorDigito = false;
+            } else {
+                throw new NumberFormatException("invalid literal for int() with base 10: '" + s + "'");
+            }
+            i += Character.charCount(c);
+        }
+        if (sb.isEmpty()) {
+            throw new NumberFormatException("invalid literal for int() with base 10: '" + s + "'");
+        }
+        BigInteger n = new BigInteger(sb.toString());
+        return negativo ? n.negate() : n;
+    }
+
     /** Só os dígitos ({@code re.sub(r"\D", "", s)}), sem passar pela limpeza de {@link Texto#digitos}. */
     public static String digitos(String s) {
         StringBuilder sb = new StringBuilder();
