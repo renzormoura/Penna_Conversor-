@@ -1,0 +1,558 @@
+# Migração do Penna para Spring Boot: plano detalhado
+
+Data: 2026-12-07. Situação: **perguntas Q-01 a Q-08 respondidas em 2026-12-07; a F0 pode começar quando o responsável mandar. Nenhuma linha de Java foi escrita.**
+Base: o código da branch `publicacao` no commit `78e28d8`, as decisões de `docs/ficha_online/DECISOES.md`, o contrato de `docs/secretaria/CONTRATO.md`, `docs/ARQUITETURA.md`, `docs/PENNA_WEB.md` e as regras guardadas ao longo do projeto.
+
+> Este documento não contém dado real de paciente e não deve receber nenhum.
+
+Como ler: os itens com código **M-nn** são regras da migração (para citar). Os itens **Q-nn** são perguntas que só o responsável responde; as **bloqueantes** impedem começar a fase indicada. Cada fase tem **entrada** (o que precisa estar pronto antes), **tarefas**, **saída** (como provar que terminou) e **volta** (como desfazer se der errado).
+
+---
+
+## 0. Opinião antes do plano
+
+O pedido é converter **tudo** para Spring Boot. Dá para fazer, e o plano abaixo faz. Mas a minha opinião sincera, para você decidir com os riscos à vista:
+
+1. **O ganho é de manutenção e de futuro, não de função.** O Penna Web já funciona em Python. A migração não entrega nada novo para quem usa: durante meses, o esforço vai para refazer o que já existe. O ganho real é Java tipado, Spring Security, sessões que não se perdem ao reiniciar, vários processos, e um ecossistema mais comum em órgãos públicos.
+2. **O maior risco é o TXT fiscal.** Hoje o TXT sai byte a byte igual ao do programa original, travado por arquivos de referência. Qualquer diferença de um espaço, de acento ou de arredondamento de data vira glosa no SIA. Por isso o plano trata o Python como **oráculo**: o Java só substitui uma peça quando produz **os mesmos bytes** para o mesmo corpus de entradas fictícias.
+3. **Spring Boot é servidor web; ele não substitui bem um `.exe` de janela.** O Conversor de produção (`PennaConversor.exe`, Tkinter) e o Beta (pywebview) são programas de desktop. Já está decidido que no fim **todos usam a web** (D-11). Então a proposta é: tudo vira **uma aplicação Spring Boot web**, e os executáveis de desktop são **aposentados**, não convertidos. Até a aposentadoria, o `PennaConversor.exe` continua sendo a produção e **não é tocado** (M-01).
+4. **Não migrar e evoluir ao mesmo tempo.** Durante a migração, o Python fica congelado: só correções de erro, cada uma replicada nos dois lados. Feature nova só depois do corte. Sem isso, o alvo anda e a paridade nunca fecha.
+5. **Recomendação de ordem:** migrar primeiro o **servidor** (Penna Web e o núcleo que ele usa), cortar o servidor, e só depois aposentar os executáveis. Assim, a produção do faturamento nunca fica sem programa.
+
+Se depois de ler isto você ainda quiser seguir, o plano está pronto para executar fase por fase. A primeira fase (F0) não escreve Java: é preparação e decisões.
+
+> **Decisão do responsável (2026-12-07):** o objetivo final é **aposentar todo o Python e usar só Java**. Isso responde a Q-03 (os executáveis de desktop são aposentados, não convertidos). O Python **não é apagado antes da hora**: ele segue como produção (`PennaConversor.exe`) e como oráculo da paridade até o fim da F7, e só sai na F8, depois de um mês fechado inteiro pela web. Se algum setor não puder usar a web (Q-02), a F8 espera por ele.
+
+---
+
+## 1. Escopo: o que existe hoje e o destino de cada peça
+
+| Peça hoje | Tecnologia | Tamanho aproximado | Destino |
+|---|---|---|---|
+| Núcleo de regras (`src/penna`: core, config, layout, validation, remittance, reference, numeracao, cards, prontuarios, resumo, secretaria, services) | Python | ~9,7 mil linhas (sem UI) | **Convertido** para Java puro, módulo `penna-nucleo`, sem Spring |
+| Penna Conversor de produção (`src/penna/ui`, Tkinter, `PennaConversor.exe`) | Python/Tk | ~3,9 mil linhas | **Aposentado** depois do corte. A função dele já existe na web (menu Conversor Excel) |
+| Penna Master (`src/penna/ui/master`, `PennaMaster.exe`) | Python/pywebview | ~2,6 mil linhas | **Aposentado** (já decidido: o Master virou perfil, D-78) |
+| Ficha digital: serviços (`ficha/servicos`, `ficha/dados`) | Python | ~3,2 mil linhas | **Convertido** para Java, módulo `penna-web` (serviços + persistência) |
+| Penna Web: servidor (`ficha/web`) | FastAPI/uvicorn | ~840 linhas | **Convertido** para Spring Boot (Web MVC + Security + Session) |
+| Tela da ficha (`ficha/ui/web`: `app.js`, `pagina.html`, `estilo.css`) | HTML/JS/CSS | ~1,5 mil linhas | **Mantida** como está (arquivos estáticos servidos pelo Spring). Só muda se o contrato da API mudar (ver M-30) |
+| Penna Beta (`ficha/ui/janela.py`, `ponte.py`, `PennaConversorBeta.exe`) | pywebview | ~680 linhas | **Aposentado** (a tela é a mesma da web) |
+| Relé da Secretaria (`relay/Codigo.gs`) | Google Apps Script | ~455 linhas | **Retirado** (Q-04): não é migrado; a Secretaria usa a web. Continua no ar enquanto o Python estiver em produção e é desligado na F8 |
+| Simulador do relé e testes Node (`relay/*.js`) | Node | ~400 linhas | **Mantidos** (testam o relé, não o Python) |
+| Banco PostgreSQL (`esquema_pg.py`) | SQL | 12 tabelas | **Mantido igual**: o mesmo banco, as mesmas tabelas, os mesmos dados. Ver M-20 |
+| Docker, `atualizar.sh`, deploy pelo GitHub Actions | Docker/bash/YAML | — | **Adaptados** (imagem Java, mesmo nome de serviço `penna-web`) |
+| Scripts de build do Windows (`*.bat`, `*.spec`, `installer.iss`) | PyInstaller/Inno | — | **Aposentados** com os executáveis |
+
+Testes de hoje: **647** em `tests` (Conversor e Master), **253** em `tests_ficha` (ficha e web), **11** do relé em Node. Todos têm de ter equivalente no lado Java ou um motivo escrito para não ter (seção 9).
+
+---
+
+## 2. Regras que valem durante toda a migração
+
+Estas regras vêm das decisões já tomadas e não são rediscutidas aqui. Valem para qualquer linha escrita na migração.
+
+### 2.1 Segurança da produção
+
+| Cód. | Regra | Origem |
+|---|---|---|
+| M-01 | O `PennaConversor.exe` de produção **não muda** até o corte final da fase F8. Nenhum arquivo dele é editado por causa da migração. | D-01, D-02, papéis dos programas |
+| M-02 | O Python fica **congelado**: só correção de erro. Toda correção feita no Python durante a migração é replicada no Java **no mesmo dia**, com teste nos dois lados. | Opinião 0.4 |
+| M-03 | O Penna Web em Python continua no ar até o Java provar paridade (F6) e passar pelo corte (F7). A volta para o Python é possível até a fase F8. | — |
+| M-04 | O banco **nunca é apagado nem recriado**. Antes de qualquer subida do Java contra o banco real: cópia (`pg_dump`). | `atualizar.sh`, LEIA-ME |
+| M-05 | Durante a convivência (F6 e F7), o Java **não altera a estrutura do banco**. Qualquer mudança de esquema só depois da F8. | Volta possível (M-03) |
+
+### 2.2 Dados
+
+| Cód. | Regra | Origem |
+|---|---|---|
+| M-10 | **Dado real nunca entra no repositório**, em teste, documento, log de CI ou conversa com o assistente. O corpus de comparação é **fictício**. | D-05, R-07 |
+| M-11 | A comparação Python × Java com dado real (F6) roda **dentro do servidor** e devolve **só contagens** (iguais, diferentes, por tipo), nunca o conteúdo. | R-07 |
+| M-12 | O repositório fica **privado antes** de subir qualquer código Java (o histórico antigo tem CPFs e o runner executa código no servidor). | D-04 |
+| M-13 | Commits sem `Co-Authored-By` do assistente. | Regra do usuário |
+
+### 2.3 Regras de negócio que o Java tem de reproduzir exatamente
+
+Esta é a lista de conferência das regras que **não podem mudar** na conversão. Cada uma vira pelo menos um teste no lado Java.
+
+**TXT fiscal (APAC-MAG)**
+- O TXT sai **byte a byte igual** ao do Python, em **cp1252** (Windows-1252), com as mesmas quebras de linha (`\r\n`), o mesmo nome de arquivo (extensão do mês, por exemplo `.JUN`) e o mesmo cabeçalho.
+- O layout do bloco 14 é a ordem dos campos de `ApacBody`; os blocos 06 e 13 e o cabeçalho seguem `layout/`.
+- Posição 537 (“sem CPF/Registro Civil”) sempre **`N`** (D-25).
+- `Numero_Apac_Anterior` sempre **zerado** (D-39).
+- Com CPF e CNS, a ficha manda só o CPF (D-79).
+- Sem `penna_config.json` ou com os valores de fábrica, **a geração do TXT fica bloqueada**.
+- Comprovante (RELEXP) e demonstrativo (R0201) iguais aos arquivos de referência.
+
+**Validação (motor de regras, RCONSIST)**
+- A **ordem das regras** define o `SEQ` do relatório e é preservada.
+- **Base ausente desativa a regra**, nunca gera falso positivo.
+- Códigos marcados `(HIPOTESE)` só **avisam** até confirmação oficial.
+- CPF e CNS válidos, CPF e CNS juntos e raça 99 (códigos 010093 a 010096): **aviso** no Conversor, **erro** na ficha (D-79).
+- Erro bloqueante: **nada é gerado**.
+
+**Numeração da APAC**
+- Número reservado numa **transação**; nunca dois usuários com o mesmo número (R-08).
+- **Nunca reaproveitar** um número depois de enviado ao SIA (P-13); reaproveitar só de ficha descartada antes do envio (D-42).
+- Os números do Conversor Excel são **independentes** do estoque da ficha e marcados como usados no controle do servidor (`numeracao_usada.json`, volume `penna_dados`), para nunca saírem duas vezes.
+- Dígito verificador (resolvido em 30/10/2026, 721 de 721 números reais): **os 12 primeiros dígitos lidos como número inteiro, módulo 11, com 10 virando 0**. Hoje em `src/penna/numeracao/lista.py` (`dv_confere`). O Java implementa a mesma fórmula na F2 (passo da numeração), com teste de paridade contra o Python e números fictícios cujo dígito é calculado no teste.
+
+**Ficha e perfis**
+- Estados: rascunho → pronta → enviada → em conferência → fechada (D-31); ficha enviada só muda se o analista reabrir (D-32).
+- Perfis: `digitador` vê só o próprio setor; `analista` vê todos e reabre; `administrador`; `master` vê **só totais** e a API recusa qualquer outra chamada para ele (D-35, D-78).
+- Auditoria: quem criou e alterou, e quando (D-36); envios ao Master vão para a auditoria.
+- Sem anexos (D-37). Todas as OCIs aceitas (D-38).
+
+**Pacientes e profissionais (importadores)**
+- Chave do paciente: CPF, depois CNS, depois nome + mãe + nascimento. Linhas **sem CPF entram**; o CPF vazio é gravado como `NULL`.
+- Chave do profissional: CNS, depois CPF, depois nome + CBO.
+- Reimportar o mesmo arquivo **não duplica** (idempotente).
+- Modo **prévia**: conta tudo e **não grava nada**.
+- Relatório e auditoria com **contagens apenas**, nunca dados de pessoas.
+- Município pelo IBGE da aba “CEP IBGE CIDADE”, preferindo códigos que começam por `33`.
+
+**Prontuário**
+- Só a aba `LISTAGEM`; só as **linhas visíveis** do filtro (`hidden="1"` fica de fora); aviso com mais de 200 visíveis; modelo único (aba DANIELE limpa em `dados/modelo_prontuario.xlsx`).
+
+**Secretaria (se continuar, ver Q-04)**
+- Pacote `.penna` exatamente como em `CONTRATO.md`: magia `PENNA1`, cabeçalho JSON autenticado como AAD, nonce de 12 bytes, AES-256-GCM.
+- Argon2id com os parâmetros gravados no arquivo (padrão 128 MiB, 4 passadas, 4 faixas), limitados na leitura.
+- Só dado agregado sai; células com menos de 5 são agrupadas.
+- O relé guarda só o SHA-256 do token.
+
+**Servidor web**
+- Login por usuário e senha; senha mínima de 8 caracteres.
+- Hash de senha **scrypt** (N=2^14, r=8, p=1, 32 bytes, sal próprio): o Java tem de **ler os hashes que já estão no banco**, senão ninguém entra depois do corte.
+- Trava: 5 senhas erradas, 30 segundos, por login.
+- Sessão de 120 minutos sem uso; cookie só por HTTPS (`PENNA_COOKIE_SEGURO=1`).
+- Porta só em `127.0.0.1`; o HTTPS fica no Tailscale Funnel ou no proxy.
+- Rota `/healthz` para o healthcheck do Docker e do deploy.
+- Upload por código de envio, download por link da própria sessão; cada sessão só enxerga os próprios arquivos, que somem quando ela termina.
+- Limite de envio de 50 MB por arquivo.
+
+---
+
+## 3. Arquitetura alvo
+
+### 3.1 Versões (confirmar na época de começar)
+
+| Item | Escolha | Por quê |
+|---|---|---|
+| Java | **21 LTS** (Eclipse Temurin) | Suporte longo, records, pattern matching, threads virtuais |
+| Spring Boot | **3.x mais recente estável** no dia de começar (conferir em spring.io) | Exige Java 17+, Jakarta EE |
+| Build | **Maven** (multi-módulo) | Mais comum, mais exemplos, fácil no CI |
+| Banco | **PostgreSQL 16** (o mesmo de hoje) | M-05 |
+| Migrações de banco | **Flyway** | Versiona o esquema; adota o banco existente sem recriar |
+| Pool de conexões | HikariCP (já vem no Spring Boot) | — |
+
+As versões exatas de cada biblioteca são fixadas no `pom.xml` (como hoje no `requirements-web.txt`), nunca “a mais recente” solta.
+
+### 3.2 Módulos
+
+```
+penna/                         (repositório)
+├── java/
+│   ├── pom.xml                (pai: versões fixas de tudo)
+│   ├── penna-nucleo/          Java puro, SEM Spring. As regras do src/penna.
+│   │   core, config, referencia, layout, validacao, remessa,
+│   │   numeracao, fichas (PDF), prontuarios, resumo, secretaria
+│   ├── penna-web/             Spring Boot. Serviços da ficha, banco, segurança, API, tela.
+│   │   servicos/, dados/, web/, seguranca/, resources/static (app.js etc.)
+│   └── penna-paridade/        Ferramenta de linha de comando para a comparação Python × Java (F6)
+└── (o Python continua onde está até a F8)
+```
+
+**Por que o núcleo sem Spring:** é o mesmo princípio de hoje (`services` não conhece Tk). O núcleo é testado sem servidor, sem banco e sem rede, e não depende da versão do Spring.
+
+### 3.3 Correspondência de pacotes
+
+| Python | Java (`br.com.penna...` (Q-07)) |
+|---|---|
+| `penna.core` | `nucleo.core` (texto, datas, identificadores, competência) |
+| `penna.config` | `nucleo.config` (`penna_config.json`, gate de valores de fábrica) |
+| `penna.paths` | `nucleo.caminhos` (pastas vêm de configuração, nunca fixas) |
+| `penna.reference` (+ `sigtap`) | `nucleo.referencia` (DBF/ZBF, vigência, SIGTAP por FTP, cache, parser) |
+| `penna.layout` | `nucleo.layout` (`ApacBody` vira `record` com a ordem dos campos = layout) |
+| `penna.validation` (+ `rules`) | `nucleo.validacao` (interface `Regra`, `RegraItem`, catálogo, motor) |
+| `penna.remittance` | `nucleo.remessa` (histórico, comprovante, demonstrativo) |
+| `penna.numeracao` | `nucleo.numeracao` |
+| `penna.cards` | `nucleo.fichas` (PDF das fichas a partir do modelo `.xlsx`) |
+| `penna.prontuarios` | `nucleo.prontuarios` |
+| `penna.resumo`, `services.dashboard` | `nucleo.resumo` |
+| `penna.secretaria` | `nucleo.secretaria` (pacote, credencial, cofre, relé, fila) |
+| `penna.services` (export, validation, files, messages) | `nucleo.servicos` |
+| `ficha.dados` | `web.dados` (repositórios JDBC) |
+| `ficha.servicos` | `web.servicos` |
+| `ficha.web` + `ponte_web.py` | `web.api` (controladores) + `web.seguranca` |
+| `ficha/ui/web` | `penna-web/src/main/resources/static` |
+
+A regra de camadas de hoje (`tests/test_arquitetura.py`) vira teste **ArchUnit**: o build falha se um pacote importar de fora da lista permitida, e se o `penna-nucleo` importar qualquer coisa de Spring.
+
+### 3.4 Bibliotecas: o que substitui o quê
+
+| Função | Python hoje | Java | Cuidado |
+|---|---|---|---|
+| Ler Excel (planilha, BANCO DE DADOS, base, LISTAGEM) | pandas + openpyxl | **Apache POI** (XSSF; leitura em fluxo para o Excel de ~20 mil linhas) | pandas converte tipos sozinho (datas, números como `float`, `NaN`). O POI devolve a célula crua. **Cada coluna precisa da mesma conversão de hoje**, coberta por teste com célula de texto, número, data, vazia e fórmula |
+| Linhas ocultas (prontuário) | openpyxl `row_dimensions.hidden` | POI `Row.getZeroHeight()` | Testar com o filtro aplicado de verdade num arquivo fictício |
+| Escrever Excel (exportar pacientes) | openpyxl | Apache POI (SXSSF) | — |
+| PDF (fichas, prontuários) | reportlab | **OpenPDF** ou **Apache PDFBox** (decidir na F2 com uma prova) | **Fontes:** hoje Calibri e Arial vêm de `C:/Windows/Fonts` e, no contêiner, cai para Helvetica. A Calibri **não pode** ser distribuída na imagem (licença). Usar **Carlito** (métrica igual à Calibri) e **Liberation Sans** (métrica igual à Arial), ambas livres, embutidas no PDF. Isso deixa o PDF do servidor **melhor** que o de hoje, mas **diferente**: a comparação de PDF é visual e de texto, não de bytes (seção 9.3) |
+| AES-256-GCM | `cryptography` | JCA (`Cipher "AES/GCM/NoPadding"`) | Etiqueta de 16 bytes no fim; AAD = bytes 0 a 8+H |
+| Argon2id | `cryptography`/argon2 | **Bouncy Castle** `Argon2BytesGenerator` | Ler os parâmetros do arquivo e limitar como hoje |
+| scrypt (senhas da web) | `hashlib.scrypt` | Bouncy Castle `SCrypt` | Mesmos N, r, p e tamanho; comparar em tempo constante |
+| PBKDF2 (portão do Beta) | `hashlib` | — | O portão some com o Beta (aposentado). Não migrar |
+| DBF/ZBF (bases do SIA) | leitor próprio (`reference/dbf.py`) | leitor próprio em Java (o de hoje tem ~70 linhas) | Codificação dos DBF (cp850/cp1252): conferir campo a campo |
+| FTP do DATASUS (SIGTAP) | `ftplib` | **Apache Commons Net** | Modo passivo; tempo limite; arquivo parcial nunca vira cache |
+| ZIP | `zipfile` | `java.util.zip` | — |
+| JSON | `json` | Jackson (já vem no Spring) | Ordem das chaves e formato de números no pacote `.penna`: o cabeçalho é **autenticado**, então o JSON tem de sair **byte a byte** igual quando for comparado |
+| Banco | psycopg + pool | JDBC + HikariCP, **Spring JdbcClient** (SQL explícito) | **Não usar JPA/Hibernate** na migração: o SQL de hoje é explícito, e trocar por ORM muda comportamento (ver M-21) |
+| Sessão | memória do processo | **Spring Session JDBC** (no PostgreSQL) | Resolve o “um processo só” de hoje; sessões sobrevivem a reinício |
+| Segurança | código próprio | **Spring Security** | Configurar para o comportamento de hoje, não o padrão do Spring (ver F5) |
+
+### 3.5 A API entre a tela e o servidor
+
+Hoje a página chama `POST /api/<método>` com os argumentos em lista, e o servidor só aceita os métodos de uma lista branca (a `PonteWeb`). São cerca de 60 métodos (ficha, pacientes, números, usuários, importação, Conversor Excel, painel, resumo ao Master, cópia de segurança).
+
+| Cód. | Regra |
+|---|---|
+| M-30 | **Na migração, o contrato HTTP fica idêntico**: mesma rota `/api/{metodo}`, mesmo corpo, mesma resposta JSON, mesmos códigos de erro, mesma lista branca. Assim o `app.js` **não muda** e a tela não precisa ser retestada do zero. |
+| M-31 | Um teste de contrato compara, para cada método da lista branca, a resposta do Python e a do Java para a mesma chamada (seção 9.4). |
+| M-32 | Trocar a API por REST “bonita” (`GET /pacientes/{id}` etc.) **só depois da F8**, como projeto separado. |
+
+---
+
+## 4. Estratégia
+
+1. **Python é o oráculo.** Antes de converter uma peça, o Python gera as saídas de referência para um corpus de entradas fictícias. O Java só substitui a peça quando produz o mesmo resultado.
+2. **De baixo para cima**, na ordem das dependências: o que não depende de nada primeiro (core), o servidor por último.
+3. **Cada fase termina com o CI verde** e com a lista de conferência da fase marcada.
+4. **Convivência e corte com volta.** O Java sobe ao lado do Python (outra porta, cópia do banco) antes de assumir o lugar dele.
+5. **Uma peça por vez no Git:** um commit (ou PR) por pacote convertido, com os testes dele.
+
+---
+
+## 5. Fases
+
+Estimativas são grosseiras: o tamanho do trabalho depende de quantas horas por semana há para ele, de quem escreve e de quanto o Java já é conhecido. Os números servem para comparar as fases entre si, não como prazo.
+
+### F0. Preparação (sem Java)
+
+**Entrada:** este plano aprovado; respostas das perguntas bloqueantes de F0 (seção 11).
+
+**Tarefas**
+1. Tornar o repositório **privado** (M-12) ou recriá-lo limpo, sem o histórico com CPFs.
+2. Deixar o CI do Python **verde**: hoje ele falha (o `tests/fixtures/comprovante_referencia.prn` está fora do Git por causa do `*.PRN` no `.gitignore`, e há 10 avisos do ruff). Sem o oráculo verde, não há referência confiável.
+3. **Congelar** o Python (M-02): anunciar a data; a partir dela, só correções.
+   **Feito: congelado em 2026-12-07** (Q-08). A partir do commit que conserta o CI, o Python só recebe correção de erro, e cada correção também entra no Java e em `paridade/esperado/`.
+4. **Montar o corpus fictício** (pasta `paridade/corpus/`, versionada):
+   - planilhas do Conversor cobrindo cada código do catálogo de validação (pelo menos uma linha que dispara cada um e uma que não dispara);
+   - planilhas com datas em todos os formatos que aparecem (texto, número de série do Excel, vazias), acentos, nomes longos, CEP inválido, CNS provisório, CPF com e sem máscara;
+   - arquivos BANCO DE DADOS e base (profissionais) fictícios com os mesmos cabeçalhos dos reais, incluindo linhas sem CPF, repetidas, com CPF inválido;
+   - planilha de prontuário com filtro aplicado (linhas ocultas);
+   - TXT de numerações de APAC fictícios;
+   - bases SIA/SIGTAP: as que já estão em `dados/bases_sia` (públicas).
+5. **Gerar as saídas de referência com o Python** para todo o corpus (TXT, comprovante, demonstrativo, relatório de validação em JSON, relatórios de importação, PDF), guardadas em `paridade/esperado/`, com o commit do Python que as gerou.
+6. Escrever o **inventário de testes** (seção 9.1): cada um dos 647 + 253 testes com o destino no Java.
+
+**Saída:** CI do Python verde; corpus e saídas de referência versionados; inventário de testes completo; repositório privado.
+
+**Andamento (2026-12-07):**
+- [ ] 1. Repositório privado: **com o responsável**.
+- [x] 2. CI do Python verde. Foram corrigidos: o `.prn` de referência, os 10 avisos do ruff e a guarda da ficha. Conferido num clone limpo.
+- [x] 3. Python congelado (Q-08).
+- [x] 4. Corpus fictício em `paridade/corpus/`, com 9 casos e 18 de 26 códigos do catálogo (ver `paridade/README.md`).
+- [x] 5. Saídas de referência em `paridade/esperado/`, mais os vetores de DV, CPF e CNS. O CI confere que o Python ainda as gera (`paridade/test_paridade.py`). PDF ainda não: entra com a comparação de PDF (9.3), no passo das fichas da F2.
+- [x] 6. Inventário em `paridade/INVENTARIO_TESTES.md`: 900 testes. Destino de cada um: 299 no `penna-nucleo`, 242 no `penna-web`, 292 não migram e 67 dependem de revisão do responsável.
+
+**Volta:** nada a desfazer (nada mudou no produto).
+
+### F1. Esqueleto Java
+
+**Entrada:** F0 pronta; Q-07 respondida (nome dos pacotes).
+
+**Tarefas**
+1. Criar `java/` com o `pom.xml` pai (Java 21, versões fixas), módulos `penna-nucleo`, `penna-web`, `penna-paridade`.
+2. Ferramentas de qualidade, equivalentes às de hoje:
+   - **ArchUnit** (camadas, como `test_arquitetura.py`; o núcleo não importa Spring);
+   - **Error Prone** ou **SpotBugs** + regra que **proíbe `catch (Exception e)` genérico** e bloco `catch` vazio (equivalente ao BLE001/S110 do ruff);
+   - **Spotless** (formatação), **JaCoCo** (cobertura, sem meta obrigatória no começo).
+3. Novo job no GitHub Actions: `mvn -B verify` em `ubuntu-latest`. O job do Python continua.
+4. Dockerfile Java em rascunho (multi-estágio: Maven → `eclipse-temurin:21-jre`), **sem** substituir o atual.
+
+**Saída:** `mvn verify` verde no CI com um teste vazio por módulo e as regras de arquitetura ativas.
+
+**Volta:** apagar a pasta `java/` (nada em produção depende dela).
+
+### F2. Núcleo puro (`penna-nucleo`)
+
+**Entrada:** F1 pronta.
+
+Ordem obrigatória (cada item só começa com o anterior verde):
+
+| Passo | Pacote | O que conferir antes de seguir |
+|---|---|---|
+| 2.1 | `core` | Normalização de texto (acentos, maiúsculas, espaços) igual, caractere a caractere, para uma lista de nomes difíceis; datas; CPF/CNS (dígitos, provisório); competência |
+| 2.2 | `config` | Lê o mesmo `penna_config.json`; mesmos valores de fábrica; **gate** que bloqueia o TXT com valores de fábrica; gravação atômica |
+| 2.3 | `referencia` | DBF/ZBF lidos com os mesmos registros e a mesma codificação; seleção por vigência; SIGTAP: parser com os layouts; FTP com servidor falso nos testes; cache |
+| 2.4 | `layout` | **Golden do TXT**: `apac_referencia.txt` byte a byte; nome do arquivo; cabeçalho; blocos 06, 13 e 14; cp1252; `\r\n` |
+| 2.5 | `validacao` | Cada regra com os testes de hoje; mesma ordem e mesmo `SEQ`; base ausente desativa; hipótese só avisa; relatório do corpus igual ao esperado (comparação em JSON canônico) |
+| 2.6 | `remessa` | Comprovante e demonstrativo byte a byte (golden); histórico de APACs (aviso “APAC já enviada”) |
+| 2.7 | `numeracao` | Distribuição por tipo, lista, indefinidos; leitura e gravação do `numeracao_usada.json` **no mesmo formato** (o arquivo do servidor é compartilhado no corte) |
+| 2.8 | `fichas` (PDF) | Prova de conceito OpenPDF × PDFBox na primeira semana; depois: mesmo texto por página (extraído), mesma quantidade de páginas, comparação visual com tolerância (seção 9.3) |
+| 2.9 | `prontuarios` | Só linhas visíveis; aviso acima de 200; duas páginas por paciente; texto igual ao do Python |
+| 2.10 | `resumo` | Agregação, agrupamento de células menores que 5, análises e indicadores iguais em JSON canônico |
+| 2.11 | `secretaria` (se Q-04 = continuar) | Pacote `.penna` aberto nos dois sentidos: Java abre o que o Python gerou e o Python abre o que o Java gerou; credencial e cofre idem; vetores fixos (chave, nonce) para comparar bytes |
+| 2.12 | `servicos` | `validar_arquivo` e `exportar` de ponta a ponta para o corpus inteiro: saídas iguais às de `paridade/esperado/` |
+
+**Saída:** `penna-paridade` roda o corpus inteiro no Java e compara com `paridade/esperado/`: **zero diferenças** em TXT, comprovante, demonstrativo e relatórios; PDFs dentro da tolerância e revisados a olho (amostra).
+
+**Volta:** nenhuma (nada em produção usa o Java ainda).
+
+### F3. Banco (`penna-web/dados`)
+
+**Entrada:** F2 até 2.7 pronta (os serviços dependem de numeração e validação).
+
+**Tarefas**
+1. **Flyway, versão 1 = o esquema de hoje**, copiado de `esquema_pg.py` sem nenhuma mudança (12 tabelas, os mesmos índices, as mesmas restrições, `UNIQUE` do CPF permitindo vários `NULL`).
+2. Configurar `baselineOnMigrate` para que o Flyway **adote** o banco que já existe sem recriá-lo, e `validateOnMigrate` ligado. Na convivência, o Flyway **só valida** (M-05).
+3. Um teste compara o esquema criado pelo Flyway com o criado pelo `esquema_pg.py` (consultando o `information_schema` dos dois): colunas, tipos, nulos, padrões, índices, restrições. Diferença = teste vermelho.
+4. Repositórios com SQL explícito (`JdbcClient`), um por tabela, com as mesmas consultas do `ficha/dados/pg.py` e de cada serviço.
+5. Testes com **Testcontainers** (PostgreSQL 16 real dentro do teste, no CI). A variante SQLite dos testes de hoje **não** é migrada (o desktop será aposentado).
+6. **Transações:** mapear cada `with con:` / `commit` do Python para `@Transactional` no mesmo ponto. Atenção especial às escritas que hoje usam `BEGIN IMMEDIATE`: no PostgreSQL, o `ficha/dados/pg.py` transforma isso em `BEGIN` mais `pg_advisory_xact_lock(TRAVA_ESCRITA)`. O Java usa **a mesma trava, com o mesmo número**, para que Python e Java nunca escrevam ao mesmo tempo durante a convivência (é o que garante a reserva de número de APAC sem repetição).
+
+**Saída:** esquema idêntico comprovado por teste; repositórios cobertos; teste de concorrência (duas reservas de número ao mesmo tempo nunca dão o mesmo número).
+
+**Volta:** nenhuma em produção.
+
+### F4. Serviços da ficha (`penna-web/servicos`)
+
+**Entrada:** F3 pronta.
+
+Ordem: `normalizacao` → `auditoria` → `configuracao` → `usuarios` (hash scrypt compatível) → `catalogo`, `cids`, `programas` → `profissionais` → `pacientes` → `estoque` (números) → `fichas` → `validacao` → `exportacao` (lote, TXT e Excel da ficha) → `importador` (numerações) → `importador_banco` → `importador_profissionais` → `painel` → `resumo_master`.
+
+Para cada serviço:
+- todos os testes de `tests_ficha` dele convertidos;
+- regras de perfil (o digitador só vê o setor; o master só totais) testadas **no serviço**, não só na tela;
+- auditoria gravada nos mesmos pontos e com o mesmo conteúdo;
+- importadores: prévia não grava; reimportar não duplica; linhas sem CPF entram com `NULL`; relatório só com contagens (os 20 + 12 testes de hoje).
+
+**Teste de compatibilidade de senhas:** usuários criados pelo Python (hash scrypt no banco) entram no Java com a senha certa e são recusados com a errada; e o contrário.
+
+**Saída:** os 253 testes da ficha (menos os do SQLite e os do Beta, listados no inventário) passando no Java; o corpus da ficha (pacientes, fichas, lotes fictícios) gera no Java o mesmo TXT e o mesmo Excel que no Python.
+
+**Volta:** nenhuma em produção.
+
+### F5. Servidor web (`penna-web/web` e `seguranca`)
+
+**Entrada:** F4 pronta.
+
+**Tarefas**
+1. Controlador `POST /api/{metodo}` com a **mesma lista branca** da `PonteWeb`; método fora da lista = mesma resposta de erro de hoje.
+2. `POST /api/enviar` (upload com código), `GET /api/arquivo/{codigo}/{nome}` (download só da própria sessão), `GET /healthz`, `GET /` (página).
+3. **Spring Security configurado para o comportamento de hoje:**
+   - login próprio (não o formulário padrão do Spring);
+   - trava de 5 erros por 30 segundos por login;
+   - sessão de 120 minutos sem uso; troca do código de sessão ao entrar (fixação de sessão);
+   - cookie `HttpOnly`, `Secure` (se `PENNA_COOKIE_SEGURO=1`), `SameSite`;
+   - os mesmos cabeçalhos de hoje (middleware `cabecalhos` do `servidor.py`): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`;
+   - a proteção contra CSRF de hoje: cookie `SameSite=Strict` mais o cabeçalho próprio da página (`_exigir_pagina`: sem ele, 403 "Chamada recusada."). Reproduzir exatamente isso e **desligar o CSRF padrão do Spring**, que exigiria mudar o `app.js` (M-30);
+   - `FORWARDED_ALLOW_IPS` → `server.forward-headers-strategy` só para o proxy local.
+4. Sessão no banco (Spring Session JDBC): tabela própria, criada pelo Flyway **numa versão separada** que só **acrescenta** tabelas (não muda as de hoje; M-05 continua valendo).
+5. Arquivos temporários por sessão, apagados ao encerrar (como hoje).
+6. Limite de 50 MB por arquivo (`spring.servlet.multipart.max-file-size`).
+7. Variáveis de ambiente com **os mesmos nomes** de hoje (`PENNA_DATABASE_URL`, `PENNA_COOKIE_SEGURO`, `PENNA_SESSAO_MINUTOS`, `PENNA_LIMITE_ENVIO_MB`, `PENNA_PERMITIR_PRIMEIRO_ACESSO`, `PENNA_PORTA`), para o `docker-compose.yml` e o `.env` do servidor continuarem valendo.
+8. Comando `criar_admin` (hoje `python -m ficha.web.criar_admin`): vira um modo de linha de comando do próprio JAR.
+9. Conversor Excel na web: as mesmas telas e chamadas (`conversor_*`), usando o `penna-nucleo`.
+10. Dockerfile final: usuário sem privilégios (uid 10001, como hoje), os mesmos volumes e caminhos (`/config`, `/var/penna`, `/app/dados/remessas`, `/app/dados/sigtap_cache`), healthcheck em `/healthz`, limite de memória da JVM (`-XX:MaxRAMPercentage`), fontes Carlito e Liberation instaladas.
+
+**Saída:** teste de contrato (seção 9.4) com zero diferenças para todos os métodos da lista branca; teste da tela no navegador (Playwright ou manual guiado) passando pelos fluxos principais (seção 9.5); imagem Docker sobe com o mesmo `docker-compose.yml` mudando só o `build`.
+
+**Volta:** nenhuma em produção.
+
+### F6. Paridade com o banco real (convivência, sem usuários no Java)
+
+**Entrada:** F5 pronta; Q-05 respondida (janela de ensaio).
+
+**Tarefas**
+1. No servidor, criar um **segundo banco** (`penna_ensaio`) a partir do `pg_dump` mais recente. O banco de produção não é tocado.
+2. Subir o Java **em outra porta** (por exemplo `127.0.0.1:8001`), **sem Funnel**, apontando para `penna_ensaio`.
+3. Rodar no servidor a ferramenta `penna-paridade` contra os dois sistemas (Python em `penna_ensaio`-cópia e Java), comparando:
+   - leitura de cada tela (listas de fichas, pacientes, painel, números) por perfil;
+   - geração de TXT de lotes reais: bytes iguais;
+   - login dos usuários reais (com a senha **digitada por você**, não guardada);
+   - importação em **modo prévia** dos arquivos reais: contagens iguais.
+4. A ferramenta imprime **só contagens** e a lista de métodos com diferença (M-11). Nada de dado sai do servidor.
+5. Toda diferença vira um teste com dado **fictício** que a reproduz, é corrigida no Java, e a rodada recomeça.
+
+**Saída:** duas rodadas seguidas com **zero diferenças**; o responsável usa o Java (porta 8001, só no servidor) por pelo menos uma semana em ensaio com os fluxos do dia a dia.
+
+**Volta:** desligar o contêiner de ensaio e apagar o banco `penna_ensaio`.
+
+### F7. Corte do servidor
+
+**Entrada:** F6 pronta; data marcada fora do período de fechamento de competência (Q-05); todos avisados.
+
+**Passo a passo do dia do corte**
+1. Avisar os usuários: o site fica fora por até 30 minutos.
+2. `./atualizar.sh --so-backup` (cópia do banco); copiar também os volumes `penna_remessas` e `penna_dados`.
+3. Anotar o commit do Python em uso.
+4. Parar o `penna-web` Python (`docker compose stop penna-web`).
+5. Subir o Java no lugar dele (mesmo nome de serviço, mesma porta, mesmos volumes, mesmo `.env`, mesmo `config/`).
+6. Esperar `healthy`.
+7. Teste de fumaça (lista na seção 10), com um usuário de cada perfil.
+8. Reabrir o acesso (o Funnel já aponta para a mesma porta).
+
+**Durante as 4 semanas seguintes**
+- As sessões e o banco são do Java; o esquema **não muda** (M-05).
+- A imagem Python fica guardada (`penna-web:python-<commit>`) para a volta.
+- Toda falha é registrada; falha grave = volta.
+
+**Volta (se precisar):** parar o Java; subir a imagem Python guardada com o mesmo `docker-compose`. Como o esquema não mudou, o Python lê o banco do jeito que o Java deixou. As sessões abertas caem (as pessoas entram de novo). As tabelas de sessão do Java ficam no banco sem atrapalhar.
+
+### F8. Aposentadoria
+
+**Entrada:** 4 semanas sem volta; aprovação do responsável.
+
+**Tarefas**
+1. Os setores passam a usar o Conversor Excel **da web** no lugar do `PennaConversor.exe` (conferir antes que todos têm acesso; ver Q-02).
+2. Depois de um mês fechado inteiro pela web, aposentar o `PennaConversor.exe`, o Beta e o Master; arquivar os instaladores.
+3. Retirar o Python do repositório (ou mover para uma branch de arquivo), o CI do Python e os scripts de build do Windows.
+4. Só agora: liberar mudanças de esquema (Flyway V3 em diante) e a API REST (M-32).
+5. Atualizar `README.md`, `ARQUITETURA.md`, `PENNA_WEB.md`, `LEIA-ME_SERVIDOR.txt` e o workflow de deploy.
+
+**Volta:** até o passo 2, o `.exe` continua instalado nos PCs.
+
+---
+
+## 6. Deploy durante e depois da migração
+
+| Momento | O que o `deploy.yml` faz |
+|---|---|
+| F1 a F5 | Job `testes` (Python) como hoje **mais** o job `mvn verify`. O deploy continua subindo o **Python** (o Java ainda não vai ao servidor). |
+| F6 | Igual; o contêiner de ensaio do Java é subido **à mão**, nunca pelo deploy automático. |
+| F7 em diante | O deploy sobe a imagem Java. O `atualizar.sh` continua igual (o serviço chama `penna-web`; o healthcheck é o do Docker). O `docker compose build` passa a compilar com Maven dentro da imagem. |
+| F8 | Sai o job do Python. |
+
+O rollback automático do deploy continua valendo (volta ao commit anterior e refaz a imagem). No corte (F7), a volta para o Python é **manual** (seção F7), porque troca a tecnologia inteira.
+
+Atenção ao tempo de build: a imagem Java com Maven demora mais que a do Python. Usar cache das dependências do Maven numa camada própria do Dockerfile (como hoje o `requirements-web.txt`), e conferir o `timeout-minutes: 20` do job de deploy.
+
+---
+
+## 7. Riscos e como cada um é tratado
+
+| # | Risco | Chance | Efeito | Como é tratado |
+|---|---|---|---|---|
+| 1 | TXT com diferença de 1 byte (acento, espaço, data) | Alta sem cuidado | Glosa no SIA | Golden byte a byte; corpus que cobre cada campo; paridade com lotes reais (F6) |
+| 2 | Leitura de Excel diferente do pandas (datas como número, `NaN`, texto com espaço, fórmulas) | Alta | Validação e TXT errados | Conversão por coluna documentada e testada com todos os tipos de célula (F2.1, F2.12) |
+| 3 | Hash de senha incompatível | Média | Ninguém entra depois do corte | Teste com hashes gerados pelo Python (F4); ensaio de login real (F6) |
+| 4 | Números de APAC repetidos por erro de transação | Baixa | Grave (APAC duplicada) | Teste de concorrência (F3); paridade do estoque (F6); `numeracao_usada.json` no mesmo formato |
+| 5 | PDF com texto fora do lugar (fontes) | Alta | Ficha feia, não inválida | Carlito/Liberation; comparação visual com tolerância e revisão humana (9.3) |
+| 6 | Python e Java divergem porque alguém corrigiu só um lado | Média | Paridade nunca fecha | Congelamento (M-02); a paridade roda no CI a cada push |
+| 7 | Migração longa demais e abandonada no meio | Média | Dois sistemas para manter | Fases que entregam algo sozinhas; F0 a F5 não tocam a produção; dá para parar em qualquer fase sem prejuízo |
+| 8 | Mudança de esquema impede a volta | Baixa | Volta impossível | M-05: esquema congelado até a F8 |
+| 9 | Diferença de comportamento do Spring Security (CSRF, cookies, redirecionamentos) quebra a tela | Média | Tela não funciona | Teste de contrato (9.4) e teste da tela no navegador (9.5) |
+| 10 | Memória: JVM no PC servidor junto com o PostgreSQL | Média | Servidor lento | `MaxRAMPercentage`, limite no compose, medida no ensaio (F6) |
+| 11 | Dado real vazar em log de CI ou na conversa | Baixa | Grave (LGPD) | M-10, M-11; logs do Java sem dado de pessoa (revisão nos pontos de `log`) |
+| 12 | Relé do Google: cliente Java fala diferente do Python | Média | Setores sem envio | **Eliminado:** o relé foi retirado (Q-04), não há cliente Java para ele |
+
+---
+
+## 8. Estimativa (grosseira)
+
+| Fase | Esforço relativo | Observação |
+|---|---|---|
+| F0 | Pequeno | Depende mais de decisões que de código; o corpus fictício é a parte maior |
+| F1 | Pequeno | — |
+| F2 | **Grande** (~40% do total) | O núcleo concentra as regras; validação, layout e PDF são as partes mais longas |
+| F3 | Médio | Esquema é cópia; o trabalho é nos testes e nas transações |
+| F4 | Grande (~25%) | Muitos serviços, cada um com perfis e auditoria |
+| F5 | Médio | Segurança é a parte delicada |
+| F6 | Médio, **em calendário** | Precisa de dias de uso real em ensaio |
+| F7 | Pequeno, **um dia** | Mais o mês de observação |
+| F8 | Pequeno | Depende da adoção pelos setores |
+
+Em ordem de grandeza: são cerca de 14 mil linhas de Python a reescrever (o JS da tela fica), mais os testes. Para uma pessoa trabalhando em parte do tempo, **meses**, não semanas. Não dou um número fechado porque não sei quantas horas por semana há para isso nem quem vai escrever o Java (Q-01).
+
+---
+
+## 9. Testes
+
+### 9.1 Inventário
+
+Planilha (ou tabela neste repositório) com uma linha por teste de hoje: arquivo, nome do teste, o que ele garante, **destino** (classe de teste Java, “coberto por teste de contrato”, ou “não migra” com o motivo). Motivos aceitos para não migrar: teste de tela Tkinter, de janela pywebview, do portão do Beta, da variante SQLite, do Master desktop. Os 45 arquivos de `tests` e os 19 de `tests_ficha` entram todos no inventário. Nenhum teste some sem uma linha dizendo por quê.
+
+### 9.2 Comparação de saídas (paridade)
+
+- `penna-paridade` roda o corpus no Java e compara com `paridade/esperado/`:
+  - TXT, comprovante, demonstrativo: **bytes**;
+  - relatórios (validação, importação, painel, resumo): **JSON canônico** (chaves ordenadas, números normalizados);
+  - PDF: seção 9.3.
+- Roda no CI a cada push, de F2 até F8.
+
+### 9.3 PDF
+
+1. Mesmo número de páginas.
+2. Mesmo texto por página (extraído com PDFBox nos dois), na mesma ordem.
+3. Comparação de imagem (renderizar a 100 dpi) com tolerância; as diferenças acima do limite geram uma imagem lado a lado para revisão humana.
+4. Uma amostra impressa e conferida por quem usa a ficha antes do corte.
+
+### 9.4 Contrato da API
+
+Para cada método da lista branca, com usuários fictícios de cada perfil, a mesma sequência de chamadas é feita no Python e no Java (cada um com seu banco fictício igual); as respostas são comparadas em JSON canônico, campos de data e identificadores gerados normalizados. Inclui as chamadas **proibidas** (o master chamando `listar_fichas`, o digitador pedindo outro setor): a recusa tem de ser igual.
+
+### 9.5 Tela
+
+Os fluxos principais no navegador, por perfil: entrar e sair; buscar paciente, criar, conferir; criar ficha, salvar, mudar de estado, reabrir; reservar número; gerar lote e baixar TXT; importar Excel (prévia e gravar); importar profissionais; Conversor Excel (planilha → TXT, PDF, prontuário); painel; resumo ao Master; usuários. Automatizar com Playwright se der tempo; senão, roteiro manual com caixa de marcar.
+
+### 9.6 Propriedades (testes gerados)
+
+Com **jqwik**: validação de CPF e CNS, normalização de texto e formatação de campos do TXT testadas com milhares de entradas aleatórias, comparando com o resultado do Python gerado em lote (arquivo de vetores).
+
+---
+
+## 10. Lista de conferência do corte (dia da F7)
+
+- [ ] Cópia do banco feita e com tamanho coerente; volumes `penna_remessas` e `penna_dados` copiados
+- [ ] Imagem Python guardada com etiqueta e comando de volta escrito
+- [ ] `docker compose ps`: `penna-web` (Java) `healthy`, `db` `healthy`
+- [ ] Entrar com um usuário de cada perfil (administrador, analista, digitador, master)
+- [ ] Senha errada 5 vezes trava por 30 segundos
+- [ ] Digitador vê só o próprio setor; master só vê totais
+- [ ] Buscar paciente por CPF, por nome, por mãe
+- [ ] Abrir uma ficha existente; salvar sem mudar nada; a auditoria registra
+- [ ] Reservar um número de APAC; o número é o próximo esperado
+- [ ] Gerar o TXT de um lote de teste e comparar os bytes com o gerado pelo Python no ensaio
+- [ ] Conversor Excel com a planilha fictícia do corpus: TXT igual ao esperado
+- [ ] Download e upload funcionam; o arquivo de outra sessão é recusado
+- [ ] Painel e resumo ao Master abrem
+- [ ] `/healthz` responde; o deploy automático reconhece a saúde
+- [ ] Acesso pelo endereço do Funnel, de fora (celular)
+
+---
+
+## 11. Perguntas para o responsável
+
+| Cód. | Pergunta | Bloqueia | Opções |
+|---|---|---|---|
+| **Q-01** | **Quem vai escrever e manter o Java?** Só o assistente, você, ou outra pessoa? Já conhece Java/Spring? | F1 | **Respondida em 2026-12-07: o próprio responsável** escreve e mantém. Consequência: bibliotecas simples e conhecidas, cada commit explicado, nada “mágico” do Spring sem comentário |
+| **Q-02** | **Os setores que usam o `PennaConversor.exe` têm acesso à web** (internet estável e login)? Sem isso, a aposentadoria do `.exe` (F8) não acontece e ele fica em Python por tempo indeterminado. | F8 | **Respondida em 2026-12-07: sim, todos.** A F8 não tem bloqueio de acesso |
+| **Q-03** | Confirma que os executáveis de desktop são **aposentados** e não convertidos (opinião 0.3)? A alternativa, um Java de desktop (JavaFX) ou um Spring Boot rodando em cada PC, dobra o trabalho e contradiz D-11. | F0 | **Respondida em 2026-12-07: aposentar.** Todo o Python sai na F8; fica só Java |
+| **Q-04** | **Canal da Secretaria (relé no Google, pacote `.penna`, cofre):** com todos na web, os setores e a Secretaria passam a usar o mesmo servidor, e o relé deixa de ser necessário. Migrar o relé para Java ou **retirá-lo** e fazer o painel da Secretaria dentro da web? | F2.11 | **Respondida em 2026-12-07: retirar o relé.** O painel da Secretaria passa a ser um perfil dentro da web; a F2.11 (pacote `.penna`, credencial, cofre) não é migrada e o relé sai na F8 |
+| **Q-05** | Qual é o período do mês em que **não pode** haver mudança no servidor (fechamento da competência, envio ao SIA)? | F6, F7 | **Respondida em 2026-12-07: sem restrição.** O Penna Web ainda não está em produção, então o ensaio e a troca do servidor podem ser em qualquer dia. A restrição de datas vale só para a F8, quando os setores deixam o `PennaConversor.exe` (esse sim é produção) |
+| **Q-06** | Dígito verificador da APAC no Java. | F2 | **Respondida em 2026-12-07: feito em Java.** Correção: ele **não** estava pendente; a fórmula foi confirmada em 30/10/2026 (ver “Numeração da APAC” na seção 2). O Java reproduz a mesma fórmula, com paridade |
+| **Q-07** | Nome dos pacotes Java (aparece em todo arquivo): `br.gov.rj.mendes.saude.penna`, `br.com.penna` ou outro? Depende de quem é o dono do código (ponto em aberto também na FAPERJ). | F1 | **Respondida em 2026-12-07: `br.com.penna`** |
+| **Q-08** | O congelamento do Python (M-02) é aceitável? Durante a migração, pedidos novos (como o importador de profissionais) ficam para depois do corte. | F0 | **Respondida em 2026-12-07: sim, congelar.** Só correções de erro, replicadas nos dois lados; pedidos novos ficam para depois do corte |
+
+---
+
+## 12. Resumo em uma tela
+
+1. **F0**: repositório privado, CI do Python verde, Python congelado, corpus fictício e saídas de referência.
+2. **F1**: esqueleto Maven com as regras de arquitetura e o CI.
+3. **F2**: núcleo em Java puro, peça por peça, até o corpus inteiro sair igual.
+4. **F3**: o mesmo banco, adotado pelo Flyway sem mudança.
+5. **F4**: serviços da ficha, com senhas compatíveis.
+6. **F5**: servidor Spring com a mesma API, a mesma segurança e o mesmo Docker.
+7. **F6**: ensaio no servidor com cópia do banco real, só contagens saindo.
+8. **F7**: corte num dia, com volta pronta por quatro semanas.
+9. **F8**: aposentar os executáveis e o Python.
+
+Em nenhuma fase antes da F7 a produção muda. Em nenhuma fase o assistente vê dado real.

@@ -1,0 +1,19 @@
+{
+  "python": {
+    "commit": "78e28d80d6c7a8347f5bfe5b8aee1f28c9e291f5",
+    "codigo_python_com_mudancas_nao_commitadas": true
+  },
+  "casos": [
+    "01_referencia",
+    "02_varias_apacs",
+    "03_textos",
+    "04_datas",
+    "05_identificacao",
+    "06_erros",
+    "07_outro_mes",
+    "08_vazia",
+    "09_codigos"
+  ],
+  "data_txt": "20260701",
+  "data_comprovante": "01/07/2026"
+}

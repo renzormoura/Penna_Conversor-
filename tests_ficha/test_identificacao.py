@@ -6,7 +6,7 @@ import unittest
 from ficha.servicos import fichas
 from ficha.ui.ponte import RACAS
 from tests_ficha.amostras import cns_provisorio
-from tests_ficha.base import COMPETENCIA, BaseFicha
+from tests_ficha.base import BaseFicha
 
 
 class TestIdentificacao(BaseFicha):

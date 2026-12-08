@@ -21,6 +21,8 @@ Formatado/
 APCEO*.JUN
 APCEO*.txt
 *.PRN
+# referencia ficticia do teste golden (ESTABELECIMENTO EXEMPLO), precisa estar no Git para o CI
+!tests/fixtures/comprovante_referencia.prn
 
 # ===== Cache de bases SIGTAP baixadas do DATASUS =====
 dados/sigtap_cache/

@@ -1,0 +1,21 @@
+{
+  "avisos": 24,
+  "caso": "02_varias_apacs",
+  "competencia": "202606",
+  "erros": 0,
+  "linhas": 6,
+  "nome_txt": "02_varias_apacs_formatado.JUN",
+  "reprovada": false,
+  "resumo": {
+    "checksum": "1440",
+    "competencia": "202606",
+    "qtde_apacs": 6,
+    "registros": 29
+  },
+  "sha256": {
+    "comprovante.txt": "0d98732e699937e769ed5871380fce9dd6a7e1dd1be1d2862f15430872e3af21",
+    "demonstrativo.txt": "244b0b7fd05c9eade7fe469f7edcb31985537a0ec7300370507d30c2de21016a",
+    "saida.txt": "e3998a203a50a31b84fc5bd2636e95c5b019eb89ca492ecaabeaf528309f83cf",
+    "validacao.txt": "a4283b94bbb91079b065b20b69ef37ce1e8b2d6fb67cb2e534e62542fdb95c40"
+  }
+}

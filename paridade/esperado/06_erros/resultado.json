@@ -1,0 +1,12 @@
+{
+  "avisos": 21,
+  "caso": "06_erros",
+  "competencia": "202606",
+  "erros": 3,
+  "linhas": 7,
+  "nome_txt": "06_erros_formatado.JUN",
+  "reprovada": true,
+  "sha256": {
+    "validacao.txt": "a25ae039425913e0b7b8f664ef84ced06295e370056aa8be77519a4402545477"
+  }
+}

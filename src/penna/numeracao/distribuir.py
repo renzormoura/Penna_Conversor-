@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 
 from .controle import Controle
 from .lista import ListaNumeros
-from .tipos import AUTOMATICOS, ROTULOS, tipo_da_numeracao, tipo_do_procedimento
+from .tipos import ROTULOS, tipo_da_numeracao, tipo_do_procedimento
 
 
 def _digitos(valor: Any) -> str:

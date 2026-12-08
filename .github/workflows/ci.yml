@@ -27,3 +27,5 @@ jobs:
       - run: Copy-Item penna_config.example.json penna_config.json
         shell: powershell
       - run: python -m unittest discover -s tests
+      # trava do congelamento do Python (migracao para Java): as saidas de referencia nao podem mudar
+      - run: python -m unittest discover -s paridade -t .

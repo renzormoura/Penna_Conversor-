@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from datetime import date
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Optional, Sequence, Tuple
 
 from penna.cards._reportlab import canvas as _canvas
 from penna.cards.page import cabecalho_rodape, desenhar_pagina

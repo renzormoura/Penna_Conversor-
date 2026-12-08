@@ -12,7 +12,6 @@ from pathlib import Path
 import pandas as pd
 
 from ficha.dados import abrir_banco
-from ficha.servicos import catalogo
 from ficha.ui import pagina
 from ficha.ui.ponte import Ponte
 from tests_ficha.amostras import paciente_ficticio

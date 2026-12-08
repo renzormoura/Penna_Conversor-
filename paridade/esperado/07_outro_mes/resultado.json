@@ -1,0 +1,12 @@
+{
+  "avisos": 12,
+  "caso": "07_outro_mes",
+  "competencia": "202607",
+  "erros": 1,
+  "linhas": 3,
+  "nome_txt": "07_outro_mes_formatado.JUL",
+  "reprovada": true,
+  "sha256": {
+    "validacao.txt": "825703034315bd2f235581d5414dcb38b44c605e24e2073216090a515ec0a1f0"
+  }
+}

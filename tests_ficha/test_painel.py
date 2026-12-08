@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ficha.servicos import exportacao, fichas, painel, pacientes, usuarios
+from ficha.servicos import exportacao, fichas, painel, pacientes
 from tests_ficha.base import COMPETENCIA, BaseFicha
 
 

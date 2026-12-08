@@ -26,7 +26,11 @@ CAMINHOS_LIVRES = ("ficha/", "tests_ficha/", "docs/ficha_online/", "ConversorBet
                    "src/penna/prontuarios/", "dados/modelo_prontuario.xlsx", "tests/test_prontuarios.py",   # prontuário em PDF (30/10/2026)
                    # Penna Web (Docker): arquivos novos na raiz e ajustes de .gitignore/.gitattributes para o servidor
                    ".dockerignore", "Dockerfile", "docker-compose.yml", "requirements-web.txt", "atualizar.sh",
-                   "LEIA-ME_SERVIDOR.txt", "docs/PENNA_WEB.md", ".gitignore", ".gitattributes")
+                   "LEIA-ME_SERVIDOR.txt", "docs/PENNA_WEB.md", ".gitignore", ".gitattributes",
+                   ".github/workflows/deploy.yml",   # deploy automatico do Penna Web (07/12/2026)
+                   ".github/workflows/ci.yml",       # passo da paridade no CI (07/12/2026)
+                   "docs/migracao_spring/",          # plano da migracao para Java (07/12/2026), so documento
+                   "paridade/")                      # F0 da migracao: corpus ficticio, saidas de referencia e inventario
 EXCECAO_SO_ACRESCIMO = "src/penna/ui/app.py"
 # mudanças no Conversor pedidas pelo responsável depois do marco (D-79): validação de CPF, CNS e raça/cor do paciente
 LIBERADOS_PELO_RESPONSAVEL = (
@@ -42,6 +46,8 @@ LIBERADOS_PELO_RESPONSAVEL = (
     "src/penna/cards/template.py", "src/penna/cards/page.py", "Conversor.spec",
     # Penna Web (Docker): seção curta no README
     "README.md",
+    # 07/12/2026: F0 da migracao para Java - referencia ficticia do teste golden que estava fora do Git (CI verde)
+    "tests/fixtures/comprovante_referencia.prn",
 )
 # marco: o último commit do Conversor antes do começo do trabalho da ficha
 BASE = "c7bd484"

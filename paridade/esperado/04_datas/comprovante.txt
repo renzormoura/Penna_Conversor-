@@ -1,0 +1,41 @@
+ ******************************************************************************
+ MS/SAS/DATASUS/0301 SISTEMA DE INFORMACOES AMBULATORIAIS            DATA COMP.
+ 01/07/2026            COMPROVANTE DE REMESSA APAC-MAG               06/2026
+ ******************************************************************************
+                                Tabela : 202606                               
+
+  ORGAO RESPONSVEL PELA INFORMACAO 
+
+  NOME   : ESTABELECIMENTO EXEMPLO
+
+  SIGLA  : EXEMPLO
+
+  C.G.C. : 12.345.678/0001-95
+
+
+  Carimbo e
+  Assinatura : ___________________
+
+
+  SECRETARIA DE SAUDE DESTINO DOS A.P.A.C.(s) 
+
+  NOME  : SECRETARIA MUNICIPAL DE SAUDE EXEMPLO 
+
+  ORGAO (M)UNICIPAL OU (E)STADUAL : M
+
+
+  Setor de                                       Carimbo e
+  Recebimento : __________ Data : ___/___/_____  Assinatura : ________________
+
+
+  ARQUIVO DE APAC(s) GERADO
+
+                  NOME : 04_datas_formatado.JUN
+
+    REGISTROS GRAVADOS : 00026
+
+                PAC(s) : 000005
+
+  IDENT. PROCESSAMENTO : 1-NORMAL
+
+

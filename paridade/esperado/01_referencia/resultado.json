@@ -1,0 +1,21 @@
+{
+  "avisos": 4,
+  "caso": "01_referencia",
+  "competencia": "202606",
+  "erros": 0,
+  "linhas": 1,
+  "nome_txt": "01_referencia_formatado.JUN",
+  "reprovada": false,
+  "resumo": {
+    "checksum": "1942",
+    "competencia": "202606",
+    "qtde_apacs": 1,
+    "registros": 6
+  },
+  "sha256": {
+    "comprovante.txt": "99539ff6cbd89f42008818ba90cf0b74465dc7d99a1e1a0834d75235596d4afd",
+    "demonstrativo.txt": "4a5a6422699498a282e0f1e0b0f321ea81d9cd030e2b8e3a41eed6bef3c3834f",
+    "saida.txt": "27a8688c600625f39c91f288c097c561a5fd9ec9a50d0bd050a471447f628dab",
+    "validacao.txt": "fbf9d96b5d50eabffbcd31a8eb4a2202b413052a1f56e811471c592fd8a4d967"
+  }
+}

@@ -34,6 +34,7 @@ jobs:
         shell: powershell
       - run: python -m unittest discover -s tests
       - run: python -m unittest discover -s tests_ficha -t .
+      - run: python -m unittest discover -s paridade -t .
 
   deploy:
     name: Deploy no servidor

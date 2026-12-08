@@ -93,7 +93,7 @@ def eh_banco_de_dados(caminho: Path) -> bool:
             return all(any(n in titulos for n in COLUNAS[c]) for c in OBRIGATORIAS)
         finally:
             wb.close()
-    except Exception:       # arquivo ilegível ou que não é Excel: segue o fluxo normal e deixa o erro aparecer lá
+    except Exception:       # noqa: BLE001 - arquivo ilegível ou que não é Excel: segue o fluxo normal e deixa o erro aparecer lá
         return False
 
 
@@ -116,7 +116,7 @@ def _tabela_municipios(caminho: Path) -> Dict[str, str]:
     """Nome do município -> código IBGE de 6 dígitos, da aba de referência da própria planilha (vazio se não houver)."""
     try:
         wb, ws = _abrir_aba(caminho, ABA_MUNICIPIOS)
-    except Exception:
+    except Exception:       # noqa: BLE001 - sem a aba de municipios, segue sem o mapa
         return {}
     try:
         if ws is None:

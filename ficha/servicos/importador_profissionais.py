@@ -11,7 +11,7 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, Optional, Tuple
 
 from ..dados import transacao
 from . import auditoria, profissionais
@@ -66,7 +66,7 @@ def _localizar(caminho: Path):
 def tem_profissionais(caminho: Path) -> bool:
     try:
         achado = _localizar(Path(caminho))
-    except Exception:       # arquivo ilegível: o erro aparece na importação
+    except Exception:       # noqa: BLE001 - arquivo ilegível: o erro aparece na importação
         return False
     if achado is None:
         return False

@@ -1,0 +1,12 @@
+{
+  "avisos": 51,
+  "caso": "09_codigos",
+  "competencia": "202606",
+  "erros": 6,
+  "linhas": 12,
+  "nome_txt": "09_codigos_formatado.JUN",
+  "reprovada": true,
+  "sha256": {
+    "validacao.txt": "bebe6cb018d605d72818ed7f21192f4a550bdaf2fa0fc19e0fb923cac3ce0571"
+  }
+}

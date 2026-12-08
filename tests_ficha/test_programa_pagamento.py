@@ -5,7 +5,7 @@ import unittest
 
 from ficha.servicos import estoque, fichas, programas
 from ficha.ui.ponte import Ponte
-from tests_ficha.base import COMPETENCIA, BaseFicha
+from tests_ficha.base import BaseFicha
 
 IMAGEM = "0205010032"            # atributos 053 e 065: série 7 ou 9
 CIRURGIA = "0401020088"          # atributo 052: série 6 ou 9

@@ -1,2 +1,5 @@
 tests/fixtures/* -text
 *.sh text eol=lf
+# paridade Python x Java: saidas de referencia comparadas byte a byte (sem conversao de fim de linha)
+paridade/esperado/** -text
+paridade/corpus/** binary

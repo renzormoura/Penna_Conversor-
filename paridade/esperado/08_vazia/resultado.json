@@ -1,0 +1,12 @@
+{
+  "avisos": 0,
+  "caso": "08_vazia",
+  "competencia": "",
+  "erros": 1,
+  "linhas": 0,
+  "nome_txt": "",
+  "reprovada": true,
+  "sha256": {
+    "validacao.txt": "1699d5bcaf0b602a15fea65074da61492c2d600d1b3d4c66f3309f90a1ba3836"
+  }
+}
