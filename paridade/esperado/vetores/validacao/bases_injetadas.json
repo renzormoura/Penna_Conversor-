@@ -1,0 +1,132 @@
+{
+ "base_ceps": [
+  "00000123",
+  "01001000",
+  "20000000"
+ ],
+ "catalogo_pa": {
+  "090501003": {
+   "PA_ID": "090501003",
+   "PA_CMP": "202606",
+   "PA_IDADEMX": "130",
+   "PA_IDADEMN": "18",
+   "PA_SEXO": "A",
+   "PA_QTDMAX": "1",
+   "PA_SECOBRI": "S"
+  },
+  "021106023": {
+   "PA_ID": "021106023",
+   "PA_CMP": "202606",
+   "PA_IDADEMX": "abc",
+   "PA_IDADEMN": "0",
+   "PA_SEXO": "F",
+   "PA_QTDMAX": " 5 ",
+   "PA_SECOBRI": "N"
+  },
+  "021106010": {
+   "PA_ID": "021106010",
+   "PA_CMP": "202606",
+   "PA_IDADEMX": "",
+   "PA_IDADEMN": "60",
+   "PA_SEXO": " m ",
+   "PA_QTDMAX": "1_0",
+   "PA_SECOBRI": ""
+  },
+  "030101007": {
+   "PA_ID": "030101007",
+   "PA_CMP": "202606",
+   "PA_IDADEMX": "10",
+   "PA_IDADEMN": "",
+   "PA_SEXO": "",
+   "PA_QTDMAX": "-1",
+   "PA_SECOBRI": "s"
+  },
+  "000000012": {
+   "PA_ID": "000000012",
+   "PA_CMP": "202606",
+   "PA_IDADEMX": "٩٩",
+   "PA_IDADEMN": "",
+   "PA_SEXO": "ſ",
+   "PA_QTDMAX": "٣",
+   "PA_SECOBRI": "ſ"
+  }
+ },
+ "pares_secundarios": {
+  "090501003": {
+   "021106023": "2",
+   "21106010": "",
+   "021106012": "000",
+   "211060100": "1"
+  },
+  "030101007": {}
+ },
+ "habilitacoes_exigidas": {
+  "090501003": [
+   "0601"
+  ],
+  "021106023": [
+   "0602",
+   "0603"
+  ],
+  "021106010": []
+ },
+ "habilitacoes_cnes": [
+  "0603"
+ ],
+ "cids_registros": [
+  {
+   "CD_COD": "H401",
+   "CMP_INI": "200801",
+   "CMP_FIM": "",
+   "RESTRSEXO": ""
+  },
+  {
+   "CD_COD": "N40",
+   "CMP_INI": "",
+   "CMP_FIM": "",
+   "RESTRSEXO": "1"
+  },
+  {
+   "CD_COD": "N40",
+   "CMP_INI": "",
+   "CMP_FIM": "",
+   "RESTRSEXO": "2"
+  },
+  {
+   "CD_COD": "O80",
+   "CMP_INI": "200001",
+   "CMP_FIM": "209912",
+   "RESTRSEXO": " 2 "
+  },
+  {
+   "CD_COD": "Z00",
+   "CMP_INI": "203001",
+   "CMP_FIM": "",
+   "RESTRSEXO": ""
+  },
+  {
+   "CD_COD": " h50 ",
+   "CMP_INI": "",
+   "CMP_FIM": "202001",
+   "RESTRSEXO": "1"
+  },
+  {
+   "CD_COD": "",
+   "CMP_INI": "",
+   "CMP_FIM": "",
+   "RESTRSEXO": "1"
+  }
+ ],
+ "regras_condicionadas": {
+  "090501003": [
+   "0009",
+   "0010"
+  ],
+  "021106023": [
+   "0001"
+  ]
+ },
+ "historico_apacs": [
+  "3326700000099"
+ ]
+}

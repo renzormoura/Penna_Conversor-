@@ -1,0 +1,314 @@
+{
+ "202606_sigtap": {
+  "competencia": "202606",
+  "usar_sigtap": true,
+  "base_ceps": null,
+  "catalogo_pa": {
+   "tamanho": 3220,
+   "sha256": "f9c679cf18cad21434a2df79d6e188a2b97e049a8b43d2406a91fc7f816d06a2"
+  },
+  "pares_secundarios": {
+   "tamanho": 263,
+   "sha256": "00a82b81356e68881c071495a42de1a84331ac3428ce979205b3b9198a0ae335"
+  },
+  "habilitacoes_exigidas": {
+   "tamanho": 1847,
+   "sha256": "096e26c3144975837dc7cebab29b9a0902aaabcda80fd894039637e25bc1ac0c"
+  },
+  "habilitacoes_cnes": {
+   "tamanho": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "cids_validos": {
+   "tamanho": 14270,
+   "sha256": "54f50ac42a0aa669466bd2f8dec6365e30b19d064242a30150db74fa93ede0d1"
+  },
+  "cids_registros": {
+   "tamanho": 14270,
+   "sha256": "8d457f69cd9bbf8ae7c4daef24862269763c60784eac682be0d64797149f460a"
+  },
+  "cids_restricoes": {
+   "tamanho": 14270,
+   "sha256": "7955a8fb9ceca9dd0df81f82a511d686fb1b584f9a40f04eeb216451f1447242"
+  },
+  "regras_condicionadas": {
+   "tamanho": 1541,
+   "sha256": "2941927e4c54b0f356353d0612313d107db3e791570f500f720e6d563bcee596"
+  },
+  "historico_apacs": null
+ },
+ "202606_sem_sigtap": {
+  "competencia": "202606",
+  "usar_sigtap": false,
+  "base_ceps": null,
+  "catalogo_pa": {
+   "tamanho": 3220,
+   "sha256": "f9c679cf18cad21434a2df79d6e188a2b97e049a8b43d2406a91fc7f816d06a2"
+  },
+  "pares_secundarios": null,
+  "habilitacoes_exigidas": null,
+  "habilitacoes_cnes": null,
+  "cids_validos": null,
+  "cids_registros": null,
+  "cids_restricoes": null,
+  "regras_condicionadas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "historico_apacs": null
+ },
+ "202001_sigtap": {
+  "competencia": "202001",
+  "usar_sigtap": true,
+  "base_ceps": null,
+  "catalogo_pa": null,
+  "pares_secundarios": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "habilitacoes_exigidas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "habilitacoes_cnes": {
+   "tamanho": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "cids_validos": {
+   "tamanho": 13384,
+   "sha256": "5d735a9e409a213d383fafbd17d8011caf0ee0c552ee5bd913e16e8151194337"
+  },
+  "cids_registros": {
+   "tamanho": 14270,
+   "sha256": "8d457f69cd9bbf8ae7c4daef24862269763c60784eac682be0d64797149f460a"
+  },
+  "cids_restricoes": {
+   "tamanho": 14270,
+   "sha256": "7955a8fb9ceca9dd0df81f82a511d686fb1b584f9a40f04eeb216451f1447242"
+  },
+  "regras_condicionadas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "historico_apacs": null
+ },
+ "202001_sem_sigtap": {
+  "competencia": "202001",
+  "usar_sigtap": false,
+  "base_ceps": null,
+  "catalogo_pa": null,
+  "pares_secundarios": null,
+  "habilitacoes_exigidas": null,
+  "habilitacoes_cnes": null,
+  "cids_validos": null,
+  "cids_registros": null,
+  "cids_restricoes": null,
+  "regras_condicionadas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "historico_apacs": null
+ },
+ "200712_sigtap": {
+  "competencia": "200712",
+  "usar_sigtap": true,
+  "base_ceps": null,
+  "catalogo_pa": null,
+  "pares_secundarios": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "habilitacoes_exigidas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "habilitacoes_cnes": {
+   "tamanho": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "cids_validos": {
+   "tamanho": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "cids_registros": {
+   "tamanho": 14270,
+   "sha256": "8d457f69cd9bbf8ae7c4daef24862269763c60784eac682be0d64797149f460a"
+  },
+  "cids_restricoes": {
+   "tamanho": 14270,
+   "sha256": "7955a8fb9ceca9dd0df81f82a511d686fb1b584f9a40f04eeb216451f1447242"
+  },
+  "regras_condicionadas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "historico_apacs": null
+ },
+ "200712_sem_sigtap": {
+  "competencia": "200712",
+  "usar_sigtap": false,
+  "base_ceps": null,
+  "catalogo_pa": null,
+  "pares_secundarios": null,
+  "habilitacoes_exigidas": null,
+  "habilitacoes_cnes": null,
+  "cids_validos": null,
+  "cids_registros": null,
+  "cids_restricoes": null,
+  "regras_condicionadas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "historico_apacs": null
+ },
+ "199901_sigtap": {
+  "competencia": "199901",
+  "usar_sigtap": true,
+  "base_ceps": null,
+  "catalogo_pa": null,
+  "pares_secundarios": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "habilitacoes_exigidas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "habilitacoes_cnes": {
+   "tamanho": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "cids_validos": {
+   "tamanho": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "cids_registros": {
+   "tamanho": 14270,
+   "sha256": "8d457f69cd9bbf8ae7c4daef24862269763c60784eac682be0d64797149f460a"
+  },
+  "cids_restricoes": {
+   "tamanho": 14270,
+   "sha256": "7955a8fb9ceca9dd0df81f82a511d686fb1b584f9a40f04eeb216451f1447242"
+  },
+  "regras_condicionadas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "historico_apacs": null
+ },
+ "199901_sem_sigtap": {
+  "competencia": "199901",
+  "usar_sigtap": false,
+  "base_ceps": null,
+  "catalogo_pa": null,
+  "pares_secundarios": null,
+  "habilitacoes_exigidas": null,
+  "habilitacoes_cnes": null,
+  "cids_validos": null,
+  "cids_registros": null,
+  "cids_restricoes": null,
+  "regras_condicionadas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "historico_apacs": null
+ },
+ "vazia_sigtap": {
+  "competencia": "",
+  "usar_sigtap": true,
+  "base_ceps": null,
+  "catalogo_pa": {
+   "tamanho": 3220,
+   "sha256": "f9c679cf18cad21434a2df79d6e188a2b97e049a8b43d2406a91fc7f816d06a2"
+  },
+  "pares_secundarios": null,
+  "habilitacoes_exigidas": null,
+  "habilitacoes_cnes": null,
+  "cids_validos": null,
+  "cids_registros": null,
+  "cids_restricoes": null,
+  "regras_condicionadas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "historico_apacs": null
+ },
+ "vazia_sem_sigtap": {
+  "competencia": "",
+  "usar_sigtap": false,
+  "base_ceps": null,
+  "catalogo_pa": {
+   "tamanho": 3220,
+   "sha256": "f9c679cf18cad21434a2df79d6e188a2b97e049a8b43d2406a91fc7f816d06a2"
+  },
+  "pares_secundarios": null,
+  "habilitacoes_exigidas": null,
+  "habilitacoes_cnes": null,
+  "cids_validos": null,
+  "cids_registros": null,
+  "cids_restricoes": null,
+  "regras_condicionadas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "historico_apacs": null
+ },
+ "209912_sigtap": {
+  "competencia": "209912",
+  "usar_sigtap": true,
+  "base_ceps": null,
+  "catalogo_pa": {
+   "tamanho": 3220,
+   "sha256": "f9c679cf18cad21434a2df79d6e188a2b97e049a8b43d2406a91fc7f816d06a2"
+  },
+  "pares_secundarios": {
+   "tamanho": 263,
+   "sha256": "00a82b81356e68881c071495a42de1a84331ac3428ce979205b3b9198a0ae335"
+  },
+  "habilitacoes_exigidas": {
+   "tamanho": 1847,
+   "sha256": "096e26c3144975837dc7cebab29b9a0902aaabcda80fd894039637e25bc1ac0c"
+  },
+  "habilitacoes_cnes": {
+   "tamanho": 0,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "cids_validos": {
+   "tamanho": 14270,
+   "sha256": "54f50ac42a0aa669466bd2f8dec6365e30b19d064242a30150db74fa93ede0d1"
+  },
+  "cids_registros": {
+   "tamanho": 14270,
+   "sha256": "8d457f69cd9bbf8ae7c4daef24862269763c60784eac682be0d64797149f460a"
+  },
+  "cids_restricoes": {
+   "tamanho": 14270,
+   "sha256": "7955a8fb9ceca9dd0df81f82a511d686fb1b584f9a40f04eeb216451f1447242"
+  },
+  "regras_condicionadas": {
+   "tamanho": 1541,
+   "sha256": "2941927e4c54b0f356353d0612313d107db3e791570f500f720e6d563bcee596"
+  },
+  "historico_apacs": null
+ },
+ "209912_sem_sigtap": {
+  "competencia": "209912",
+  "usar_sigtap": false,
+  "base_ceps": null,
+  "catalogo_pa": {
+   "tamanho": 3220,
+   "sha256": "f9c679cf18cad21434a2df79d6e188a2b97e049a8b43d2406a91fc7f816d06a2"
+  },
+  "pares_secundarios": null,
+  "habilitacoes_exigidas": null,
+  "habilitacoes_cnes": null,
+  "cids_validos": null,
+  "cids_registros": null,
+  "cids_restricoes": null,
+  "regras_condicionadas": {
+   "tamanho": 0,
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "historico_apacs": null
+ }
+}

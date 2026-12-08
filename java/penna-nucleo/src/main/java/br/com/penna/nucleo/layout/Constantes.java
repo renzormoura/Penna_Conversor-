@@ -1,5 +1,7 @@
 package br.com.penna.nucleo.layout;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -32,14 +34,23 @@ public final class Constantes {
     public static final String COMPETENCIA_INDEFINIDA = "000000";
     public static final int MAX_PROCEDIMENTOS_SECUNDARIOS = 9;
 
-    /** Largura dos campos de texto do bloco 14 (coluna da planilha → largura). Acima disso o gerador corta. */
-    public static final Map<String, Integer> LARGURA_TEXTO = Map.ofEntries(
-            Map.entry("Nome_Paciente", 30), Map.entry("Nome_Da_Mae", 30), Map.entry("Nome_Do_Responsavel", 30),
-            Map.entry("Rua", 30), Map.entry("Numero_Endereco", 5), Map.entry("Complemento", 10),
-            Map.entry("Bairro", 30), Map.entry("Email", 40), Map.entry("Nome_Profissional", 30),
-            Map.entry("Autorizador_Nome", 30), Map.entry("Cid_Causas_Assoc", 4), Map.entry("No_Prontuario", 10),
-            Map.entry("Cod_Orgao_Emiss", 10), Map.entry("INE", 10), Map.entry("Etnia", 4));
+    /**
+     * Largura dos campos de texto do bloco 14 (coluna da planilha → largura). Acima disso o gerador corta. A ordem é a do
+     * Python: a validação percorre os campos nela, e ela decide a ordem das ocorrências no relatório.
+     */
+    public static final Map<String, Integer> LARGURA_TEXTO = emOrdem(
+            "Nome_Paciente", 30, "Nome_Da_Mae", 30, "Nome_Do_Responsavel", 30, "Rua", 30, "Numero_Endereco", 5,
+            "Complemento", 10, "Bairro", 30, "Email", 40, "Nome_Profissional", 30, "Autorizador_Nome", 30,
+            "Cid_Causas_Assoc", 4, "No_Prontuario", 10, "Cod_Orgao_Emiss", 10, "INE", 10, "Etnia", 4);
 
     private Constantes() {
+    }
+
+    private static Map<String, Integer> emOrdem(Object... paresChaveValor) {
+        Map<String, Integer> m = new LinkedHashMap<>();
+        for (int i = 0; i < paresChaveValor.length; i += 2) {
+            m.put((String) paresChaveValor[i], (Integer) paresChaveValor[i + 1]);
+        }
+        return Collections.unmodifiableMap(m);
     }
 }

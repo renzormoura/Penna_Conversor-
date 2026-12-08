@@ -11,6 +11,7 @@ import java.nio.charset.CharsetEncoder;
 import java.nio.charset.CodingErrorAction;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
 
@@ -76,6 +77,23 @@ public final class Txt {
             return bytes;
         } catch (CharacterCodingException e) {
             throw new ForaDoCp1252Exception(e);
+        }
+    }
+
+    /** {@code chr(c).encode("cp1252")} funciona? */
+    public static boolean cabeNoCp1252(int c) {
+        return c >= 0 && c <= Character.MAX_VALUE && CABE_NO_CP1252.get(c);
+    }
+
+    /** Os caracteres que o cp1252 tem (todos no plano básico), calculados uma vez. */
+    private static final BitSet CABE_NO_CP1252 = new BitSet(Character.MAX_VALUE + 1);
+
+    static {
+        CharsetEncoder enc = CODIFICACAO.newEncoder();
+        for (char c = 0; c < Character.MAX_VALUE; c++) {
+            if (!Character.isSurrogate(c) && enc.canEncode(c)) {
+                CABE_NO_CP1252.set(c);
+            }
         }
     }
 

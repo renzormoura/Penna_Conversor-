@@ -51,7 +51,7 @@ from penna.remittance.statement import secao_apac  # noqa: E402
 from penna.validation import validar_planilha  # noqa: E402
 from penna.validation.model import formatar_linha_rconsist, tem_erros  # noqa: E402
 
-from paridade import vetores_layout, vetores_referencia  # noqa: E402
+from paridade import vetores_layout, vetores_referencia, vetores_validacao  # noqa: E402
 
 core_text = importlib.import_module("penna.core.text")  # o __init__ do core troca o nome text pela função
 
@@ -219,6 +219,7 @@ def gerar_vetores_core(pasta: Path) -> None:
     gerar_vetores_config(pasta / "config")
     vetores_referencia.gerar(pasta / "referencia", bundled_tables_dir())
     vetores_layout.gerar(pasta / "layout", CORPUS, pasta.parent, pasta / "config")
+    vetores_validacao.gerar(pasta / "validacao", CORPUS, pasta / "layout")
 
 
 # Conteúdos fictícios do penna_config.json (F2.2): None = arquivo ausente; bytes = conteúdo exato do arquivo.

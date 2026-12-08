@@ -327,6 +327,19 @@ Ordem obrigatória (cada item só começa com o anterior verde):
   - Diferenças de propósito: o config e a data de geração chegam por parâmetro (o Python lia o config global e a data de hoje); `Txt.exportar` devolve os bytes e quem chama grava; a leitura do `.xlsx` (`carregar_planilha`) e `apacs_sem_numero`, que dependem do Excel e do número da linha, ficam para o 2.12, junto com o leitor de planilha.
   - Igual ao Python, de propósito (a paridade cobra): o checksum usa o `int()` do Python (espaços, sinal, `_`, dígitos de outros alfabetos) e quebra com nº de APAC que não é número; o CPF com mais de 11 dígitos **alarga** o bloco 14 (o validador barra antes); o indicador de destino é o primeiro caractere sem limpar; caractere fora do cp1252 faz a geração falhar (nunca vira `?`). A planilha `09_codigos` do corpus quebra assim no Python (`BAIRRO ŁODZ`); a validação a reprova antes.
 
+- [x] 2.5 `validacao` (2026-12-08): `br.com.penna.nucleo.validacao` com `Validador` (o motor e a lista `DA_LINHA`, na ordem do Python), `RegrasDaLinha` (APAC, textos, datas, paciente, endereço e CID), `RegrasDeProcedimento` (as regras de item, `DO_ITEM`, e a condicionada 0009), `Regra`, `Contexto` (as bases, com `Bases` injetadas, `Fontes` e `Opcoes`), `Consultas` (as consultas às tabelas), `LinhaApac`, `Ocorrencia`, `ResultadoValidacao` e `Catalogo`. Paridade: `paridade/esperado/vetores/validacao/` (gerado por `paridade/vetores_validacao.py`): 89 planilhas fictícias (83 de uma linha difícil cada e 6 de várias linhas) validadas em quatro cenários de bases (fictícias injetadas, vazias, as do projeto e sem SIGTAP), com as mesmas ocorrências, na mesma ordem, com o mesmo `SEQ` e as mesmas regras desativadas. Os vetores disparam os 26 códigos do catálogo; o corpus dispara 18. Também entram o contexto lido das tabelas do projeto (6 competências, com e sem SIGTAP; tamanho e SHA-256 de uma forma canônica), o catálogo, o `isdigit` e o cp1252 conferidos em cada ponto de código e, de ponta a ponta, o `validacao.txt` e as contagens de cada planilha do corpus. Os testes do Python sobre a validação estão portados em `ValidacaoTest`.
+  - Diferenças de propósito: o config chega por parâmetro, e o CNES padrão é lido dele na hora do uso, como no Python. A S_CEP não tem cache global, porque o `Tabelas` já guarda cada arquivo. O histórico de remessas entra como um `Supplier`, porque `remessa` é o 2.6. O resultado é um `record` com as ocorrências e as regras desativadas; no Python era uma lista com um atributo a mais.
+  - Igual ao Python, de propósito (a paridade cobra):
+    - o `str.isdigit()` do logradouro aceita sobrescritos e algarismos circulados, então `8²` e `①` passam;
+    - os limites da S_PA passam pelo `int()` do Python (`" 5 "`, `1_0`, `٣`, `-1`), e um `PA_IDADEMX` corrompido desliga também o mínimo;
+    - o limite vazio de um par cai no primeiro par equivalente sem os zeros à esquerda;
+    - com só uma das bases de habilitação (S_PAHA ou XUPSHA), a 030008 não roda, nem pela lista fixa;
+    - o nº de APAC inválido sai com a APAC vazia, o que reinicia o `SEQ`;
+    - o CNES padrão não é cortado em 7 dígitos, então um config com CNES maior avisa 030001 em toda linha.
+  - Diferença conhecida, fora do alcance dos dados: o Java 21 usa o Unicode 15 e o Python 3.10 o Unicode 13. Dígitos de alfabetos novos (Tangsa, Kawi e Nag Mundari, 30 caracteres) contam como dígito só no Java. Vale também para o `core` desde o 2.1.
+  - O `LARGURA_TEXTO` do `layout` virou mapa ordenado: a validação percorre os campos na ordem do Python, e essa ordem decide a das ocorrências. O `Txt.cabeNoCp1252` usa uma tabela calculada uma vez.
+
+
 ### F3. Banco (`penna-web/dados`)
 
 **Entrada:** F2 até 2.7 pronta (os serviços dependem de numeração e validação).

@@ -3,6 +3,7 @@ package br.com.penna.nucleo.core;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Operações de texto com o comportamento exato do Python, para os lugares em que o Java faria diferente e a diferença
@@ -148,6 +149,88 @@ public final class ComoPython {
         }
         BigInteger n = new BigInteger(sb.toString());
         return negativo ? n.negate() : n;
+    }
+
+    /**
+     * Os caracteres que o {@code str.isdigit()} do Python 3.10 aceita sem serem dígitos decimais: sobrescritos,
+     * subscritos, algarismos circulados... (faixas {@code [início, fim]}, geradas a partir do Python).
+     */
+    private static final int[] DIGITOS_NAO_DECIMAIS = {
+        0xB2, 0xB3, 0xB9, 0xB9, 0x1369, 0x1371, 0x19DA, 0x19DA, 0x2070, 0x2070, 0x2074, 0x2079, 0x2080, 0x2089,
+        0x2460, 0x2468, 0x2474, 0x247C, 0x2488, 0x2490, 0x24EA, 0x24EA, 0x24F5, 0x24FD, 0x24FF, 0x24FF,
+        0x2776, 0x277E, 0x2780, 0x2788, 0x278A, 0x2792, 0x10A40, 0x10A43, 0x10E60, 0x10E68, 0x11052, 0x1105A,
+        0x1F100, 0x1F10A,
+    };
+
+    /** {@code chr(c).isdigit()}: dígito decimal de qualquer alfabeto ou um dos {@link #DIGITOS_NAO_DECIMAIS}. */
+    public static boolean eDigito(int c) {
+        if (Character.isDigit(c)) {
+            return true;
+        }
+        for (int i = 0; i < DIGITOS_NAO_DECIMAIS.length; i += 2) {
+            if (c >= DIGITOS_NAO_DECIMAIS[i] && c <= DIGITOS_NAO_DECIMAIS[i + 1]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** {@code s.isdigit()}: não vazio e todo caractere é {@linkplain #eDigito(int) dígito}. */
+    public static boolean eDigito(String s) {
+        return !s.isEmpty() && s.codePoints().allMatch(ComoPython::eDigito);
+    }
+
+    /** {@code s.lstrip(c)}. */
+    public static String tirarEsquerda(String s, char c) {
+        int i = 0;
+        while (i < s.length() && s.charAt(i) == c) {
+            i++;
+        }
+        return s.substring(i);
+    }
+
+    /** {@code s.strip(c)}. */
+    public static String tirar(String s, char c) {
+        String t = tirarEsquerda(s, c);
+        int fim = t.length();
+        while (fim > 0 && t.charAt(fim - 1) == c) {
+            fim--;
+        }
+        return t.substring(0, fim);
+    }
+
+    /** {@code s.ljust(largura)}: completa com espaços até a largura em caracteres; nunca corta. */
+    public static String ljust(String s, int largura) {
+        int falta = largura - Texto.tamanho(s);
+        return falta > 0 ? s + " ".repeat(falta) : s;
+    }
+
+    /** {@code s.rjust(largura)}: espaços à esquerda até a largura em caracteres; nunca corta. */
+    public static String rjust(String s, int largura) {
+        int falta = largura - Texto.tamanho(s);
+        return falta > 0 ? " ".repeat(falta) + s : s;
+    }
+
+    /** {@code s.upper()} (completo, não só ASCII: {@code ß} vira {@code SS}). */
+    public static String upper(String s) {
+        return s.toUpperCase(Locale.ROOT);
+    }
+
+    /**
+     * {@code repr(chr(c))} para caracteres de controle e do Latin-1: {@code '\n'}, {@code '\t'}, {@code '\r'},
+     * {@code '\x01'}, {@code '\x7f'}. Imprimíveis saem entre aspas simples.
+     */
+    public static String repr(int c) {
+        String corpo = switch (c) {
+            case '\n' -> "\\n";
+            case '\t' -> "\\t";
+            case '\r' -> "\\r";
+            case '\\' -> "\\\\";
+            case '\'' -> "\\'";
+            default -> c < 0x20 || c >= 0x7F && c <= 0xA0 || c == 0xAD
+                    ? String.format("\\x%02x", c) : new String(Character.toChars(c));
+        };
+        return "'" + corpo + "'";
     }
 
     /** Só os dígitos ({@code re.sub(r"\D", "", s)}), sem passar pela limpeza de {@link Texto#digitos}. */
