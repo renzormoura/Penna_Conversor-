@@ -19,6 +19,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
  * Estoque de números de APAC ({@code ficha/servicos/estoque.py}): o analista importa os TXT da Secretaria e os setores
@@ -202,19 +203,30 @@ public final class Estoque {
 
     /** {@code reservar}: o próximo número livre do tipo e do mês da ficha (na ordem em que foi importado). */
     public String reservar(Integer fichaId, String setor, String competencia, String tipo, String por) {
-        if (!ENTREGAVEIS.contains(tipo)) {
+        validarTipo(tipo);
+        return escrita.executar(jdbc -> reservarCom(jdbc, fichaId, setor, competencia, tipo, por));
+    }
+
+    private static void validarTipo(String tipo) {
+        if (tipo == null || !ENTREGAVEIS.contains(tipo)) {
             throw new ErroEstoque("Este tipo de número não é entregue a uma ficha.");
         }
+    }
+
+    /**
+     * O {@link #reservar} dentro de uma transação que já existe (a da ficha): não abre outra, para um {@link SemNumero}
+     * capturado por quem chamou não marcar a transação de fora para desfazer.
+     */
+    String reservarCom(JdbcClient jdbc, Integer fichaId, String setor, String competencia, String tipo, String por) {
+        validarTipo(tipo);
         String s = ComoPython.strip(setor == null ? "" : setor).toUpperCase(Locale.ROOT);
-        return escrita.executar(jdbc -> {
-            LocalDateTime agora = relogio.get();
-            String numero = br.com.penna.web.dados.Numeros.reservarProximo(jdbc, competencia, tipo, s, fichaId, agora)
-                    .orElseThrow(() -> new SemNumero("Faltam números de " + Tipos.rotulo(tipo) + " de "
-                            + mesBr(competencia) + ". Peça ao analista para importar o TXT desse mês."));
-            Auditoria.registrar(jdbc, agora, por, "numero_apac", numero, "reservar", null,
-                    mapa("ficha", fichaId, "setor", s));
-            return numero;
-        });
+        LocalDateTime agora = relogio.get();
+        String numero = br.com.penna.web.dados.Numeros.reservarProximo(jdbc, competencia, tipo, s, fichaId, agora)
+                .orElseThrow(() -> new SemNumero("Faltam números de " + Tipos.rotulo(tipo) + " de "
+                        + mesBr(competencia) + ". Peça ao analista para importar o TXT desse mês."));
+        Auditoria.registrar(jdbc, agora, por, "numero_apac", numero, "reservar", null,
+                mapa("ficha", fichaId, "setor", s));
+        return numero;
     }
 
     /** {@code estado_do_numero}. */
@@ -224,7 +236,12 @@ public final class Estoque {
 
     /** {@code liberar}: devolve ao estoque o número de uma ficha descartada. Número enviado nunca volta. */
     public void liberar(String numero, String por) {
-        java.util.Optional<String> estado = estadoDoNumero(numero);
+        escrita.rodar(jdbc -> liberarCom(jdbc, numero, por));
+    }
+
+    /** O {@link #liberar} dentro de uma transação que já existe. */
+    void liberarCom(JdbcClient jdbc, String numero, String por) {
+        java.util.Optional<String> estado = br.com.penna.web.dados.Numeros.estado(jdbc, numero);
         if (estado.isEmpty()) {
             return;
         }
@@ -234,11 +251,9 @@ public final class Estoque {
         if (!estado.get().equals("reservado")) {
             return;
         }
-        escrita.rodar(jdbc -> {
-            LocalDateTime agora = relogio.get();
-            br.com.penna.web.dados.Numeros.liberar(jdbc, numero, agora);
-            Auditoria.registrar(jdbc, agora, por, "numero_apac", numero, "liberar", null, null);
-        });
+        LocalDateTime agora = relogio.get();
+        br.com.penna.web.dados.Numeros.liberar(jdbc, numero, agora);
+        Auditoria.registrar(jdbc, agora, por, "numero_apac", numero, "liberar", null, null);
     }
 
     /** {@code marcar_enviado}: trava o número para sempre (a ficha foi enviada). */
