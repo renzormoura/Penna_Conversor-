@@ -173,10 +173,27 @@ public final class TelaPdf implements Tela {
     private PDType0Font pdf(String alias) throws IOException {
         PDType0Font f = fontes.get(alias);
         if (f == null) {
-            f = PDType0Font.load(doc, new ByteArrayInputStream(Fontes.bytes(alias)), true);
+            f = PDType0Font.load(doc, new ByteArrayInputStream(semLigaduras(Fontes.bytes(alias))), true);
             fontes.put(alias, f);
         }
         return f;
+    }
+
+    /**
+     * A fonte sem a tabela {@code GSUB}: o PDFBox 3 aplicaria as ligaduras latinas da Carlito ("ti" vira um glifo só,
+     * mais estreito, e some da extração de texto); o reportlab não aplica nenhuma. A etiqueta da tabela muda no
+     * diretório da fonte e o PDFBox deixa de achá-la (o subconjunto embutido não leva essa tabela de qualquer jeito).
+     */
+    static byte[] semLigaduras(byte[] ttf) {
+        byte[] b = ttf.clone();
+        int tabelas = (b[4] & 0xFF) << 8 | b[5] & 0xFF;
+        for (int i = 0; i < tabelas; i++) {
+            int p = 12 + 16 * i;
+            if (b[p] == 'G' && b[p + 1] == 'S' && b[p + 2] == 'U' && b[p + 3] == 'B') {
+                b[p] = 'X';
+            }
+        }
+        return b;
     }
 
     /** O texto com o que a fonte não tem trocado por {@code ?} (o espaço sem quebra vira espaço). */

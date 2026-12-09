@@ -425,6 +425,21 @@ Ordem obrigatória (cada item só começa com o anterior verde):
     - o início da validade nos extras sem a coluna do fim na linha quebra (o `list.index` do Python);
     - texto centralizado mais largo que a célula começa antes dela e é cortado pelo recorte: "MASCULINO" no `D12` perde a primeira letra, como no PDF de hoje.
   - Fica para o 2.9 em diante: o prontuário em PDF, que usa as fichas.
+- [x] 2.9 `prontuarios` (2026-12-08): `br.com.penna.nucleo.prontuarios`. Classes:
+  - `Leitura` (o `leitura.py`: a aba LISTAGEM, a chave do cabeçalho, as linhas ocultas pelo filtro) sobre `XlsxSomenteLeitura`, que reproduz o openpyxl em modo somente leitura: dimensão da aba, linhas puladas e buracos, números (`_cast_number`), datas e durações nas duas épocas (1900 e 1904, com o dia fantasma de 1900), textos compartilhados e em linha, fonética fora, estilos de data embutidos e próprios; apoio em `No`, `Xml`, `Intervalos`, `Numeros`, `FormatosNumericos` e `Datas`;
+  - `Conteudo` (o `montar_prontuario`) e `Prontuarios` (modelo, escala das duas páginas, nome do arquivo, `exportar_prontuarios` e o limite de 200 da tela em `muitosPacientes`). O desenho reaproveita `Pagina` e `Modelo` das fichas.
+
+  Paridade: `paridade/esperado/vetores/prontuarios/` (gerado por `paridade/vetores_prontuarios.py`): 48 Excels da LISTAGEM (feitos pelo openpyxl e escritos à mão em XML cru: tipos de célula, épocas, estilos, linhas fora de ordem, sem `r`, repetidas, ocultas com `1` e `true`, dimensão estranha, XML quebrado, aba sem arquivo, outra extensão, arquivo que nem é ZIP), com o `eh_arquivo_de_prontuario` e o `ler_listagem` (pacientes, total e ocultos, ou o tipo do erro); a chave do cabeçalho para todo caractere do Unicode 13 (SHA-256); 24 pacientes montados; o modelo; nomes de arquivo; o desenho chamada a chamada, o progresso e o `prontuarios.pdf` de 3 pacientes, comparado pela 9.3.
+
+  Os testes do Python estão portados em `ProntuariosTest`, fora a tela (Tkinter). Das 29 mutações de propósito (linhas ocultas, cabeçalho, dimensão, buracos, tipos de célula, estilos, épocas, durações, conteúdo, escala, páginas, índice, limite, nome), todas derrubam algum teste; 5 só caíram depois de ganhar vetor ou teste (estilo 0 de data, índice negativo de texto compartilhado, o dia 60 de 1900, duração com fração de milissegundo e página curta que não amplia).
+  - Diferenças de propósito:
+    - o caminho do modelo e a data de hoje chegam por parâmetro;
+    - o Java 21 conhece o Unicode 15, o Python do projeto o 13: os vetores da chave cobrem só o que os dois conhecem;
+    - as fontes do PDF vão sem a tabela de ligaduras (`GSUB`): o PDFBox 3 juntaria "ti" num glifo só (some da extração e muda a largura); o reportlab não junta nada. Vale também para as fichas.
+  - Igual ao Python, de propósito:
+    - uma linha ruim depois da primeira não impede o `eh_arquivo_de_prontuario` (só a primeira linha é lida);
+    - "marca combinante" é a do `unicodedata.combining` (classe canônica diferente de zero), não a categoria Mn/Mc/Me;
+    - os erros de Excel estragado são os do openpyxl (número inválido, texto compartilhado que não existe, infinito).
 
 ### F3. Banco (`penna-web/dados`)
 

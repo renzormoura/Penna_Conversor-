@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** Constantes do modelo da ficha, geometria e tabelas de referência ({@code cards/constants.py}). */
-final class Constantes {
+public final class Constantes {
 
     static final String NOME_TEMPLATE = "modelo_ficha_oci_oftalmologia.xlsx";
     static final String FOLHA = "OCI OFTALMOLOGIA";
@@ -28,12 +28,12 @@ final class Constantes {
             "J23", "Q23", "H24", "G29", "V29", "F30", "N30", "N35", "T35", "R52", "R53", "J59", "W59", "F60", "V60",
             "I70", "J71", "U71", "C73", "I110", "H111");
 
-    static final Map<String, String> SEXOS = Map.of("M", "MASCULINO", "F", "FEMININO");
-    static final Map<String, String> RACAS = Map.ofEntries(
+    public static final Map<String, String> SEXOS = Map.of("M", "MASCULINO", "F", "FEMININO");
+    public static final Map<String, String> RACAS = Map.ofEntries(
             Map.entry("1", "BRANCO"), Map.entry("01", "BRANCO"), Map.entry("2", "PRETO"), Map.entry("02", "PRETO"),
             Map.entry("3", "PARDO"), Map.entry("03", "PARDO"), Map.entry("4", "INDIGENA"), Map.entry("04", "INDIGENA"),
             Map.entry("5", "AMARELO"), Map.entry("05", "AMARELO"), Map.entry("99", "SEM INFORMACAO"));
-    static final Map<String, String> TIPOS_LOGRADOURO = Map.of("8", "AV.", "81", "RUA", "31", "EST.");
+    public static final Map<String, String> TIPOS_LOGRADOURO = Map.of("8", "AV.", "81", "RUA", "31", "EST.");
 
     static final String GRADE_COR = "#D9D9D9";
     static final double GRADE_ESP = 0.55;
@@ -44,7 +44,7 @@ final class Constantes {
     static final int[] TEMA_MAPA = {1, 0, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11};
 
     /** O {@code \s} do Python (o que o {@code str.isspace()} aceita). */
-    static final String S = "[\\t\\n\\x0B\\f\\r\\x1C-\\x20\\x85\\xA0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F"
+    public static final String S = "[\\t\\n\\x0B\\f\\r\\x1C-\\x20\\x85\\xA0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F"
             + "\\u205F\\u3000]";
     /** O {@code \d} do Python. */
     static final String D = "\\p{Nd}";

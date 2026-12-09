@@ -42,7 +42,7 @@ class ArquiteturaTest {
         PERMITIDO.put("fichas", Set.of("config", "core", "caminhos", "referencia"));  // penna.cards
         PERMITIDO.put("resumo", Set.of("core"));
         PERMITIDO.put("numeracao", Set.of("caminhos", "core"));  // penna.numeracao (+ core: as regras do Python)
-        PERMITIDO.put("prontuarios", Set.of("fichas"));
+        PERMITIDO.put("prontuarios", Set.of("fichas", "core"));  // penna.prontuarios (+ core: as regras do Python)
         PERMITIDO.put("servicos", Set.of("fichas", "layout", "numeracao", "caminhos", "referencia", "remessa",
                 "resumo", "validacao"));                                              // penna.services
     }

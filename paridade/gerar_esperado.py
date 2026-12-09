@@ -52,7 +52,8 @@ from penna.validation import validar_planilha  # noqa: E402
 from penna.validation.model import formatar_linha_rconsist, tem_erros  # noqa: E402
 
 from paridade import (  # noqa: E402
-    vetores_fichas, vetores_layout, vetores_numeracao, vetores_referencia, vetores_remessa, vetores_validacao)
+    vetores_fichas, vetores_layout, vetores_numeracao, vetores_prontuarios, vetores_referencia, vetores_remessa,
+    vetores_validacao)
 
 core_text = importlib.import_module("penna.core.text")  # o __init__ do core troca o nome text pela função
 
@@ -224,6 +225,7 @@ def gerar_vetores_core(pasta: Path) -> None:
     vetores_remessa.gerar(pasta / "remessa", pasta / "config")
     vetores_numeracao.gerar(pasta / "numeracao")
     vetores_fichas.gerar(pasta / "fichas", CORPUS)
+    vetores_prontuarios.gerar(pasta / "prontuarios")
 
 
 # Conteúdos fictícios do penna_config.json (F2.2): None = arquivo ausente; bytes = conteúdo exato do arquivo.

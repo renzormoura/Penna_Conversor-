@@ -105,7 +105,7 @@ public final class Modelo {
     private final List<Realce> condicionais = new ArrayList<>();
     private final List<Secao> secoes;
     private final double escala = 1.0;
-    private final List<int[]> paginas;
+    private List<int[]> paginas;
     private final List<LinhaCodigo> procLinhas = new ArrayList<>();
     private final List<LinhaCodigo> geralLinhas = new ArrayList<>();
     private final List<LinhaCodigo> cidEsq = new ArrayList<>();
@@ -123,6 +123,11 @@ public final class Modelo {
     /** Como {@link #ler(Path, Path)}, dizendo se o modelo é o enxuto. */
     public static Modelo ler(Path caminho, Path original, boolean enxuto) throws IOException {
         return new Modelo(caminho, original, enxuto, Constantes.FOLHA, Constantes.NC);
+    }
+
+    /** O modelo de outra aba e de outra quantidade de colunas (o do prontuário), sem o "original". */
+    public static Modelo ler(Path caminho, String folha, int colunas, boolean enxuto) throws IOException {
+        return new Modelo(caminho, null, enxuto, folha, colunas);
     }
 
     private static String nome(Path p) {
@@ -719,6 +724,11 @@ public final class Modelo {
 
     public List<int[]> paginas() {
         return paginas;
+    }
+
+    /** Troca os intervalos de linhas de cada página (o prontuário tem duas: frente e verso). */
+    public void paginas(List<int[]> intervalos) {
+        paginas = List.copyOf(intervalos);
     }
 
     public List<LinhaCodigo> procLinhas() {

@@ -55,7 +55,7 @@ public final class TextoFicha {
     }
 
     /** O {@code str()} do Python, inclusive de listas e dicionários (com o {@code repr} de cada item). */
-    static String str(Object valor) {
+    public static String str(Object valor) {
         return valor instanceof Collection<?> || valor instanceof Map<?, ?> ? repr(valor) : Texto.comoPython(valor);
     }
 

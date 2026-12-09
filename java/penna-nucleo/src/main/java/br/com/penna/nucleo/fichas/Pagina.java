@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** O desenho de uma página da ficha a partir do modelo ({@code penna.cards.page}). */
-final class Pagina {
+/** O desenho de uma página da ficha a partir do modelo ({@code penna.cards.page}); o prontuário usa o mesmo. */
+public final class Pagina {
 
     private static final Modelo.Celula PADRAO = new Modelo.Celula("", new Modelo.Fonte("Calibri", 11.0, false, false),
             "#000000", new Modelo.Alinhamento(null, null, false), null, Map.of());
@@ -69,7 +69,7 @@ final class Pagina {
      * {@code desenhar_pagina}: desenha as linhas {@code r1..r2} e devolve o {@code y} (unidades do modelo) onde o
      * conteúdo terminou.
      */
-    static double desenhar(Tela c, Modelo modelo, Map<String, String> sobrescritas, int r1, int r2,
+    public static double desenhar(Tela c, Modelo modelo, Map<String, String> sobrescritas, int r1, int r2,
             Set<Integer> ocultar, Set<List<Integer>> suprimir, double escala) {
         double[] pagina = modelo.pagina();
         double largPag = pagina[0];
@@ -272,7 +272,7 @@ final class Pagina {
     }
 
     /** {@code cabecalho_rodape}: o cabeçalho central do modelo e o "Página N" do rodapé. */
-    static void cabecalhoRodape(Tela c, Modelo modelo, int numero) {
+    public static void cabecalhoRodape(Tela c, Modelo modelo, int numero) {
         double[] pagina = modelo.pagina();
         double largPag = pagina[0];
         double altPag = pagina[1];

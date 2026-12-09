@@ -26,7 +26,7 @@ public final class NomeArquivo {
     }
 
     /** {@code Path(texto).stem}: o nome do arquivo sem a última extensão. */
-    static String raiz(String caminho) {
+    public static String raiz(String caminho) {
         String s = caminho.length() >= 2 && caminho.charAt(1) == ':' && Character.isLetter(caminho.charAt(0))
                 ? caminho.substring(2) : caminho;
         String nome = "";

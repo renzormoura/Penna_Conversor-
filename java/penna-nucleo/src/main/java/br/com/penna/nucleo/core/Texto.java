@@ -133,7 +133,7 @@ public final class Texto {
     }
 
     /** O {@code str.isspace()} do Python, caractere a caractere. */
-    static boolean espacoPython(int c) {
+    public static boolean espacoPython(int c) {
         return c >= 0x09 && c <= 0x0D
                 || c >= 0x1C && c <= 0x20
                 || c == 0x85 || c == 0xA0 || c == 0x1680
