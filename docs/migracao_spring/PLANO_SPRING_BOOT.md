@@ -538,6 +538,8 @@ Para cada serviço:
 
 **Volta:** nenhuma em produção.
 
+**Feito (F5):** camada HTTP (`web/`), ponte com os 59 métodos e as regras de perfil (`ponte/`), ambiente real (`Pastas`, `AmbienteDoServidor`), `--criar-admin` e teste de ponta a ponta com login real. Decisões: sessões em memória e filtro próprio (sem Spring Security nem Spring Session), como o Python de hoje; `Secure`, `HttpOnly` e `SameSite=Strict` no cookie. Revisão Opus: corrigidos o vazamento de SQL na tela, a senha do banco no log, a memória da trava de login e o cookie morto no duplo clique. Ficam para decisão do responsável: digitador vê os totais de todos os setores em `resumo_master`; `definir_tema` e `definir_competencia` sem perfil; envios sem cota; `estado` remonta o ambiente a cada chamada; `java/Dockerfile` ainda rascunho; FTP do SIGTAP sem teste de rede real.
+
 ### F6. Paridade com o banco real (convivência, sem usuários no Java)
 
 **Entrada:** F5 pronta; Q-05 respondida (janela de ensaio).
