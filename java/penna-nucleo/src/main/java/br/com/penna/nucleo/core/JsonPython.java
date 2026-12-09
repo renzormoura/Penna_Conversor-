@@ -2,7 +2,9 @@ package br.com.penna.nucleo.core;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -57,6 +59,48 @@ public final class JsonPython {
                     sep = ",\n";
                 }
                 sb.append('\n').append(" ".repeat(indent * nivel)).append(']');
+            }
+            default -> sb.append(escalar(valor));
+        }
+    }
+
+    /**
+     * {@code json.dumps(valor, ensure_ascii=False, sort_keys=ordenar)}: numa linha só, com {@code ", "} e {@code ": "}
+     * (os separadores de fábrica do Python). Com {@code ordenar}, as chaves saem em ordem de ponto de código.
+     */
+    public static String linha(Object valor, boolean ordenar) {
+        StringBuilder sb = new StringBuilder();
+        linha(sb, valor, ordenar);
+        return sb.toString();
+    }
+
+    private static void linha(StringBuilder sb, Object valor, boolean ordenar) {
+        switch (valor) {
+            case null -> sb.append("null");
+            case CharSequence cs -> sb.append(texto(cs.toString()));
+            case Map<?, ?> m -> {
+                List<Map.Entry<?, ?>> itens = new ArrayList<>(m.entrySet());
+                if (ordenar) {
+                    itens.sort((x, y) -> ComoPython.comparar(chave(x.getKey()), chave(y.getKey())));
+                }
+                sb.append('{');
+                String sep = "";
+                for (Map.Entry<?, ?> e : itens) {
+                    sb.append(sep).append(texto(chave(e.getKey()))).append(": ");
+                    linha(sb, e.getValue(), ordenar);
+                    sep = ", ";
+                }
+                sb.append('}');
+            }
+            case Collection<?> c -> {
+                sb.append('[');
+                String sep = "";
+                for (Object item : c) {
+                    sb.append(sep);
+                    linha(sb, item, ordenar);
+                    sep = ", ";
+                }
+                sb.append(']');
             }
             default -> sb.append(escalar(valor));
         }

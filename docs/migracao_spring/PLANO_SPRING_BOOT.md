@@ -480,6 +480,13 @@ Ordem obrigatória (cada item só começa com o anterior verde):
 
 **Saída:** esquema idêntico comprovado por teste; repositórios cobertos; teste de concorrência (duas reservas de número ao mesmo tempo nunca dão o mesmo número).
 
+**Feito (F3, parcial; o resto entra junto com cada serviço da F4):**
+- `V1__esquema.sql` = `MIGRACOES_PG[0]` byte a byte (mais a `esquema_versao` do Python com a versão 1, para o Python adotar um banco criado pelo Flyway). `Banco.migrar`: `baselineOnMigrate` (versão 1) + `validateOnMigrate`.
+- Comparação do esquema: em vez de dois bancos no teste, o Python grava as consultas ao catálogo e as linhas que o PostgreSQL devolveu (`python -m paridade.gerar_banco`, precisa do Docker, grava `paridade/esperado/vetores/banco/esquema.json`); o Java roda as mesmas consultas no esquema do Flyway e compara (tabelas, colunas, restrições, índices, gatilhos, função). Também testa: migrar duas vezes não muda nada; banco criado pelo Python é adotado (BASELINE) sem perder dados; a auditoria só recebe acréscimos.
+- `Escrita` = `transacao(con)` com a mesma trava (`pg_advisory_xact_lock(7001)`). `Auditoria` e `Numeros` (estoque) em `JdbcClient`, com `JsonPython.linha` (`json.dumps(sort_keys=True)`) para o texto da auditoria. Teste de concorrência: 12 fios reservando 60 números nunca repetem (mutação: sem a trava o teste fica vermelho).
+- Os demais repositórios (usuário, paciente, ficha, lote etc.) entram na F4, cada um com o seu serviço, para a consulta nascer junto da regra que a usa.
+- Desvio: Testcontainers usa `postgres:17-alpine` (a imagem já presente na máquina), não a 16 do plano. Anotar para decisão do dono.
+
 **Volta:** nenhuma em produção.
 
 ### F4. Serviços da ficha (`penna-web/servicos`)

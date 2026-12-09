@@ -78,3 +78,7 @@ Faz a mesma conferência que o CI.
 4. faça um commit só com as duas coisas.
 
 Os arquivos de `esperado/` não passam por conversão de fim de linha (`.gitattributes`), porque a comparação é byte a byte.
+
+## Vetor do banco (F3)
+
+`python -m paridade.gerar_banco` (precisa do Docker; usa `postgres:17-alpine` local) grava `esperado/vetores/banco/esquema.json`: as consultas ao catálogo do PostgreSQL e as linhas que o esquema do Python (`esquema_pg`) produz. O Java (`EsquemaTest`) roda as mesmas consultas no esquema criado pelo Flyway. Não entra no `gerar_esperado`.

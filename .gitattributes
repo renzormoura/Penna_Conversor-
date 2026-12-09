@@ -5,3 +5,6 @@ paridade/esperado/** -text
 paridade/corpus/** binary
 # wrapper do Maven: script de shell, precisa de LF para rodar no Linux (CI e servidor)
 java/mvnw text eol=lf
+
+java/penna-web/src/main/resources/db/migration/*.sql text eol=lf
+paridade/esperado/vetores/banco/*.json text eol=lf
