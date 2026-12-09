@@ -1,0 +1,953 @@
+{
+ "colunas": [
+  "Numero_Apac",
+  "Competencia",
+  "Cnes_Solicitante",
+  "Cnes_Executante",
+  "Inicio_Validade",
+  "Fim_Validade",
+  "Tipo_Apac",
+  "Cpf_Paciente",
+  "Cns_Paciente",
+  "Nome_Paciente",
+  "Nome_Da_Mae",
+  "Nome_Profissional",
+  "Cep",
+  "Logradouro",
+  "Rua",
+  "Numero_Endereco",
+  "Codigo_Logradouro",
+  "Complemento",
+  "Bairro",
+  "Telefone",
+  "Codigo_Municipio",
+  "Nome_Municipio",
+  "Raca",
+  "Data_Nascimento",
+  "Sexo",
+  "Cod_Procedimento",
+  "Cbo",
+  "Quantidade",
+  "Cid_Princ",
+  "Cid_Secun",
+  "Cid_Causas_Assoc",
+  "Motivo_Saida",
+  "Data_Alta_Obito",
+  "Data_Solicitacao",
+  "Data_Autorizacao",
+  "Autorizador_Cns",
+  "Autorizador_Cpf",
+  "Autorizador_Nome",
+  "Cod_Orgao_Emiss",
+  "Medico_Cns",
+  "Medico_Cpf",
+  "Medico_Nome",
+  "Nacionalidade",
+  "Email",
+  "Etnia",
+  "Sec1_Cod_Procedimento",
+  "Sec1_Cbo",
+  "Sec1_Quantidade",
+  "Sec2_Cod_Procedimento",
+  "Sec2_Cbo",
+  "Sec2_Quantidade",
+  "Coluna_Extra_1",
+  "Coluna_Extra_2",
+  "Coluna_Extra_3",
+  "Coluna_Extra_4",
+  "Coluna_Extra_5",
+  "Coluna_Extra_6",
+  "Coluna_Extra_7",
+  "Coluna_Extra_8",
+  "Coluna_Extra_9",
+  "Coluna_Extra_10",
+  "Coluna_Extra_11",
+  "Coluna_Extra_12",
+  "Coluna_Extra_13"
+ ],
+ "linhas": [
+  [
+   "3526700000010",
+   "202606",
+   "1234567",
+   "7654321",
+   "20260601",
+   "20260831",
+   "3",
+   "11144477735",
+   "712345678901234",
+   "PACIENTE INVENTADA DA SILVA",
+   "MAE INVENTADA",
+   "MEDICO FICTICIO",
+   "01001000",
+   "81",
+   "RUA DAS PALMEIRAS",
+   "45",
+   "81",
+   "CASA 2",
+   "BAIRRO NOVO",
+   "21900000000",
+   "3550308",
+   "CIDADE INVENTADA",
+   "3",
+   "19800102",
+   "M",
+   "0905010035",
+   "225265",
+   "1",
+   "H40",
+   "",
+   "",
+   "12",
+   "20260620",
+   "20260528",
+   "20260601",
+   "712345678901235",
+   "12345678909",
+   "AUTORIZADOR FICTICIO",
+   "M355030001",
+   "712345678901236",
+   "98765432100",
+   "MEDICO FICTICIO",
+   "10",
+   "",
+   "",
+   "021106023",
+   "225265",
+   "1",
+   "0301010072",
+   "225265",
+   "2",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "3526700000010",
+   "202606",
+   "1234567",
+   "7654321",
+   "20260601",
+   "20260831",
+   "3",
+   "11144477735",
+   "712345678901234",
+   "PACIENTE INVENTADA DA SILVA",
+   "MAE INVENTADA",
+   "MEDICO FICTICIO",
+   "01001000",
+   "81",
+   "RUA DAS PALMEIRAS",
+   "45",
+   "81",
+   "CASA 2",
+   "BAIRRO NOVO",
+   "21900000000",
+   "3550308",
+   "CIDADE INVENTADA",
+   "3",
+   "19800102",
+   "M",
+   "0905010035",
+   "225265",
+   "1",
+   "H00",
+   "h52",
+   "C690; H40,H25",
+   "12",
+   "20260620",
+   "20260528",
+   "20260601",
+   "712345678901235",
+   "12345678909",
+   "AUTORIZADOR FICTICIO",
+   "M355030001",
+   "712345678901236",
+   "98765432100",
+   "MEDICO FICTICIO",
+   "10",
+   "",
+   "",
+   "021106023",
+   "225265",
+   "1",
+   "0301010072",
+   "225265",
+   "2",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "3526700000010",
+   "202606",
+   "1234567",
+   "7654321",
+   "20260601",
+   "20260831",
+   "3",
+   "11144477735",
+   "712345678901234",
+   "PACIENTE INVENTADA DA SILVA",
+   "MAE INVENTADA",
+   "MEDICO FICTICIO",
+   "01001000",
+   "81",
+   "RUA DAS PALMEIRAS",
+   "45",
+   "81",
+   "CASA 2",
+   "BAIRRO NOVO",
+   "21900000000",
+   "3550308",
+   "CIDADE INVENTADA",
+   "3",
+   "19800102",
+   "M",
+   "0905010035",
+   "225265",
+   "1",
+   "H40",
+   "",
+   "",
+   "12",
+   "20260620",
+   "20260528",
+   "20260601",
+   "712345678901235",
+   "12345678909",
+   "AUTORIZADOR FICTICIO",
+   "M355030001",
+   "712345678901236",
+   "98765432100",
+   "MEDICO FICTICIO",
+   "10",
+   "",
+   "",
+   "021106023",
+   "225265",
+   "1",
+   "0301010072",
+   "225265",
+   "2",
+   "valor 1 valor 1 ",
+   "valor 2 valor 2 valor 2 ",
+   "valor 3 valor 3 valor 3 valor 3 ",
+   "valor 4 ",
+   "valor 5 valor 5 ",
+   "valor 6 valor 6 valor 6 ",
+   "valor 7 valor 7 valor 7 valor 7 ",
+   "valor 8 ",
+   "valor 9 valor 9 ",
+   "valor 10 valor 10 valor 10 ",
+   "valor 11 valor 11 valor 11 valor 11 ",
+   "valor 12 ",
+   "valor 13 valor 13 "
+  ],
+  [
+   "3526700000010",
+   "202606",
+   "1234567",
+   "7654321",
+   "20260601",
+   "20260831",
+   "3",
+   "11144477735",
+   "712345678901234",
+   "JOÃO D'ÁVILA\tSEGUNDO\nNOME",
+   "MAE INVENTADA",
+   "MEDICO FICTICIO",
+   "01001000",
+   "81",
+   "RUA DAS PALMEIRAS",
+   "45",
+   "81",
+   "AP\u000b 1",
+   "BAIRRO NOVO",
+   "21900000000",
+   "3550308",
+   "CIDADE INVENTADA",
+   "3",
+   "19800102",
+   "M",
+   "0905010035",
+   "225265",
+   "1",
+   "H40",
+   "",
+   "",
+   "12",
+   "20260620",
+   "20260528",
+   "20260601",
+   "712345678901235",
+   "12345678909",
+   "AUTORIZADOR FICTICIO",
+   "M355030001",
+   "712345678901236",
+   "98765432100",
+   "MEDICO FICTICIO",
+   "10",
+   "",
+   "",
+   "021106023",
+   "225265",
+   "1",
+   "0301010072",
+   "225265",
+   "2",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ],
+  [
+   "3526700000010",
+   "202606",
+   "1234567",
+   "7654321",
+   "20260601",
+   "20260831",
+   "3",
+   "11144477735",
+   "712345678901234",
+   "PACIENTE INVENTADA DA SILVA",
+   "MAE INVENTADA",
+   "MEDICO FICTICIO",
+   "01001000",
+   "81",
+   "RUA DAS PALMEIRAS",
+   "45",
+   "81",
+   "CASA 2",
+   "BAIRRO NOVO",
+   "21900000000",
+   "3550308",
+   "CIDADE INVENTADA",
+   "3",
+   "19800102",
+   "M",
+   "0905010035",
+   "225265",
+   "1",
+   "H40",
+   "",
+   "",
+   "12",
+   "20260620",
+   "20260528",
+   "20260601",
+   "712345678901235",
+   "12345678909",
+   "AUTORIZADOR FICTICIO",
+   "M355030001",
+   "712345678901236",
+   "98765432100",
+   "MEDICO FICTICIO",
+   "10",
+   "",
+   "",
+   "021106023",
+   "225265",
+   "1",
+   "",
+   "225265",
+   "2",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   ""
+  ]
+ ],
+ "total": 5,
+ "nome": "fichas.pdf",
+ "desenho": {
+  "chamadas": 17646,
+  "sha256": "b074680fa5a7b8c8b862cfa75c7cd877c3b42c586bdcbf83233a1a41f163ac81"
+ },
+ "documento": [
+  "pagina\t595.2755905511812\t841.8897637795277",
+  "titulo\tFichas da OCI - 5 paciente(s)",
+  "autor\tPenna Conversor",
+  "assunto\tFicha da OCI (APAC)",
+  "marcador\tficha1",
+  "indice\t001 - PACIENTE INVENTADA DA SILVA\tficha1\t0",
+  "nova_pagina",
+  "marcador\tficha2",
+  "indice\t002 - PACIENTE INVENTADA DA SILVA\tficha2\t0",
+  "nova_pagina",
+  "marcador\tficha3",
+  "indice\t003 - PACIENTE INVENTADA DA SILVA\tficha3\t0",
+  "nova_pagina",
+  "marcador\tficha4",
+  "indice\t004 - JOÃO D'ÁVILA\tSEGUNDO\nNOME\tficha4\t0",
+  "nova_pagina",
+  "marcador\tficha5",
+  "indice\t005 - PACIENTE INVENTADA DA SILVA\tficha5\t0",
+  "nova_pagina",
+  "fim"
+ ],
+ "planilha_vazia": "ERRO: ValueError",
+ "planilha_sem_linhas": "ERRO: ValueError",
+ "avulsas": [
+  {
+   "linha": [
+    [
+     "Numero_Apac",
+     "3526700000010"
+    ],
+    [
+     "Competencia",
+     "202606"
+    ],
+    [
+     "Cnes_Solicitante",
+     "1234567"
+    ],
+    [
+     "Cnes_Executante",
+     "7654321"
+    ],
+    [
+     "Inicio_Validade",
+     "20260601"
+    ],
+    [
+     "Fim_Validade",
+     "20260831"
+    ],
+    [
+     "Tipo_Apac",
+     "3"
+    ],
+    [
+     "Cpf_Paciente",
+     "11144477735"
+    ],
+    [
+     "Cns_Paciente",
+     "712345678901234"
+    ],
+    [
+     "Nome_Paciente",
+     "PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE "
+    ],
+    [
+     "Nome_Da_Mae",
+     "MAE INVENTADA"
+    ],
+    [
+     "Nome_Profissional",
+     "MEDICO FICTICIO"
+    ],
+    [
+     "Cep",
+     "01001000"
+    ],
+    [
+     "Logradouro",
+     "81"
+    ],
+    [
+     "Rua",
+     "RUA DAS PALMEIRAS"
+    ],
+    [
+     "Numero_Endereco",
+     "45"
+    ],
+    [
+     "Codigo_Logradouro",
+     "81"
+    ],
+    [
+     "Complemento",
+     "CASA 2"
+    ],
+    [
+     "Bairro",
+     "BAIRRO NOVO"
+    ],
+    [
+     "Telefone",
+     "21900000000"
+    ],
+    [
+     "Codigo_Municipio",
+     "3550308"
+    ],
+    [
+     "Nome_Municipio",
+     "CIDADE INVENTADA"
+    ],
+    [
+     "Raca",
+     "3"
+    ],
+    [
+     "Data_Nascimento",
+     "19800102"
+    ],
+    [
+     "Sexo",
+     "M"
+    ],
+    [
+     "Cod_Procedimento",
+     "0905010035"
+    ],
+    [
+     "Cbo",
+     "225265"
+    ],
+    [
+     "Quantidade",
+     "1"
+    ],
+    [
+     "Cid_Princ",
+     "H40"
+    ],
+    [
+     "Cid_Secun",
+     ""
+    ],
+    [
+     "Cid_Causas_Assoc",
+     ""
+    ],
+    [
+     "Motivo_Saida",
+     "12"
+    ],
+    [
+     "Data_Alta_Obito",
+     "20260620"
+    ],
+    [
+     "Data_Solicitacao",
+     "20260528"
+    ],
+    [
+     "Data_Autorizacao",
+     "20260601"
+    ],
+    [
+     "Autorizador_Cns",
+     "712345678901235"
+    ],
+    [
+     "Autorizador_Cpf",
+     "12345678909"
+    ],
+    [
+     "Autorizador_Nome",
+     "AUTORIZADOR FICTICIO"
+    ],
+    [
+     "Cod_Orgao_Emiss",
+     "M355030001"
+    ],
+    [
+     "Medico_Cns",
+     "712345678901236"
+    ],
+    [
+     "Medico_Cpf",
+     "98765432100"
+    ],
+    [
+     "Medico_Nome",
+     "MEDICO FICTICIO"
+    ],
+    [
+     "Nacionalidade",
+     "10"
+    ],
+    [
+     "Email",
+     ""
+    ],
+    [
+     "Etnia",
+     ""
+    ],
+    [
+     "Sec1_Cod_Procedimento",
+     "021106023"
+    ],
+    [
+     "Sec1_Cbo",
+     "225265"
+    ],
+    [
+     "Sec1_Quantidade",
+     "1"
+    ],
+    [
+     "Sec2_Cod_Procedimento",
+     "0301010072"
+    ],
+    [
+     "Sec2_Cbo",
+     "225265"
+    ],
+    [
+     "Sec2_Quantidade",
+     "2"
+    ]
+   ],
+   "desenho": {
+    "chamadas": 3570,
+    "sha256": "941a3fb879515e948414fb291a964afff2b0d21f8eaf383273ede06d35b0784a"
+   },
+   "documento": [
+    "pagina\t595.2755905511812\t841.8897637795277",
+    "titulo\tFicha da OCI - PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIENTE PACIEN",
+    "autor\tPenna Conversor",
+    "assunto\tFicha da OCI (APAC)",
+    "nova_pagina",
+    "fim"
+   ]
+  },
+  {
+   "linha": [
+    [
+     "Numero_Apac",
+     "3526700000010"
+    ],
+    [
+     "Competencia",
+     "202606"
+    ],
+    [
+     "Cnes_Solicitante",
+     "1234567"
+    ],
+    [
+     "Cnes_Executante",
+     "7654321"
+    ],
+    [
+     "Inicio_Validade",
+     "20260601"
+    ],
+    [
+     "Fim_Validade",
+     "20260831"
+    ],
+    [
+     "Tipo_Apac",
+     "3"
+    ],
+    [
+     "Cpf_Paciente",
+     "11144477735"
+    ],
+    [
+     "Cns_Paciente",
+     "712345678901234"
+    ],
+    [
+     "Nome_Paciente",
+     ""
+    ],
+    [
+     "Nome_Da_Mae",
+     "MAE INVENTADA"
+    ],
+    [
+     "Nome_Profissional",
+     "MEDICO FICTICIO"
+    ],
+    [
+     "Cep",
+     "01001000"
+    ],
+    [
+     "Logradouro",
+     "81"
+    ],
+    [
+     "Rua",
+     "RUA DAS PALMEIRAS"
+    ],
+    [
+     "Numero_Endereco",
+     "45"
+    ],
+    [
+     "Codigo_Logradouro",
+     "81"
+    ],
+    [
+     "Complemento",
+     "CASA 2"
+    ],
+    [
+     "Bairro",
+     "BAIRRO NOVO"
+    ],
+    [
+     "Telefone",
+     "21900000000"
+    ],
+    [
+     "Codigo_Municipio",
+     "3550308"
+    ],
+    [
+     "Nome_Municipio",
+     "CIDADE INVENTADA"
+    ],
+    [
+     "Raca",
+     "3"
+    ],
+    [
+     "Data_Nascimento",
+     "19800102"
+    ],
+    [
+     "Sexo",
+     "M"
+    ],
+    [
+     "Cod_Procedimento",
+     "0905010035"
+    ],
+    [
+     "Cbo",
+     "225265"
+    ],
+    [
+     "Quantidade",
+     "1"
+    ],
+    [
+     "Cid_Princ",
+     "H40"
+    ],
+    [
+     "Cid_Secun",
+     ""
+    ],
+    [
+     "Cid_Causas_Assoc",
+     ""
+    ],
+    [
+     "Motivo_Saida",
+     "12"
+    ],
+    [
+     "Data_Alta_Obito",
+     "20260620"
+    ],
+    [
+     "Data_Solicitacao",
+     "20260528"
+    ],
+    [
+     "Data_Autorizacao",
+     "20260601"
+    ],
+    [
+     "Autorizador_Cns",
+     "712345678901235"
+    ],
+    [
+     "Autorizador_Cpf",
+     "12345678909"
+    ],
+    [
+     "Autorizador_Nome",
+     "AUTORIZADOR FICTICIO"
+    ],
+    [
+     "Cod_Orgao_Emiss",
+     "M355030001"
+    ],
+    [
+     "Medico_Cns",
+     "712345678901236"
+    ],
+    [
+     "Medico_Cpf",
+     "98765432100"
+    ],
+    [
+     "Medico_Nome",
+     "MEDICO FICTICIO"
+    ],
+    [
+     "Nacionalidade",
+     "10"
+    ],
+    [
+     "Email",
+     ""
+    ],
+    [
+     "Etnia",
+     ""
+    ],
+    [
+     "Sec1_Cod_Procedimento",
+     "021106023"
+    ],
+    [
+     "Sec1_Cbo",
+     "225265"
+    ],
+    [
+     "Sec1_Quantidade",
+     "1"
+    ],
+    [
+     "Sec2_Cod_Procedimento",
+     "0301010072"
+    ],
+    [
+     "Sec2_Cbo",
+     "225265"
+    ],
+    [
+     "Sec2_Quantidade",
+     "2"
+    ]
+   ],
+   "desenho": {
+    "chamadas": 3564,
+    "sha256": "d7f39472c1131a3125229dea641b2637abeddcc83ec6054191d0d6a3bc196366"
+   },
+   "documento": [
+    "pagina\t595.2755905511812\t841.8897637795277",
+    "titulo\tFicha da OCI - Paciente",
+    "autor\tPenna Conversor",
+    "assunto\tFicha da OCI (APAC)",
+    "nova_pagina",
+    "fim"
+   ]
+  },
+  {
+   "linha": [],
+   "desenho": {
+    "chamadas": 2675,
+    "sha256": "a92c3f9292c559153f4698c5473b151d324fe20ea9aee0355ba43e2e603a9f97"
+   },
+   "documento": [
+    "pagina\t595.2755905511812\t841.8897637795277",
+    "titulo\tFicha da OCI - Paciente",
+    "autor\tPenna Conversor",
+    "assunto\tFicha da OCI (APAC)",
+    "nova_pagina",
+    "fim"
+   ]
+  }
+ ]
+}

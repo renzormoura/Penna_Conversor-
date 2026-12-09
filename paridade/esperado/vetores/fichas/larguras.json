@@ -1,0 +1,42 @@
+{
+ "Penna-Calibri-00": {
+  "padrao": 506.8359375,
+  "codigos": 2092,
+  "sha256": "83731796d6456a2d04b8ede2ce1b923b078f11ebe0528ede8968ef2f76472b00"
+ },
+ "Penna-Calibri-10": {
+  "padrao": 506.8359375,
+  "codigos": 2093,
+  "sha256": "2033cc820f5171c97b88acce4ce4c9a58d87d45a0395b40af2f209dd696cd7ff"
+ },
+ "Penna-Calibri-01": {
+  "padrao": 506.8359375,
+  "codigos": 2095,
+  "sha256": "9a4b80fa7b77ce1ae4a62b305c47f53329c9ce9b1c72c635f8d2338968086c05"
+ },
+ "Penna-Calibri-11": {
+  "padrao": 506.8359375,
+  "codigos": 2094,
+  "sha256": "185ce8547f50df42c02609e81241ba4bb8cdbf1d7ebd6de9effb1a0067a20c96"
+ },
+ "Penna-Arial-00": {
+  "padrao": 750.0,
+  "codigos": 2316,
+  "sha256": "9d6d84a8f9bca6e7decbc956b517f38a9d4bdeaf7ab2f98b3bb6dfc7f1bd8de9"
+ },
+ "Penna-Arial-10": {
+  "padrao": 750.0,
+  "codigos": 2317,
+  "sha256": "ac97bfcb0f00e0df645ec6ed18c5d6edd7e61ab3499144e488e952ccff20b4a2"
+ },
+ "Penna-Arial-01": {
+  "padrao": 750.0,
+  "codigos": 2317,
+  "sha256": "13019814495eb10d0ec51f7e0a7ab1403d85ce7da45cfeead7fc4a40cf940bce"
+ },
+ "Penna-Arial-11": {
+  "padrao": 750.0,
+  "codigos": 2317,
+  "sha256": "82cd84c6e6d9ff97c806db1212bddfed7f6968c399610f78ff7e0e7ec9961458"
+ }
+}

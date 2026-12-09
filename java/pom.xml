@@ -37,6 +37,10 @@
         <!-- Spring Boot 4.2: a linha 3.x saiu do suporte gratuito em 06/2026; a 4.2 tem suporte até 12/2027 -->
         <spring-boot.version>4.2.0</spring-boot.version>
         <archunit.version>1.4.2</archunit.version>
+        <!-- PDF das fichas e prontuários (decidido no 2.8; também extrai o texto e renderiza na comparação da seção 9.3) -->
+        <pdfbox.version>3.0.8</pdfbox.version>
+        <!-- Excel: o modelo da ficha (2.8) e, no 2.12, as planilhas -->
+        <poi.version>5.5.1</poi.version>
 
         <!-- plugins -->
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
@@ -61,6 +65,16 @@
                 <groupId>com.tngtech.archunit</groupId>
                 <artifactId>archunit</artifactId>
                 <version>${archunit.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.pdfbox</groupId>
+                <artifactId>pdfbox</artifactId>
+                <version>${pdfbox.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>${poi.version}</version>
             </dependency>
             <dependency>
                 <groupId>br.com.penna</groupId>

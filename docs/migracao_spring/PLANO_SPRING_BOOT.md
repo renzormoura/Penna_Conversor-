@@ -400,6 +400,32 @@ Ordem obrigatória (cada item só começa com o anterior verde):
     - dígitos de outros alfabetos são aceitos onde o `isdigit` aceita, e quebram onde o `int()` não aceita (`²` no dígito verificador);
     - o controle usa o fim de linha do sistema (modo texto); os vetores normalizam para `\n`.
 
+- [x] 2.8 `fichas` (2026-12-08): `br.com.penna.nucleo.fichas` com **PDFBox** 3.0 (decidido na prova: o mesmo PDFBox extrai o texto e renderiza a página na comparação da 9.3) e as fontes **Carlito** e **Liberation Sans** embutidas em `penna-nucleo/src/main/resources` (OFL, licenças junto). Classes:
+  - `PlanilhaXlsx` (o `.xlsx` visto como o openpyxl vê; o POI 5.5 só lê o XML) e `Modelo` (geometria, estilos, mesclagens, realces condicionais, seções e listas do formulário);
+  - `TextoFicha` e `NomeArquivo` (formatos e nome do PDF), `Fontes` (nome no PDF, largura do reportlab e quebra de linha);
+  - `Conteudo` e `Ficha` (o `montar_ficha`), `Pagina` e `Extras` (o desenho e a escala), `Fichas` (o `exportar_fichas` e o `gerar_ficha_pdf`);
+  - `Tela`, a interface do canvas, com duas implementações: `TelaPdf` (o PDF) e `TelaGravada` (só anota as chamadas).
+
+  Paridade: `paridade/esperado/vetores/fichas/` (gerado por `paridade/vetores_fichas.py`):
+  - o modelo lido do `.xlsx` em três casos: o enxuto do projeto, ele com um "original" fictício ao lado (`original_ficticio.xlsx`) o original sozinho e um modelo escrito à mão em XML cru (`modelo_estranho.xlsx`, de `paridade/modelo_estranho.py`) com o que o do projeto não exercita: sem margens, `<col>` com intervalo e sem largura, largura que cai no meio no arredondamento, cores `indexed` e `theme` juntas, data fora das células de dados, mesclagem abaixo da última célula e cujo canto herda a borda do fim, e a regra "contém" consultada com o termo no meio do texto. Conferidos larguras, alturas, margens, cabeçalho, tema, cada célula (valor, fonte, cor, alinhamento, fundo, bordas), mesclagens, realces, seções e listas;
+  - textos e formatos, as caixas marcadas, a largura e a quebra de 17 textos difíceis em cada uma das 8 fontes, e a tabela de larguras inteira de cada fonte (SHA-256 de todo código de 0 a 0x10FFFF);
+  - 86 fichas montadas (41 linhas inventadas e as 45 do corpus): sobrescritas, cobertos, extras, blocos, linhas ocultas, escala e o **desenho chamada a chamada** (contagem e SHA-256; 5 casos com cada chamada);
+  - o `exportar_fichas` de uma planilha fictícia de 6 linhas e o `gerar_ficha_pdf` de 3 fichas avulsas (título longo e sem nome), com as chamadas do documento e do desenho, e o `fichas.pdf` de verdade, que o Java compara pela 9.3: mesmo número de páginas, mesmo texto por página e imagem a 100 dpi com tolerância (fora dela, sai uma imagem lado a lado em `target/paridade-pdf/`; `-DargLine=-Dparidade.pdf.imagens=true` grava sempre, para a revisão humana do item 4).
+
+  Os testes do Python estão portados em `FichasTest`, fora as opções de exportação da tela (Tkinter), a busca do modelo no executável e o reportlab ausente. Das 37 mutações de propósito (leitura do `.xlsx`, arredondamentos, cores, larguras, quebra, caixas, ocultação, desenho, escala, título, recorte), 36 derrubam algum teste; 13 só caíram depois de ganhar vetor (o modelo estranho, os realces, o rótulo enorme nos extras e as fichas avulsas). A que sobra (NBSP com a largura do espaço) é equivalente: nas 8 fontes o NBSP aponta para o mesmo glifo do espaço.
+  - Diferenças de propósito:
+    - fontes: no Windows o Python usa a Calibri e a Arial do sistema; no servidor cairia para a Helvetica. O Java embute a Carlito e a Liberation Sans, de mesma métrica. Os vetores são gerados com elas, então o desenho é o mesmo, número a número;
+    - o negrito itálico da Calibri: o Python procura `calibribi.ttf` (o arquivo do Windows é `calibriz.ttf`) e cai para a Helvetica; o Java usa a Carlito Bold Italic;
+    - fonte com nome que não é "Arial" vira Carlito (no Python, Helvetica);
+    - caractere que a fonte não tem sai como `?` (o reportlab desenha a "caixinha" do glifo 0); a posição e a largura não mudam;
+    - o modelo, o "original", o nome do estabelecimento e as descrições da S_PA chegam por parâmetro; a busca do modelo ao lado do executável não foi portada.
+  - Igual ao Python, de propósito:
+    - a largura do `<col min max>` vale só para a coluna `min` (o openpyxl guarda a dimensão pela primeira coluna do intervalo);
+    - um valor NaN na linha interrompe a cópia das colunas; infinito quebra a ficha;
+    - o início da validade nos extras sem a coluna do fim na linha quebra (o `list.index` do Python);
+    - texto centralizado mais largo que a célula começa antes dela e é cortado pelo recorte: "MASCULINO" no `D12` perde a primeira letra, como no PDF de hoje.
+  - Fica para o 2.9 em diante: o prontuário em PDF, que usa as fichas.
+
 ### F3. Banco (`penna-web/dados`)
 
 **Entrada:** F2 até 2.7 pronta (os serviços dependem de numeração e validação).
