@@ -2,6 +2,8 @@ package br.com.penna.web.dados;
 
 import java.util.function.Function;
 import javax.sql.DataSource;
+import java.util.List;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -21,15 +23,22 @@ public final class Escrita {
 
     private final TransactionTemplate transacao;
     private final JdbcClient jdbc;
+    private final JdbcTemplate modelo;
 
     public Escrita(DataSource dados) {
         this.transacao = new TransactionTemplate(new DataSourceTransactionManager(dados));
         this.jdbc = JdbcClient.create(dados);
+        this.modelo = new JdbcTemplate(dados);
     }
 
     /** O cliente JDBC: dentro de {@link #executar} ele usa a conexão da transação. */
     public JdbcClient jdbc() {
         return jdbc;
+    }
+
+    /** O {@code executemany} do Python: o mesmo SQL para várias linhas, na transação corrente. */
+    public void lote(String sql, List<Object[]> linhas) {
+        modelo.batchUpdate(sql, linhas);
     }
 
     /** Roda o trabalho numa transação que primeiro pega a trava de escrita; desfaz tudo se ele lançar. */
