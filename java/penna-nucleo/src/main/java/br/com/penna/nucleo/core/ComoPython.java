@@ -2,8 +2,10 @@ package br.com.penna.nucleo.core;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Operações de texto com o comportamento exato do Python, para os lugares em que o Java faria diferente e a diferença
@@ -104,16 +106,27 @@ public final class ComoPython {
         return Boolean.compare(i < a.length(), j < b.length());
     }
 
+    /** O limite do Python 3.10.7+ na conversão de texto para inteiro: mais de 4300 dígitos é {@code ValueError}. */
+    public static final int LIMITE_DE_DIGITOS = 4300;
+
+    private static String limitado(CharSequence digitos) {
+        if (digitos.length() > LIMITE_DE_DIGITOS) {
+            throw new NumberFormatException("Exceeds the limit (4300) for integer string conversion: value has "
+                    + digitos.length() + " digits");
+        }
+        return digitos.toString();
+    }
+
     /** {@code s.isdigit()} para os casos em que o Python não quebra depois no {@code int()}: só dígitos decimais. */
     public static boolean soDigitos(String s) {
         return Texto.soDigitos(s);
     }
 
-    /** {@code int(s)} de um texto só de dígitos (de qualquer alfabeto), sem limite de tamanho. */
+    /** {@code int(s)} de um texto só de dígitos (de qualquer alfabeto), até {@link #LIMITE_DE_DIGITOS} dígitos. */
     public static BigInteger inteiro(String s) {
         StringBuilder sb = new StringBuilder();
         s.codePoints().forEach(c -> sb.append(Character.digit(c, 10)));
-        return new BigInteger(sb.toString());
+        return new BigInteger(limitado(sb));
     }
 
     /**
@@ -147,7 +160,7 @@ public final class ComoPython {
         if (sb.isEmpty()) {
             throw new NumberFormatException("invalid literal for int() with base 10: '" + s + "'");
         }
-        BigInteger n = new BigInteger(sb.toString());
+        BigInteger n = new BigInteger(limitado(sb));
         return negativo ? n.negate() : n;
     }
 
@@ -238,5 +251,79 @@ public final class ComoPython {
         StringBuilder sb = new StringBuilder();
         s.codePoints().filter(Character::isDigit).forEach(sb::appendCodePoint);
         return sb.toString();
+    }
+
+    /** O {@code str()} do Python: {@code None}, {@code True}, o {@code repr} do float e, em listas e dicionários, o
+     * {@code repr} de cada item. */
+    public static String str(Object valor) {
+        return valor == null || valor instanceof Collection<?> || valor instanceof Map<?, ?> ? repr(valor)
+                : Texto.comoPython(valor);
+    }
+
+    /** O {@code repr()} do Python para os valores que vêm de planilhas e de JSON. */
+    public static String repr(Object valor) {
+        return switch (valor) {
+            case null -> "None";
+            case CharSequence cs -> reprTexto(cs.toString());
+            case Collection<?> c -> {
+                StringBuilder sb = new StringBuilder("[");
+                String sep = "";
+                for (Object item : c) {
+                    sb.append(sep).append(repr(item));
+                    sep = ", ";
+                }
+                yield sb.append(']').toString();
+            }
+            case Map<?, ?> m -> {
+                StringBuilder sb = new StringBuilder("{");
+                String sep = "";
+                for (Map.Entry<?, ?> e : m.entrySet()) {
+                    sb.append(sep).append(repr(e.getKey())).append(": ").append(repr(e.getValue()));
+                    sep = ", ";
+                }
+                yield sb.append('}').toString();
+            }
+            default -> Texto.comoPython(valor);
+        };
+    }
+
+    /** O {@code repr} de um texto: aspas simples (duplas se só houver simples) e o não imprimível escapado. */
+    private static String reprTexto(String s) {
+        char aspa = s.indexOf('\'') >= 0 && s.indexOf('"') < 0 ? '"' : '\'';
+        StringBuilder sb = new StringBuilder().append(aspa);
+        s.codePoints().forEach(c -> {
+            switch (c) {
+                case '\\' -> sb.append("\\\\");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c == aspa) {
+                        sb.append('\\').append((char) c);
+                    } else if (imprimivel(c)) {
+                        sb.appendCodePoint(c);
+                    } else if (c <= 0xFF) {
+                        sb.append(String.format("\\x%02x", c));
+                    } else if (c <= 0xFFFF) {
+                        sb.append(String.format("\\u%04x", c));
+                    } else {
+                        sb.append(String.format("\\U%08x", c));
+                    }
+                }
+            }
+        });
+        return sb.append(aspa).toString();
+    }
+
+    /** {@code str.isprintable()} de um caractere: nem controle, formato, separador (fora o espaço) ou não atribuído. */
+    private static boolean imprimivel(int c) {
+        if (c == ' ') {
+            return true;
+        }
+        return switch (Character.getType(c)) {
+            case Character.CONTROL, Character.FORMAT, Character.SURROGATE, Character.PRIVATE_USE, Character.UNASSIGNED,
+                 Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SPACE_SEPARATOR -> false;
+            default -> true;
+        };
     }
 }

@@ -62,6 +62,41 @@ public final class JsonPython {
         }
     }
 
+    /** {@code json.dumps(valor, ensure_ascii=False, separators=(",", ":"))}: numa linha só, sem espaços. */
+    public static String compacto(Object valor) {
+        StringBuilder sb = new StringBuilder();
+        compacto(sb, valor);
+        return sb.toString();
+    }
+
+    private static void compacto(StringBuilder sb, Object valor) {
+        switch (valor) {
+            case null -> sb.append("null");
+            case CharSequence cs -> sb.append(texto(cs.toString()));
+            case Map<?, ?> m -> {
+                sb.append('{');
+                String sep = "";
+                for (Map.Entry<?, ?> e : m.entrySet()) {
+                    sb.append(sep).append(texto(chave(e.getKey()))).append(':');
+                    compacto(sb, e.getValue());
+                    sep = ",";
+                }
+                sb.append('}');
+            }
+            case Collection<?> c -> {
+                sb.append('[');
+                String sep = "";
+                for (Object item : c) {
+                    sb.append(sep);
+                    compacto(sb, item);
+                    sep = ",";
+                }
+                sb.append(']');
+            }
+            default -> sb.append(escalar(valor));
+        }
+    }
+
     /** Número, lógico ou {@code null} como o JSON do Python escreve. */
     private static String escalar(Object valor) {
         return switch (valor) {
@@ -74,10 +109,19 @@ public final class JsonPython {
             case Long l -> l.toString();
             case Short s -> s.toString();
             case Byte b -> b.toString();
-            case BigInteger bi -> bi.toString();
+            case BigInteger bi -> inteiro(bi);
             default -> throw new IllegalArgumentException("Object of type " + valor.getClass().getSimpleName()
                     + " is not JSON serializable");
         };
+    }
+
+    /** O {@code str(int)} do Python 3.10.7+: acima de 4300 dígitos é {@code ValueError}. */
+    private static String inteiro(BigInteger bi) {
+        String s = bi.abs().toString();
+        if (s.length() > ComoPython.LIMITE_DE_DIGITOS) {
+            throw new NumberFormatException("Exceeds the limit (4300) for integer string conversion");
+        }
+        return bi.signum() < 0 ? "-" + s : s;
     }
 
     private static String flutuante(double d) {

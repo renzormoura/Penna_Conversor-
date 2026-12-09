@@ -6,7 +6,6 @@ import br.com.penna.nucleo.core.Identificadores;
 import br.com.penna.nucleo.core.Texto;
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,56 +55,7 @@ public final class TextoFicha {
 
     /** O {@code str()} do Python, inclusive de listas e dicionários (com o {@code repr} de cada item). */
     public static String str(Object valor) {
-        return valor instanceof Collection<?> || valor instanceof Map<?, ?> ? repr(valor) : Texto.comoPython(valor);
-    }
-
-    private static String repr(Object valor) {
-        return switch (valor) {
-            case null -> "None";
-            case CharSequence cs -> reprTexto(cs.toString());
-            case Collection<?> c -> {
-                StringBuilder sb = new StringBuilder("[");
-                String sep = "";
-                for (Object item : c) {
-                    sb.append(sep).append(repr(item));
-                    sep = ", ";
-                }
-                yield sb.append(']').toString();
-            }
-            case Map<?, ?> m -> {
-                StringBuilder sb = new StringBuilder("{");
-                String sep = "";
-                for (Map.Entry<?, ?> e : m.entrySet()) {
-                    sb.append(sep).append(repr(e.getKey())).append(": ").append(repr(e.getValue()));
-                    sep = ", ";
-                }
-                yield sb.append('}').toString();
-            }
-            default -> Texto.comoPython(valor);
-        };
-    }
-
-    private static String reprTexto(String s) {
-        char aspa = s.indexOf('\'') >= 0 && s.indexOf('"') < 0 ? '"' : '\'';
-        StringBuilder sb = new StringBuilder().append(aspa);
-        s.codePoints().forEach(c -> {
-            switch (c) {
-                case '\\' -> sb.append("\\\\");
-                case '\n' -> sb.append("\\n");
-                case '\r' -> sb.append("\\r");
-                case '\t' -> sb.append("\\t");
-                default -> {
-                    if (c == aspa) {
-                        sb.append('\\').append((char) c);
-                    } else if (c < 0x20 || c == 0x7F) {
-                        sb.append(String.format("\\x%02x", c));
-                    } else {
-                        sb.appendCodePoint(c);
-                    }
-                }
-            }
-        });
-        return sb.append(aspa).toString();
+        return ComoPython.str(valor);
     }
 
     /** {@code formatar_procedimento}: {@code 0905010035} -> {@code 09.05.01.003-5}; 9 dígitos -> {@code 09.05.01.003}. */

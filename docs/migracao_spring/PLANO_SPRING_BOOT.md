@@ -440,6 +440,20 @@ Ordem obrigatória (cada item só começa com o anterior verde):
     - uma linha ruim depois da primeira não impede o `eh_arquivo_de_prontuario` (só a primeira linha é lida);
     - "marca combinante" é a do `unicodedata.combining` (classe canônica diferente de zero), não a categoria Mn/Mc/Me;
     - os erros de Excel estragado são os do openpyxl (número inválido, texto compartilhado que não existe, infinito).
+- [x] 2.10 `resumo` (2026-12-08): `br.com.penna.nucleo.resumo`. Classes:
+  - `Agregacao` (o `agregacao.py`: faixa etária, sexo, município, procedimentos do principal e dos 9 secundários, o agrupamento em duas etapas das células com menos de 5 APACs) e `Resumo` (o resultado, com `comoMapa` e `paraBytes`, o JSON compacto em UTF-8 que o Python manda);
+  - `Analise` (o `analise.py`: por procedimento, faixa, sexo e município, a variação percentual e os totais), sobre as linhas como vêm do JSON.
+  - No `core`: o `str()`/`repr()` do Python passou das fichas para `ComoPython` (e o `repr` escapa o não imprimível como o Python), o `int()` de texto tem o limite de 4300 dígitos do Python 3.10.7+ e o `JsonPython` ganhou o formato compacto.
+
+  Paridade: `paridade/esperado/vetores/resumo/` (gerado por `paridade/vetores_resumo.py`): a faixa etária em 741 pares (nascimento, competência) com datas e competências estranhas (dígitos árabes, de largura cheia, sobrescritos); 72 resumos comparados **byte a byte** no JSON que vai para a Secretaria (casos inventados, sorteados, as 9 planilhas do corpus e as linhas que o `ler_txt_apac` lê de cada TXT esperado, com mínimo 5 e 1, fusos com meia hora e com segundos, quantidade no limite de 4300 dígitos e além dele); a análise de linhas boas e estranhas (tipos trocados, NaN, infinito, linha que não é dicionário) com os 5 limites de município e os totais com os erros do Python; e a variação percentual em 324 pares.
+
+  Os testes do Python estão portados em `ResumoTest` (o de `test_resumo.py` e o `TestAnalise` de `test_dashboard.py`), fora os da versão do pacote e do envio (ficam para os serviços). Das 30 mutações de propósito (faixas, aniversário, limites, colunas, secundários, agrupamento, ordem, fuso, arredondamentos, rótulos, limites de fatia, totais, divisão exata, JSON compacto e o limite de 4300 dígitos), todas derrubam algum teste; 7 só caíram depois de ganhar vetor ou teste (idade de 130 anos, "ﬀ" no sexo, a ordem por ponto de código entre municípios em dígitos de largura cheia e matemáticos, "Outros" negativo e a variação entre inteiros grandes). Uma 31ª era código morto e saiu.
+  - Diferenças de propósito:
+    - o relógio (`agora`) chega por parâmetro; sem ele, `OffsetDateTime.now()`;
+    - os erros do Python sobre JSON estranho viram exceções do Java (`AttributeError` = `ClassCastException`, `TypeError` = `UnsupportedOperationException`, `OverflowError` = `ArithmeticException`, `ValueError` = `NumberFormatException`).
+  - Igual ao Python, de propósito:
+    - quantidades e somas são inteiros sem limite (`BigInteger`), e a variação entre inteiros divide o valor exato com um arredondamento só;
+    - `0-0` contra uma base negativa dá `-0.0`; o `str()` de `None`, `True`, listas e dicionários vira rótulo do mesmo jeito.
 
 ### F3. Banco (`penna-web/dados`)
 

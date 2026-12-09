@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -118,14 +119,14 @@ public final class Leitura {
         }
         try (XlsxSomenteLeitura x = XlsxSomenteLeitura.abrir(caminho)) {
             XlsxSomenteLeitura.Aba aba = aba(x);
-            Map<String, Integer>[] indices = new Map[1];
+            List<Map<String, Integer>> indices = new ArrayList<>(Collections.nCopies(1, null));
             List<Map<String, String>> pacientes = new ArrayList<>();
             int[] total = {0};
             int[] numero = {1};
             x.linhas(aba, null, linha -> {
-                if (indices[0] == null) {
-                    indices[0] = cabecalho(linha);
-                    List<String> faltam = OBRIGATORIAS.stream().filter(c -> !indices[0].containsKey(c)).toList();
+                if (indices.get(0) == null) {
+                    indices.set(0, cabecalho(linha));
+                    List<String> faltam = OBRIGATORIAS.stream().filter(c -> !indices.get(0).containsKey(c)).toList();
                     if (!faltam.isEmpty()) {
                         throw new IllegalArgumentException(
                                 "A aba " + ABA + " não tem a coluna " + String.join(" e ", faltam) + ".");
@@ -135,7 +136,7 @@ public final class Leitura {
                 numero[0]++;
                 Map<String, String> paciente = new LinkedHashMap<>();
                 for (String c : COLUNAS) {
-                    Integer i = indices[0].get(c);
+                    Integer i = indices.get(0).get(c);
                     paciente.put(c, i != null && i < linha.size() ? TextoFicha.valorTexto(linha.get(i)) : "");
                 }
                 if (paciente.get("CNS").isEmpty() && paciente.get("NOME DO PACIENTE").isEmpty()) {
@@ -147,7 +148,7 @@ public final class Leitura {
                 }
                 return true;
             });
-            if (indices[0] == null) {  // nenhuma linha: o cabeçalho é a tupla vazia
+            if (indices.get(0) == null) {  // nenhuma linha: o cabeçalho é a tupla vazia
                 throw new IllegalArgumentException(
                         "A aba " + ABA + " não tem a coluna " + String.join(" e ", OBRIGATORIAS) + ".");
             }
