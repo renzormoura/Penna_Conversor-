@@ -269,6 +269,17 @@ public final class Estoque {
         });
     }
 
+    /** O {@link #marcarEnviado} dentro de uma transação que já existe (a do lote). */
+    void marcarEnviadoCom(JdbcClient jdbc, String numero, String por) {
+        if (br.com.penna.web.dados.Numeros.estado(jdbc, numero).isEmpty()) {
+            return;
+        }
+        LocalDateTime agora = relogio.get();
+        if (br.com.penna.web.dados.Numeros.marcarEnviado(jdbc, numero, agora)) {
+            Auditoria.registrar(jdbc, agora, por, "numero_apac", numero, "enviar", null, null);
+        }
+    }
+
     /** {@code confere}: o número reservado ainda serve (mesmo mês e tipo)? Número fora do estoque conta como certo. */
     public boolean confere(String numero, String competencia, String tipo) {
         var linha = escrita.jdbc().sql("SELECT competencia, tipo FROM numero WHERE numero = ?").param(numero).query()
