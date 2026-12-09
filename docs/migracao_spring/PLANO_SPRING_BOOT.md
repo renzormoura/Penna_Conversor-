@@ -503,6 +503,8 @@ Para cada serviço:
 
 **Teste de compatibilidade de senhas:** usuários criados pelo Python (hash scrypt no banco) entram no Java com a senha certa e são recusados com a errada; e o contrário.
 
+**Feito (F4, primeira parte):** `normalizacao` (vetores do Python, 291 casos), `configuracao`, `usuarios` (scrypt via BouncyCastle 1.84, hash cruzado Python↔Java por vetor; revisor Opus: espaços Unicode, perfil nulo e senha com surrogate corrigidos), `programas`, `profissionais`, `pacientes` (testes portados de `test_pacientes.py`), com a auditoria nos mesmos pontos. Faltam: `catalogo` e `cids` (dependem do SIGTAP local, ausente no repositório), `estoque`, `fichas`, `validacao`, `exportacao`, importadores, `painel`, `resumo_master`. Diferença conhecida: `Escrita` aninhada não existe (nenhum chamador aninha).
+
 **Saída:** os 253 testes da ficha (menos os do SQLite e os do Beta, listados no inventário) passando no Java; o corpus da ficha (pacientes, fichas, lotes fictícios) gera no Java o mesmo TXT e o mesmo Excel que no Python.
 
 **Volta:** nenhuma em produção.

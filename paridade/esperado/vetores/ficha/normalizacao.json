@@ -1,0 +1,1573 @@
+[
+ {
+  "funcao": "so_digitos",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "123",
+  "saida": "123"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "12345678901",
+  "saida": "12345678901"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "529.982.247-25",
+  "saida": "52998224725"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "52998224725",
+  "saida": "52998224725"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "11111111111",
+  "saida": "11111111111"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "00000000000",
+  "saida": "00000000000"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "1234567",
+  "saida": "1234567"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "12345-678",
+  "saida": "12345678"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "123456",
+  "saida": "123456"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "012.345.678-90",
+  "saida": "01234567890"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "abc",
+  "saida": ""
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "898001160660001",
+  "saida": "898001160660001"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "70000000000005",
+  "saida": "70000000000005"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "123456789012345",
+  "saida": "123456789012345"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "٣٤",
+  "saida": "٣٤"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "10/06/2026",
+  "saida": "10062026"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "2026-06-10",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "10062026",
+  "saida": "10062026"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "20260610",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "31/02/2026",
+  "saida": "31022026"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "1899-01-01",
+  "saida": "18990101"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "2101-01-01",
+  "saida": "21010101"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "10/06/26",
+  "saida": "100626"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "  20260610 ",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "2026-06-10 00:00:00",
+  "saida": "20260610000000"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": " 2026-06-10 10:30",
+  "saida": "202606101030"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": " 20260610 ",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "29/02/2024",
+  "saida": "29022024"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "29/02/2023",
+  "saida": "29022023"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "00/00/0000",
+  "saida": "00000000"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "abc",
+  "saida": ""
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": "2026-6-10",
+  "saida": "2026610"
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": " ",
+  "saida": " "
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "José da Silva",
+  "saida": "Jose da Silva"
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "  MARIA   DE  LOURDES ",
+  "saida": "  MARIA   DE  LOURDES "
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "João-Pedro d'Ávila Jr.",
+  "saida": "Joao-Pedro d'Avila Jr."
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "ÀÉÎÕÜ çÇ ñ",
+  "saida": "AEIOU cC n"
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "ábc",
+  "saida": "abc"
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "x1 y2",
+  "saida": "x1 y2"
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "Ana e Bia dos Santos",
+  "saida": "Ana e Bia dos Santos"
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "Ünïcödé 123",
+  "saida": "Unicode 123"
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "de da do",
+  "saida": "de da do"
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "٠١",
+  "saida": "٠١"
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "tab\tnova\nlinha",
+  "saida": "tab\tnova\nlinha"
+ },
+ {
+  "funcao": "sem_acento",
+  "entrada": "Ａｂｃ",
+  "saida": "Ａｂｃ"
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": " ",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "José da Silva",
+  "saida": "JOSE DA SILVA"
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "  MARIA   DE  LOURDES ",
+  "saida": "MARIA DE LOURDES"
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "João-Pedro d'Ávila Jr.",
+  "saida": "JOAO PEDRO D AVILA JR"
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "ÀÉÎÕÜ çÇ ñ",
+  "saida": "AEIOU CC N"
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "ábc",
+  "saida": "ABC"
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "x1 y2",
+  "saida": "X1 Y2"
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "Ana e Bia dos Santos",
+  "saida": "ANA E BIA DOS SANTOS"
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "Ünïcödé 123",
+  "saida": "UNICODE 123"
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "de da do",
+  "saida": "DE DA DO"
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "٠١",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "tab\tnova\nlinha",
+  "saida": "TAB NOVA LINHA"
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": "Ａｂｃ",
+  "saida": ""
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "",
+  "saida": []
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": " ",
+  "saida": []
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "José da Silva",
+  "saida": [
+   "JOSE",
+   "SILVA"
+  ]
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "  MARIA   DE  LOURDES ",
+  "saida": [
+   "MARIA",
+   "LOURDES"
+  ]
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "João-Pedro d'Ávila Jr.",
+  "saida": [
+   "JOAO",
+   "PEDRO",
+   "D",
+   "AVILA",
+   "JR"
+  ]
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "ÀÉÎÕÜ çÇ ñ",
+  "saida": [
+   "AEIOU",
+   "CC",
+   "N"
+  ]
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "ábc",
+  "saida": [
+   "ABC"
+  ]
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "x1 y2",
+  "saida": [
+   "X1",
+   "Y2"
+  ]
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "Ana e Bia dos Santos",
+  "saida": [
+   "ANA",
+   "BIA",
+   "SANTOS"
+  ]
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "Ünïcödé 123",
+  "saida": [
+   "UNICODE",
+   "123"
+  ]
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "de da do",
+  "saida": []
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "٠١",
+  "saida": []
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "tab\tnova\nlinha",
+  "saida": [
+   "TAB",
+   "NOVA",
+   "LINHA"
+  ]
+ },
+ {
+  "funcao": "palavras_do_nome",
+  "entrada": "Ａｂｃ",
+  "saida": []
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "123",
+  "saida": "00000000123"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "12345678901",
+  "saida": "12345678901"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "529.982.247-25",
+  "saida": "52998224725"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "52998224725",
+  "saida": "52998224725"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "11111111111",
+  "saida": "11111111111"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "00000000000",
+  "saida": "00000000000"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "1234567",
+  "saida": "00001234567"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "12345-678",
+  "saida": "00012345678"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "123456",
+  "saida": "00000123456"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "012.345.678-90",
+  "saida": "01234567890"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "abc",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "898001160660001",
+  "saida": "898001160660001"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "70000000000005",
+  "saida": "70000000000005"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "123456789012345",
+  "saida": "123456789012345"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "٣٤",
+  "saida": "000000000٣٤"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "10/06/2026",
+  "saida": "00010062026"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "2026-06-10",
+  "saida": "00020260610"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "10062026",
+  "saida": "00010062026"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "20260610",
+  "saida": "00020260610"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "31/02/2026",
+  "saida": "00031022026"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "1899-01-01",
+  "saida": "00018990101"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "2101-01-01",
+  "saida": "00021010101"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "10/06/26",
+  "saida": "00000100626"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "  20260610 ",
+  "saida": "00020260610"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "2026-06-10 00:00:00",
+  "saida": "20260610000000"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": " 2026-06-10 10:30",
+  "saida": "202606101030"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": " 20260610 ",
+  "saida": "00020260610"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "29/02/2024",
+  "saida": "00029022024"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "29/02/2023",
+  "saida": "00029022023"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "00/00/0000",
+  "saida": "00000000000"
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "abc",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cpf",
+  "entrada": "2026-6-10",
+  "saida": "00002026610"
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "123",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "12345678901",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "529.982.247-25",
+  "saida": true
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "52998224725",
+  "saida": true
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "11111111111",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "00000000000",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "1234567",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "12345-678",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "123456",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "012.345.678-90",
+  "saida": true
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "abc",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "898001160660001",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "70000000000005",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "123456789012345",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "٣٤",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "10/06/2026",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "2026-06-10",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "10062026",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "20260610",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "31/02/2026",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "1899-01-01",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "2101-01-01",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "10/06/26",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "  20260610 ",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "2026-06-10 00:00:00",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": " 2026-06-10 10:30",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": " 20260610 ",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "29/02/2024",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "29/02/2023",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "00/00/0000",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "abc",
+  "saida": false
+ },
+ {
+  "funcao": "cpf_valido",
+  "entrada": "2026-6-10",
+  "saida": false
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "123",
+  "saida": "000000000000123"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "12345678901",
+  "saida": "000012345678901"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "529.982.247-25",
+  "saida": "000052998224725"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "52998224725",
+  "saida": "000052998224725"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "11111111111",
+  "saida": "000011111111111"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "00000000000",
+  "saida": "000000000000000"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "1234567",
+  "saida": "000000001234567"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "12345-678",
+  "saida": "000000012345678"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "123456",
+  "saida": "000000000123456"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "012.345.678-90",
+  "saida": "000001234567890"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "abc",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "898001160660001",
+  "saida": "898001160660001"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "70000000000005",
+  "saida": "070000000000005"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "123456789012345",
+  "saida": "123456789012345"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "٣٤",
+  "saida": "0000000000000٣٤"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "10/06/2026",
+  "saida": "000000010062026"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "2026-06-10",
+  "saida": "000000020260610"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "10062026",
+  "saida": "000000010062026"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "20260610",
+  "saida": "000000020260610"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "31/02/2026",
+  "saida": "000000031022026"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "1899-01-01",
+  "saida": "000000018990101"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "2101-01-01",
+  "saida": "000000021010101"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "10/06/26",
+  "saida": "000000000100626"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "  20260610 ",
+  "saida": "000000020260610"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "2026-06-10 00:00:00",
+  "saida": "020260610000000"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": " 2026-06-10 10:30",
+  "saida": "000202606101030"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": " 20260610 ",
+  "saida": "000000020260610"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "29/02/2024",
+  "saida": "000000029022024"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "29/02/2023",
+  "saida": "000000029022023"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "00/00/0000",
+  "saida": "000000000000000"
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "abc",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cns",
+  "entrada": "2026-6-10",
+  "saida": "000000002026610"
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "123",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "12345678901",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "529.982.247-25",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "52998224725",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "11111111111",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "00000000000",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "1234567",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "12345-678",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "123456",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "012.345.678-90",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "abc",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "898001160660001",
+  "saida": true
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "70000000000005",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "123456789012345",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "٣٤",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "10/06/2026",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "2026-06-10",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "10062026",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "20260610",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "31/02/2026",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "1899-01-01",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "2101-01-01",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "10/06/26",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "  20260610 ",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "2026-06-10 00:00:00",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": " 2026-06-10 10:30",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": " 20260610 ",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "29/02/2024",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "29/02/2023",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "00/00/0000",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "abc",
+  "saida": false
+ },
+ {
+  "funcao": "cns_valido",
+  "entrada": "2026-6-10",
+  "saida": false
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "123",
+  "saida": "123"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "12345678901",
+  "saida": "12345678901"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "529.982.247-25",
+  "saida": "52998224725"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "52998224725",
+  "saida": "52998224725"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "11111111111",
+  "saida": "11111111111"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "00000000000",
+  "saida": "00000000000"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "1234567",
+  "saida": "01234567"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "12345-678",
+  "saida": "12345678"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "123456",
+  "saida": "123456"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "012.345.678-90",
+  "saida": "01234567890"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "abc",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "898001160660001",
+  "saida": "898001160660001"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "70000000000005",
+  "saida": "70000000000005"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "123456789012345",
+  "saida": "123456789012345"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "٣٤",
+  "saida": "٣٤"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "10/06/2026",
+  "saida": "10062026"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "2026-06-10",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "10062026",
+  "saida": "10062026"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "20260610",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "31/02/2026",
+  "saida": "31022026"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "1899-01-01",
+  "saida": "18990101"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "2101-01-01",
+  "saida": "21010101"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "10/06/26",
+  "saida": "100626"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "  20260610 ",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "2026-06-10 00:00:00",
+  "saida": "20260610000000"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": " 2026-06-10 10:30",
+  "saida": "202606101030"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": " 20260610 ",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "29/02/2024",
+  "saida": "29022024"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "29/02/2023",
+  "saida": "29022023"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "00/00/0000",
+  "saida": "00000000"
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "abc",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_cep",
+  "entrada": "2026-6-10",
+  "saida": "02026610"
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "123",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "12345678901",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "529.982.247-25",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "52998224725",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "11111111111",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "00000000000",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "1234567",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "12345-678",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "123456",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "012.345.678-90",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "abc",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "898001160660001",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "70000000000005",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "123456789012345",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "٣٤",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "10/06/2026",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "2026-06-10",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "10062026",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "20260610",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "31/02/2026",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "1899-01-01",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "2101-01-01",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "10/06/26",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "  20260610 ",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "2026-06-10 00:00:00",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": " 2026-06-10 10:30",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": " 20260610 ",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "29/02/2024",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "29/02/2023",
+  "saida": true
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "00/00/0000",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "abc",
+  "saida": false
+ },
+ {
+  "funcao": "cep_valido",
+  "entrada": "2026-6-10",
+  "saida": true
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "10/06/2026",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "2026-06-10",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "10062026",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "20260610",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "31/02/2026",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "1899-01-01",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "2101-01-01",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "10/06/26",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "  20260610 ",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "2026-06-10 00:00:00",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": " 2026-06-10 10:30",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": " 20260610 ",
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "29/02/2024",
+  "saida": "20240229"
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "29/02/2023",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "00/00/0000",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "abc",
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": "2026-6-10",
+  "saida": ""
+ },
+ {
+  "funcao": "data_br",
+  "entrada": "20260610",
+  "saida": "10/06/2026"
+ },
+ {
+  "funcao": "data_br",
+  "entrada": "2026061",
+  "saida": ""
+ },
+ {
+  "funcao": "data_br",
+  "entrada": "abcdefgh",
+  "saida": ""
+ },
+ {
+  "funcao": "data_br",
+  "entrada": "",
+  "saida": ""
+ },
+ {
+  "funcao": "data_br",
+  "entrada": "20261301",
+  "saida": "01/13/2026"
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": {
+   "data": "2026-06-10"
+  },
+  "saida": "20260610"
+ },
+ {
+  "funcao": "normalizar_data",
+  "entrada": {
+   "datahora": "2026-06-10T08:09:10"
+  },
+  "saida": "20260610"
+ },
+ {
+  "funcao": "so_digitos",
+  "entrada": null,
+  "saida": ""
+ },
+ {
+  "funcao": "normalizar_nome",
+  "entrada": null,
+  "saida": ""
+ }
+]

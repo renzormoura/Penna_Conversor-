@@ -1,0 +1,22 @@
+[
+ {
+  "senha": "senha-de-teste-1",
+  "sal": "000102030405060708090a0b0c0d0e0f",
+  "hash": "061b7471728b0acf499fe25e16b60cd2bcea8109546af2c0ffa09fdd420223ea"
+ },
+ {
+  "senha": "Ação ñ ü 日本",
+  "sal": "01010101010101010101010101010101",
+  "hash": "33299fa20be05d48564b2f669772a89419d6da2c68b2237e94906a7dbfc80867"
+ },
+ {
+  "senha": "",
+  "sal": "ffffffffffffffffffffffffffffffff",
+  "hash": "595a96f2a75d1ccde5cb7a271991c260673c95e00a7708e22a606f8ae34905b7"
+ },
+ {
+  "senha": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "sal": "00000000000000000000000000000000",
+  "hash": "7b2dbcd9da5c3c719f8a267f72ca2bf752b50f39052c1f3740ecc76af4c441d8"
+ }
+]
