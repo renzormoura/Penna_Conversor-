@@ -1,0 +1,155 @@
+{
+ "tamanhos": [
+  [
+   0,
+   "0 B"
+  ],
+  [
+   1,
+   "1 B"
+  ],
+  [
+   1023,
+   "1023 B"
+  ],
+  [
+   1024,
+   "1.0 KB"
+  ],
+  [
+   1025,
+   "1.0 KB"
+  ],
+  [
+   1280,
+   "1.2 KB"
+  ],
+  [
+   1536,
+   "1.5 KB"
+  ],
+  [
+   1792,
+   "1.8 KB"
+  ],
+  [
+   2304,
+   "2.2 KB"
+  ],
+  [
+   10000,
+   "9.8 KB"
+  ],
+  [
+   1048575,
+   "1024.0 KB"
+  ],
+  [
+   1048576,
+   "1.0 MB"
+  ],
+  [
+   1048577,
+   "1.0 MB"
+  ],
+  [
+   5000000,
+   "4.8 MB"
+  ],
+  [
+   123456789,
+   "117.7 MB"
+  ],
+  [
+   1099511627776,
+   "1048576.0 MB"
+  ]
+ ],
+ "eh_planilha": [
+  [
+   "a.xlsx",
+   true
+  ],
+  [
+   "B.XLSX",
+   true
+  ],
+  [
+   "c.xlsm",
+   true
+  ],
+  [
+   "d.xls",
+   true
+  ],
+  [
+   "e.XLS",
+   true
+  ],
+  [
+   "f.csv",
+   false
+  ],
+  [
+   "g.xltx",
+   false
+  ],
+  [
+   "h",
+   false
+  ],
+  [
+   ".xlsx",
+   false
+  ],
+  [
+   "i.xlsx.txt",
+   false
+  ],
+  [
+   "j.Xlsm",
+   true
+  ],
+  [
+   "nao_existe.xlsx",
+   false
+  ]
+ ],
+ "regras_desativadas": [
+  [
+   null,
+   ""
+  ],
+  [
+   [],
+   ""
+  ],
+  [
+   [
+    "regra A"
+   ],
+   "1 regra desativada nesta validação (base ausente).\n• regra A"
+  ],
+  [
+   [
+    "A",
+    "B"
+   ],
+   "2 regras desativadas nesta validação (base ausente).\n• A\n• B"
+  ],
+  [
+   [
+    "A",
+    "B",
+    "C"
+   ],
+   "3 regras desativadas nesta validação (base ausente).\n• A\n• B\n• C"
+  ],
+  [
+   [
+    "x"
+   ],
+   "1 regra desativada nesta validação (base ausente).\n• x"
+  ]
+ ]
+}

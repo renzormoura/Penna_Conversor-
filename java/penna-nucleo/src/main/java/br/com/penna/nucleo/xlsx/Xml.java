@@ -1,4 +1,4 @@
-package br.com.penna.nucleo.prontuarios;
+package br.com.penna.nucleo.xlsx;
 
 import java.io.InputStream;
 import javax.xml.stream.XMLInputFactory;
@@ -7,7 +7,7 @@ import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
 /** O leitor de XML das partes do {@code .xlsx}: sem DTD nem entidades externas (o arquivo vem do usuário). */
-final class Xml {
+public final class Xml {
 
     private static final XMLInputFactory FABRICA = XMLInputFactory.newFactory();
 
@@ -21,12 +21,12 @@ final class Xml {
     private Xml() {
     }
 
-    static XMLStreamReader leitor(InputStream in) throws XMLStreamException {
+    public static XMLStreamReader leitor(InputStream in) throws XMLStreamException {
         return FABRICA.createXMLStreamReader(in);
     }
 
     /** Lê até o fim do elemento em que o leitor está. */
-    static void pular(XMLStreamReader x) throws XMLStreamException {
+    public static void pular(XMLStreamReader x) throws XMLStreamException {
         int nivel = 1;
         while (nivel > 0 && x.hasNext()) {
             int ev = x.next();

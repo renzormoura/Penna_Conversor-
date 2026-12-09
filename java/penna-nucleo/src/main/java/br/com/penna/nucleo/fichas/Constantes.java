@@ -7,7 +7,7 @@ import java.util.Set;
 /** Constantes do modelo da ficha, geometria e tabelas de referência ({@code cards/constants.py}). */
 public final class Constantes {
 
-    static final String NOME_TEMPLATE = "modelo_ficha_oci_oftalmologia.xlsx";
+    public static final String NOME_TEMPLATE = "modelo_ficha_oci_oftalmologia.xlsx";
     static final String FOLHA = "OCI OFTALMOLOGIA";
     static final int NC = 29;                 // colunas A..AC
     static final int CID_COL_DIR = 13;        // coluna M: início do bloco direito da tabela de CIDs

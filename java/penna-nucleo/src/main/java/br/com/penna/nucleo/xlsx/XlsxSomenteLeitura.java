@@ -1,4 +1,4 @@
-package br.com.penna.nucleo.prontuarios;
+package br.com.penna.nucleo.xlsx;
 
 import br.com.penna.nucleo.core.ComoPython;
 import java.io.Closeable;
@@ -33,10 +33,10 @@ import javax.xml.stream.XMLStreamReader;
  * {@link LocalDateTime} ou {@link LocalDate}; hora e duração ({@code time} e {@code timedelta}) já vêm como o
  * {@code str()} do Python, porque só o texto delas importa.
  */
-final class XlsxSomenteLeitura implements Closeable {
+public final class XlsxSomenteLeitura implements Closeable {
 
-    static final String MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
-    static final String REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    public static final String MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    public static final String REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private static final Set<String> FORMATOS = Set.of(".xlsx", ".xlsm", ".xltx", ".xltm");
     private static final Set<String> TIPOS_PASTA = Set.of(
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml",
@@ -49,7 +49,7 @@ final class XlsxSomenteLeitura implements Closeable {
     private static final LocalDateTime EPOCA_MAC = LocalDateTime.of(1904, 1, 1, 0, 0);
 
     /** Uma aba: o nome e o arquivo dela no zip; a dimensão (mín. coluna, mín. linha, máx. coluna, máx. linha). */
-    record Aba(String nome, String caminho, Integer[] dimensao) {
+    public record Aba(String nome, String caminho, Integer[] dimensao) {
     }
 
     private final ZipFile zip;
@@ -70,11 +70,19 @@ final class XlsxSomenteLeitura implements Closeable {
      * @throws FormatoNaoSuportadoException extensão que o openpyxl recusa
      * @throws IOException arquivo que não existe, que não é zip, ou parte que falta ou não é XML
      */
-    static XlsxSomenteLeitura abrir(Path caminho) throws IOException {
+    public static XlsxSomenteLeitura abrir(Path caminho) throws IOException {
         String nome = caminho.getFileName() == null ? "" : caminho.getFileName().toString();
         if (!FORMATOS.contains(extensao(nome))) {
             throw new FormatoNaoSuportadoException("o openpyxl não abre arquivos " + extensao(nome));
         }
+        return abrirSemConferirExtensao(caminho);
+    }
+
+    /**
+     * Abre o arquivo como o pandas o entrega ao openpyxl: pelo conteúdo, sem olhar a extensão (um {@code .xls} que na
+     * verdade é {@code .xlsx} abre).
+     */
+    public static XlsxSomenteLeitura abrirSemConferirExtensao(Path caminho) throws IOException {
         ZipFile zip = new ZipFile(caminho.toFile());
         XlsxSomenteLeitura x = new XlsxSomenteLeitura(zip);
         try {
@@ -87,7 +95,7 @@ final class XlsxSomenteLeitura implements Closeable {
     }
 
     /** O {@code os.path.splitext(nome)[-1].lower()} do Python. */
-    static String extensao(String nome) {
+    public static String extensao(String nome) {
         int barra = Math.max(nome.lastIndexOf('/'), nome.lastIndexOf('\\'));
         int ponto = nome.lastIndexOf('.');
         if (ponto <= barra + 1) {
@@ -107,7 +115,7 @@ final class XlsxSomenteLeitura implements Closeable {
         zip.close();
     }
 
-    List<Aba> abas() {
+    public List<Aba> abas() {
         return abas;
     }
 
@@ -187,6 +195,7 @@ final class XlsxSomenteLeitura implements Closeable {
         String dir = barra < 0 ? "" : arquivo.substring(0, barra);
         String rels = (dir.isEmpty() ? "" : dir + "/") + "_rels/" + arquivo.substring(barra + 1) + ".rels";
         Map<String, String> alvos = new LinkedHashMap<>();
+        Set<String> graficos = new HashSet<>();
         if (zip.getEntry(rels) != null) {
             // get_dependents: o destino relativo é relativo à pasta acima de _rels (a da própria pasta de trabalho)
             for (No r : arvore(rels).filhos) {
@@ -195,6 +204,9 @@ final class XlsxSomenteLeitura implements Closeable {
                     continue;
                 }
                 alvos.put(r.atributo("Id"), alvo.startsWith("/") ? alvo.substring(1) : normalizar(dir, alvo));
+                if (r.atributo("Type") != null && r.atributo("Type").contains("chartsheet")) {
+                    graficos.add(r.atributo("Id"));
+                }
             }
         }
         for (No folhas : pasta.filhos) {
@@ -206,8 +218,8 @@ final class XlsxSomenteLeitura implements Closeable {
                     continue;
                 }
                 String alvo = alvos.get(s.atributo(REL, "id"));
-                if (alvo == null || zip.getEntry(alvo) == null) {
-                    continue;  // read_worksheets: aba cujo arquivo não está no zip é pulada
+                if (alvo == null || zip.getEntry(alvo) == null || graficos.contains(s.atributo(REL, "id"))) {
+                    continue;  // read_worksheets: aba sem arquivo no zip ou de gráfico (chartsheet) não é planilha
                 }
                 abas.add(new Aba(s.atributo("name"), alvo, dimensao(alvo)));
             }
@@ -304,9 +316,19 @@ final class XlsxSomenteLeitura implements Closeable {
      *
      * @param maxLinha {@code null}: a da dimensão da aba
      */
-    void linhas(Aba aba, Integer maxLinha, Predicate<List<Object>> consumidor) throws IOException {
-        Integer maxCol = aba.dimensao() == null ? null : aba.dimensao()[2];
-        Integer maxRow = maxLinha != null ? maxLinha : aba.dimensao() == null ? null : aba.dimensao()[3];
+    public void linhas(Aba aba, Integer maxLinha, Predicate<List<Object>> consumidor) throws IOException {
+        linhas(aba, maxLinha, false, consumidor);
+    }
+
+    /**
+     * Como {@link #linhas(Aba, Integer, Predicate)}, mas na leitura do pandas ({@code pandas=true}): a dimensão da aba
+     * é descartada ({@code reset_dimensions}) e a célula de erro vem como {@link CelulaErro#ERRO} (o pandas a troca
+     * por {@code NaN}).
+     */
+    public void linhas(Aba aba, Integer maxLinha, boolean pandas, Predicate<List<Object>> consumidor)
+            throws IOException {
+        Integer maxCol = aba.dimensao() == null || pandas ? null : aba.dimensao()[2];
+        Integer maxRow = maxLinha != null ? maxLinha : aba.dimensao() == null || pandas ? null : aba.dimensao()[3];
         List<Object> vazia = new ArrayList<>();
         if (maxCol != null) {
             for (int i = 0; i < maxCol; i++) {
@@ -329,7 +351,7 @@ final class XlsxSomenteLeitura implements Closeable {
                     List<Celula> celulas = new ArrayList<>();
                     int coluna = 0;
                     for (No c : row.filhos) {
-                        Celula cel = celula(c, coluna);
+                        Celula cel = celula(c, coluna, pandas);
                         coluna = cel.coluna;
                         celulas.add(cel);
                     }
@@ -402,7 +424,7 @@ final class XlsxSomenteLeitura implements Closeable {
     }
 
     /** {@code parse_cell} com {@code data_only}: o valor guardado, convertido pelo tipo e pelo estilo da célula. */
-    private Celula celula(No c, int colunaAnterior) {
+    private Celula celula(No c, int colunaAnterior, boolean pandas) {
         String tipo = c.atributo("t") == null ? "n" : c.atributo("t");
         String ref = c.atributo("r");
         String estilo = c.atributo("s");
@@ -426,14 +448,18 @@ final class XlsxSomenteLeitura implements Closeable {
                 case "n" -> {
                     Object n = Numeros.doTexto(valor);
                     resultado = temEstilo && datas.contains(idEstilo)
-                            ? Datas.deExcel(n, epoca, duracoes.contains(idEstilo), epoca == EPOCA_WINDOWS) : n;
+                            ? DatasExcel.deExcel(n, epoca, duracoes.contains(idEstilo), epoca == EPOCA_WINDOWS) : n;
+                    if (pandas && DatasExcel.ERRO_DE_VALOR.equals(resultado)) {  // a data fora dos limites vira célula de erro
+                        resultado = CelulaErro.ERRO;
+                    }
                 }
                 case "s" -> {
                     int i = ComoPython.paraInt(valor).intValueExact();
                     resultado = textos.get(i < 0 ? i + textos.size() : i);
                 }
                 case "b" -> resultado = ComoPython.paraInt(valor).signum() != 0;
-                case "d" -> resultado = Datas.deIso(valor);
+                case "d" -> resultado = DatasExcel.deIso(valor);
+                case "e" -> resultado = pandas ? CelulaErro.ERRO : valor;
                 default -> resultado = valor;
             }
         } else if (tipo.equals("inlineStr")) {
@@ -472,19 +498,19 @@ final class XlsxSomenteLeitura implements Closeable {
     }
 
     /** Uma parte que a pasta de trabalho cita e o zip não tem (o {@code KeyError} do Python). */
-    static final class ParteAusenteException extends IOException {
+    public static final class ParteAusenteException extends IOException {
         private static final long serialVersionUID = 1L;
 
-        ParteAusenteException(String nome) {
+        public ParteAusenteException(String nome) {
             super("There is no item named '" + nome + "' in the archive");
         }
     }
 
     /** Uma parte que não é XML bem formado (o {@code ParseError} do Python). */
-    static final class XmlInvalidoException extends IOException {
+    public static final class XmlInvalidoException extends IOException {
         private static final long serialVersionUID = 1L;
 
-        XmlInvalidoException(String nome, Throwable causa) {
+        public XmlInvalidoException(String nome, Throwable causa) {
             super(nome + " não é XML válido", causa);
         }
     }

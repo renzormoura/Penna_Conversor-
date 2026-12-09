@@ -455,6 +455,17 @@ Ordem obrigatória (cada item só começa com o anterior verde):
     - quantidades e somas são inteiros sem limite (`BigInteger`), e a variação entre inteiros divide o valor exato com um arredondamento só;
     - `0-0` contra uma base negativa dá `-0.0`; o `str()` de `None`, `True`, listas e dicionários vira rótulo do mesmo jeito.
 
+- [x] 2.12 `servicos` (2026-12-09): `br.com.penna.nucleo.servicos`, `layout.PlanilhaExcel` e o novo pacote `xlsx`. Classes:
+  - `xlsx`: o leitor de `.xlsx` do 2.9 saiu de `prontuarios` e virou público (`XlsxSomenteLeitura`, `DatasExcel` e auxiliares), com a regra do ArchUnit atualizada. Ganhou o modo do pandas: a dimensão da aba é descartada (`reset_dimensions`), a extensão não é conferida (o pandas entrega o conteúdo, não o nome) e a célula de erro vem como `CelulaErro`.
+  - `PlanilhaExcel` (o `carregar_planilha`): o `pd.read_excel(dtype=str, keep_default_na=False)`: erro vira vazio, número de valor inteiro vira inteiro, tudo passa pelo `str()` do Python, cabeçalho vazio vira `Unnamed: n` e repetido ganha `.1`, `.2` (com a igualdade do Python: `True == 1`), linhas completadas até a largura da maior, colunas esperadas que faltam entram vazias e as linhas em branco saem mantendo a linha do Excel (posição + 2).
+  - `Servicos` (`validar_arquivo`, `resolver_sigtap`, `converter_excel_para_txt`, `exportar`, `texto_regras_desativadas`), `Mensagens`, `Arquivos`, `PlanoExportacao`, `ResultadoExportacao`, `PlanilhaValidada` e `Ambiente`.
+
+  Paridade: `paridade/esperado/vetores/servicos/` (gerado por `paridade/vetores_servicos.py`): a leitura de 48 Excels (feitos pelo openpyxl e escritos à mão: cabeçalhos estranhos, tipos de célula, linhas em branco, dimensão declarada errada, abas, XML quebrado), os textos do fim da exportação (765 combinações) e os arquivos. De ponta a ponta, `validarArquivo` + `exportar` sobre as 9 planilhas do corpus geram o relatório de validação, o TXT, o comprovante e o demonstrativo **byte a byte** iguais aos de `paridade/esperado/<caso>/`. Os testes do Python estão portados em `ServicosTest` (`test_servicos.py`, o fluxo de `test_exportacao_opcoes.py` sem a tela e o `resolver_sigtap` de `test_sigtap_automatico.py`).
+
+  Mutações de propósito: 42; todas derrubam algum teste. A revisão achou três divergências que as mutações não alcançavam, hoje com vetor: coluna com números e booleanos misturados (o pandas reaproveita o primeiro valor igual), BOM e aspas no começo do primeiro cabeçalho, e aba de gráfico antes da planilha (o openpyxl a pula; vale também para a LISTAGEM dos prontuários). Três só caíram depois de ganhar vetor (vários vazios no fim da linha, cabeçalho `Unnamed` antes do literal, `True` e `1` no cabeçalho); uma era código morto (o `NaN` numérico já falha na leitura da célula) e saiu; uma é equivalente (linhas em branco no fim somem no filtro de qualquer jeito).
+  - Diferenças de propósito: o config, as pastas, o relógio e as bases chegam por `Ambiente` (o Python lia globais); `exportar` recebe a planilha já lida; o aviso de falha da remessa usa a mensagem da exceção do Java (a do Python não tem equivalente). `parse_dropped_path(s)` é arrastar-e-soltar do desktop e não foi migrado.
+  - Só roda no Windows quando compara textos com caminhos (os vetores trazem `\`).
+
 ### F3. Banco (`penna-web/dados`)
 
 **Entrada:** F2 até 2.7 pronta (os serviços dependem de numeração e validação).

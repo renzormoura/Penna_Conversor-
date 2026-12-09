@@ -1,4 +1,4 @@
-package br.com.penna.nucleo.prontuarios;
+package br.com.penna.nucleo.xlsx;
 
 import br.com.penna.nucleo.core.ComoPython;
 import java.math.BigInteger;
@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  * As datas das células como o openpyxl as converte ({@code from_excel} e {@code from_ISO8601}). Hora e duração saem
  * já como o {@code str()} do Python ({@code "10:20:00"}, {@code "-2 days, 12:00:00"}).
  */
-final class Datas {
+public final class DatasExcel {
 
     /** O texto que o openpyxl põe na célula marcada como data cujo número não cabe numa data. */
     static final String ERRO_DE_VALOR = "#VALUE!";
@@ -24,7 +24,7 @@ final class Datas {
     private static final Pattern DURACAO_ISO = Pattern.compile(
             "PT((\\d+)H)?((\\d+)M)?((\\d+(\\.\\d{1,3})?)S)?", Pattern.UNICODE_CHARACTER_CLASS);
 
-    private Datas() {
+    private DatasExcel() {
     }
 
     /**
@@ -33,7 +33,7 @@ final class Datas {
      *
      * @param windows época de 1899 (com o dia 29/02/1900 que não existiu)
      */
-    static Object deExcel(Object numero, LocalDateTime epoca, boolean duracao, boolean windows) {
+    public static Object deExcel(Object numero, LocalDateTime epoca, boolean duracao, boolean windows) {
         try {
             if (duracao) {
                 return textoDuracao(arredondarMs(microsDeDias(numero)));

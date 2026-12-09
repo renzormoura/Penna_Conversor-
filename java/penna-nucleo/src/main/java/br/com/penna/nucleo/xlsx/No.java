@@ -1,4 +1,4 @@
-package br.com.penna.nucleo.prontuarios;
+package br.com.penna.nucleo.xlsx;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,13 +10,13 @@ import javax.xml.stream.XMLStreamReader;
  * Um elemento XML lido inteiro, como o {@code Element} do lxml: nome, atributos, filhos e o {@code .text} (o texto
  * antes do primeiro filho; {@code null} se não houver).
  */
-final class No {
+public final class No {
 
-    final String ns;
-    final String local;
-    final List<String[]> atributos = new ArrayList<>();
-    final List<No> filhos = new ArrayList<>();
-    String texto;
+    public final String ns;
+    public final String local;
+    public final List<String[]> atributos = new ArrayList<>();
+    public final List<No> filhos = new ArrayList<>();
+    public String texto;
 
     private No(String ns, String local) {
         this.ns = ns == null ? "" : ns;
@@ -24,7 +24,7 @@ final class No {
     }
 
     /** Lê o elemento em que o leitor está ({@code START_ELEMENT}) até o fim dele. */
-    static No ler(XMLStreamReader x) throws XMLStreamException {
+    public static No ler(XMLStreamReader x) throws XMLStreamException {
         No no = new No(x.getNamespaceURI(), x.getLocalName());
         for (int i = 0; i < x.getAttributeCount(); i++) {
             String ns = x.getAttributeNamespace(i);
@@ -50,11 +50,11 @@ final class No {
     }
 
     /** O atributo sem namespace. */
-    String atributo(String nome) {
+    public String atributo(String nome) {
         return atributo("", nome);
     }
 
-    String atributo(String ns, String nome) {
+    public String atributo(String ns, String nome) {
         for (String[] a : atributos) {
             if (a[0].equals(ns) && a[1].equals(nome)) {
                 return a[2];
@@ -64,7 +64,7 @@ final class No {
     }
 
     /** O primeiro filho direto com esse nome ({@code element.find("{ns}nome")}). */
-    No filho(String ns, String nome) {
+    public No filho(String ns, String nome) {
         for (No f : filhos) {
             if (f.ns.equals(ns) && f.local.equals(nome)) {
                 return f;
@@ -74,7 +74,7 @@ final class No {
     }
 
     /** Os descendentes com esse nome, na ordem do documento ({@code iterfind(".//ns:nome")}). */
-    List<No> filhosEmQualquerNivel(String ns, String nome) {
+    public List<No> filhosEmQualquerNivel(String ns, String nome) {
         List<No> saida = new ArrayList<>();
         for (No f : filhos) {
             if (f.ns.equals(ns) && f.local.equals(nome)) {
@@ -86,7 +86,7 @@ final class No {
     }
 
     /** Todos os elementos com esse nome local, em qualquer nível, na ordem em que terminam (o {@code iterparse}). */
-    List<No> todos(String nome) {
+    public List<No> todos(String nome) {
         List<No> saida = new ArrayList<>();
         juntar(nome, saida);
         return saida;

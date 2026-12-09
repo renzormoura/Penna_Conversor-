@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.penna.nucleo.fichas.Modelo;
 import br.com.penna.nucleo.fichas.TelaGravada;
+import br.com.penna.nucleo.xlsx.DatasExcel;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -303,11 +304,11 @@ class ProntuariosTest {
 
     @Test
     void dataDoExcelViraODiaCertoNasDuasEpocas() {
-        assertThat(Datas.deExcel(java.math.BigInteger.valueOf(45000), LocalDateTime.of(1899, 12, 30, 0, 0), false,
+        assertThat(DatasExcel.deExcel(java.math.BigInteger.valueOf(45000), LocalDateTime.of(1899, 12, 30, 0, 0), false,
                 true)).isEqualTo(LocalDateTime.of(2023, 3, 15, 0, 0));
-        assertThat(Datas.deExcel(0.5, LocalDateTime.of(1899, 12, 30, 0, 0), false, true)).isEqualTo("12:00:00");
-        assertThat(Datas.deExcel(-1.5, LocalDateTime.of(1899, 12, 30, 0, 0), true, true))
+        assertThat(DatasExcel.deExcel(0.5, LocalDateTime.of(1899, 12, 30, 0, 0), false, true)).isEqualTo("12:00:00");
+        assertThat(DatasExcel.deExcel(-1.5, LocalDateTime.of(1899, 12, 30, 0, 0), true, true))
                 .isEqualTo("-2 days, 12:00:00");
-        assertThat(Datas.deExcel(1e300, LocalDateTime.of(1904, 1, 1, 0, 0), false, false)).isEqualTo("#VALUE!");
+        assertThat(DatasExcel.deExcel(1e300, LocalDateTime.of(1904, 1, 1, 0, 0), false, false)).isEqualTo("#VALUE!");
     }
 }

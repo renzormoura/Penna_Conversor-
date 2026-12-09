@@ -36,14 +36,15 @@ class ArquiteturaTest {
         PERMITIDO.put("core", Set.of());
         PERMITIDO.put("config", Set.of("caminhos", "core"));
         PERMITIDO.put("referencia", Set.of("caminhos", "core"));  // penna.reference (+ core: as regras do Python)
-        PERMITIDO.put("layout", Set.of("config", "core"));
+        PERMITIDO.put("layout", Set.of("config", "core", "xlsx"));
         PERMITIDO.put("validacao", Set.of("config", "core", "layout", "referencia", "remessa"));
         PERMITIDO.put("remessa", Set.of("config", "core", "layout", "referencia", "caminhos"));
         PERMITIDO.put("fichas", Set.of("config", "core", "caminhos", "referencia"));  // penna.cards
         PERMITIDO.put("resumo", Set.of("core"));
         PERMITIDO.put("numeracao", Set.of("caminhos", "core"));  // penna.numeracao (+ core: as regras do Python)
-        PERMITIDO.put("prontuarios", Set.of("fichas", "core"));  // penna.prontuarios (+ core: as regras do Python)
-        PERMITIDO.put("servicos", Set.of("fichas", "layout", "numeracao", "caminhos", "referencia", "remessa",
+        PERMITIDO.put("xlsx", Set.of("core"));                      // o Excel lido como o openpyxl lê
+        PERMITIDO.put("prontuarios", Set.of("fichas", "core", "xlsx"));  // penna.prontuarios (+ core: as regras do Python)
+        PERMITIDO.put("servicos", Set.of("config", "core", "fichas", "layout", "numeracao", "caminhos", "referencia", "remessa",
                 "resumo", "validacao"));                                              // penna.services
     }
 
