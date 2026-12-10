@@ -220,9 +220,9 @@ function telaApp() {
       h('header', { class: 'topo' },
         h('div', { class: 'salu' }, h('h1', { id: 'topo-titulo' }), h('p', { id: 'topo-sub' })),
         eu.master ? null : h('label', { class: 'buscatopo' }, ico('i-lupa'), busca, h('kbd', {}, '/')),
-        eu.master ? null : h('div', { class: 'comp' }, h('span', { class: 'suave' }, 'Competência'), comp),
+        eu.master ? null : h('div', { class: 'comp' }, h('span', { class: 'suave' }, 'Competência'), eu.administra ? comp : h('b', { id: 'comp-trabalho' }, compBr(S.est.competencia))),
         eu.master ? null : h('button', { class: 'btn pri', id: 'nova-topo', onclick: () => ir('nova') }, ico('i-mais'), 'Nova ficha'),
-        h('button', { class: 'ib', id: 'tema', 'aria-label': 'Alternar tema', onclick: alternarTema }, h('span', { class: 'lua' }, ico('i-lua')), h('span', { class: 'sol' }, ico('i-sol')))),
+        !eu.administra ? null : h('button', { class: 'ib', id: 'tema', 'aria-label': 'Alternar tema', onclick: alternarTema }, h('span', { class: 'lua' }, ico('i-lua')), h('span', { class: 'sol' }, ico('i-sol')))),
       h('main', { class: 'pagina', id: 'conteudo' }))));
   document.addEventListener('keydown', (e) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && S.eu) { e.preventDefault(); const b = $('#busca-topo'); if (b) b.focus(); } });
   ir(eu.master ? 'master' : 'inicio');
