@@ -32,7 +32,7 @@ import tools.jackson.databind.ObjectMapper;
 class EsquemaTest {
 
     @Container
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
     private static PGSimpleDataSource novoBanco(String nome) throws SQLException {
         PGSimpleDataSource admin = dados("postgres");

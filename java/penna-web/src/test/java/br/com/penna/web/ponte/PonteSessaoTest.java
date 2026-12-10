@@ -243,7 +243,8 @@ class PonteSessaoTest extends BasePonte {
 
     @Test
     void competenciaDeTrabalho() {
-        PonteWeb p = entrar("ana");
+        PonteWeb p = entrar("adm");
+        assertThat(chamar(entrar("ana"), "definir_competencia", "202607")).containsEntry("ok", false);
         assertThat(chamar(p, "estado")).containsEntry("competencia", COMPETENCIA);
         for (String ruim : List.of("202613", "202600", "2026", "abcdef", "2026071")) {
             assertThat(chamar(p, "definir_competencia", ruim)).containsEntry("erro",
@@ -257,7 +258,9 @@ class PonteSessaoTest extends BasePonte {
 
     @Test
     void temaSoAceitaClaroOuEscuro() {
-        PonteWeb p = novaPonte("tema", false);
+        assertThat(chamar(novaPonte("tema-sem-login", false), "definir_tema", "claro")).containsEntry("ok", false);
+        assertThat(chamar(entrar("ana"), "definir_tema", "claro")).containsEntry("ok", false);
+        PonteWeb p = entrar("adm");
         assertThat(chamar(p, "definir_tema", "rosa")).containsEntry("ok", true);
         assertThat(chamar(p, "estado")).containsEntry("tema", "escuro");
         assertThat(chamar(p, "definir_tema", "claro")).containsEntry("ok", true);

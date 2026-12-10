@@ -15,7 +15,7 @@ import tools.jackson.databind.ObjectMapper;
 /** Um PostgreSQL real para os testes (um só contêiner por execução), com um banco novo e migrado por chamada. */
 public final class PostgresDeTeste {
 
-    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
+    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
     private static final AtomicInteger CONTADOR = new AtomicInteger();
 
     static {

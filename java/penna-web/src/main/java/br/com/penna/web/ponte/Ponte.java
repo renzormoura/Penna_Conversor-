@@ -374,12 +374,12 @@ public abstract class Ponte {
         });
     }
 
-    /** Sem exigir login, como no Python (só aceita {@code claro} e {@code escuro}). */
+    /** Só o administrador (decisão do responsável; o Python não exigia login). Só aceita {@code claro} e {@code escuro}. */
     public Map<String, Object> definirTema(String tema) {
         return resposta("definir_tema", () -> {
+            Usuario eu = admin();
             if (tema.equals("claro") || tema.equals("escuro")) {
-                Usuario eu = usuario;
-                s.configuracao().definir(CHAVE_TEMA, tema, eu != null ? eu.login() : "sistema");
+                s.configuracao().definir(CHAVE_TEMA, tema, eu.login());
             }
             return Map.of();
         });
@@ -400,7 +400,7 @@ public abstract class Ponte {
 
     public Map<String, Object> definirCompetencia(String competencia) {
         return resposta("definir_competencia", () -> {
-            Usuario eu = eu();
+            Usuario eu = admin();       // decisão do responsável; o Python deixava qualquer logado
             if (!seisDigitos(competencia) || Integer.parseInt(competencia.substring(4)) < 1
                     || Integer.parseInt(competencia.substring(4)) > 12) {
                 throw new ErroUsuario("Competência inválida (use AAAAMM).");
@@ -797,7 +797,9 @@ public abstract class Ponte {
                 escolhida = eu.somenteTotais() ? (enviadas.isEmpty() ? trabalho : enviadas.get(0)) : trabalho;
             }
             Map<String, Object> saida = um("competencia", escolhida);
-            saida.put("enviado", s.resumoMaster().ultimo(escolhida).orElse(null));
+            // o digitador não vê totais de outros setores (decisão do responsável; o Python mostrava tudo)
+            boolean veTudo = eu.somenteTotais() || eu.veTodosOsSetores();
+            saida.put("enviado", veTudo ? s.resumoMaster().ultimo(escolhida).orElse(null) : null);
             List<Map<String, Object>> competencias = new ArrayList<>();
             for (String c : enviadas) {
                 Map<String, Object> m = um("competencia", c);
@@ -805,7 +807,7 @@ public abstract class Ponte {
                 competencias.add(m);
             }
             saida.put("competencias", competencias);
-            if (!eu.somenteTotais()) {
+            if (!eu.somenteTotais() && eu.veTodosOsSetores()) {
                 saida.put("previa", s.resumoMaster().montar(escolhida, nomesDoCatalogo(escolhida)));
                 saida.put("envios", s.resumoMaster().envios(LIMITE_ENVIOS));
             }

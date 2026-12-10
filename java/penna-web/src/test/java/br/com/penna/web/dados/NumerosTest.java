@@ -35,7 +35,7 @@ class NumerosTest {
     private static final LocalDateTime AGORA = LocalDateTime.of(2026, 12, 9, 10, 0, 0);
 
     @Container
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
     static PGSimpleDataSource dados;
     static Escrita escrita;

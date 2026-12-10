@@ -54,7 +54,10 @@ class PontePerfisTest extends BasePonte {
         assertThat(this.<Map<String, Object>>pegar(visto, "enviado")).containsEntry("enviado_por", "ceci");
         assertThat(this.<List<Map<String, Object>>>pegar(visto, "competencias")).singleElement()
                 .isEqualTo(Map.of("competencia", COMPETENCIA, "rotulo", "jun/26"));
-        assertThat(chamar(master, "definir_tema", "claro")).containsEntry("ok", true);
+        // o digitador não vê os totais de outros setores: sem prévia, sem envios e sem o resumo enviado
+        Map<String, Object> doDigitador = chamar(entrar("ana"), "resumo_master");
+        assertThat(doDigitador).containsEntry("ok", true).containsEntry("enviado", null)
+                .doesNotContainKeys("previa", "envios");
         assertThat(chamar(master, "trocar_minha_senha", SENHA, "senha-nova-22", "senha-nova-22"))
                 .containsEntry("ok", true);
         assertThat(chamar(master, "sair")).containsEntry("ok", true);
