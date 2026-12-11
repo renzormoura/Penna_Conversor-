@@ -51,4 +51,7 @@ def numeric_field(value: Any, width: int) -> str:
 
 def apac_number(row: Dict[str, Any]) -> str:
     """Número da APAC nos blocos 06 e 13: 13 dígitos completos (confirmado no arquivo real)."""
-    return pad_left(resolve_block_value(row, "Numero_Apac", "0"), 13, "0")
+    # o número copiado da lista oficial vem com hífen antes do dígito verificador (``123456789012-3``)
+    numero = resolve_block_value(row, "Numero_Apac", "0")
+    numero = re.sub(r"^(\d{12})-(\d)$", r"\1\2", numero)
+    return pad_left(numero, 13, "0")

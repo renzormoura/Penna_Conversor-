@@ -58,6 +58,11 @@ public final class Derivados {
 
     /** {@code apac_number}: o nº da APAC nos blocos 06 e 13, 13 caracteres (confirmado no arquivo real). */
     public static String numeroApac(Map<String, ?> linha) {
-        return Texto.alinharDireita(Linhas.valorOuPadrao(linha, "Numero_Apac", "0"), 13, '0');
+        // o número copiado da lista oficial vem com hífen antes do dígito verificador (123456789012-3)
+        String numero = Linhas.valorOuPadrao(linha, "Numero_Apac", "0");
+        if (numero.matches("[0-9]{12}-[0-9]")) {
+            numero = numero.substring(0, 12) + numero.substring(13);
+        }
+        return Texto.alinharDireita(numero, 13, '0');
     }
 }

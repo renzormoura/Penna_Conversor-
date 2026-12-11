@@ -319,4 +319,11 @@ class LayoutTest {
                 .renderizar();
         assertThat(corpo).hasSize(Constantes.LARGURA_CORPO + 4);
     }
+
+    @Test
+    void numeroDaApacComHifenDaListaOficialSaiSoComDigitos() {
+        assertThat(Derivados.numeroApac(Map.of("Numero_Apac", "332670000003-3"))).isEqualTo("3326700000033");
+        assertThat(Derivados.numeroApac(Map.of("Numero_Apac", "3326700000033"))).isEqualTo("3326700000033");
+        assertThat(Derivados.numeroApac(Map.of("Numero_Apac", ""))).isEqualTo("0000000000000");
+    }
 }
