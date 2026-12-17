@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Pacientes', conteudo=~{::section})}">
+<head><title>Pacientes</title></head>
+<body>
+<section>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Pacientes</h1>
+    <a class="btn btn-primary" href="/atendimento/pacientes/novo"><i class="bi bi-person-plus"></i> Novo paciente</a>
+  </div>
+  <div class="card shadow-sm mb-3"><div class="card-body">
+    <label class="form-label small text-muted" for="busca">Buscar por nome, CPF ou Cartão SUS</label>
+    <input id="busca" type="search" name="q" class="form-control" th:value="${q}" autocomplete="off" autofocus
+           hx-get="/atendimento/pacientes" hx-trigger="input changed delay:300ms, search" hx-target="#tabela" hx-swap="outerHTML"
+           hx-push-url="true" placeholder="Digite parte do nome, ou os números do CPF / Cartão SUS">
+  </div></div>
+  <div id="tabela" th:fragment="tabela">
+    <div class="card shadow-sm"><div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Nome</th><th>Idade</th><th>CPF</th><th>Telefone</th><th></th></tr></thead>
+          <tbody>
+            <tr th:each="p : ${lista}">
+              <td><a class="fw-semibold text-decoration-none" th:href="@{/atendimento/pacientes/{id}(id=${p.id})}" th:text="${p.nome}">Nome</a>
+                <span class="badge text-bg-warning ms-1" th:if="${p.cadastroIncompleto}">cadastro incompleto</span></td>
+              <td th:text="${p.idade(T(java.time.LocalDate).now()) != null} ? ${p.idade(T(java.time.LocalDate).now())} + ' anos' : '—'">—</td>
+              <td th:text="${fmt.cpfMascarado(p.cpf)}">—</td>
+              <td th:text="${p.telefone.isEmpty() ? '—' : p.telefone}">—</td>
+              <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/atendimento/encaminhamentos/novo(paciente=${p.id})}">Novo encaminhamento</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(lista)}"><td colspan="5" class="text-center text-muted py-4">Nenhum paciente encontrado.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div></div>
+    <p class="small text-muted mt-2" th:if="${q.isEmpty()}">
+      <span th:text="${total}">0</span> pacientes neste setor<span th:if="${total > limite}"> (mostrando os primeiros <span th:text="${limite}">100</span>; use a busca)</span>.
+    </p>
+  </div>
+</section>
+
+<!-- Resultado da busca do "Novo encaminhamento" -->
+<div th:fragment="resultados">
+  <div th:if="${q.length() < 3}" class="text-muted small">Digite pelo menos 3 letras ou números.</div>
+  <div th:if="${q.length() >= 3}">
+    <div class="list-group mb-3">
+      <a th:each="p : ${resultados}" class="list-group-item list-group-item-action"
+         th:href="@{/atendimento/encaminhamentos/novo(paciente=${p.id})}">
+        <strong th:text="${p.nome}">Nome</strong>
+        <small class="d-block text-muted"><span th:text="${fmt.cpfMascarado(p.cpf)}"></span>
+          <span th:if="${p.dataNascimento != null}"> · nasc. <span th:text="${fmt.data(p.dataNascimento)}"></span></span></small>
+      </a>
+    </div>
+    <p th:if="${#lists.isEmpty(resultados)}" class="text-muted">Ninguém encontrado com “<span th:text="${q}"></span>”.</p>
+    <a class="btn btn-outline-primary" th:href="@{/atendimento/encaminhamentos/novo(novo=1,q=${q})}"><i class="bi bi-person-plus"></i> Cadastrar como paciente novo</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Fila de espera', conteudo=~{::section})}">
+<head><title>Fila de espera</title></head>
+<body>
+<section>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Fila de espera</h1>
+    <a class="btn btn-outline-secondary" th:if="${acesso.coordena()}" target="_blank" th:href="@{/atendimento/relatorios/fila(tratamento=${escolhido != null ? escolhido.id : null})}"><i class="bi bi-printer"></i> Imprimir fila</a>
+    <a class="btn btn-primary" href="/atendimento/encaminhamentos/novo"><i class="bi bi-file-earmark-plus"></i> Novo encaminhamento</a>
+  </div>
+  <p class="text-muted" th:if="${setorAtual == null}">Você está vendo <strong>todos os setores</strong>. Escolha um setor acima para ver a fila.</p>
+  <p class="text-muted" th:if="${setorAtual != null and #lists.isEmpty(tipos)}">Este setor ainda não tem tratamentos cadastrados.</p>
+
+  <div class="fv-abas-fila mb-3" th:if="${!#lists.isEmpty(tipos)}">
+    <a th:each="t : ${tipos}" class="btn" th:classappend="${escolhido != null and escolhido.id == t.id} ? 'btn-primary' : 'btn-outline-secondary'"
+       th:href="@{/atendimento/fila(tipo=${t.id})}">
+      <span th:text="${t.nome}">Tratamento</span>
+      <span class="badge text-bg-light ms-1" th:text="${resumo[t.id] != null ? resumo[t.id].naFila : 0}">0</span>
+    </a>
+  </div>
+
+  <div class="card shadow-sm" th:if="${escolhido != null}">
+    <div class="card-body">
+      <div class="d-flex flex-wrap gap-3 align-items-baseline mb-2">
+        <h2 class="h5 mb-0" th:text="${escolhido.nome}">Tratamento</h2>
+        <span class="text-muted small"><span th:text="${#lists.size(fila)}">0</span> aguardando</span>
+        <span class="text-muted small" th:if="${resumo[escolhido.id] != null and resumo[escolhido.id].esperaMediaDias != null}">
+          espera média recente: <strong th:text="${resumo[escolhido.id].esperaMediaDias}">0</strong> dias</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>#</th><th>Paciente</th><th>Prioridade</th><th>Na fila desde</th><th>Diagnóstico</th><th>Telefone</th><th></th></tr></thead>
+          <tbody>
+            <tr th:each="f, i : ${fila}">
+              <td class="text-muted" th:text="${i.count}">1</td>
+              <td><a class="fw-semibold text-decoration-none" th:href="@{/atendimento/pacientes/{id}(id=${f.pacienteId})}" th:text="${f.paciente}">Nome</a></td>
+              <td><span class="badge" th:classappend="'text-bg-' + ${fmt.corPrioridade(f.prioridade)}" th:text="${fmt.prioridade(f.prioridade)}">Normal</span></td>
+              <td><span th:text="${fmt.data(f.entradaNaFila)}">—</span> <small class="text-muted" th:text="'(' + ${fmt.espera(f.entradaNaFila)} + ')'"></small></td>
+              <td th:text="${f.diagnostico.isEmpty() ? '—' : f.diagnostico}">—</td>
+              <td th:text="${f.telefone.isEmpty() ? '—' : f.telefone}">—</td>
+              <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" th:href="@{/atendimento/agenda(tratamento=${f.tratamentoId})}">Agendar</a>
+                <button type="button" class="btn btn-sm btn-outline-secondary"
+                    th:attr="hx-get=@{/atendimento/tratamentos/{id}/acoes(id=${f.tratamentoId})}" hx-target="#janela" hx-swap="innerHTML">Ações</button></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(fila)}"><td colspan="7" class="text-center text-muted py-4">Ninguém aguardando neste tratamento.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div id="janela"></div>
+</section>
+
+<!-- A janela de ações de um tratamento -->
+<div th:fragment="acoes" class="modal fade" tabindex="-1" aria-labelledby="titulo-acoes">
+  <div class="modal-dialog modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title h5" id="titulo-acoes"><span th:text="${paciente.nome}">Paciente</span> · <span th:text="${t.tipo}">Tratamento</span></h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+    </div>
+    <div class="modal-body">
+      <p class="small text-muted">Situação agora: <strong th:text="${fmt.situacao(t.situacao)}">Aguardando</strong></p>
+
+      <form method="post" th:action="@{/atendimento/tratamentos/{id}/situacao(id=${t.id})}" class="mb-4">
+        <h3 class="h6">Mudar a situação</h3>
+        <div class="row g-2">
+          <div class="col-6">
+            <label class="form-label small" for="acao-situacao">Nova situação</label>
+            <select class="form-select" id="acao-situacao" name="situacao">
+              <option th:each="s : ${situacoes}" th:value="${s}" th:text="${fmt.situacao(s)}" th:selected="${s == t.situacao}">Situação</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small" for="acao-data">Data</label>
+            <input class="form-control" type="date" id="acao-data" name="data" th:value="${hoje}" th:max="${hoje}">
+          </div>
+          <div class="col-12">
+            <label class="form-label small" for="acao-motivo">Motivo (para alta ou saída)</label>
+            <select class="form-select" id="acao-motivo" name="motivo">
+              <option value="">—</option>
+              <option th:each="m : ${motivos}" th:value="${m.id}" th:text="${m.nome}">Motivo</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small" for="acao-obs">Observação</label>
+            <input class="form-control" type="text" id="acao-obs" name="observacao" maxlength="150">
+          </div>
+        </div>
+        <button class="btn btn-primary mt-2" type="submit">Salvar situação</button>
+      </form>
+
+      <form method="post" th:action="@{/atendimento/tratamentos/{id}/prioridade(id=${t.id})}" class="mb-4">
+        <h3 class="h6">Prioridade</h3>
+        <div class="input-group">
+          <select class="form-select" name="prioridade" aria-label="Prioridade">
+            <option th:each="p : ${prioridades}" th:value="${p}" th:text="${fmt.prioridade(p)}" th:selected="${p == t.prioridade}">Normal</option>
+          </select>
+          <button class="btn btn-outline-primary" type="submit">Mudar</button>
+        </div>
+      </form>
+
+      <form method="post" th:action="@{/atendimento/tratamentos/{id}/contato(id=${t.id})}">
+        <h3 class="h6">Tentei contato e não consegui</h3>
+        <div class="input-group">
+          <input class="form-control" type="text" name="observacao" maxlength="150" placeholder="Observação (opcional)" aria-label="Observação">
+          <button class="btn btn-outline-secondary" type="submit">Registrar</button>
+        </div>
+      </form>
+    </div>
+  </div></div>
+</div>
+</body>
+</html>

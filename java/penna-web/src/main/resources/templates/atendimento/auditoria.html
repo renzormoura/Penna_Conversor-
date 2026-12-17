@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Auditoria', conteudo=~{::section})}">
+<head><title>Auditoria</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-1"><i class="bi bi-clipboard-check"></i> Auditoria</h1>
+  <p class="text-muted">Tudo o que cada pessoa fez com os pacientes, do mais recente ao mais antigo. <strong th:text="${total}">0</strong> registro(s).</p>
+
+  <form method="get" class="card fv-cartao mb-3"><div class="card-body"><div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label small mb-0" for="a-u">Pessoa</label>
+      <select id="a-u" class="form-select" name="usuario"><option value="">Todas</option>
+        <option th:each="m : ${membros}" th:value="${m.usuarioId}" th:text="${m.nome}" th:selected="${f['usuario'] == '' + m.usuarioId}">Nome</option></select></div>
+    <div class="col-md-2"><label class="form-label small mb-0" for="a-t">O quê</label>
+      <select id="a-t" class="form-select" name="tipo"><option value="">Tudo</option>
+        <option th:each="t : ${tiposEvento}" th:value="${t}" th:text="${t}" th:selected="${f['tipo'] == t}">Tipo</option></select></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-0" for="a-d">De</label><input id="a-d" class="form-control" type="date" name="de" th:value="${f['de']}"></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-0" for="a-a">Até</label><input id="a-a" class="form-control" type="date" name="ate" th:value="${f['ate']}"></div>
+    <div class="col-md-2"><label class="form-label small mb-0" for="a-q">Paciente</label><input id="a-q" class="form-control" name="q" th:value="${f['q']}"></div>
+    <div class="col-md-1 d-grid"><button class="btn btn-primary">Filtrar</button></div>
+  </div></div></form>
+
+  <div class="card fv-cartao"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Quando</th><th>Pessoa</th><th>Paciente</th><th>O quê</th><th>Detalhe</th></tr></thead>
+      <tbody>
+        <tr th:each="r : ${registros}">
+          <td class="text-nowrap" th:text="${#temporals.format(r.quando, 'dd/MM/yyyy HH:mm')}">01/01/2027 08:00</td>
+          <td th:text="${r.usuario}">Pessoa</td>
+          <td><a class="text-decoration-none" th:href="@{/atendimento/pacientes/{id}(id=${r.pacienteId})}" th:text="${r.paciente}">Paciente</a></td>
+          <td><span class="badge text-bg-light border" th:text="${r.tipo}">TIPO</span></td>
+          <td th:text="${r.descricao}">Detalhe</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(registros)}"><td colspan="5" class="text-center text-muted py-4">Nenhum registro.</td></tr>
+      </tbody>
+    </table>
+  </div></div></div>
+
+  <nav class="d-flex justify-content-between align-items-center mt-3" th:if="${paginas > 1}">
+    <a class="btn btn-outline-secondary" th:classappend="${pagina <= 1} ? 'disabled'"
+       th:href="@{/atendimento/auditoria(usuario=${f['usuario']},tipo=${f['tipo']},de=${f['de']},ate=${f['ate']},q=${f['q']},pagina=${pagina - 1})}">&laquo; Anterior</a>
+    <span class="text-muted">Página <span th:text="${pagina}">1</span> de <span th:text="${paginas}">1</span></span>
+    <a class="btn btn-outline-secondary" th:classappend="${pagina >= paginas} ? 'disabled'"
+       th:href="@{/atendimento/auditoria(usuario=${f['usuario']},tipo=${f['tipo']},de=${f['de']},ate=${f['ate']},q=${f['q']},pagina=${pagina + 1})}">Próxima &raquo;</a>
+  </nav>
+</section>
+</body>
+</html>

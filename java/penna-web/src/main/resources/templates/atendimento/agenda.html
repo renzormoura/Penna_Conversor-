@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Agenda', conteudo=~{::section})}">
+<head><title>Agenda</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-3">Agenda</h1>
+  <p class="text-muted" th:if="${setorAtual == null}">Você está vendo <strong>todos os setores</strong>. Escolha um setor acima para agendar.</p>
+  <div class="row g-3">
+    <div class="col-xl-8">
+      <div class="card fv-cartao"><div class="card-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <select id="cal-tratamento" class="form-select form-select-sm w-auto" aria-label="Filtrar por tratamento">
+            <option value="">Todos os tratamentos</option>
+            <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nome}">Tratamento</option>
+          </select>
+          <select id="cal-profissional" class="form-select form-select-sm w-auto" aria-label="Filtrar por profissional">
+            <option value="">Todos os profissionais</option>
+            <option th:each="p : ${profissionais}" th:value="${p.id}" th:text="${p.nome}">Pessoa</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-primary ms-auto" onclick="fvAgendar()"><i class="bi bi-calendar-plus"></i> Agendar</button>
+        </div>
+        <div id="calendario"></div>
+        <div class="small text-muted mt-2 d-flex flex-wrap gap-3">
+          <span th:each="t : ${tipos}"><span class="d-inline-block rounded-circle me-1" style="width:.6rem;height:.6rem" th:style="'width:.6rem;height:.6rem;background:' + ${t.cor}"></span><span th:text="${t.nome}"></span></span>
+        </div>
+        <div class="small text-muted mt-1">Clique em um dia para ver a lista. Na semana ou no dia, clique num horário vazio para agendar e arraste para remarcar.</div>
+      </div></div>
+    </div>
+    <div class="col-xl-4">
+      <div class="card fv-cartao"><div class="card-body" id="painel-dia"
+           th:attr="hx-get=@{/atendimento/agenda/dia(data=${diaInicial})}" hx-trigger="load">
+        <div class="text-center p-4"><div class="spinner-border text-primary" role="status"></div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-acoes" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+      <div class="modal-content" id="modal-conteudo"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/pt-br.global.min.js"></script>
+  <script th:inline="javascript">
+  (function () {
+    let diaAtual = /*[[${diaInicial}]]*/ "2027-01-01";
+    const abrirTratamento = /*[[${abrir}]]*/ null;
+    const filtro = (id) => document.getElementById(id).value;
+
+    window.fvAbrirModal = function (url) {
+      const conteudo = document.getElementById("modal-conteudo");
+      conteudo.innerHTML = '<div class="modal-body text-center p-5"><div class="spinner-border text-primary" role="status"></div></div>';
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modal-acoes")).show();
+      htmx.ajax("GET", url, "#modal-conteudo");
+    };
+    window.fvMostrarDia = function (data) {
+      diaAtual = data;
+      htmx.ajax("GET", "/atendimento/agenda/dia?data=" + data + "&tratamento=" + filtro("cal-tratamento"), "#painel-dia");
+    };
+    window.fvAgendar = function (data, hora) {
+      let url = "/atendimento/agenda/novo?data=" + (data || diaAtual) + "&profissional=" + filtro("cal-profissional");
+      if (hora) url += "&hora=" + hora;
+      fvAbrirModal(url);
+    };
+    window.fvMaisUmDia = function () {
+      const caixa = document.getElementById("datas-extras");
+      const linha = document.createElement("div");
+      linha.className = "input-group";
+      linha.innerHTML = '<input type="date" name="datas_extras" class="form-control"><button type="button" class="btn btn-outline-danger" aria-label="Remover"><i class="bi bi-x"></i></button>';
+      linha.querySelector("button").onclick = () => linha.remove();
+      caixa.appendChild(linha);
+      linha.querySelector("input").focus();
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const pequeno = window.innerWidth < 768;
+      const cal = new FullCalendar.Calendar(document.getElementById("calendario"), {
+        locale: "pt-br",
+        initialDate: diaAtual,
+        initialView: pequeno ? "listWeek" : "dayGridMonth",
+        headerToolbar: pequeno
+          ? { left: "prev,next", center: "title", right: "today" }
+          : { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek" },
+        footerToolbar: pequeno ? { center: "dayGridMonth,listWeek,timeGridDay" } : false,
+        buttonText: { listWeek: "lista" },
+        height: "auto",
+        nowIndicator: true,
+        dayMaxEvents: 3,
+        eventDisplay: "block",
+        eventDidMount: function (info) {
+          info.el.style.setProperty("--c", info.event.backgroundColor);
+          info.el.style.backgroundColor = "";
+          info.el.style.borderColor = "";
+          info.el.title = info.event.title + " · " + info.event.extendedProps.tratamento + " · " + info.event.extendedProps.resultado;
+        },
+        eventContent: function (arg) {
+          if (arg.view.type !== "dayGridMonth") return true;
+          const partes = arg.event.title.split(" ");
+          const simbolo = ["✔", "✖", "⊘"].includes(partes[0]) ? partes.shift() + " " : "";
+          const curto = partes.length > 1 ? partes[0] + " " + partes[partes.length - 1][0] + "." : partes[0];
+          const linha = document.createElement("div");
+          linha.className = "fv-ev-linha";
+          const hora = document.createElement("b");
+          hora.textContent = arg.event.start.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          const nome = document.createElement("span");
+          nome.textContent = simbolo + curto;
+          linha.append(hora, nome);
+          return { domNodes: [linha] };
+        },
+        slotMinTime: "07:00:00",
+        slotMaxTime: "19:00:00",
+        slotDuration: "00:15:00",
+        allDaySlot: false,
+        eventDurationEditable: false,
+        events: {
+          url: "/atendimento/agenda/eventos",
+          extraParams: () => ({ tratamento: filtro("cal-tratamento"), profissional: filtro("cal-profissional") }),
+        },
+        dateClick: function (info) {
+          const data = info.dateStr.slice(0, 10);
+          fvMostrarDia(data);
+          if (info.view.type.startsWith("timeGrid")) fvAgendar(data, info.dateStr.slice(11, 16));
+        },
+        eventClick: function (info) { fvAbrirModal("/atendimento/agenda/" + info.event.id); },
+        eventDrop: function (info) {
+          const corpo = new URLSearchParams({ inicio: info.event.startStr });
+          fetch("/atendimento/agenda/" + info.event.id + "/remarcar", {
+            method: "POST", body: corpo, headers: { "x-penna": "1" },
+          }).then((r) => {
+            if (!r.ok) { info.revert(); return; }
+            fvMostrarDia(diaAtual);
+          }).catch(() => info.revert());
+        },
+      });
+      cal.render();
+      ["cal-tratamento", "cal-profissional"].forEach((id) =>
+        document.getElementById(id).addEventListener("change", () => { cal.refetchEvents(); fvMostrarDia(diaAtual); }));
+      if (abrirTratamento) fvAbrirModal("/atendimento/agenda/novo?tratamento=" + abrirTratamento + "&data=" + diaAtual);
+    });
+  })();
+  </script>
+</section>
+
+<!-- A lista de pacientes de um dia -->
+<div th:fragment="dia">
+  <div class="d-flex align-items-center gap-2 mb-2">
+    <button type="button" class="btn btn-sm btn-outline-secondary" th:attr="data-dia=${anterior}" onclick="fvMostrarDia(this.dataset.dia)" aria-label="Dia anterior"><i class="bi bi-chevron-left"></i></button>
+    <div class="flex-grow-1 text-center">
+      <div class="fw-semibold"><span th:if="${data == hoje}">Hoje · </span><span th:text="${#temporals.format(data, 'EEEE', new java.util.Locale('pt', 'BR'))}">segunda-feira</span></div>
+      <div class="small text-muted" th:text="${fmt.data(data)}">01/01/2027</div>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary" th:attr="data-dia=${seguinte}" onclick="fvMostrarDia(this.dataset.dia)" aria-label="Dia seguinte"><i class="bi bi-chevron-right"></i></button>
+  </div>
+  <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+    <span><span th:text="${total}">0</span> paciente(s) · <span th:text="${atendidos}">0</span> atendido(s)</span>
+    <button type="button" class="btn btn-sm btn-primary" th:attr="data-dia=${data}" onclick="fvAgendar(this.dataset.dia)"><i class="bi bi-plus-lg"></i> Agendar</button>
+  </div>
+  <ul class="list-group list-group-flush" th:if="${!#lists.isEmpty(horarios)}">
+    <li class="list-group-item px-0" th:each="h : ${horarios}" th:classappend="${h.naoAcontece} ? 'opacity-50'">
+      <div class="d-flex gap-2">
+        <div class="fw-bold text-nowrap" style="width:3.2rem" th:text="${#temporals.format(h.inicio, 'HH:mm')}">08:00</div>
+        <div class="flex-grow-1" style="min-width:0">
+          <a th:href="@{/atendimento/pacientes/{id}(id=${h.pacienteId})}" class="fw-semibold text-decoration-none" th:text="${h.paciente}">Nome</a>
+          <div class="small text-muted">
+            <span class="d-inline-block rounded-circle me-1" th:style="'width:.55rem;height:.55rem;background:' + ${h.cor}"></span><span th:text="${h.tratamento}">Tratamento</span>
+            · <span th:text="${h.tipo == 'AVALIACAO' ? 'Avaliação inicial' : h.tipo == 'REAVALIACAO' ? 'Reavaliação' : 'Sessão'}">Sessão</span>
+            <span th:if="${h.profissional != null}">· <span th:text="${h.profissional}"></span></span>
+            <span th:if="${!h.telefone.isEmpty()}"><br><i class="bi bi-telephone"></i> <span th:text="${h.telefone}"></span></span>
+          </div>
+          <div class="d-flex gap-2 mt-2" th:if="${h.pendente}">
+            <button type="button" class="btn btn-sm btn-success flex-grow-1" th:attr="hx-post=@{/atendimento/agenda/{id}/atendido(id=${h.id})}" hx-swap="none"><i class="bi bi-check-lg"></i> Atendido</button>
+            <button type="button" class="btn btn-sm btn-outline-danger flex-grow-1" th:attr="data-url=@{/atendimento/agenda/{id}(id=${h.id})}" onclick="fvAbrirModal(this.dataset.url)"><i class="bi bi-x-lg"></i> Faltou</button>
+          </div>
+          <button type="button" class="btn btn-sm badge border-0 mt-1" th:if="${!h.pendente}" th:classappend="'text-bg-' + ${h.resultado == 'ATENDIDO' ? 'success' : h.resultado == 'FALTOU' ? 'danger' : h.resultado == 'JUSTIFICADA' ? 'warning' : 'secondary'}"
+                  th:attr="data-url=@{/atendimento/agenda/{id}(id=${h.id})}" onclick="fvAbrirModal(this.dataset.url)" title="Ver ou corrigir">
+            <span th:text="${T(br.com.penna.web.atendimento.servicos.AgendaServico).rotuloResultado(h.resultado)}">Atendido</span> <i class="bi bi-pencil ms-1"></i>
+          </button>
+        </div>
+      </div>
+    </li>
+  </ul>
+  <div class="text-center text-muted py-4" th:if="${#lists.isEmpty(horarios)}"><i class="bi bi-calendar2" style="font-size:1.8rem"></i><p class="mb-0 mt-2">Ninguém agendado neste dia.</p></div>
+</div>
+
+<!-- O resultado da busca de paciente na janela de agendar -->
+<div th:fragment="busca">
+  <div th:if="${q.length() < 3}" class="text-muted small">Digite pelo menos 3 letras ou números.</div>
+  <div class="list-group" th:if="${q.length() >= 3}">
+    <button type="button" class="list-group-item list-group-item-action" th:each="r : ${resultados}"
+            th:attr="hx-get=@{/atendimento/agenda/novo(tratamento=${r.tratamentoId})}" hx-target="#modal-conteudo">
+      <strong th:text="${r.paciente}">Nome</strong>
+      <small class="d-block text-muted"><span th:text="${r.tipo}">Tratamento</span> · <span th:text="${fmt.situacao(r.situacao)}">Aguardando</span></small>
+    </button>
+    <div class="text-muted small p-2" th:if="${#lists.isEmpty(resultados)}">Ninguém com tratamento em andamento encontrado.</div>
+  </div>
+</div>
+
+<!-- A janela "Agendar" -->
+<div th:fragment="novo">
+  <div class="modal-header">
+    <h2 class="modal-title h5"><i class="bi bi-calendar-plus"></i> Agendar</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+  </div>
+  <form hx-post="/atendimento/agenda/novo" hx-target="#modal-conteudo">
+    <div class="modal-body">
+      <input type="hidden" name="origem" th:value="${origem}">
+      <div th:if="${t != null}">
+        <input type="hidden" name="tratamento" th:value="${t.id}">
+        <div class="alert alert-light border mb-3">
+          <div class="fw-semibold" th:text="${t.tipo}">Tratamento</div>
+          <div class="small text-muted">Situação agora: <strong th:text="${rotulo.situacao(t.situacao)}">Aguardando</strong></div>
+        </div>
+      </div>
+      <div th:if="${t == null}">
+        <label class="form-label fw-semibold" for="busca-agendar">Paciente <span class="text-danger">*</span></label>
+        <input id="busca-agendar" class="form-control" placeholder="Digite o nome, CPF ou Cartão SUS" autocomplete="off" autofocus
+               name="q" hx-get="/atendimento/agenda/buscar" hx-trigger="input changed delay:300ms" hx-target="#resultado-busca" hx-include="this">
+        <div id="resultado-busca" class="mt-2 mb-3"></div>
+      </div>
+      <div class="row g-2" th:if="${t != null}">
+        <div class="col-7">
+          <label class="form-label" for="ag-data">Dia</label>
+          <input class="form-control" th:classappend="${erros['data'] != null} ? 'is-invalid'" type="date" id="ag-data" name="data" th:value="${v['data']}" required>
+          <div class="invalid-feedback" th:text="${erros['data']}"></div>
+        </div>
+        <div class="col-5">
+          <label class="form-label" for="ag-hora">Horário</label>
+          <input class="form-control" th:classappend="${erros['hora'] != null} ? 'is-invalid'" type="time" step="300" id="ag-hora" name="hora" th:value="${v['hora']}" required>
+          <div class="invalid-feedback" th:text="${erros['hora']}"></div>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="ag-tipo">Tipo</label>
+          <select class="form-select" id="ag-tipo" name="tipo">
+            <option value="AVALIACAO" th:selected="${v['tipo'] == 'AVALIACAO'}">Avaliação inicial</option>
+            <option value="SESSAO" th:selected="${v['tipo'] == 'SESSAO'}">Sessão</option>
+            <option value="REAVALIACAO" th:selected="${v['tipo'] == 'REAVALIACAO'}">Reavaliação</option>
+          </select>
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label" for="ag-prof">Profissional</label>
+          <select class="form-select" id="ag-prof" name="profissional">
+            <option value="">— não definido —</option>
+            <option th:each="p : ${profissionais}" th:value="${p.id}" th:text="${p.nome}" th:selected="${#strings.equals(v['profissional'], '' + p.id)}">Pessoa</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="ag-obs">Observação</label>
+          <input class="form-control" type="text" id="ag-obs" name="observacao" maxlength="255" th:value="${v['observacao']}">
+        </div>
+        <div class="col-12">
+          <details>
+            <summary class="text-primary" style="cursor:pointer">Repetir o mesmo horário em outros dias</summary>
+            <div class="small text-muted my-2">Escolha os dias que quiser. Cada dia vira um agendamento.</div>
+            <div id="datas-extras" class="d-flex flex-column gap-2"></div>
+            <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="fvMaisUmDia()"><i class="bi bi-plus"></i> Adicionar dia</button>
+          </details>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+      <button class="btn btn-primary" th:disabled="${t == null}"><i class="bi bi-check-lg"></i> Agendar</button>
+    </div>
+  </form>
+</div>
+
+<!-- A janela de um horário: resultado e remarcar -->
+<div th:fragment="detalhe">
+  <div class="modal-header">
+    <h2 class="modal-title h5"><span th:text="${h.paciente}">Paciente</span></h2>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+  </div>
+  <div class="modal-body">
+    <p class="mb-3">
+      <span class="d-inline-block rounded-circle me-1" th:style="'width:.6rem;height:.6rem;background:' + ${h.cor}"></span><strong th:text="${h.tratamento}">Tratamento</strong>
+      · <span th:text="${#temporals.format(h.inicio, 'dd/MM/yyyy HH:mm')}">01/01/2027 08:00</span>
+      · <span class="badge text-bg-secondary" th:text="${T(br.com.penna.web.atendimento.servicos.AgendaServico).rotuloResultado(h.resultado)}">Agendado</span>
+      <span th:if="${h.profissional != null}" class="d-block small text-muted" th:text="'Profissional: ' + ${h.profissional}"></span>
+    </p>
+    <ul class="nav nav-pills mb-3">
+      <li class="nav-item"><button type="button" class="nav-link" th:classappend="${aba == 'resultado'} ? 'active'" data-bs-toggle="pill" data-bs-target="#aba-resultado">Resultado</button></li>
+      <li class="nav-item"><button type="button" class="nav-link" th:classappend="${aba == 'remarcar'} ? 'active'" data-bs-toggle="pill" data-bs-target="#aba-remarcar">Remarcar</button></li>
+    </ul>
+    <div class="tab-content">
+      <div class="tab-pane fade" th:classappend="${aba == 'resultado'} ? 'show active'" id="aba-resultado">
+        <form th:attr="hx-post=@{/atendimento/agenda/{id}/resultado(id=${h.id})}" hx-target="#modal-conteudo">
+          <input type="hidden" name="origem" th:value="${origem}">
+          <div class="mb-2">
+            <label class="form-label" for="res-resultado">O que aconteceu?</label>
+            <select class="form-select" id="res-resultado" name="resultado">
+              <option value="ATENDIDO">Atendido</option>
+              <option value="FALTOU">Faltou</option>
+              <option value="JUSTIFICADA">Falta justificada</option>
+              <option value="DESMARCADO">Desmarcado pelo paciente (avisou antes)</option>
+              <option value="CANCELADO">Cancelado pela unidade</option>
+              <option value="AGENDADO">Desfazer (voltar para agendado)</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="res-depois">E o paciente? (para faltas e cancelamentos)</label>
+            <select class="form-select" id="res-depois" name="depois">
+              <option value="CONTINUA" th:selected="${depoisPadrao == 'CONTINUA'}">Continua como está</option>
+              <option value="FILA" th:selected="${depoisPadrao == 'FILA'}">Volta a aguardar na fila</option>
+              <option value="SAIR">Sai da fila</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="res-motivo">Motivo da saída (se sair da fila)</label>
+            <select class="form-select" th:classappend="${erros['motivo'] != null} ? 'is-invalid'" id="res-motivo" name="motivo">
+              <option value="">— escolha —</option>
+              <option th:each="m : ${motivos}" th:value="${m.id}" th:text="${m.nome}">Motivo</option>
+            </select>
+            <div class="invalid-feedback" th:text="${erros['motivo']}"></div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="res-obs">Observação</label>
+            <input class="form-control" type="text" id="res-obs" name="observacao" maxlength="200">
+          </div>
+          <div class="text-danger small" th:if="${erros['_'] != null}" th:text="${erros['_']}"></div>
+          <button class="btn btn-primary mt-2" type="submit">Salvar</button>
+        </form>
+      </div>
+      <div class="tab-pane fade" th:classappend="${aba == 'remarcar'} ? 'show active'" id="aba-remarcar">
+        <form th:attr="hx-post=@{/atendimento/agenda/{id}/remarcar(id=${h.id})}" hx-swap="none">
+          <input type="hidden" name="origem" th:value="${origem}">
+          <p class="small text-muted" th:if="${!h.pendente}">Como este horário já teve resultado, remarcar cria um novo agendamento e guarda o registro.</p>
+          <div class="row g-2">
+            <div class="col-7"><label class="form-label" for="rem-data">Novo dia</label>
+              <input class="form-control" type="date" id="rem-data" name="data" th:value="${#temporals.format(h.inicio, 'yyyy-MM-dd')}" required></div>
+            <div class="col-5"><label class="form-label" for="rem-hora">Novo horário</label>
+              <input class="form-control" type="time" step="300" id="rem-hora" name="hora" th:value="${#temporals.format(h.inicio, 'HH:mm')}" required></div>
+          </div>
+          <button class="btn btn-primary mt-3" type="submit">Remarcar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

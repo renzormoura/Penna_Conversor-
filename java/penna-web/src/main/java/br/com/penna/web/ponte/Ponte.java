@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.DoubleSupplier;
@@ -178,6 +179,11 @@ public abstract class Ponte {
 
     protected final Usuario usuarioAtual() {
         return usuario;
+    }
+
+    /** Quem entrou nesta sessão (usado pelo módulo Atendimento, que não passa pela ponte). */
+    public final Optional<Usuario> usuarioLogado() {
+        return Optional.ofNullable(usuario);
     }
 
     protected final Usuario eu() {

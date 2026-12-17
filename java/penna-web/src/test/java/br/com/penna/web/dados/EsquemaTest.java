@@ -117,7 +117,7 @@ class EsquemaTest {
         Banco.migrar(dados);
         assertThat(consultar(dados, "SELECT versao FROM esquema_versao")).containsExactly(List.of("1"));
         assertThat(consultar(dados, "SELECT version, type FROM flyway_schema_history ORDER BY installed_rank"))
-                .containsExactly(List.of("1", "SQL"));
+                .containsExactly(List.of("1", "SQL"), List.of("2", "SQL"));   // 2 = módulo Atendimento (esquema próprio)
     }
 
     @Test
@@ -132,7 +132,7 @@ class EsquemaTest {
         }
         Banco.migrar(dados);
         assertThat(consultar(dados, "SELECT version, type FROM flyway_schema_history ORDER BY installed_rank"))
-                .containsExactly(List.of("1", "BASELINE"));
+                .containsExactly(List.of("1", "BASELINE"), List.of("2", "SQL"));
         assertThat(consultar(dados, "SELECT login FROM usuario")).containsExactly(List.of("exemplo"));
         assertThat(consultar(dados, "SELECT versao FROM esquema_versao")).containsExactly(List.of("1"));
     }

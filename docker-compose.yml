@@ -4,6 +4,11 @@
 #   docker compose exec penna-web python -m ficha.web.criar_admin
 #
 # A senha do banco vem do arquivo .env (fora do git) ou do ambiente: POSTGRES_PASSWORD=...
+#
+# O nome do projeto fica fixo: sem ele o Docker usa o nome da pasta, e renomear a pasta criaria
+# volumes novos e vazios (banco, remessas, bases).
+name: penna
+
 services:
   penna-web:
     build: .

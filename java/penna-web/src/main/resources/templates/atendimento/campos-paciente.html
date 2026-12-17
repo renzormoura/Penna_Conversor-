@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Os campos do paciente. Com prefixo (p_) quando fazem parte do novo encaminhamento. Usa v (valores) e erros do modelo. -->
+<div th:fragment="campos(prefixo)">
+  <div class="row g-3">
+    <div class="col-md-8">
+      <label class="form-label" th:for="${prefixo} + 'nome'">Nome completo *</label>
+      <input class="form-control" th:classappend="${erros[prefixo + 'nome'] != null} ? 'is-invalid'" type="text"
+             th:id="${prefixo} + 'nome'" th:name="${prefixo} + 'nome'" th:value="${v[prefixo + 'nome']}" maxlength="150">
+      <div class="invalid-feedback" th:text="${erros[prefixo + 'nome']}"></div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" th:for="${prefixo} + 'nome_social'">Nome social</label>
+      <input class="form-control" type="text" th:id="${prefixo} + 'nome_social'" th:name="${prefixo} + 'nome_social'"
+             th:value="${v[prefixo + 'nome_social']}" maxlength="150">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" th:for="${prefixo} + 'data_nascimento'">Data de nascimento *</label>
+      <input class="form-control" th:classappend="${erros[prefixo + 'data_nascimento'] != null} ? 'is-invalid'" type="date"
+             th:id="${prefixo} + 'data_nascimento'" th:name="${prefixo} + 'data_nascimento'" th:value="${v[prefixo + 'data_nascimento']}">
+      <div class="invalid-feedback" th:text="${erros[prefixo + 'data_nascimento']}"></div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" th:for="${prefixo} + 'sexo'">Sexo *</label>
+      <select class="form-select" th:classappend="${erros[prefixo + 'sexo'] != null} ? 'is-invalid'" th:id="${prefixo} + 'sexo'" th:name="${prefixo} + 'sexo'">
+        <option value="">Escolha…</option>
+        <option value="F" th:selected="${v[prefixo + 'sexo'] == 'F'}">Feminino</option>
+        <option value="M" th:selected="${v[prefixo + 'sexo'] == 'M'}">Masculino</option>
+        <option value="O" th:selected="${v[prefixo + 'sexo'] == 'O'}">Outro / não informado</option>
+      </select>
+      <div class="invalid-feedback" th:text="${erros[prefixo + 'sexo']}"></div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" th:for="${prefixo} + 'telefone'">Telefone *</label>
+      <input class="form-control" th:classappend="${erros[prefixo + 'telefone'] != null} ? 'is-invalid'" type="tel"
+             th:id="${prefixo} + 'telefone'" th:name="${prefixo} + 'telefone'" th:value="${v[prefixo + 'telefone']}" maxlength="20">
+      <div class="invalid-feedback" th:text="${erros[prefixo + 'telefone']}"></div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" th:for="${prefixo} + 'cpf'">CPF</label>
+      <input class="form-control" th:classappend="${erros[prefixo + 'cpf'] != null} ? 'is-invalid'" type="text" inputmode="numeric"
+             th:id="${prefixo} + 'cpf'" th:name="${prefixo} + 'cpf'" th:value="${v[prefixo + 'cpf']}" maxlength="14">
+      <div class="invalid-feedback" th:text="${erros[prefixo + 'cpf']}"></div>
+      <div class="form-text">Informe o CPF ou o Cartão SUS (pelo menos um).</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" th:for="${prefixo} + 'cns'">Cartão SUS (CNS)</label>
+      <input class="form-control" th:classappend="${erros[prefixo + 'cns'] != null} ? 'is-invalid'" type="text" inputmode="numeric"
+             th:id="${prefixo} + 'cns'" th:name="${prefixo} + 'cns'" th:value="${v[prefixo + 'cns']}" maxlength="18">
+      <div class="invalid-feedback" th:text="${erros[prefixo + 'cns']}"></div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" th:for="${prefixo} + 'nome_mae'">Nome da mãe</label>
+      <input class="form-control" type="text" th:id="${prefixo} + 'nome_mae'" th:name="${prefixo} + 'nome_mae'" th:value="${v[prefixo + 'nome_mae']}" maxlength="150">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" th:for="${prefixo} + 'telefone_recado'">Telefone para recado</label>
+      <input class="form-control" type="tel" th:id="${prefixo} + 'telefone_recado'" th:name="${prefixo} + 'telefone_recado'" th:value="${v[prefixo + 'telefone_recado']}" maxlength="20">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" th:for="${prefixo} + 'endereco'">Endereço (rua, nº)</label>
+      <input class="form-control" type="text" th:id="${prefixo} + 'endereco'" th:name="${prefixo} + 'endereco'" th:value="${v[prefixo + 'endereco']}" maxlength="200">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" th:for="${prefixo} + 'bairro'">Bairro / localidade</label>
+      <input class="form-control" type="text" th:id="${prefixo} + 'bairro'" th:name="${prefixo} + 'bairro'" th:value="${v[prefixo + 'bairro']}"
+             th:attr="list=${prefixo} + 'lista-bairros'" maxlength="120" autocomplete="off">
+      <datalist th:id="${prefixo} + 'lista-bairros'"><option th:each="b : ${bairros}" th:value="${b.nome}"></option></datalist>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" th:for="${prefixo} + 'ponto_referencia'">Ponto de referência</label>
+      <input class="form-control" type="text" th:id="${prefixo} + 'ponto_referencia'" th:name="${prefixo} + 'ponto_referencia'" th:value="${v[prefixo + 'ponto_referencia']}" maxlength="200">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" th:for="${prefixo} + 'responsavel_nome'">Responsável (se menor ou dependente)</label>
+      <input class="form-control" type="text" th:id="${prefixo} + 'responsavel_nome'" th:name="${prefixo} + 'responsavel_nome'" th:value="${v[prefixo + 'responsavel_nome']}" maxlength="150">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" th:for="${prefixo} + 'responsavel_telefone'">Telefone do responsável</label>
+      <input class="form-control" type="tel" th:id="${prefixo} + 'responsavel_telefone'" th:name="${prefixo} + 'responsavel_telefone'" th:value="${v[prefixo + 'responsavel_telefone']}" maxlength="20">
+    </div>
+    <div class="col-12">
+      <label class="form-label" th:for="${prefixo} + 'observacoes'">Observações</label>
+      <textarea class="form-control" rows="2" th:id="${prefixo} + 'observacoes'" th:name="${prefixo} + 'observacoes'" th:text="${v[prefixo + 'observacoes']}"></textarea>
+    </div>
+  </div>
+</div>
+</body>
+</html>

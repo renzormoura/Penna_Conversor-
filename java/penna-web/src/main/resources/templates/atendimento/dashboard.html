@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Dashboard', conteudo=~{::section})}">
+<head><title>Dashboard</title></head>
+<body>
+<section>
+<div class="mb-3">
+  <h1 class="h3 mb-0"><i class="bi bi-bar-chart-line"></i> Dashboard</h1>
+  <div class="text-muted small">Período: <span th:text="${fmt.data(de)}">01/01/2027</span> a <span th:text="${fmt.data(ate)}">17/12/2026</span></div>
+</div>
+
+<form class="card fv-cartao mb-3" method="get"><div class="card-body">
+  <div class="row g-2 align-items-end">
+    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="f-de">De</label>
+      <input id="f-de" type="date" name="de" th:value="${de}" class="form-control"></div>
+    <div class="col-6 col-md-3"><label class="form-label small mb-1" for="f-ate">Até</label>
+      <input id="f-ate" type="date" name="ate" th:value="${ate}" class="form-control"></div>
+    <div class="col-md-4"><label class="form-label small mb-1" for="f-trat">Tratamento</label>
+      <select id="f-trat" name="tratamento" class="form-select"><option value="">Todos</option>
+        <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nome}" th:selected="${tratamentoEscolhido != null and tratamentoEscolhido == t.id}">Tratamento</option></select></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary"><i class="bi bi-funnel"></i> Aplicar</button></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-2">
+    <a th:each="a : ${atalhos}" class="btn btn-sm" th:classappend="${a.ativo} ? 'btn-secondary' : 'btn-outline-secondary'"
+       th:href="@{/atendimento/dashboard(de=${a.de},ate=${a.ate},tratamento=${tratamentoEscolhido})}" th:text="${a.rotulo}">Atalho</a>
+  </div>
+</div></form>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-4 col-xxl-2"><div class="card fv-cartao h-100"><div class="card-body">
+    <div class="text-muted small">Na fila agora</div><div class="fv-numero" th:text="${cartoes['naFila']}">0</div>
+    <div class="small text-muted" th:if="${cartoes['esperaAtual'] != null}">esperando em média <span th:text="${cartoes['esperaAtual']}"></span> dias</div></div></div></div>
+  <div class="col-6 col-lg-4 col-xxl-2"><div class="card fv-cartao h-100"><div class="card-body">
+    <div class="text-muted small">Entradas na fila</div><div class="fv-numero" th:text="${cartoes['entradas']}">0</div>
+    <div class="small text-muted"><span th:text="${cartoes['encaminhamentos']}">0</span> encaminhamento(s)</div></div></div></div>
+  <div class="col-6 col-lg-4 col-xxl-2"><div class="card fv-cartao h-100"><div class="card-body">
+    <div class="text-muted small">Começaram tratamento</div><div class="fv-numero" th:text="${cartoes['comecaram']}">0</div>
+    <div class="small text-muted"><span th:text="${cartoes['sessoes']}">0</span> atendimento(s) na agenda</div></div></div></div>
+  <div class="col-6 col-lg-4 col-xxl-2"><div class="card fv-cartao h-100"><div class="card-body">
+    <div class="text-muted small">Espera até o 1º atendimento</div>
+    <div class="fv-numero"><span th:if="${cartoes['esperaAteAtender'] != null}"><span th:text="${cartoes['esperaAteAtender']}">0</span><span class="fs-6"> dias</span></span><span th:if="${cartoes['esperaAteAtender'] == null}">—</span></div>
+    <div class="small text-muted">média de <span th:text="${cartoes['nEsperaAteAtender']}">0</span> paciente(s)</div></div></div></div>
+  <div class="col-6 col-lg-4 col-xxl-2"><div class="card fv-cartao h-100"><div class="card-body">
+    <div class="text-muted small">Altas</div><div class="fv-numero" th:text="${cartoes['altas']}">0</div></div></div></div>
+  <div class="col-6 col-lg-4 col-xxl-2"><div class="card fv-cartao h-100"><div class="card-body">
+    <div class="text-muted small">Taxa de faltas</div>
+    <div class="fv-numero" th:classappend="${cartoes['taxaFaltas'] != null and cartoes['taxaFaltas'] > 20} ? 'text-danger'"><span th:if="${cartoes['taxaFaltas'] != null}"><span th:text="${cartoes['taxaFaltas']}">0</span>%</span><span th:if="${cartoes['taxaFaltas'] == null}">—</span></div>
+    <div class="small text-muted">dos horários marcados</div></div></div></div>
+</div>
+
+<div class="alert alert-info small" th:if="${cartoes['nEsperaAteAtender'] == 0}"><i class="bi bi-info-circle"></i>
+  O tempo até o atendimento, as saídas e a fila ao longo do tempo são medidos a partir do uso do sistema.
+  A espera de quem <strong>ainda está na fila</strong> já é calculada com os dados cadastrados.</div>
+
+<h2 class="h6 text-uppercase text-muted mt-4 mb-2">Evolução no tempo</h2>
+<div class="row g-3">
+  <div th:replace="~{::grafico('g-entradas', 'Entradas na fila por mês', 'Barras escuras: período escolhido. Claras: mesmos meses do ano anterior.', 'col-xl-6')}"></div>
+  <div th:replace="~{::grafico('g-entradas-saidas', 'Entradas × saídas da fila por mês', 'Saída = 1º atendimento, alta ou saída da fila.', 'col-xl-6')}"></div>
+  <div th:replace="~{::grafico('g-fila-tempo', 'Tamanho da fila ao longo do tempo', 'Um retrato por dia, gravado automaticamente pelo sistema.', 'col-xl-6')}"></div>
+  <div th:replace="~{::grafico('g-espera-mes', 'Espera média até o 1º atendimento (dias)', 'Pelo mês do 1º atendimento.', 'col-xl-6')}"></div>
+</div>
+<h2 class="h6 text-uppercase text-muted mt-4 mb-2">Fila agora</h2>
+<div class="row g-3">
+  <div th:replace="~{::grafico('g-fila-tratamento', 'Na fila por tratamento', '', 'col-md-6 col-xl-4')}"></div>
+  <div th:replace="~{::grafico('g-fila-prioridade', 'Na fila por prioridade', '', 'col-md-6 col-xl-4')}"></div>
+  <div th:replace="~{::grafico('g-faixas-espera', 'Há quanto tempo estão esperando', '', 'col-xl-4')}"></div>
+</div>
+<h2 class="h6 text-uppercase text-muted mt-4 mb-2">Agenda</h2>
+<div class="row g-3">
+  <div th:replace="~{::grafico('g-dia-semana', 'Atendimentos por dia da semana', '', 'col-md-6')}"></div>
+  <div th:replace="~{::grafico('g-comparecimento', 'Comparecimento por tratamento (%)', 'Atendidos ÷ (atendidos + faltas).', 'col-md-6')}"></div>
+</div>
+<h2 class="h6 text-uppercase text-muted mt-4 mb-2">Perfil de quem entrou na fila no período</h2>
+<div class="row g-3">
+  <div th:replace="~{::grafico('g-piramide', 'Faixa etária e sexo', '', 'col-xl-6')}"></div>
+  <div th:replace="~{::grafico('g-diagnosticos', '10 indicações mais comuns', '', 'col-xl-6')}"></div>
+  <div th:replace="~{::grafico('g-bairros', 'Bairros (10 mais)', '', 'col-xl-6')}"></div>
+  <div th:replace="~{::grafico('g-unidades', 'Quem mais encaminha (10 mais)', '', 'col-xl-6')}"></div>
+</div>
+<h2 class="h6 text-uppercase text-muted mt-4 mb-2">Resultados</h2>
+<div class="row g-3 mb-4">
+  <div th:replace="~{::grafico('g-motivos', 'Motivos de saída e alta', '', 'col-12')}"></div>
+</div>
+
+<script id="dados-graficos" type="application/json" th:utext="${graficosJson}">{}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+<script th:src="@{/atendimento/estatico/dashboard.js}"></script>
+</section>
+
+<!-- Um cartão com um gráfico -->
+<div th:fragment="grafico(id, titulo, ajuda, col)" th:class="${col}">
+  <div class="card fv-cartao h-100"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <div><h3 class="h6 mb-0" th:text="${titulo}">Título</h3>
+        <div class="small text-muted" th:if="${!#strings.isEmpty(ajuda)}" th:text="${ajuda}"></div></div>
+      <button type="button" class="btn btn-sm btn-outline-secondary" th:attr="data-grafico=${id},data-titulo=${titulo}"
+              onclick="fvBaixarGrafico(this.dataset.grafico, this.dataset.titulo)" title="Baixar imagem"><i class="bi bi-download"></i></button>
+    </div>
+    <div class="fv-grafico mt-2"><canvas th:id="${id}"></canvas></div>
+    <div class="fv-sem-dados small text-muted text-center py-5 d-none" th:id="${id} + '-vazio'">Ainda não há dados para este gráfico.</div>
+    <div class="small text-muted mt-1" th:id="${id} + '-nota'"></div>
+  </div></div>
+</div>
+</body>
+</html>

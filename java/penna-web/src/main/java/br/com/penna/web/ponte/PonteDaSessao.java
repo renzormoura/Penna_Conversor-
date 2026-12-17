@@ -22,6 +22,11 @@ public interface PonteDaSessao {
     /** Já fez login nesta sessão? */
     boolean entrou();
 
+    /** Quem entrou (para o módulo Atendimento descobrir o perfil dele); vazio sem login. */
+    default Optional<br.com.penna.web.servicos.Usuario> usuarioLogado() {
+        return Optional.empty();
+    }
+
     /**
      * Guarda um arquivo enviado pela página; devolve {@code {codigo, nome, tamanho}} como o Python.
      *

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo=${paciente.nome}, conteudo=~{::section})}">
+<head><title>Paciente</title></head>
+<body>
+<section>
+  <div class="alert alert-success" th:if="${aviso != null}" th:text="${aviso}">Feito.</div>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <div class="me-auto">
+      <h1 class="h3 mb-0" th:text="${paciente.nome}">Nome</h1>
+      <div class="text-muted" th:if="${!paciente.nomeSocial.isEmpty()}">Nome social: <span th:text="${paciente.nomeSocial}"></span></div>
+    </div>
+    <span class="badge text-bg-warning" th:if="${paciente.cadastroIncompleto}">cadastro incompleto</span>
+    <span class="badge text-bg-secondary" th:if="${paciente.arquivado}">arquivado</span>
+    <a class="btn btn-outline-secondary" target="_blank" th:href="@{/atendimento/relatorios/ficha/{id}(id=${paciente.id})}"><i class="bi bi-file-earmark-pdf"></i> Ficha em PDF</a>
+    <a class="btn btn-primary" th:if="${!paciente.arquivado}" th:href="@{/atendimento/encaminhamentos/novo(paciente=${paciente.id})}"><i class="bi bi-file-earmark-plus"></i> Novo encaminhamento</a>
+    <a class="btn btn-outline-secondary" th:if="${!paciente.arquivado}" th:href="@{/atendimento/pacientes/{id}/editar(id=${paciente.id})}"><i class="bi bi-pencil"></i> Editar</a>
+    <form method="post" th:if="${acesso.coordena and !paciente.arquivado}" th:action="@{/atendimento/pacientes/{id}/arquivar(id=${paciente.id})}"
+          onsubmit="return confirm('Arquivar este paciente? Os dados continuam guardados.');">
+      <button class="btn btn-outline-danger" type="submit"><i class="bi bi-archive"></i> Arquivar</button>
+    </form>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <div class="card shadow-sm mb-3"><div class="card-body">
+        <h2 class="h6 text-muted text-uppercase">Dados</h2>
+        <dl class="row mb-0 small">
+          <dt class="col-5">Nascimento</dt><dd class="col-7"><span th:text="${fmt.data(paciente.dataNascimento)}">—</span>
+            <span th:if="${paciente.idade(T(java.time.LocalDate).now()) != null}"> (<span th:text="${paciente.idade(T(java.time.LocalDate).now())}"></span> anos)</span></dd>
+          <dt class="col-5">Sexo</dt><dd class="col-7" th:text="${paciente.sexo == 'F' ? 'Feminino' : paciente.sexo == 'M' ? 'Masculino' : paciente.sexo == 'O' ? 'Outro / não informado' : '—'}">—</dd>
+          <dt class="col-5">CPF</dt><dd class="col-7" th:text="${fmt.cpf(paciente.cpf)}">—</dd>
+          <dt class="col-5">Cartão SUS</dt><dd class="col-7" th:text="${fmt.cns(paciente.cns)}">—</dd>
+          <dt class="col-5">Mãe</dt><dd class="col-7" th:text="${paciente.nomeMae.isEmpty() ? '—' : paciente.nomeMae}">—</dd>
+          <dt class="col-5">Telefone</dt><dd class="col-7" th:text="${paciente.telefone.isEmpty() ? '—' : paciente.telefone}">—</dd>
+          <dt class="col-5">Recado</dt><dd class="col-7" th:text="${paciente.telefoneRecado.isEmpty() ? '—' : paciente.telefoneRecado}">—</dd>
+          <dt class="col-5">Endereço</dt><dd class="col-7"><span th:text="${paciente.endereco.isEmpty() ? '—' : paciente.endereco}">—</span><span th:if="${paciente.bairro != null}"> · <span th:text="${paciente.bairro}"></span></span></dd>
+          <dt class="col-5" th:if="${!paciente.pontoReferencia.isEmpty()}">Referência</dt><dd class="col-7" th:if="${!paciente.pontoReferencia.isEmpty()}" th:text="${paciente.pontoReferencia}"></dd>
+          <dt class="col-5" th:if="${!paciente.responsavelNome.isEmpty()}">Responsável</dt><dd class="col-7" th:if="${!paciente.responsavelNome.isEmpty()}"><span th:text="${paciente.responsavelNome}"></span> <span th:text="${paciente.responsavelTelefone}"></span></dd>
+          <dt class="col-5" th:if="${!paciente.observacoes.isEmpty()}">Observações</dt><dd class="col-7" th:if="${!paciente.observacoes.isEmpty()}" th:text="${paciente.observacoes}"></dd>
+        </dl>
+      </div></div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card shadow-sm mb-3"><div class="card-body">
+        <h2 class="h6 text-muted text-uppercase">Encaminhamentos e tratamentos</h2>
+        <p class="text-muted mb-0" th:if="${#lists.isEmpty(encaminhamentos)}">Nenhum encaminhamento registrado.</p>
+        <div class="border rounded-4 p-3 mb-2" th:each="e : ${encaminhamentos}">
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+            <strong th:text="${e.diagnostico != null ? e.diagnostico : 'Sem diagnóstico informado'}">Diagnóstico</strong>
+            <a class="btn btn-sm btn-outline-secondary ms-auto order-last" target="_blank" th:href="@{/atendimento/relatorios/comprovante/{id}(id=${e.id})}"><i class="bi bi-printer"></i> Comprovante</a>
+            <span class="badge" th:classappend="'text-bg-' + ${fmt.corPrioridade(e.prioridade)}" th:text="${fmt.prioridade(e.prioridade)}">Normal</span>
+            <small class="text-muted ms-auto">entregue em <span th:text="${fmt.data(e.dataEntrega)}"></span></small>
+          </div>
+          <div class="small text-muted mb-2" th:if="${e.unidade != null or !e.medico.isEmpty() or !e.complemento.isEmpty()}">
+            <span th:if="${e.unidade != null}">Origem: <span th:text="${e.unidade}"></span>. </span>
+            <span th:if="${!e.medico.isEmpty()}">Médico: <span th:text="${e.medico}"></span>. </span>
+            <span th:if="${!e.complemento.isEmpty()}" th:text="${e.complemento}"></span>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2 py-1 border-top" th:each="t : ${e.tratamentos}">
+            <span class="badge rounded-pill" th:style="'background:' + ${t.cor}" th:text="${t.tipo}">Tratamento</span>
+            <span class="badge" th:classappend="'text-bg-' + ${fmt.corSituacao(t.situacao)}" th:text="${fmt.situacao(t.situacao)}">Aguardando</span>
+            <small class="text-muted" th:if="${t.situacao == 'AGUARDANDO'}">na fila <span th:text="${fmt.espera(t.entrada)}"></span></small>
+            <small class="text-muted" th:if="${t.saida != null}">saída em <span th:text="${fmt.data(t.saida)}"></span><span th:if="${t.motivoSaida != null}"> — <span th:text="${t.motivoSaida}"></span></span></small>
+            <a class="btn btn-sm btn-outline-primary ms-auto" th:if="${!paciente.arquivado and (t.situacao == 'AGUARDANDO' or t.situacao == 'AGENDADO' or t.situacao == 'ATENDIDO')}"
+               th:href="@{/atendimento/agenda(tratamento=${t.id})}"><i class="bi bi-calendar-plus"></i> Agendar</a>
+            <button type="button" class="btn btn-sm btn-outline-secondary" th:if="${!paciente.arquivado}"
+                    th:attr="hx-get=@{/atendimento/tratamentos/{id}/acoes(id=${t.id})}" hx-target="#janela" hx-swap="innerHTML">Ações</button>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm"><div class="card-body">
+    <h2 class="h6 text-muted text-uppercase">Linha do tempo</h2>
+    <p class="text-muted mb-0" th:if="${#lists.isEmpty(eventos)}">Nada registrado ainda.</p>
+    <ul class="list-unstyled mb-0">
+      <li class="d-flex gap-3 py-2 border-bottom" th:each="ev : ${eventos}">
+        <small class="text-muted flex-shrink-0" style="width:5.5rem" th:text="${fmt.data(ev.data)}">01/01/2027</small>
+        <span th:text="${ev.descricao}">Fato</span>
+      </li>
+    </ul>
+  </div></div>
+  <div id="janela"></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org" th:fragment="pagina(titulo, conteudo)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titulo} + ' · ' + ${marca}">Início · Penna</title>
+  <link rel="icon" type="image/svg+xml" href="/atendimento/estatico/logo.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="/atendimento/estatico/atendimento.css" rel="stylesheet">
+  <script>try { if (localStorage.getItem("fv-barra") === "aberta") document.documentElement.classList.add("fv-aberta"); } catch (e) {}</script>
+</head>
+<body hx-headers='{"x-penna":"1"}'>
+<nav class="offcanvas-lg offcanvas-start fv-barra" tabindex="-1" id="menuLateral" aria-label="Menu principal">
+  <div class="fv-marca" th:title="${marca} + ' · Secretaria de Saúde de Mendes'">
+    <img class="fv-logo" src="/atendimento/estatico/logo.svg" th:alt="'Logo do ' + ${marca}" width="50" height="50">
+    <span class="fv-nome" th:text="${marca}">Penna</span>
+    <button type="button" class="btn-close btn-close-white d-lg-none ms-auto me-3" data-bs-dismiss="offcanvas" data-bs-target="#menuLateral" aria-label="Fechar"></button>
+  </div>
+  <div class="fv-itens">
+    <button type="button" class="fv-item d-none d-lg-flex" onclick="fvAlternarBarra()" aria-label="Mostrar ou recolher os nomes do menu">
+      <span class="fv-ic"><i class="bi bi-list"></i></span><span class="fv-nome">Recolher menu</span><span class="fv-dica">Mostrar nomes</span>
+    </button>
+    <a th:each="item : ${menu}" class="fv-item" th:classappend="${item.chave == itemAtual} ? 'ativo'" th:href="${item.url}"
+       th:attr="aria-label=${item.rotulo}">
+      <span class="fv-ic"><i class="bi" th:classappend="${item.icone}"></i></span>
+      <span class="fv-nome" th:text="${item.rotulo}">Item</span><span class="fv-dica" th:text="${item.rotulo}">Item</span>
+    </a>
+    <div class="fv-espaco"></div>
+    <a class="fv-item" href="/" aria-label="Voltar ao Penna">
+      <span class="fv-ic"><i class="bi bi-box-arrow-up-left"></i></span><span class="fv-nome">Voltar ao Penna</span><span class="fv-dica">Voltar ao Penna</span>
+    </a>
+    <a class="fv-item" href="/atendimento/senha" aria-label="Quem entrou (clique para trocar a senha)">
+      <span class="fv-ic"><span class="fv-avatar" th:text="${iniciais}">AB</span></span>
+      <span class="fv-nome" th:text="${acesso.nome}">Nome</span><span class="fv-dica" th:text="${acesso.nome} + ' · trocar senha'">Nome</span>
+    </a>
+    <button class="fv-item" type="button" onclick="fvSair()" aria-label="Sair">
+      <span class="fv-ic"><i class="bi bi-box-arrow-right"></i></span><span class="fv-nome">Sair</span><span class="fv-dica">Sair</span>
+    </button>
+  </div>
+</nav>
+
+<div class="fv-conteudo">
+  <header class="fv-topo d-lg-none">
+    <button class="btn btn-outline-secondary" data-bs-toggle="offcanvas" data-bs-target="#menuLateral" aria-label="Abrir menu"><i class="bi bi-list"></i></button>
+    <strong th:text="${marca}">Penna</strong>
+  </header>
+  <div class="fv-setorbar">
+    <form th:if="${acesso.administrador}" method="post" action="/atendimento/setor" class="d-flex align-items-center gap-2">
+      <label class="small text-muted mb-0" for="seletor-setor"><i class="bi bi-diagram-3"></i> Setor</label>
+      <select id="seletor-setor" name="setor" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+        <option value="todos" th:selected="${setorAtual == null}">Todos os setores</option>
+        <option th:each="s : ${setores}" th:value="${s.id}" th:text="${s.nome}" th:selected="${setorAtual != null and setorAtual.id == s.id}">Setor</option>
+      </select>
+    </form>
+    <span th:if="${!acesso.administrador and setorAtual != null}" class="fv-setor-etiqueta"><i class="bi bi-diagram-3"></i> <span th:text="${setorAtual.nome}">Setor</span></span>
+  </div>
+  <main class="p-3 p-lg-4" th:insert="${conteudo}">Conteúdo</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.3/dist/htmx.min.js"></script>
+<script>
+  window.fvAlternarBarra = function () {
+    const aberta = document.documentElement.classList.toggle("fv-aberta");
+    try { localStorage.setItem("fv-barra", aberta ? "aberta" : "fechada"); } catch (e) {}
+  };
+  document.body.addEventListener("htmx:afterSwap", function (e) {
+    const janela = e.detail.target.querySelector(".modal");
+    if (janela) { bootstrap.Modal.getOrCreateInstance(janela).show(); }
+  });
+  window.fvSair = function () {
+    fetch("/api/sair", { method: "POST", headers: { "x-penna": "1", "Content-Type": "application/json" }, body: "[]" })
+      .finally(() => { window.location.assign("/atendimento/entrar"); });
+  };
+</script>
+</body>
+</html>

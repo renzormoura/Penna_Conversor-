@@ -1,0 +1,34 @@
+
+/* ---------- Visual do Atendimento (FisioViewer) aplicado ao Penna ----------
+   Só aparência: vem depois do estilo.css (que continua igual ao do Python) e troca cores, cantos e a lateral.
+   Nenhum seletor, id ou estrutura mudou, então o app.js segue o mesmo (contrato M-30). */
+:root{--brand:#0E8C7F;--brand-hover:#0A6B61;--r:14px;--destaque:#FFC2B4;--destaque-t:#5A1F12;--barra:#10292C;--fonte:"Plus Jakarta Sans","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+[data-tema="claro"]{--acc:#0E8C7F;--tint:#E0F3F0;--bg:#F1F3F7;--sf:#FFFFFF;--sf2:#F7F9FB;--ln:#E8EBF1;--ln2:#D5DAE3;--t1:#1C2030;--t2:#394057;--t3:#6B7388;--t4:#98A0B2;--fa:#F1F3F7;--fb:#F1F3F7;--sombra:0 10px 30px rgba(20,30,60,.12)}
+[data-tema="escuro"]{--acc:#35B6A5;--tint:rgba(53,182,165,.16);--fa:#0B1618;--fb:#10292C;--bg:#0B1618}
+h1,h2,h3{font-weight:700}
+.btn{border-radius:30px;height:36px}.btn.peq{height:30px}
+.btn.pri{box-shadow:0 4px 12px rgba(14,140,127,.25)}
+.bloco,.card,.tabwrap{border-radius:24px;border-color:transparent;box-shadow:0 2px 14px rgba(20,30,60,.05)}
+[data-tema="escuro"] .bloco,[data-tema="escuro"] .card,[data-tema="escuro"] .tabwrap{border-color:#1A2B2D}
+.campo input,.campo select,.campo textarea{border-radius:14px}
+.busca input,.buscatopo,.comp,.ib,.sug,.lista{border-radius:14px}
+.chip{border-radius:20px}.aviso{border-radius:16px}.modal{border-radius:24px}
+.tab th{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;color:var(--t3);background:transparent}
+.nav a.on,.nav a:hover{border-radius:20px}
+
+/* lateral: painel escuro arredondado, flutuando, como a barra do FisioViewer */
+.lat{--t1:#FFFFFF;--t2:#C3D0D3;--t3:#93A5A9;--t4:#6F8488;--sf2:rgba(255,255,255,.09);--ln:rgba(255,255,255,.13);--tint:var(--destaque);--acc:var(--destaque-t);
+  background:var(--barra);border-right:0;color:var(--t2)}
+[data-tema="escuro"] .lat{background:var(--barra)}
+.lat .nav a{color:var(--t2)}.lat .nav a svg{color:var(--t3)}
+.lat .nav a.on{background:var(--destaque);color:var(--destaque-t)}.lat .nav a.on svg{color:var(--destaque-t)}
+.lat .nav a.on::before{display:none}
+.lat .nav .qt{color:var(--destaque)}.lat .nav a.on .qt{color:var(--destaque-t)}
+.lat .av{background:var(--brand);color:#fff}
+.lat .base .lk{border-radius:20px}
+@media(min-width:901px){
+.app{grid-template-columns:252px minmax(0,1fr)}
+.lat{margin:14px 0 14px 14px;height:calc(100vh - 28px);border-radius:30px;padding:18px 14px}
+.topo{border-bottom:0}
+}
+@media(max-width:900px){.lat{border-radius:0}}

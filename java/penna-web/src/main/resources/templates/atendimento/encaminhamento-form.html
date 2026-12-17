@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Novo encaminhamento', conteudo=~{::section})}">
+<head><title>Novo encaminhamento</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-1">Novo encaminhamento</h1>
+  <p class="text-muted">Passo 2 de 2: <span th:text="${paciente != null ? 'confira o paciente e registre o encaminhamento.' : 'cadastre o paciente e registre o encaminhamento.'}"></span></p>
+  <div class="alert alert-danger" th:if="${erros['_'] != null}" th:text="${erros['_']}">Erro</div>
+  <div class="alert alert-danger" th:if="${!erros.isEmpty() and erros['_'] == null}">Confira os campos destacados em vermelho.</div>
+
+  <form method="post" action="/atendimento/encaminhamentos/novo">
+    <input type="hidden" name="paciente" th:if="${paciente != null}" th:value="${paciente.id}">
+
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <h2 class="h6 text-muted text-uppercase">Paciente</h2>
+      <div th:if="${paciente != null}" class="d-flex flex-wrap align-items-center gap-3">
+        <div><strong th:text="${paciente.nome}">Nome</strong>
+          <div class="small text-muted"><span th:text="${fmt.cpfMascarado(paciente.cpf)}"></span>
+            <span th:if="${paciente.dataNascimento != null}"> · nasc. <span th:text="${fmt.data(paciente.dataNascimento)}"></span></span></div></div>
+        <a class="btn btn-sm btn-outline-secondary ms-auto" th:href="@{/atendimento/pacientes/{id}/editar(id=${paciente.id})}">Corrigir dados</a>
+      </div>
+      <div th:if="${paciente == null}" th:with="v=${v}">
+        <div th:replace="~{atendimento/campos-paciente :: campos(prefixo='p_')}"></div>
+      </div>
+    </div></div>
+
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <h2 class="h6 text-muted text-uppercase">Tratamentos pedidos *</h2>
+      <div class="row g-2">
+        <div class="col-6 col-md-4 col-xl-3" th:each="t : ${tipos}">
+          <label class="d-block border rounded-4 p-3 h-100" th:style="'border-color:' + ${t.cor} + '!important'">
+            <input class="form-check-input me-1" type="checkbox" name="tratamentos" th:value="${t.id}" th:checked="${escolhidos.contains(t.id)}">
+            <strong th:text="${t.nome}">Tratamento</strong>
+            <small class="d-block text-muted"><span th:text="${resumo[t.id] != null ? resumo[t.id].naFila : 0}">0</span> na fila<span
+              th:if="${resumo[t.id] != null and resumo[t.id].esperaMediaDias != null}">, espera média <span th:text="${resumo[t.id].esperaMediaDias}"></span> dias</span></small>
+          </label>
+        </div>
+      </div>
+      <div class="text-danger small mt-2" th:if="${erros['tratamentos'] != null}" th:text="${erros['tratamentos']}"></div>
+    </div></div>
+
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <h2 class="h6 text-muted text-uppercase">Encaminhamento</h2>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label" for="data_entrega">Data de entrega *</label>
+          <input class="form-control" th:classappend="${erros['data_entrega'] != null} ? 'is-invalid'" type="date" id="data_entrega" name="data_entrega" th:value="${v['data_entrega']}" th:max="${fmt.hoje()}">
+          <div class="invalid-feedback" th:text="${erros['data_entrega']}"></div>
+          <div class="form-text">Dia em que o paciente trouxe o encaminhamento. Conta o tempo de espera.</div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="data_pedido">Data do pedido médico</label>
+          <input class="form-control" th:classappend="${erros['data_pedido'] != null} ? 'is-invalid'" type="date" id="data_pedido" name="data_pedido" th:value="${v['data_pedido']}">
+          <div class="invalid-feedback" th:text="${erros['data_pedido']}"></div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="prioridade">Prioridade *</label>
+          <select class="form-select" th:classappend="${erros['prioridade'] != null} ? 'is-invalid'" id="prioridade" name="prioridade">
+            <option th:each="p : ${prioridades}" th:value="${p}" th:text="${fmt.prioridade(p)}" th:selected="${p == v['prioridade']}">Normal</option>
+          </select>
+          <div class="invalid-feedback" th:text="${erros['prioridade']}"></div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="diagnostico">Diagnóstico (indicação) *</label>
+          <select class="form-select" th:classappend="${erros['diagnostico'] != null} ? 'is-invalid'" id="diagnostico" name="diagnostico">
+            <option value="">Escolha…</option>
+            <option th:each="d : ${diagnosticos}" th:value="${d.id}" th:text="${d.nome}" th:selected="${#strings.equals(v['diagnostico'], '' + d.id)}">Diagnóstico</option>
+          </select>
+          <div class="invalid-feedback" th:text="${erros['diagnostico']}"></div>
+          <div class="form-text" th:if="${#lists.isEmpty(diagnosticos)}">Nenhum diagnóstico cadastrado neste setor ainda (a coordenação os cadastra em Configurações, na Fase 8).</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="complemento">Complemento do diagnóstico</label>
+          <input class="form-control" type="text" id="complemento" name="complemento" th:value="${v['complemento']}" maxlength="255">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="unidade">Unidade de origem</label>
+          <select class="form-select" id="unidade" name="unidade">
+            <option value="">—</option>
+            <option th:each="u : ${unidades}" th:value="${u.id}" th:text="${u.nome}" th:selected="${#strings.equals(v['unidade'], '' + u.id)}">Unidade</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="medico">Médico solicitante</label>
+          <input class="form-control" type="text" id="medico" name="medico" th:value="${v['medico']}" maxlength="150">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="regiao">Região do corpo</label>
+          <select class="form-select" th:classappend="${erros['regiao'] != null} ? 'is-invalid'" id="regiao" name="regiao">
+            <option value="">—</option>
+            <option th:each="r : ${regioes}" th:value="${r.key}" th:text="${r.value}" th:selected="${r.key == v['regiao']}">Região</option>
+          </select>
+          <div class="invalid-feedback" th:text="${erros['regiao']}"></div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="lado">Lado</label>
+          <select class="form-select" id="lado" name="lado">
+            <option value="">—</option>
+            <option value="D" th:selected="${v['lado'] == 'D'}">Direito</option>
+            <option value="E" th:selected="${v['lado'] == 'E'}">Esquerdo</option>
+            <option value="B" th:selected="${v['lado'] == 'B'}">Bilateral</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="observacao">Observação</label>
+          <textarea class="form-control" rows="2" id="observacao" name="observacao" th:text="${v['observacao']}"></textarea>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Registrar encaminhamento</button>
+      <a class="btn btn-outline-secondary" href="/atendimento/encaminhamentos/novo">Cancelar</a>
+    </div>
+  </form>
+</section>
+</body>
+</html>

@@ -46,7 +46,11 @@ class PaginaTest {
     @Test
     void mesmoHtmlDoPython() throws IOException {
         // o Python nunca escreve \r (lê com read_text); se o git trocar o fim de linha do vetor, a comparação continua
-        String esperado = comDiferencas(recurso("vetores/pagina_python.html").replace("\r\n", "\n"));
+        // única diferença do estilo: o visual do FisioViewer, anexado depois do estilo do Python
+        String visual = recurso(Pagina.PASTA + "visual.css").replace("\r\n", "\n");
+        String doPython = comDiferencas(recurso("vetores/pagina_python.html").replace("\r\n", "\n"));
+        assertThat(doPython.split(java.util.regex.Pattern.quote("\n</style>"), -1)).hasSize(2);
+        String esperado = doPython.replace("\n</style>", visual + "\n</style>");
         String montado = Pagina.montar();
         assertThat(montado).doesNotContain("\r");
         assertThat(montado).isEqualTo(esperado);

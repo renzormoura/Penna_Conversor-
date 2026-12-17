@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Início', conteudo=~{::section})}">
+<head><title>Início</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-1">Olá, <span th:text="${acesso.nome}">Nome</span></h1>
+  <p class="text-muted" th:if="${setorAtual != null}">Setor <strong th:text="${setorAtual.nome}">Setor</strong>.</p>
+  <p class="text-muted" th:if="${setorAtual == null}">Você está vendo <strong>todos os setores</strong>. Escolha um setor acima para trabalhar nele.</p>
+  <div class="row g-3" th:if="${setorAtual != null}">
+    <div class="col-6 col-lg-3"><a class="card fv-cartao text-decoration-none h-100" th:href="@{/atendimento/agenda}"><div class="card-body"><i class="bi bi-calendar3 fs-3"></i><div class="fw-semibold mt-1">Agenda</div><div class="small text-muted">Horários do dia, Atendido e faltas</div></div></a></div>
+    <div class="col-6 col-lg-3"><a class="card fv-cartao text-decoration-none h-100" th:href="@{/atendimento/fila}"><div class="card-body"><i class="bi bi-hourglass-split fs-3"></i><div class="fw-semibold mt-1">Fila de espera</div><div class="small text-muted">Chamar e agendar pacientes</div></div></a></div>
+    <div class="col-6 col-lg-3"><a class="card fv-cartao text-decoration-none h-100" th:href="@{/atendimento/encaminhamentos/novo}"><div class="card-body"><i class="bi bi-file-earmark-plus fs-3"></i><div class="fw-semibold mt-1">Novo encaminhamento</div><div class="small text-muted">Cadastrar e colocar na fila</div></div></a></div>
+    <div class="col-6 col-lg-3"><a class="card fv-cartao text-decoration-none h-100" th:href="@{/atendimento/pacientes}"><div class="card-body"><i class="bi bi-people fs-3"></i><div class="fw-semibold mt-1">Pacientes</div><div class="small text-muted">Buscar e abrir a ficha</div></div></a></div>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Relatórios', conteudo=~{::section})}">
+<head><title>Relatórios</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-1"><i class="bi bi-file-earmark-pdf"></i> Relatórios</h1>
+  <p class="text-muted">Cada relatório abre em PDF numa nova aba (dá para imprimir ou salvar). Mostram só os dados do setor escolhido.</p>
+
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="card fv-cartao h-100"><div class="card-body">
+      <h2 class="h6">Agenda do dia ou da semana</h2>
+      <form method="get" target="_blank" th:action="@{/atendimento/relatorios/agenda}" class="d-flex flex-wrap gap-2 align-items-end">
+        <div><label class="form-label small mb-0" for="ag-d">Dia</label><input class="form-control" type="date" id="ag-d" name="data" th:value="${hoje}"></div>
+        <div><label class="form-label small mb-0" for="ag-s">Período</label>
+          <select class="form-select" id="ag-s" name="semana"><option value="">Só o dia</option><option value="1">A semana toda</option></select></div>
+        <div><label class="form-label small mb-0" for="ag-t">Tratamento</label>
+          <select class="form-select" id="ag-t" name="tratamento"><option value="">Todos</option><option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nome}">T</option></select></div>
+        <button class="btn btn-primary"><i class="bi bi-printer"></i> Abrir PDF</button>
+      </form>
+    </div></div></div>
+
+    <div class="col-lg-6" th:if="${acesso.coordena()}"><div class="card fv-cartao h-100"><div class="card-body">
+      <h2 class="h6">Fila de espera</h2>
+      <form method="get" target="_blank" th:action="@{/atendimento/relatorios/fila}" class="d-flex flex-wrap gap-2 align-items-end">
+        <div><label class="form-label small mb-0" for="fi-t">Tratamento</label>
+          <select class="form-select" id="fi-t" name="tratamento"><option value="">Todos</option><option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nome}">T</option></select></div>
+        <button class="btn btn-primary"><i class="bi bi-printer"></i> Abrir PDF</button>
+      </form>
+    </div></div></div>
+
+    <div class="col-lg-6" th:if="${acesso.coordena()}"><div class="card fv-cartao h-100"><div class="card-body">
+      <h2 class="h6">Relatório gerencial</h2>
+      <form method="get" target="_blank" th:action="@{/atendimento/relatorios/gerencial}" class="d-flex flex-wrap gap-2 align-items-end">
+        <div><label class="form-label small mb-0" for="ge-de">De</label><input class="form-control" type="date" id="ge-de" name="de" th:value="${umAno}"></div>
+        <div><label class="form-label small mb-0" for="ge-ate">Até</label><input class="form-control" type="date" id="ge-ate" name="ate" th:value="${hoje}"></div>
+        <div><label class="form-label small mb-0" for="ge-t">Tratamento</label>
+          <select class="form-select" id="ge-t" name="tratamento"><option value="">Todos</option><option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nome}">T</option></select></div>
+        <button class="btn btn-primary"><i class="bi bi-printer"></i> Abrir PDF</button>
+      </form>
+    </div></div></div>
+
+    <div class="col-lg-6" th:if="${acesso.coordena()}"><div class="card fv-cartao h-100"><div class="card-body">
+      <h2 class="h6">Produção mensal</h2>
+      <form method="get" target="_blank" th:action="@{/atendimento/relatorios/producao}" class="d-flex flex-wrap gap-2 align-items-end">
+        <div><label class="form-label small mb-0" for="pr-m">Mês</label><input class="form-control" type="month" id="pr-m" name="mes" th:value="${mesAtual}"></div>
+        <button class="btn btn-primary"><i class="bi bi-printer"></i> Abrir PDF</button>
+      </form>
+    </div></div></div>
+
+    <div class="col-lg-6" th:if="${acesso.coordena()}"><div class="card fv-cartao h-100"><div class="card-body">
+      <h2 class="h6">Faltas e desistências</h2>
+      <form method="get" target="_blank" th:action="@{/atendimento/relatorios/faltas}" class="d-flex flex-wrap gap-2 align-items-end">
+        <div><label class="form-label small mb-0" for="fa-de">De</label><input class="form-control" type="date" id="fa-de" name="de" th:value="${inicioMes}"></div>
+        <div><label class="form-label small mb-0" for="fa-ate">Até</label><input class="form-control" type="date" id="fa-ate" name="ate" th:value="${hoje}"></div>
+        <button class="btn btn-primary"><i class="bi bi-printer"></i> Abrir PDF</button>
+      </form>
+    </div></div></div>
+
+    <div class="col-lg-6" th:if="${acesso.coordena()}"><div class="card fv-cartao h-100"><div class="card-body">
+      <h2 class="h6">Altas do período</h2>
+      <form method="get" target="_blank" th:action="@{/atendimento/relatorios/altas}" class="d-flex flex-wrap gap-2 align-items-end">
+        <div><label class="form-label small mb-0" for="al-de">De</label><input class="form-control" type="date" id="al-de" name="de" th:value="${inicioMes}"></div>
+        <div><label class="form-label small mb-0" for="al-ate">Até</label><input class="form-control" type="date" id="al-ate" name="ate" th:value="${hoje}"></div>
+        <button class="btn btn-primary"><i class="bi bi-printer"></i> Abrir PDF</button>
+      </form>
+    </div></div></div>
+
+    <div class="col-lg-6" th:if="${acesso.coordena()}"><div class="card fv-cartao h-100"><div class="card-body">
+      <h2 class="h6">Lista de pacientes</h2>
+      <form method="get" target="_blank" th:action="@{/atendimento/relatorios/pacientes}" class="d-flex flex-wrap gap-2 align-items-end">
+        <div><label class="form-label small mb-0" for="lp-q">Busca (opcional)</label><input class="form-control" id="lp-q" name="q" placeholder="nome, CPF ou Cartão SUS"></div>
+        <button class="btn btn-primary"><i class="bi bi-printer"></i> Abrir PDF</button>
+      </form>
+    </div></div></div>
+  </div>
+  <p class="small text-muted mt-3">A ficha do paciente e o comprovante de encaminhamento abrem pela própria ficha do paciente.</p>
+</section>
+</body>
+</html>

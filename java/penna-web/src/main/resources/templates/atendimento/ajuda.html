@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Ajuda', conteudo=~{::section})}">
+<head><title>Ajuda</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-1"><i class="bi bi-question-circle"></i> Ajuda</h1>
+  <p class="text-muted">Passo a passo das tarefas do dia a dia.</p>
+  <div class="accordion" id="ajuda">
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#h1">Chegou um paciente com encaminhamento</button></h2>
+      <div id="h1" class="accordion-collapse collapse show" data-bs-parent="#ajuda"><div class="accordion-body"><ol class="mb-0">
+        <li>Clique em <strong>Novo encaminhamento</strong>.</li>
+        <li>Digite o CPF, o Cartão SUS ou o nome. Se o paciente já existe, clique nele; se não, cadastre um novo (é preciso CPF <em>ou</em> Cartão SUS).</li>
+        <li>Preencha a data de entrega, a prioridade e a indicação, e marque os tratamentos.</li>
+        <li>Clique em <strong>Salvar e colocar na fila</strong>. Na ficha do paciente, o botão <strong>Comprovante</strong> gera o PDF para entregar.</li>
+      </ol></div></div></div>
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#h2">Chamar pacientes da fila e agendar</button></h2>
+      <div id="h2" class="accordion-collapse collapse" data-bs-parent="#ajuda"><div class="accordion-body"><ol class="mb-0">
+        <li>Abra <strong>Fila de espera</strong> e escolha o tratamento. A ordem já é a certa: prioridade primeiro, depois quem chegou antes.</li>
+        <li>Conseguiu falar com o paciente? Clique em <strong>Agendar</strong> e escolha dia e hora.</li>
+        <li>Não atendeu? Em <strong>Ações → Contato</strong>, registre a tentativa. Ele continua na fila.</li>
+        <li>Desistiu ou mudou de cidade? <strong>Ações → Situação → Saiu da fila</strong>, com o motivo.</li>
+      </ol></div></div></div>
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#h3">Atendimentos do dia (Atendido, Faltou, Remarcar)</button></h2>
+      <div id="h3" class="accordion-collapse collapse" data-bs-parent="#ajuda"><div class="accordion-body"><ol class="mb-0">
+        <li>Na <strong>Agenda</strong>, clique no dia para ver a lista.</li>
+        <li>Paciente veio: <strong>Atendido</strong>. Faltou: <strong>Faltou</strong>, e escolha o que acontece com ele (continua, volta para a fila ou sai).</li>
+        <li>Para remarcar, arraste o horário no calendário ou clique nele e use a aba <strong>Remarcar</strong>.</li>
+        <li>Se o paciente avisou antes, use <strong>Desmarcado pelo paciente</strong>: não conta como falta.</li>
+        <li>Se marcou "Atendido" sem querer, abra o horário e escolha <strong>Desfazer</strong>.</li>
+        <li>Escolha o <strong>Profissional</strong> ao agendar para o horário aparecer na agenda dele.</li>
+      </ol></div></div></div>
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#h4">Dar alta e encontrar pacientes</button></h2>
+      <div id="h4" class="accordion-collapse collapse" data-bs-parent="#ajuda"><div class="accordion-body"><ol class="mb-0">
+        <li>Abra a ficha do paciente (busque em <strong>Pacientes</strong>) e, no tratamento, <strong>Ações → Situação → Alta</strong>, com o motivo.</li>
+        <li>A busca aceita nome, CPF ou Cartão SUS. Pacientes das planilhas antigas aparecem como <em>Cadastro incompleto</em>: complete os dados quando o paciente vier.</li>
+      </ol></div></div></div>
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#h5">Relatórios e impressões</button></h2>
+      <div id="h5" class="accordion-collapse collapse" data-bs-parent="#ajuda"><div class="accordion-body">
+        Em <strong>Relatórios</strong> saem em PDF: agenda do dia ou da semana (todos) e, para a coordenação, fila de espera, gerencial, produção mensal, faltas, altas e lista de pacientes.
+        A <strong>ficha do paciente</strong> e o <strong>comprovante</strong> abrem pela própria ficha.
+      </div></div></div>
+    <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#h6">Senha e segurança</button></h2>
+      <div id="h6" class="accordion-collapse collapse" data-bs-parent="#ajuda"><div class="accordion-body">
+        Não compartilhe a sua senha: cada pessoa tem o seu usuário e tudo o que é feito fica registrado com o nome de quem fez.
+        Para trocar a senha, use <a th:href="@{/atendimento/senha}">Trocar senha</a>. No primeiro acesso, o sistema pede uma senha nova.
+      </div></div></div>
+    <div class="accordion-item" th:if="${acesso.coordena()}"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#h7">Para a coordenação</button></h2>
+      <div id="h7" class="accordion-collapse collapse" data-bs-parent="#ajuda"><div class="accordion-body"><ul class="mb-0">
+        <li><strong>Configurações → Tratamentos e listas:</strong> inclua, renomeie ou desative tratamentos, indicações, unidades que encaminham e motivos de saída. Desativar tira das escolhas novas, mas não apaga o histórico.</li>
+        <li><strong>Configurações → Equipe:</strong> crie contas (senha provisória), redefina senhas, revogue acessos e escolha quais agendas cada pessoa enxerga.</li>
+        <li><strong>Auditoria:</strong> mostra quem fez o quê, com filtros por pessoa, tipo, data e paciente.</li>
+        <li><strong>Atendimentos recebidos:</strong> lista o que o faturamento recebe (só "Atendido", a partir de 01/01/2027).</li>
+      </ul></div></div></div>
+  </div>
+</section>
+</body>
+</html>

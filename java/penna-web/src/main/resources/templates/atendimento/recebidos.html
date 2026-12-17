@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Atendimentos recebidos', conteudo=~{::section})}">
+<head><title>Atendimentos recebidos</title></head>
+<body>
+<section>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+    <h1 class="h3 mb-0 me-auto">Atendimentos recebidos</h1>
+    <a class="btn btn-outline-secondary" th:href="@{/atendimento/recebidos/csv(mes=${mes},tratamento=${tratamentoEscolhido})}"><i class="bi bi-filetype-csv"></i> Baixar CSV</a>
+  </div>
+  <p class="text-muted">O que o faturamento recebe: os atendimentos marcados como <strong>Atendido</strong>, a partir de
+    <strong th:text="${#temporals.format(corte, 'dd/MM/yyyy')}">01/01/2027</strong>. Só leitura: se o "Atendido" for desfeito na agenda, o atendimento sai desta lista.</p>
+
+  <form method="get" class="d-flex flex-wrap gap-2 align-items-end mb-3">
+    <div><label class="form-label small mb-0" for="mes">Mês</label>
+      <input class="form-control" type="month" id="mes" name="mes" th:value="${mes}"></div>
+    <div><label class="form-label small mb-0" for="tratamento">Tratamento</label>
+      <select class="form-select" id="tratamento" name="tratamento">
+        <option value="">Todos</option>
+        <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nome}" th:selected="${tratamentoEscolhido != null and tratamentoEscolhido == t.id}">Tratamento</option>
+      </select></div>
+    <button class="btn btn-primary" type="submit">Ver</button>
+  </form>
+
+  <div class="alert alert-info" th:if="${antesDoCorte}">Este mês é anterior a <span th:text="${#temporals.format(corte, 'dd/MM/yyyy')}">01/01/2027</span>: o faturamento ainda não recebe atendimentos deste período.</div>
+  <div class="alert alert-warning" th:if="${incompletos > 0}"><span th:text="${incompletos}">0</span> atendimento(s) com dados do paciente incompletos (documento, nascimento ou sexo): o faturamento vai precisar deles.</div>
+
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <span class="badge text-bg-primary fs-6"><span th:text="${#lists.size(lista)}">0</span> atendimento(s)</span>
+    <span class="badge text-bg-light border fs-6" th:each="e : ${porTratamento}"><span th:text="${e.key}">Tratamento</span>: <span th:text="${e.value}">0</span></span>
+  </div>
+
+  <div class="card shadow-sm"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Data e hora</th><th th:if="${mostrarSetor}">Setor</th><th>Paciente</th><th>CPF</th><th>Cartão SUS</th><th>Nasc.</th><th>Sexo</th><th>Tratamento</th><th>Profissional</th></tr></thead>
+      <tbody>
+        <tr th:each="r : ${lista}" th:classappend="${r.dadosIncompletos} ? 'table-warning'">
+          <td class="text-nowrap" th:text="${#temporals.format(r.inicio, 'dd/MM/yyyy HH:mm')}">01/01/2027 08:00</td>
+          <td th:if="${mostrarSetor}" th:text="${r.setor}">Setor</td>
+          <td><a class="text-decoration-none fw-semibold" th:href="@{/atendimento/pacientes/{id}(id=${r.pacienteId})}" th:text="${r.paciente}">Nome</a></td>
+          <td th:text="${fmt.cpf(r.cpf)}">—</td>
+          <td th:text="${fmt.cns(r.cns)}">—</td>
+          <td th:text="${fmt.data(r.nascimento)}">—</td>
+          <td th:text="${r.sexo.isEmpty() ? '—' : r.sexo}">—</td>
+          <td th:text="${r.tratamento}">Tratamento</td>
+          <td th:text="${r.profissional != null ? r.profissional : '—'}">—</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(lista)}"><td colspan="9" class="text-center text-muted py-4">Nenhum atendimento recebido neste período.</td></tr>
+      </tbody>
+    </table>
+  </div></div></div>
+</section>
+</body>
+</html>

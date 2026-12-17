@@ -1,0 +1,93 @@
+package br.com.penna.web.atendimento.web;
+
+import br.com.penna.web.atendimento.dados.SetoresRepo;
+import br.com.penna.web.atendimento.dados.SetoresRepo.Setor;
+import br.com.penna.web.ponte.PonteDaSessao;
+import br.com.penna.web.web.Sessoes;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.HttpHeaders;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+/**
+ * As telas do Atendimento, em {@code /atendimento}. Usa a MESMA sessão do resto do Penna (cookie {@code penna_sessao}):
+ * quem entrou no Penna já está dentro, e quem entra aqui também entra no Penna.
+ *
+ * <p>Toda escrita (POST) só passa de uma origem igual à do servidor ou com o cabeçalho {@code x-penna: 1}, como a API.
+ */
+@Controller
+@RequestMapping("/atendimento")
+public class AtendimentoControlador {
+
+    private final ContextoWeb contexto;
+    private final SetoresRepo setores;
+
+    public AtendimentoControlador(ContextoWeb contexto, SetoresRepo setores) {
+        this.contexto = contexto;
+        this.setores = setores;
+    }
+
+    @GetMapping({"", "/"})
+    public String inicio(HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
+        ContextoWeb.Tela tela = contexto.tela(pedido, resposta);
+        if (!tela.seguir()) {
+            return tela.desvio();
+        }
+        contexto.preencher(modelo, tela, "inicio");
+        return "atendimento/inicio";
+    }
+
+    @GetMapping("/entrar")
+    public String formularioDeEntrada(HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
+        PonteDaSessao ponte = contexto.sessao(pedido, resposta).sessao().ponte();
+        if (ponte.entrou()) {
+            return "redirect:/atendimento";
+        }
+        modelo.addAttribute("erro", null);
+        return "atendimento/entrar";
+    }
+
+    @PostMapping("/entrar")
+    public String entrar(@RequestParam("login") String login, @RequestParam("senha") String senha,
+            HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
+        ContextoWeb.exigirOrigemPropria(pedido);
+        Sessoes.Obtida obtida = contexto.sessao(pedido, resposta);
+        Map<String, Object> resultado = obtida.sessao().ponte().chamar("entrar", List.of(login, senha));
+        if (!Boolean.TRUE.equals(resultado.get("ok"))) {
+            modelo.addAttribute("erro", String.valueOf(resultado.get("erro")));
+            return "atendimento/entrar";
+        }
+        String novo = contexto.sessoes().trocarCodigo(obtida.codigo());
+        resposta.addHeader(HttpHeaders.SET_COOKIE, contexto.cookie(ContextoWeb.COOKIE_DA_SESSAO, novo).toString());
+        return "redirect:/atendimento";
+    }
+
+    /** O administrador escolhe o setor que está vendo (ou todos). Os demais perfis nunca saem do próprio setor. */
+    @PostMapping("/setor")
+    public String trocarSetor(@RequestParam("setor") String setor, HttpServletRequest pedido,
+            HttpServletResponse resposta) {
+        ContextoWeb.exigirOrigemPropria(pedido);
+        ContextoWeb.Tela tela = contexto.tela(pedido, resposta);
+        if (!tela.seguir()) {
+            return tela.desvio().startsWith("redirect:") ? tela.desvio() : "redirect:/atendimento";
+        }
+        if (tela.acesso().administrador()) {
+            String valor;
+            try {
+                valor = setores.porId(Integer.parseInt(setor)).filter(Setor::ativo).map(s -> String.valueOf(s.id()))
+                        .orElse(ContextoWeb.TODOS);
+            } catch (NumberFormatException e) {
+                valor = ContextoWeb.TODOS;
+            }
+            resposta.addHeader(HttpHeaders.SET_COOKIE, contexto.cookie(ContextoWeb.COOKIE_DO_SETOR, valor).toString());
+        }
+        return "redirect:/atendimento";
+    }
+}

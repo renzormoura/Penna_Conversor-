@@ -10,7 +10,8 @@ import java.util.Base64;
  * A página da ficha numa única string: estilo, script e logo entram dentro do HTML ({@code ficha/ui/pagina.py}).
  *
  * <p>Os arquivos são cópias sem alteração de {@code ficha/ui/web/} (e do {@code penna_header.png} da raiz), em
- * {@code src/main/resources/static-ficha/}. O {@code app.js} não muda (contrato M-30). Como o {@code read_text} do
+ * {@code src/main/resources/static-ficha/}. O {@code app.js} não muda (contrato M-30). A única diferença visual é o
+ * {@code visual.css}, que vai depois do estilo e só troca a aparência (cores e cantos do FisioViewer). Como o {@code read_text} do
  * Python, a leitura troca {@code \r\n} e {@code \r} por {@code \n}, então o HTML sai igual ao do Python byte a byte.
  */
 public final class Pagina {
@@ -27,7 +28,7 @@ public final class Pagina {
     /** {@code montar()}: o HTML completo. */
     public static String montar() {
         String pagina = ler("pagina.html").replace("/*LOGO*/", logoEmTexto());
-        return pagina.replace("/*ESTILO*/", ler("estilo.css").replace("</style", "<\\/style"))
+        return pagina.replace("/*ESTILO*/", (ler("estilo.css") + ler("visual.css")).replace("</style", "<\\/style"))
                 .replace("/*SCRIPT*/", ler("app.js").replace("</script", "<\\/script"));
     }
 
