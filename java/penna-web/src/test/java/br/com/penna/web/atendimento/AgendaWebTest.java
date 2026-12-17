@@ -107,6 +107,18 @@ class AgendaWebTest {
                     .header("Origin", "http://127.0.0.1:" + porta).POST(HttpRequest.BodyPublishers.ofString(corpo.toString())));
         }
 
+        HttpResponse<String> enviarArquivo(String caminho, String nome, byte[] conteudo) throws Exception {
+            String limite = "----teste" + System.nanoTime();
+            java.io.ByteArrayOutputStream corpo = new java.io.ByteArrayOutputStream();
+            corpo.write(("--" + limite + "\r\nContent-Disposition: form-data; name=\"arquivo\"; filename=\"" + nome
+                    + "\"\r\nContent-Type: application/octet-stream\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+            corpo.write(conteudo);
+            corpo.write(("\r\n--" + limite + "--\r\n").getBytes(StandardCharsets.UTF_8));
+            return enviar(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + porta + caminho))
+                    .header("Content-Type", "multipart/form-data; boundary=" + limite)
+                    .header("Origin", "http://127.0.0.1:" + porta).POST(HttpRequest.BodyPublishers.ofByteArray(corpo.toByteArray())));
+        }
+
         HttpResponse<byte[]> bytes(String caminho) throws Exception {
             HttpRequest.Builder p = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + porta + caminho)).GET();
             if (!cookies.isEmpty()) {
@@ -587,6 +599,57 @@ class AgendaWebTest {
         assertThat(coord.get("/atendimento/auditoria?usuario=abc&de=ontem&pagina=999").statusCode()).isEqualTo(200);
         assertThat(func.get("/atendimento/ajuda").body()).contains("Chegou um paciente").doesNotContain("Para a coordenação");
         assertThat(coord.get("/atendimento/ajuda").body()).contains("Para a coordenação");
+    }
+
+    @Test
+    void anexoDoEncaminhamentoSoAbreParaOSetorEConfereOTipoPeloConteudo() throws Exception {
+        Navegador func = entrarComo("an1", "FUNCIONARIO", "fisioterapia");
+        Navegador ci = entrarComo("an2", "FUNCIONARIO", "ci");
+        String[] p = pacienteNaFila(func, "Marta do Anexo Seis");
+        Matcher m = Pattern.compile("/atendimento/encaminhamentos/(\\d+)/arquivo").matcher(func.get("/atendimento/pacientes/" + p[0]).body());
+        assertThat(m.find()).as("formulário de anexo").isTrue();
+        String enc = m.group(1);
+        String url = "/atendimento/encaminhamentos/" + enc + "/arquivo";
+        assertThat(func.get(url).statusCode()).isEqualTo(404);
+        byte[] pdf = "%PDF-1.4\n1 0 obj<<>>endobj\n%%EOF".getBytes(StandardCharsets.UTF_8);
+        // texto disfarçado de PDF pelo nome é recusado; o tipo vem do conteúdo
+        assertThat(func.enviarArquivo(url, "fake.pdf", "isto não é pdf".getBytes(StandardCharsets.UTF_8)).headers()
+                .firstValue("Location").orElse("")).endsWith("?erro=anexo-tipo");
+        assertThat(func.get(url).statusCode()).isEqualTo(404);
+        assertThat(func.enviarArquivo(url, "x.exe", pdf).headers().firstValue("Location").orElse("")).endsWith("?aviso=anexado");
+        HttpResponse<byte[]> lido = func.bytes(url);
+        assertThat(lido.statusCode()).isEqualTo(200);
+        assertThat(lido.headers().firstValue("Content-Type").orElse("")).isEqualTo("application/pdf");
+        assertThat(lido.headers().firstValue("X-Content-Type-Options").orElse("")).isEqualTo("nosniff");
+        assertThat(lido.body()).isEqualTo(pdf);
+        assertThat(func.get("/atendimento/pacientes/" + p[0]).body()).contains("Ver foto/PDF do encaminhamento").contains("Trocar");
+        // outro setor não abre nem troca
+        assertThat(ci.bytes(url).statusCode()).isEqualTo(404);
+        assertThat(ci.enviarArquivo(url, "a.pdf", pdf).statusCode()).isEqualTo(404);
+        // trocar por PNG apaga o PDF antigo
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0};
+        assertThat(func.enviarArquivo(url, "foto.png", png).headers().firstValue("Location").orElse("")).endsWith("?aviso=anexado");
+        assertThat(func.bytes(url).headers().firstValue("Content-Type").orElse("")).isEqualTo("image/png");
+        try (var arquivos = java.nio.file.Files.list(temp.resolve("dados").resolve("atendimento").resolve("encaminhamentos"))) {
+            assertThat(arquivos.filter(a -> a.toString().endsWith(".pdf")).count()).isZero();
+        }
+    }
+
+    @Test
+    void bairrosSaoDaCidadeEACoordenacaoOsMantem() throws Exception {
+        Navegador coord = entrarComo("br1", "COORDENACAO", "fisioterapia");
+        Navegador func = entrarComo("br2", "FUNCIONARIO", "fisioterapia");
+        assertThat(func.post("/atendimento/configuracoes/bairros/novo", "nome", "Qualquer").statusCode()).isEqualTo(403);
+        assertThat(coord.post("/atendimento/configuracoes/bairros/novo", "nome", "Vila Nova Cfg").body())
+                .contains("Bairro adicionado.").contains("Vila Nova Cfg");
+        assertThat(coord.post("/atendimento/configuracoes/bairros/novo", "nome", "vila nova cfg").body())
+                .contains("Já existe um bairro com esse nome.");
+        int id = escrita.jdbc().sql("SELECT id FROM atendimento.bairro WHERE nome = 'Vila Nova Cfg'").query(Integer.class).single();
+        assertThat(coord.post("/atendimento/configuracoes/bairros/" + id + "/renomear", "nome", "Vila Velha Cfg").body())
+                .contains("Nome atualizado.");
+        assertThat(coord.post("/atendimento/configuracoes/bairros/" + id + "/ativo", "ativo", "false").body())
+                .contains("Bairro desativado.");
+        assertThat(coord.post("/atendimento/configuracoes/bairros/99999/ativo", "ativo", "false").statusCode()).isEqualTo(404);
     }
 
     @Test

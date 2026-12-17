@@ -65,12 +65,23 @@ if [ -n "$DB_ID" ] && [ "$(docker inspect -f '{{.State.Running}}' "$DB_ID")" = "
   ARQ="backups/penna_$(date +%Y-%m-%d_%H%M%S)_${ATUAL:0:7}.dump"
   if docker compose exec -T db pg_dump -U penna -Fc penna > "$ARQ"; then
     echo "Copia salva em $ARQ ($(du -h "$ARQ" | cut -f1))"
+    # fotos/PDFs dos encaminhamentos do Atendimento (ficam numa pasta do servidor, nao no banco); sem a pasta, nada a copiar
+    ANX="${ARQ%.dump}_anexos.tar.gz"
+    if docker compose exec -T penna-web sh -c 'test -d /var/penna/PennaConversor/atendimento' >/dev/null 2>&1; then
+      if docker compose exec -T penna-web tar -czf - -C /var/penna/PennaConversor atendimento > "$ANX"; then
+        echo "Anexos do Atendimento salvos em $ANX ($(du -h "$ANX" | cut -f1))"
+      else
+        rm -f "$ANX"
+        falha "a copia dos anexos do Atendimento falhou; nada foi atualizado."
+      fi
+    fi
   else
     rm -f "$ARQ"
     falha "a copia do banco falhou; nada foi atualizado."
   fi
   # guarda so as ultimas copias
   ls -1t backups/penna_*.dump 2>/dev/null | tail -n +"$((GUARDAR_BACKUPS + 1))" | xargs -r rm -f --
+  ls -1t backups/penna_*_anexos.tar.gz 2>/dev/null | tail -n +"$((GUARDAR_BACKUPS + 1))" | xargs -r rm -f --
 else
   echo "O banco ainda nao esta rodando (primeira instalacao?); sem copia desta vez."
 fi

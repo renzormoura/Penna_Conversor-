@@ -69,3 +69,8 @@ java/**/target/
 !java/**/config/
 !paridade/esperado/vetores/config/
 !paridade/esperado/vetores/config/*/penna_config.json
+
+# Migracao do Atendimento: dados de pacientes e senhas provisorias, nunca no repositorio
+fisioviewer*.json
+senhas*.txt
+ferramentas/migracao/*.json

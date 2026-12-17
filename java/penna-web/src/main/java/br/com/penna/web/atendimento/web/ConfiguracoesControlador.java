@@ -1,6 +1,7 @@
 package br.com.penna.web.atendimento.web;
 
 import br.com.penna.web.atendimento.dados.AuditoriaRepo;
+import br.com.penna.web.atendimento.dados.BairrosRepo;
 import br.com.penna.web.atendimento.dados.AuditoriaRepo.Filtro;
 import br.com.penna.web.atendimento.dados.EquipeRepo;
 import br.com.penna.web.atendimento.dados.ListasRepo;
@@ -50,9 +51,11 @@ public class ConfiguracoesControlador {
     private final TiposTratamentoRepo tipos;
     private final EquipeRepo equipe;
     private final AuditoriaRepo auditoria;
+    private final BairrosRepo bairros;
 
     public ConfiguracoesControlador(ContextoWeb contexto, ConfiguracoesServico servico, ListasRepo listas,
-            TiposTratamentoRepo tipos, EquipeRepo equipe, AuditoriaRepo auditoria) {
+            TiposTratamentoRepo tipos, EquipeRepo equipe, AuditoriaRepo auditoria, BairrosRepo bairros) {
+        this.bairros = bairros;
         this.contexto = contexto;
         this.servico = servico;
         this.listas = listas;
@@ -95,6 +98,7 @@ public class ConfiguracoesControlador {
             modelo.addAttribute("listas", itens);
             modelo.addAttribute("titulos", TITULOS);
             modelo.addAttribute("tratamentos", tipos.listar(tela.escopo(), false));
+            modelo.addAttribute("bairros", bairros.todos());
             List<EquipeRepo.Membro> membros = equipe.listar(tela.escopo());
             modelo.addAttribute("membros", membros);
             modelo.addAttribute("ocultas", equipe.ocultas(tela.escopo()));
@@ -147,6 +151,39 @@ public class ConfiguracoesControlador {
         }
         servico.ativarItem(tela.acesso(), tela.escopo(), lista(lista), id, ativo);
         return pagina(tela, modelo, "listas", ativo ? "Item ativado." : "Item desativado.", null);
+    }
+
+    // ------------------------------------------------------------------ bairros
+
+    @PostMapping("/configuracoes/bairros/novo")
+    public String novoBairro(@RequestParam("nome") String nome, HttpServletRequest pedido, HttpServletResponse resposta,
+            Model modelo) {
+        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+        if (!tela.seguir()) {
+            return tela.desvio();
+        }
+        return resposta(tela, modelo, "listas", servico.adicionarBairro(tela.acesso(), nome), "Bairro adicionado.");
+    }
+
+    @PostMapping("/configuracoes/bairros/{id}/renomear")
+    public String renomearBairro(@PathVariable int id, @RequestParam("nome") String nome, HttpServletRequest pedido,
+            HttpServletResponse resposta, Model modelo) {
+        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+        if (!tela.seguir()) {
+            return tela.desvio();
+        }
+        return resposta(tela, modelo, "listas", servico.renomearBairro(tela.acesso(), id, nome), "Nome atualizado.");
+    }
+
+    @PostMapping("/configuracoes/bairros/{id}/ativo")
+    public String ativoBairro(@PathVariable int id, @RequestParam("ativo") boolean ativo, HttpServletRequest pedido,
+            HttpServletResponse resposta, Model modelo) {
+        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+        if (!tela.seguir()) {
+            return tela.desvio();
+        }
+        servico.ativarBairro(tela.acesso(), id, ativo);
+        return pagina(tela, modelo, "listas", ativo ? "Bairro ativado." : "Bairro desativado.", null);
     }
 
     // ------------------------------------------------------------------ tratamentos

@@ -1,5 +1,6 @@
 package br.com.penna.web.atendimento.servicos;
 
+import br.com.penna.web.atendimento.dados.BairrosRepo;
 import br.com.penna.web.atendimento.dados.EquipeRepo;
 import br.com.penna.web.atendimento.dados.EquipeRepo.Membro;
 import br.com.penna.web.atendimento.dados.Escopo;
@@ -34,9 +35,11 @@ public final class ConfiguracoesServico {
     private final TiposTratamentoRepo tipos;
     private final EquipeRepo equipe;
     private final Usuarios usuarios;
+    private final BairrosRepo bairros;
 
     public ConfiguracoesServico(Escrita escrita, ListasRepo listas, TiposTratamentoRepo tipos, EquipeRepo equipe,
-            Usuarios usuarios) {
+            Usuarios usuarios, BairrosRepo bairros) {
+        this.bairros = bairros;
         this.escrita = escrita;
         this.listas = listas;
         this.tipos = tipos;
@@ -90,6 +93,35 @@ public final class ConfiguracoesServico {
         if (!listas.definirAtivo(escopo, lista, id, ativo)) {
             throw new NaoEncontrado("Item");
         }
+    }
+
+    // ------------------------------------------------------------------ bairros (da cidade: valem para todos os setores)
+
+    private static String erroBairro(String n) {
+        return n.isEmpty() || n.length() > 120 ? "Informe o nome do bairro (até 120 letras)." : null;
+    }
+
+    public Retorno adicionarBairro(Acesso acesso, String nome) {
+        exigirCoordenacao(acesso);
+        String n = nome(nome);
+        if (erroBairro(n) != null) {
+            return Retorno.falhou(erroBairro(n));
+        }
+        return bairros.criar(n) ? Retorno.deu(0) : Retorno.falhou("Já existe um bairro com esse nome.");
+    }
+
+    public Retorno renomearBairro(Acesso acesso, int id, String nome) {
+        exigirCoordenacao(acesso);
+        String n = nome(nome);
+        if (erroBairro(n) != null) {
+            return Retorno.falhou(erroBairro(n));
+        }
+        return bairros.renomear(id, n) ? Retorno.deu(id) : Retorno.falhou("Já existe um bairro com esse nome.");
+    }
+
+    public void ativarBairro(Acesso acesso, int id, boolean ativo) {
+        exigirCoordenacao(acesso);
+        bairros.definirAtivo(id, ativo);
     }
 
     // ------------------------------------------------------------------ tratamentos

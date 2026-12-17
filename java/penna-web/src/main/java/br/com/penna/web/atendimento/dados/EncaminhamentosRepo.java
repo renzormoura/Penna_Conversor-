@@ -36,7 +36,7 @@ public final class EncaminhamentosRepo {
 
     /** Um encaminhamento do paciente, com os seus tratamentos. */
     public record EncaminhamentoDoPaciente(int id, LocalDate dataEntrega, String prioridade, String diagnostico,
-            String unidade, String medico, String complemento, String observacao,
+            String unidade, String medico, String complemento, String observacao, boolean temAnexo,
             List<TratamentoDoPaciente> tratamentos) {
     }
 
@@ -142,13 +142,29 @@ public final class EncaminhamentosRepo {
                 r.getInt("id"), r.getInt("na_fila"), r.getObject("espera") == null ? null : r.getInt("espera"))).list();
     }
 
+    /** O anexo (foto/PDF) de um encaminhamento: de quem é e o nome guardado ("" = sem anexo). Vazio se não é do escopo. */
+    public record Anexo(int pacienteId, String arquivo) {
+    }
+
+    public Optional<Anexo> anexo(Escopo escopo, int encaminhamentoId) {
+        return escopo.aplicar(jdbc.sql("SELECT e.paciente_id, e.arquivo FROM atendimento.encaminhamento e "
+                + "JOIN atendimento.paciente p ON p.id = e.paciente_id WHERE e.id = :id AND " + escopo.condicao("p.setor_id"))
+                .param("id", encaminhamentoId)).query((r, n) -> new Anexo(r.getInt(1), r.getString(2))).optional();
+    }
+
+    public void definirAnexo(Escopo escopo, int encaminhamentoId, String arquivo) {
+        escopo.aplicar(jdbc.sql("UPDATE atendimento.encaminhamento SET arquivo = :a WHERE id = :id AND paciente_id IN "
+                + "(SELECT p.id FROM atendimento.paciente p WHERE " + escopo.condicao("p.setor_id") + ")")
+                .param("a", arquivo).param("id", encaminhamentoId)).update();
+    }
+
     /** Os encaminhamentos do paciente (do mais novo ao mais antigo), cada um com os seus tratamentos. */
     public List<EncaminhamentoDoPaciente> doPaciente(Escopo escopo, int pacienteId) {
         record Cabeca(int id, LocalDate entrega, String prioridade, String diagnostico, String unidade, String medico,
-                String complemento, String obs) {
+                String complemento, String obs, boolean anexo) {
         }
         List<Cabeca> cabecas = escopo.aplicar(jdbc.sql("SELECT e.id, e.data_entrega, e.prioridade, d.nome AS diagnostico, "
-                + "u.nome AS unidade, e.medico_solicitante, e.complemento, e.observacao FROM atendimento.encaminhamento e "
+                + "u.nome AS unidade, e.medico_solicitante, e.complemento, e.observacao, e.arquivo <> '' AS anexo FROM atendimento.encaminhamento e "
                 + "JOIN atendimento.paciente p ON p.id = e.paciente_id "
                 + "LEFT JOIN atendimento.diagnostico d ON d.id = e.diagnostico_id "
                 + "LEFT JOIN atendimento.unidade_origem u ON u.id = e.unidade_origem_id "
@@ -156,7 +172,7 @@ public final class EncaminhamentosRepo {
                 + " ORDER BY e.data_entrega DESC NULLS LAST, e.id DESC").param("paciente", pacienteId))
                 .query((r, n) -> new Cabeca(r.getInt("id"), r.getObject("data_entrega", LocalDate.class),
                         r.getString("prioridade"), r.getString("diagnostico"), r.getString("unidade"),
-                        r.getString("medico_solicitante"), r.getString("complemento"), r.getString("observacao"))).list();
+                        r.getString("medico_solicitante"), r.getString("complemento"), r.getString("observacao"), r.getBoolean("anexo"))).list();
         List<EncaminhamentoDoPaciente> resultado = new ArrayList<>();
         for (Cabeca c : cabecas) {
             List<TratamentoDoPaciente> tratamentos = jdbc.sql("SELECT t.id, t.tipo_id, tt.nome, tt.cor, t.situacao, "
@@ -169,7 +185,7 @@ public final class EncaminhamentosRepo {
                             r.getObject("data_primeiro_atendimento", LocalDate.class),
                             r.getObject("data_saida", LocalDate.class), r.getString("motivo"))).list();
             resultado.add(new EncaminhamentoDoPaciente(c.id(), c.entrega(), c.prioridade(), c.diagnostico(), c.unidade(),
-                    c.medico(), c.complemento(), c.obs(), tratamentos));
+                    c.medico(), c.complemento(), c.obs(), c.anexo(), tratamentos));
         }
         return resultado;
     }

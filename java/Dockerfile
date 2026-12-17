@@ -20,11 +20,15 @@ RUN ./mvnw -B -q package -pl penna-web -am -DskipTests
 FROM eclipse-temurin:21-jre
 # curl so para o healthcheck; mesmo usuario sem privilegio do Dockerfile Python (uid 10001)
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
-    && useradd --uid 10001 --create-home penna
+    && useradd --uid 10001 --create-home penna \
+    && mkdir -p /var/penna && chown penna:penna /var/penna
 WORKDIR /app
 COPY --from=compilacao /src/penna-web/target/penna-web-*.jar /app/penna-web.jar
 USER penna
-ENV PENNA_HOST=0.0.0.0 PENNA_PORT=8000
+# LOCALAPPDATA=/var/penna: a mesma pasta de dados do Dockerfile Python (volume penna_dados): controle de APAC e,
+# no Atendimento, as fotos/PDFs dos encaminhamentos (/var/penna/PennaConversor/atendimento).
+ENV PENNA_HOST=0.0.0.0 PENNA_PORT=8000 LOCALAPPDATA=/var/penna
+VOLUME ["/var/penna"]
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
     CMD ["sh", "-c", "curl -fsS -o /dev/null http://127.0.0.1:${PENNA_PORT}/healthz || exit 1"]

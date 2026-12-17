@@ -61,9 +61,9 @@ Consequência: o Atendimento pode ser construído em Java **em paralelo** com a 
 | **5. Ponte com o faturamento** | Tela **Atendimentos recebidos** no Penna (leitura), só "Atendido" de 2027 em diante; desfazer tira da lista | Marcar Atendido faz o atendimento aparecer na lista do Penna, na mesma hora |
 | **6. Dashboard** | Indicadores, gráficos, retrato diário da fila, período padrão de 2027 | Números iguais aos do FisioViewer com a mesma base |
 | **7. Relatórios e PDF** | Comprovantes, gerencial, impressões | PDFs gerados no Windows e no Docker |
-| **8. Configurações** | Listas por setor, usuários, auditoria, ajuda e manual | Coordenação só mexe no próprio setor |
-| **9. Migração dos dados** | Ferramenta de carga única do banco do FisioViewer para as tabelas `atd_*`, com conferência de contagens por setor; ensaio em cópia | Mesmo número de pacientes, encaminhamentos e atendimentos por setor |
-| **10. Entrega** | Entra em produção **junto com o corte do Java (F7)**: túnel + Cloudflare Access, backup, CI, manual, roteiro | Roteiro executado; FisioViewer desligado só depois |
+| **8. Configurações (feita; inclui bairros e anexos do encaminhamento)** | Listas por setor, usuários, auditoria, ajuda e manual | Coordenação só mexe no próprio setor |
+| **9. Migração dos dados (feita)** | Ferramenta de carga única do banco do FisioViewer para as tabelas `atd_*`, com conferência de contagens por setor; ensaio em cópia | Mesmo número de pacientes, encaminhamentos e atendimentos por setor |
+| **10. Entrega (roteiro pronto: ROTEIRO_ENTREGA_ATENDIMENTO.md; execução só no corte)** | Entra em produção **junto com o corte do Java (F7)**: túnel + Cloudflare Access, backup, CI, manual, roteiro | Roteiro executado; FisioViewer desligado só depois |
 
 As fases 1 a 4 são o núcleo. Da 5 em diante cada uma já é útil sozinha. Cada fase termina com testes passando e demonstração para você. Nada vai ao servidor sem backup e sem aprovação.
 

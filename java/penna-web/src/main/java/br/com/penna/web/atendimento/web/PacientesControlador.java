@@ -28,7 +28,10 @@ public class PacientesControlador {
     private static final int LIMITE_DA_LISTA = 100;
     private static final Map<String, String> AVISOS = Map.of("cadastrado", "Paciente cadastrado.",
             "atualizado", "Dados do paciente atualizados.", "encaminhado", "Encaminhamento registrado! O paciente já está na fila.",
-            "situacao", "Situação atualizada.");
+            "situacao", "Situação atualizada.", "anexado", "Foto/PDF do encaminhamento guardado.");
+    private static final Map<String, String> ERROS = Map.of("anexo-vazio", "Escolha o arquivo.",
+            "anexo-grande", "O arquivo passa de 10 MB.", "anexo-tipo", "Envie uma foto (JPG ou PNG) ou um PDF.",
+            "anexo-disco", "Não consegui guardar o arquivo no servidor.");
 
     private final ContextoWeb contexto;
     private final PacientesRepo pacientes;
@@ -113,7 +116,7 @@ public class PacientesControlador {
 
     @GetMapping("/{id}")
     public String ficha(@PathVariable int id, @RequestParam(name = "aviso", required = false) String aviso,
-            HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
+            @RequestParam(name = "erro", required = false) String erro, HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
         ContextoWeb.Tela tela = contexto.tela(pedido, resposta);
         if (!tela.seguir()) {
             return tela.desvio();
@@ -123,6 +126,7 @@ public class PacientesControlador {
         modelo.addAttribute("encaminhamentos", encaminhamentos.doPaciente(tela.escopo(), id));
         modelo.addAttribute("eventos", eventos.doPaciente(tela.escopo(), id));
         modelo.addAttribute("aviso", aviso == null ? null : AVISOS.get(aviso));
+        modelo.addAttribute("erro", erro == null ? null : ERROS.get(erro));
         contexto.preencher(modelo, tela, "pacientes");
         return "atendimento/paciente";
     }

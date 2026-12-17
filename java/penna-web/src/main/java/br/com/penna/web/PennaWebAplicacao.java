@@ -1,5 +1,6 @@
 package br.com.penna.web;
 
+import br.com.penna.web.atendimento.migracao.MigrarFisioViewer;
 import br.com.penna.web.web.ConfiguracaoWeb;
 import br.com.penna.web.web.CriarAdmin;
 import java.util.Arrays;
@@ -22,6 +23,9 @@ public class PennaWebAplicacao {
     public static void main(String[] args) {
         if (Arrays.asList(args).contains(CriarAdmin.ARGUMENTO)) {
             System.exit(CriarAdmin.rodar());
+        }
+        if (Arrays.asList(args).contains(MigrarFisioViewer.ARGUMENTO)) {
+            System.exit(MigrarFisioViewer.rodar(args));
         }
         if (ConfiguracaoWeb.doAmbiente(ConfiguracaoWeb.ambienteDoProcesso()).banco().isEmpty()) {
             System.err.println(ConfiguracaoWeb.SEM_BANCO);

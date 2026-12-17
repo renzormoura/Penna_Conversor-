@@ -136,7 +136,15 @@ public class MontagemDoAtendimento {
 
     @Bean
     public ConfiguracoesServico configuracoesServico(Escrita escrita, ListasRepo listas, TiposTratamentoRepo tipos,
-            EquipeRepo equipe, br.com.penna.web.servicos.Usuarios usuarios) {
-        return new ConfiguracoesServico(escrita, listas, tipos, equipe, usuarios);
+            EquipeRepo equipe, br.com.penna.web.servicos.Usuarios usuarios,
+            br.com.penna.web.atendimento.dados.BairrosRepo bairros) {
+        return new ConfiguracoesServico(escrita, listas, tipos, equipe, usuarios, bairros);
+    }
+
+    @Bean
+    public br.com.penna.web.atendimento.servicos.AnexosServico anexosServico(Escrita escrita, EncaminhamentosRepo encaminhamentos,
+            EventosRepo eventos, br.com.penna.web.Pastas pastas) {
+        return new br.com.penna.web.atendimento.servicos.AnexosServico(escrita, encaminhamentos, eventos,
+                pastas.dadosDoUsuario().resolve("atendimento").resolve("encaminhamentos"));
     }
 }

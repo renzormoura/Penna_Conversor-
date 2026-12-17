@@ -5,6 +5,7 @@
 <body>
 <section>
   <div class="alert alert-success" th:if="${aviso != null}" th:text="${aviso}">Feito.</div>
+  <div class="alert alert-danger" th:if="${erro != null}" th:text="${erro}">Erro.</div>
   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <div class="me-auto">
       <h1 class="h3 mb-0" th:text="${paciente.nome}">Nome</h1>
@@ -56,6 +57,14 @@
             <span th:if="${e.unidade != null}">Origem: <span th:text="${e.unidade}"></span>. </span>
             <span th:if="${!e.medico.isEmpty()}">Médico: <span th:text="${e.medico}"></span>. </span>
             <span th:if="${!e.complemento.isEmpty()}" th:text="${e.complemento}"></span>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2 small mb-2">
+            <a class="btn btn-sm btn-outline-secondary" th:if="${e.temAnexo}" target="_blank" th:href="@{/atendimento/encaminhamentos/{id}/arquivo(id=${e.id})}"><i class="bi bi-paperclip"></i> Ver foto/PDF do encaminhamento</a>
+            <form method="post" enctype="multipart/form-data" th:if="${!paciente.arquivado}" th:action="@{/atendimento/encaminhamentos/{id}/arquivo(id=${e.id})}" class="d-flex gap-1 align-items-center">
+              <input class="form-control form-control-sm" type="file" name="arquivo" accept="image/jpeg,image/png,application/pdf" required
+                     th:attr="aria-label=${e.temAnexo} ? 'Trocar a foto ou PDF do encaminhamento' : 'Anexar foto ou PDF do encaminhamento'">
+              <button class="btn btn-sm btn-outline-primary text-nowrap" th:text="${e.temAnexo} ? 'Trocar' : 'Anexar'">Anexar</button>
+            </form>
           </div>
           <div class="d-flex flex-wrap align-items-center gap-2 py-1 border-top" th:each="t : ${e.tratamentos}">
             <span class="badge rounded-pill" th:style="'background:' + ${t.cor}" th:text="${t.tipo}">Tratamento</span>

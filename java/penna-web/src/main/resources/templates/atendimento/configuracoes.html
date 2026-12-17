@@ -44,6 +44,31 @@
         </form>
       </div></div>
 
+      <div class="card fv-cartao mb-3">
+        <div class="card-body">
+          <h2 class="h5">Bairros e localidades</h2>
+          <p class="small text-muted">São da cidade: valem para todos os setores.</p>
+          <ul class="list-group list-group-flush mb-2">
+            <li class="list-group-item d-flex flex-wrap gap-2 align-items-center px-0" th:each="b : ${bairros}" th:classappend="${!b.ativo} ? 'text-muted'">
+              <form method="post" th:action="@{/atendimento/configuracoes/bairros/{id}/renomear(id=${b.id})}" class="d-flex gap-2 flex-grow-1">
+                <input class="form-control form-control-sm" name="nome" th:value="${b.nome}" maxlength="120" required th:attr="aria-label='Bairro: ' + ${b.nome}">
+                <button class="btn btn-sm btn-outline-primary">Salvar</button>
+              </form>
+              <span class="badge text-bg-secondary" th:if="${!b.ativo}">desativado</span>
+              <form method="post" th:action="@{/atendimento/configuracoes/bairros/{id}/ativo(id=${b.id})}">
+                <input type="hidden" name="ativo" th:value="${!b.ativo}">
+                <button class="btn btn-sm btn-outline-secondary" th:text="${b.ativo} ? 'Desativar' : 'Ativar'">Desativar</button>
+              </form>
+            </li>
+            <li class="list-group-item text-muted px-0" th:if="${#lists.isEmpty(bairros)}">Nenhum bairro ainda (eles também entram sozinhos ao cadastrar um paciente).</li>
+          </ul>
+          <form method="post" th:action="@{/atendimento/configuracoes/bairros/novo}" class="d-flex gap-2">
+            <input class="form-control" name="nome" maxlength="120" placeholder="Novo bairro" required aria-label="Novo bairro">
+            <button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Adicionar</button>
+          </form>
+        </div>
+      </div>
+
       <div class="card fv-cartao mb-3" th:each="e : ${listas}">
         <div class="card-body">
           <h2 class="h5" th:text="${titulos[e.key]}">Lista</h2>
