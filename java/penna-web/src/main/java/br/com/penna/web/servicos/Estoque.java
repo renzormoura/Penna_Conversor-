@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -201,6 +202,106 @@ public final class Estoque {
                 + "AND estado = 'livre'").params(competencia, tipo).query(Long.class).single();
     }
 
+    /** Livres que o setor pode usar: os entregues a ele e os de qualquer setor. */
+    public long livres(String competencia, String tipo, String setor) {
+        return escrita.jdbc().sql("SELECT COUNT(*) FROM numero n LEFT JOIN atendimento.numero_destino d ON d.numero = n.numero "
+                + "WHERE n.competencia = ? AND n.tipo = ? AND n.estado = 'livre' AND (d.numero IS NULL OR d.setor = ?)")
+                .params(competencia, tipo, setor.toUpperCase(Locale.ROOT)).query(Long.class).single();
+    }
+
+    /** O resultado de {@link #entregar}. */
+    public record Entrega(int novos, int jaExistiam, Map<String, Integer> porTipo) {
+    }
+
+    private static final Pattern MES_AAAAMM = Pattern.compile("(20\\d{2})(0[1-9]|1[0-2])");
+
+    /**
+     * O faturamento entrega números (um por linha) a um setor, para um mês. Se alguma linha não for um número
+     * válido, nada é gravado e o erro diz quais linhas.
+     */
+    public Entrega entregar(String por, String setor, String competencia, String texto) {
+        String destino = ComoPython.strip(setor == null ? "" : setor).toUpperCase(Locale.ROOT);
+        if (destino.isEmpty()) {
+            throw new ErroEstoque("Escolha o setor.");
+        }
+        if (!MES_AAAAMM.matcher(competencia == null ? "" : competencia).matches()) {
+            throw new ErroEstoque("Escolha o mês dos números.");
+        }
+        List<String> numeros = new ArrayList<>();
+        List<String> erros = new ArrayList<>();
+        java.util.Set<String> vistos = new java.util.HashSet<>();
+        int n = 0;
+        for (String bruta : (texto == null ? "" : texto).split("\\R", -1)) {
+            n++;
+            String linha = bruta.strip();
+            if (linha.isEmpty()) {
+                continue;
+            }
+            String digitos = linha.replaceAll("[\\s.\\-]", "");
+            if (!digitos.matches("[0-9]{13}")) {
+                erros.add("linha " + n + " (não tem 13 dígitos)");
+            } else if (!ListaNumeros.dvConfere(digitos)) {
+                erros.add("linha " + n + " (dígito verificador não confere)");
+            } else if (Tipos.daNumeracao(digitos).equals(Tipos.DESCONHECIDO)
+                    || !ENTREGAVEIS.contains(Tipos.daNumeracao(digitos))) {
+                erros.add("linha " + n + " (tipo de número que não é entregue a ficha)");
+            } else if (vistos.add(digitos)) {
+                numeros.add(digitos);
+            }
+        }
+        if (!erros.isEmpty()) {
+            throw new ErroEstoque("Nada foi gravado. Confira: " + String.join("; ", erros) + ".");
+        }
+        if (numeros.isEmpty()) {
+            throw new ErroEstoque("Escreva os números, um por linha.");
+        }
+        Entrega[] saida = new Entrega[1];
+        escrita.rodar(jdbc -> {
+            LocalDateTime agora = relogio.get();
+            String carimbo = Auditoria.carimbo(agora);
+            Set<String> existentes = Set.copyOf(jdbc.sql("SELECT numero FROM numero").query(String.class).list());
+            List<String> novos = numeros.stream().filter(x -> !existentes.contains(x)).toList();
+            Map<String, Integer> porTipo = new TreeMap<>(ComoPython::comparar);
+            novos.forEach(x -> porTipo.merge(Tipos.daNumeracao(x), 1, Integer::sum));
+            if (!novos.isEmpty()) {
+                int importacao = jdbc.sql("INSERT INTO importacao_numeros (arquivo, titulo, competencia, total, "
+                        + "existentes, ja_utilizado, criado_em, criado_por) VALUES (?, ?, ?, ?, ?, 0, ?, ?) "
+                        + "RETURNING id").params("Digitados para " + destino, "Numeração entregue ao setor",
+                        competencia, novos.size(), numeros.size() - novos.size(), carimbo, por)
+                        .query(Integer.class).single();
+                List<Object[]> linhas = new ArrayList<>();
+                for (String x : novos) {
+                    linhas.add(new Object[] {x, Tipos.daNumeracao(x), competencia, importacao, carimbo});
+                }
+                escrita.lote("INSERT INTO numero (numero, tipo, competencia, importacao_id, estado, setor, "
+                        + "atualizado_em) VALUES (?, ?, ?, ?, 'livre', '', ?)", linhas);
+                escrita.lote("INSERT INTO atendimento.numero_destino (numero, setor) VALUES (?, ?)",
+                        novos.stream().map(x -> new Object[] {x, destino}).toList());
+                Auditoria.registrar(jdbc, agora, por, "numeros", importacao, "entregar", null,
+                        mapa("setor", destino, "mes", competencia, "total", novos.size()));
+            }
+            saida[0] = new Entrega(novos.size(), numeros.size() - novos.size(), porTipo);
+        });
+        return saida[0];
+    }
+
+    /** Uma linha do quadro: números por setor de destino, mês e tipo. */
+    public record Quadro(String setor, String competencia, String tipo, long livres, long reservados, long enviados) {
+    }
+
+    /** Os números que o faturamento entregou a cada setor (e os de qualquer setor, com setor vazio). */
+    public List<Quadro> quadro() {
+        return escrita.jdbc().sql("SELECT COALESCE(d.setor, '') AS setor_destino, n.competencia, n.tipo, "
+                + "COUNT(*) FILTER (WHERE n.estado = 'livre') AS livres, "
+                + "COUNT(*) FILTER (WHERE n.estado = 'reservado') AS reservados, "
+                + "COUNT(*) FILTER (WHERE n.estado = 'enviado') AS enviados FROM numero n "
+                + "LEFT JOIN atendimento.numero_destino d ON d.numero = n.numero "
+                + "WHERE n.estado IN ('livre', 'reservado', 'enviado') GROUP BY 1, n.competencia, n.tipo "
+                + "ORDER BY n.competencia DESC, 1, n.tipo").query((r, i) -> new Quadro(
+                r.getString("setor_destino"), r.getString("competencia"), r.getString("tipo"), r.getLong("livres"),
+                r.getLong("reservados"), r.getLong("enviados"))).list();
+    }
+
     /** {@code reservar}: o próximo número livre do tipo e do mês da ficha (na ordem em que foi importado). */
     public String reservar(Integer fichaId, String setor, String competencia, String tipo, String por) {
         validarTipo(tipo);
@@ -229,6 +330,35 @@ public final class Estoque {
         return numero;
     }
 
+    /** O número que o atendimento deste paciente já reservou, ligado agora à ficha; só o CEOF tem atendimento APAC. */
+    Optional<String> doAtendimentoCom(JdbcClient jdbc, int fichaId, int pacienteId, String setor, String competencia,
+            String tipo, String por) {
+        if (!"CEOF".equalsIgnoreCase(ComoPython.strip(setor == null ? "" : setor))) {
+            return Optional.empty();
+        }
+        LocalDateTime agora = relogio.get();
+        Optional<String> numero = br.com.penna.web.dados.Numeros.tomarDoAtendimento(jdbc, competencia, tipo,
+                pacienteId, fichaId, agora);
+        numero.ifPresent(n -> Auditoria.registrar(jdbc, agora, por, "numero_apac", n, "vincular", null,
+                mapa("ficha", fichaId, "setor", "CEOF")));
+        return numero;
+    }
+
+    /** O número da ficha está no atendimento de outra pessoa (o paciente da ficha foi trocado)? */
+    boolean noAtendimentoDeOutro(String numero, int pacienteId) {
+        return br.com.penna.web.dados.Numeros.noAtendimentoDeOutro(escrita.jdbc(), numero, pacienteId);
+    }
+
+    /** O "Atendido" foi desfeito: o número só volta ao estoque se nenhuma ficha o usa. */
+    public void liberarDoAtendimento(String numero, String por) {
+        escrita.rodar(jdbc -> {
+            if (!br.com.penna.web.dados.Numeros.temFicha(jdbc, numero)
+                    && !br.com.penna.web.dados.Numeros.noAtendimento(jdbc, numero)) {
+                liberarCom(jdbc, numero, por);
+            }
+        });
+    }
+
     /** {@code estado_do_numero}. */
     public java.util.Optional<String> estadoDoNumero(String numero) {
         return br.com.penna.web.dados.Numeros.estado(escrita.jdbc(), numero);
@@ -252,6 +382,10 @@ public final class Estoque {
             return;
         }
         LocalDateTime agora = relogio.get();
+        if (br.com.penna.web.dados.Numeros.noAtendimento(jdbc, numero)) {
+            br.com.penna.web.dados.Numeros.soltarDaFicha(jdbc, numero, agora);
+            return;
+        }
         br.com.penna.web.dados.Numeros.liberar(jdbc, numero, agora);
         Auditoria.registrar(jdbc, agora, por, "numero_apac", numero, "liberar", null, null);
     }

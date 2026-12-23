@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Linha do BPA', conteudo=~{::section})}">
+<head><title>Linha do BPA</title></head>
+<body>
+<section th:with="individual=${v['instrumento'] != 'C'}">
+  <a class="small text-decoration-none" th:href="@{/atendimento/bpa/digitacao(mes=${mes})}"><i class="bi bi-arrow-left"></i> Voltar à digitação</a>
+  <h1 class="h3 mb-3" th:text="${(id == null ? 'Nova linha' : 'Linha') + (individual ? ' individualizada (BPA-I)' : ' consolidada (BPA-C)')}">Nova linha</h1>
+  <div class="alert alert-danger py-2" th:if="${erro != null}" th:text="${erro}">Erro</div>
+  <div class="alert alert-primary py-2" th:if="${presa != null}">Esta linha já está no arquivo <span th:text="${presa}">1</span>. Para mudar, desfaça o arquivo.</div>
+  <div class="alert py-2" th:if="${pendencias != null}" th:classappend="${pendencias.isEmpty()} ? 'alert-success' : 'alert-warning'">
+    <strong th:if="${gravada != null}">Linha gravada<span th:if="${!gravada.campos['nome'].isEmpty()}" th:text="' de ' + ${gravada.campos['nome']}"></span>.
+      <a th:href="@{/atendimento/bpa/digitacao/{id}(id=${gravada.id})}">Abrir</a> ·
+      <a th:href="@{/atendimento/bpa/digitacao/nova(de=${gravada.id},repetir=1)}">Repetir tudo</a></strong>
+    <span th:if="${pendencias.isEmpty()}">Tudo certo.</span>
+    <ul class="mb-0 ps-3" th:if="${!pendencias.isEmpty()}"><li th:each="p : ${pendencias}" th:text="${p}">Falta</li></ul>
+  </div>
+  <form method="post" class="fv-pode" id="linha-bpa" action="/atendimento/bpa/digitacao">
+    <input type="hidden" name="instrumento" th:value="${v['instrumento']}">
+    <input type="hidden" name="id" th:if="${id != null}" th:value="${id}">
+    <th:block th:if="${individual}">
+      <div class="card fv-cartao mb-3"><div class="card-body"><h2 class="h5">Unidade e profissional</h2><div class="row g-2">
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-cnes">CNES da unidade *</label>
+          <input class="form-control" type="text" id="l-cnes" name="cnes" th:value="${v['cnes']}" data-busca="unidade" maxlength="7" inputmode="numeric"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-prof_cns">Cartão SUS do profissional *</label>
+          <input class="form-control" type="text" id="l-prof_cns" name="prof_cns" th:value="${v['prof_cns']}" data-busca="profissional" maxlength="18" inputmode="numeric"></div>
+        <div class="col-md-4"><label class="form-label small mb-0" for="l-prof_nome">Nome do profissional</label>
+          <input class="form-control" type="text" id="l-prof_nome" name="prof_nome" th:value="${v['prof_nome']}" maxlength="150"></div>
+        <div class="col-md-2"><label class="form-label small mb-0" for="l-cbo">CBO *</label>
+          <input class="form-control" type="text" id="l-cbo" name="cbo" th:value="${v['cbo']}" data-busca="cbo" data-regra maxlength="6" inputmode="numeric"></div>
+      </div></div></div>
+      <div class="card fv-cartao mb-3"><div class="card-body"><h2 class="h5">Procedimento</h2><div class="row g-2">
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-dia">Data do atendimento *</label>
+          <input class="form-control" type="date" id="l-dia" name="dia" th:value="${v['dia']}" ></div>
+        <div class="col-md-4"><label class="form-label small mb-0" for="l-procedimento">Procedimento *</label>
+          <input class="form-control" type="text" id="l-procedimento" name="procedimento" th:value="${v['procedimento']}" data-busca="procedimento" maxlength="14" inputmode="numeric"></div>
+        <div class="col-md-2"><label class="form-label small mb-0" for="l-quantidade">Quantidade *</label>
+          <input class="form-control" type="text" id="l-quantidade" name="quantidade" th:value="${v['quantidade']}" maxlength="6" inputmode="numeric"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-cid">CID</label>
+          <input class="form-control" type="text" id="l-cid" name="cid" th:value="${v['cid']}" data-busca="cid" data-regra maxlength="5"></div>
+        <div class="col-md-2"><label class="form-label small mb-0" for="l-servico">Serviço</label>
+          <input class="form-control" type="text" id="l-servico" name="servico" th:value="${v['servico']}" maxlength="3" inputmode="numeric"></div>
+        <div class="col-md-2"><label class="form-label small mb-0" for="l-classificacao">Classificação</label>
+          <input class="form-control" type="text" id="l-classificacao" name="classificacao" th:value="${v['classificacao']}" maxlength="3" inputmode="numeric"><div class="form-text" id="l-classe-nome"></div></div>
+        <div class="col-md-4"><label class="form-label small mb-0" for="l-carater">Caráter</label><select class="form-select" id="l-carater" name="carater"><option value="01" th:selected="${v['carater'] == '01'}">Eletivo</option><option value="02" th:selected="${v['carater'] == '02'}">Urgência</option><option value="03" th:selected="${v['carater'] == '03'}">Acidente no local de trabalho</option><option value="04" th:selected="${v['carater'] == '04'}">Acidente no trajeto para o trabalho</option><option value="05" th:selected="${v['carater'] == '05'}">Outro acidente de trânsito</option><option value="06" th:selected="${v['carater'] == '06'}">Outra lesão ou envenenamento</option></select></div>
+        <div class="col-md-4"><label class="form-label small mb-0" for="l-autorizacao">Nº de autorização</label>
+          <input class="form-control" type="text" id="l-autorizacao" name="autorizacao" th:value="${v['autorizacao']}" maxlength="13" inputmode="numeric"></div>
+        <div class="col-md-4"><label class="form-label small mb-0" for="l-ine">Equipe (INE)</label>
+          <input class="form-control" type="text" id="l-ine" name="ine" th:value="${v['ine']}" data-busca="equipe" maxlength="10" inputmode="numeric"></div>
+        <div class="col-md-4"><label class="form-label small mb-0" for="l-cnpj">CNPJ do fornecedor (OPM)</label>
+          <input class="form-control" type="text" id="l-cnpj" name="cnpj" th:value="${v['cnpj']}" maxlength="18" inputmode="numeric"></div>
+      </div></div></div>
+      <div class="card fv-cartao mb-3"><div class="card-body"><h2 class="h5">Paciente</h2><div class="row g-2">
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-cpf">CPF</label>
+          <input class="form-control" type="text" id="l-cpf" name="cpf" th:value="${v['cpf']}" maxlength="14" inputmode="numeric"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-cns">ou Cartão SUS</label>
+          <input class="form-control" type="text" id="l-cns" name="cns" th:value="${v['cns']}" maxlength="18" inputmode="numeric"></div>
+        <div class="col-md-6"><label class="form-label small mb-0" for="l-nome">Nome do paciente *</label>
+          <input class="form-control" type="text" id="l-nome" name="nome" th:value="${v['nome']}" maxlength="150"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-nascimento">Nascimento *</label>
+          <input class="form-control" type="date" id="l-nascimento" name="nascimento" th:value="${v['nascimento']}" ></div>
+        <div class="col-md-2"><label class="form-label small mb-0" for="l-sexo">Sexo *</label><select class="form-select" id="l-sexo" name="sexo"><option value="" th:selected="${v['sexo'] == ''}">Escolha…</option><option value="F" th:selected="${v['sexo'] == 'F'}">Feminino</option><option value="M" th:selected="${v['sexo'] == 'M'}">Masculino</option><option value="I" th:selected="${v['sexo'] == 'I'}">Indeterminado</option></select></div>
+        <div class="col-md-2"><label class="form-label small mb-0" for="l-raca">Raça/cor *</label><select class="form-select" id="l-raca" name="raca"><option value="" th:selected="${v['raca'] == ''}">Escolha…</option><option value="01" th:selected="${v['raca'] == '01'}">Branca</option><option value="02" th:selected="${v['raca'] == '02'}">Preta</option><option value="03" th:selected="${v['raca'] == '03'}">Parda</option><option value="04" th:selected="${v['raca'] == '04'}">Amarela</option><option value="05" th:selected="${v['raca'] == '05'}">Indígena</option></select></div>
+        <div class="col-md-2"><label class="form-label small mb-0" for="l-etnia">Etnia (só indígena)</label>
+          <input class="form-control" type="text" id="l-etnia" name="etnia" th:value="${v['etnia']}" data-busca="etnia" maxlength="4"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-nacionalidade">Nacionalidade *</label>
+          <input class="form-control" type="text" id="l-nacionalidade" name="nacionalidade" th:value="${v['nacionalidade']}" data-busca="nacionalidade" maxlength="3" inputmode="numeric"></div>
+        <div class="col-md-2"><label class="form-label small mb-0" for="l-cep">CEP *</label>
+          <input class="form-control" type="text" id="l-cep" name="cep" th:value="${v['cep']}" maxlength="10" data-cep-para="l-municipio_ibge" inputmode="numeric"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-municipio_ibge">Município *</label>
+          <input class="form-control" type="text" id="l-municipio_ibge" name="municipio_ibge" th:value="${v['municipio_ibge']}" data-busca="municipio" maxlength="7" inputmode="numeric"></div>
+        <div class="col-md-2"><label class="form-label small mb-0" for="l-cod_logradouro">Tipo de via *</label>
+          <input class="form-control" type="text" id="l-cod_logradouro" name="cod_logradouro" th:value="${v['cod_logradouro']}" data-busca="logradouro" maxlength="3" inputmode="numeric"></div>
+        <div class="col-md-5"><label class="form-label small mb-0" for="l-endereco">Rua *</label>
+          <input class="form-control" type="text" id="l-endereco" name="endereco" th:value="${v['endereco']}" maxlength="150"></div>
+        <div class="col-md-2"><label class="form-label small mb-0" for="l-numero">Número (vazio = SN)</label>
+          <input class="form-control" type="text" id="l-numero" name="numero" th:value="${v['numero']}" maxlength="5"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-complemento">Complemento</label>
+          <input class="form-control" type="text" id="l-complemento" name="complemento" th:value="${v['complemento']}" maxlength="10"></div>
+        <div class="col-md-4"><label class="form-label small mb-0" for="l-bairro">Bairro *</label>
+          <input class="form-control" type="text" id="l-bairro" name="bairro" th:value="${v['bairro']}" maxlength="30"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-telefone">Telefone</label>
+          <input class="form-control" type="text" id="l-telefone" name="telefone" th:value="${v['telefone']}" maxlength="16" inputmode="tel"></div>
+        <div class="col-md-4"><label class="form-label small mb-0" for="l-email">E-mail</label>
+          <input class="form-control" type="text" id="l-email" name="email" th:value="${v['email']}" maxlength="40"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-situacao_rua">Vive na rua?</label><select class="form-select" id="l-situacao_rua" name="situacao_rua"><option value="" th:selected="${v['situacao_rua'] == ''}">Não informado</option><option value="N" th:selected="${v['situacao_rua'] == 'N'}">Não</option><option value="S" th:selected="${v['situacao_rua'] == 'S'}">Sim</option></select></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-sem_cpf">Não tem CPF?</label><select class="form-select" id="l-sem_cpf" name="sem_cpf"><option value="" th:selected="${v['sem_cpf'] == ''}">Tem, ou não sei</option><option value="S" th:selected="${v['sem_cpf'] == 'S'}">A pessoa não tem CPF</option></select></div>
+      </div></div></div>
+    </th:block>
+    <th:block th:if="${!individual}">
+      <div class="card fv-cartao mb-3"><div class="card-body"><h2 class="h5">Unidade e mês</h2><div class="row g-2">
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-cnes">CNES da unidade *</label>
+          <input class="form-control" type="text" id="l-cnes" name="cnes" th:value="${v['cnes']}" data-busca="unidade" maxlength="7" inputmode="numeric"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-competencia">Mês do atendimento *</label>
+          <input class="form-control" type="month" id="l-competencia" name="competencia" th:value="${mes}"></div>
+      </div></div></div>
+      <div class="card fv-cartao mb-3"><div class="card-body"><h2 class="h5">Procedimento</h2><div class="row g-2">
+        <div class="col-md-4"><label class="form-label small mb-0" for="l-procedimento">Procedimento *</label>
+          <input class="form-control" type="text" id="l-procedimento" name="procedimento" th:value="${v['procedimento']}" data-busca="procedimento" maxlength="14" inputmode="numeric"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-cbo">CBO *</label>
+          <input class="form-control" type="text" id="l-cbo" name="cbo" th:value="${v['cbo']}" data-busca="cbo" data-regra maxlength="6" inputmode="numeric"></div>
+        <div class="col-md-2"><label class="form-label small mb-0" for="l-idade">Idade (se o SUS exigir)</label>
+          <input class="form-control" type="text" id="l-idade" name="idade" th:value="${v['idade']}" maxlength="3" inputmode="numeric"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="l-quantidade">Quantidade *</label>
+          <input class="form-control" type="text" id="l-quantidade" name="quantidade" th:value="${v['quantidade']}" maxlength="6" inputmode="numeric"></div>
+      </div></div></div>
+    </th:block>
+    <button class="btn btn-primary" th:if="${presa == null}" th:text="${id == null ? 'Gravar e continuar' : 'Salvar'}">Gravar</button>
+    <span class="small text-muted ms-2" th:if="${id == null}">A próxima linha já vem com a mesma unidade e o mesmo profissional. F4 também grava.</span>
+  </form>
+  <script src="/atendimento/estatico/bpa.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById("linha-bpa"), campo = (n) => form.elements[n];
+      document.addEventListener("keydown", (e) => { if (e.key === "F4") { e.preventDefault(); const b = form.querySelector("button"); if (b) b.click(); } });
+      if (!campo("nome")) return;
+      const padroes = { nacionalidade: 1, cod_logradouro: 1, municipio_ibge: 1, cbo: 1 };
+      async function completar(dados, soVazios) {
+        const r = await fetch("/atendimento/bpa/completar", { method: "POST", body: new URLSearchParams(dados) });
+        if (!r.ok) return;
+        for (const [nome, valor] of Object.entries(await r.json())) {
+          const el = campo(nome);
+          if (el && (!el.value || !soVazios || padroes[nome] && el.value === el.defaultValue)) { el.value = valor; el.dispatchEvent(new Event("bpa:nome")); }
+        }
+      }
+      ["cpf", "cns"].forEach((qual) => campo(qual).addEventListener("change", () => {
+        const n = campo(qual).value.replace(/\D/g, "");
+        if (n.length === (qual === "cpf" ? 11 : 15)) completar({ [qual]: n }, true);
+      }));
+      campo("prof_cns").addEventListener("change", () => {
+        const n = campo("prof_cns").value.replace(/\D/g, "");
+        if (n.length === 15) completar({ prof_cns: n, cnes: campo("cnes").value }, false);
+      });
+      // serviço e classificação: se o procedimento só aceita um par, já vem preenchido
+      const aviso = document.getElementById("l-classe-nome");
+      async function classe() {
+        const p = campo("procedimento").value.replace(/\D/g, "");
+        aviso.textContent = "";
+        if (p.length !== 10) return;
+        const r = await fetch("/atendimento/bpa/buscar?" + new URLSearchParams({ tabela: "classificacao", procedimento: p, mes: campo("dia").value.slice(0, 7) }));
+        const l = r.ok ? await r.json() : [];
+        if (l.length === 1 && !campo("servico").value) { campo("servico").value = l[0].codigo.slice(0, 3); campo("classificacao").value = l[0].codigo.slice(3); }
+        const atual = l.find((a) => a.codigo === campo("servico").value + campo("classificacao").value);
+        aviso.textContent = atual ? atual.nome : l.length && l.length < 40 ? "Aceita: " + l.map((a) => a.codigo.slice(0, 3) + "/" + a.codigo.slice(3)).join(", ") : "";
+        aviso.title = aviso.textContent;
+      }
+      ["procedimento", "servico", "classificacao"].forEach((n) => campo(n).addEventListener("change", classe));
+      classe();
+    })();
+  </script>
+</section>
+</body>
+</html>

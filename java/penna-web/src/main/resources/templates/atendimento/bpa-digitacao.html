@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Digitação do BPA', conteudo=~{::section})}">
+<head><title>Digitação do BPA</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-1"><i class="bi bi-file-earmark-medical"></i> BPA</h1>
+  <p class="text-muted">O que não passou pela agenda: digite aqui ou importe uma remessa. Pode salvar com erro; só vai no arquivo o que estiver certo.</p>
+  <ul th:replace="~{atendimento/bpa-abas :: abas('digitacao')}"></ul>
+  <div class="alert alert-warning" th:if="${!usaBpa}">Escolha no alto da tela um setor que usa BPA (o CEOF usa APAC).</div>
+  <th:block th:if="${usaBpa}">
+  <div class="alert alert-info py-2" th:if="${excluidas != null}"><span th:text="${excluidas}">0</span> linha(s) excluída(s). Linha que já está em arquivo não sai.</div>
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-primary" th:href="@{/atendimento/bpa/digitacao/nova(tipo='I',mes=${mes})}"><i class="bi bi-person-plus"></i> Individualizado (BPA-I)</a>
+    <a class="btn btn-primary" th:href="@{/atendimento/bpa/digitacao/nova(tipo='C',mes=${mes})}"><i class="bi bi-plus-square"></i> Consolidado (BPA-C)</a>
+  </div>
+  <form method="get" class="d-flex flex-wrap gap-2 align-items-end mb-3">
+    <div><label class="form-label small mb-0" for="d-mes">Mês</label><input class="form-control" type="month" id="d-mes" name="mes" th:value="${mes}"></div>
+    <div><label class="form-label small mb-0" for="d-tipo">Tipo</label><select class="form-select" id="d-tipo" name="tipo">
+      <option value="">Os dois</option><option value="I" th:selected="${tipo == 'I'}">Individualizado</option><option value="C" th:selected="${tipo == 'C'}">Consolidado</option></select></div>
+    <div class="flex-grow-1"><label class="form-label small mb-0" for="d-q">Procurar</label>
+      <input class="form-control" id="d-q" name="q" th:value="${q}" placeholder="CNES, profissional, CBO, paciente, procedimento ou nome do arquivo"></div>
+    <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="d-erros" name="erros" value="1" th:checked="${erros}"><label class="form-check-label" for="d-erros">Só com erro</label></div>
+    <button class="btn btn-outline-primary">Filtrar</button>
+  </form>
+  <form method="post" class="fv-pode" action="/atendimento/bpa/digitacao/excluir" th:if="${!itens.isEmpty()}"
+        onsubmit="const n = this.querySelectorAll('[name=ids]:checked').length; return n > 0 &amp;&amp; confirm('Excluir ' + n + ' linha(s)? Não dá para desfazer.')">
+    <input type="hidden" name="mes" th:value="${mes}">
+    <div class="card fv-cartao mb-2"><div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th><input class="form-check-input" type="checkbox" aria-label="Marcar todas" onclick="this.closest('table').querySelectorAll('[name=ids]').forEach((c) => { c.checked = this.checked; })"></th>
+        <th>Tipo</th><th>CNES</th><th>Data</th><th>Paciente</th><th>Profissional / CBO</th><th>Procedimento</th><th>Qtd.</th><th>Situação</th><th></th></tr></thead>
+      <tbody><tr th:each="i : ${itens}" th:classappend="${!i.pronto()} ? 'table-danger'">
+        <td><input class="form-check-input" type="checkbox" name="ids" aria-label="Marcar" th:if="${i.p.remessaId == null}" th:value="${i.p.lancamentoId}"></td>
+        <td th:text="${i.p.individual() ? 'I' : 'C'}">I</td><td th:text="${i.p.c('cnes')}">0</td>
+        <td class="text-nowrap" th:text="${i.p.dia() != null ? #temporals.format(i.p.dia(), 'dd/MM/yyyy') : ''}">01/01</td>
+        <td th:text="${i.p.individual() ? i.p.c('nome') : '—'}">Nome</td>
+        <td><span th:text="${i.p.c('prof_nome').isEmpty() ? i.p.c('prof_cns') : i.p.c('prof_nome')}">Nome</span> <span class="small text-muted" th:text="${i.p.c('cbo')}">CBO</span></td>
+        <td th:text="${i.p.c('procedimento')}">0</td><td th:text="${i.p.c('quantidade')}">1</td>
+        <td><span class="badge text-bg-primary" th:if="${i.p.remessaId != null}" th:text="'Arquivo ' + ${i.p.remessaId}">Arquivo</span>
+          <span class="badge text-bg-success" th:if="${i.p.remessaId == null and i.pronto()}">Pronto</span>
+          <ul class="mb-0 ps-3 small" th:if="${!i.pronto()}"><li th:each="p : ${i.pendencias}" th:text="${p}">Erro</li></ul>
+          <div class="small text-warning-emphasis" th:each="a : ${i.alertas}" th:text="${a}">Alerta</div></td>
+        <td class="text-nowrap"><a class="btn btn-sm btn-outline-secondary" th:href="@{/atendimento/bpa/digitacao/{id}(id=${i.p.lancamentoId})}">Abrir</a>
+          <a class="btn btn-sm btn-outline-secondary" title="Nova linha igual a esta" th:href="@{/atendimento/bpa/digitacao/nova(de=${i.p.lancamentoId},repetir=1)}">Repetir</a></td>
+      </tr></tbody></table></div></div>
+    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Excluir as marcadas</button>
+    <span class="small text-muted ms-2"><span th:text="${total}">0</span> linha(s)<span th:if="${total > #lists.size(itens)}">, mostrando as primeiras 500: use a procura</span></span>
+  </form>
+  <p class="text-muted" th:if="${itens.isEmpty()}">Nada digitado neste mês com esse filtro.</p>
+  </th:block>
+</section>
+</body>
+</html>

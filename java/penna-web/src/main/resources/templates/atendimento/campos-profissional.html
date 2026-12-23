@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Os dados de quem atende que vão no faturamento. "c" = os valores, pelo nome do campo. -->
+<div th:fragment="campos(c)" class="row g-2">
+  <div class="col-sm-6 col-lg-4"><label class="form-label small mb-0" for="p-cns">Cartão SUS (CNS)</label>
+    <input id="p-cns" class="form-control" name="cns" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="15 números" th:value="${c['cns']}"></div>
+  <div class="col-sm-6 col-lg-3"><label class="form-label small mb-0" for="p-cpf">CPF</label>
+    <input id="p-cpf" class="form-control" name="cpf" inputmode="numeric" maxlength="14" autocomplete="off" th:value="${c['cpf']}"></div>
+  <div class="col-sm-6 col-lg-5"><label class="form-label small mb-0" for="p-cbo">CBO (ocupação)</label>
+    <input id="p-cbo" class="form-control" name="cbo" list="p-cbos" maxlength="8" autocomplete="off" placeholder="6 números; escolha ou digite" th:value="${c['cbo']}">
+    <datalist id="p-cbos">
+      <option value="223605">Fisioterapeuta geral</option><option value="223625">Fisioterapeuta respiratória</option>
+      <option value="223630">Fisioterapeuta neurofuncional</option><option value="223635">Fisioterapeuta traumato-ortopédica funcional</option>
+      <option value="251510">Psicólogo clínico</option><option value="223810">Fonoaudiólogo geral</option>
+      <option value="223905">Terapeuta ocupacional</option><option value="239425">Psicopedagogo</option>
+      <option value="251605">Assistente social</option><option value="223710">Nutricionista</option>
+      <option value="223505">Enfermeiro</option><option value="322205">Técnico de enfermagem</option>
+      <option value="225133">Médico psiquiatra</option><option value="225112">Médico neurologista</option>
+      <option value="225124">Médico pediatra</option><option value="225125">Médico clínico</option>
+      <option value="225265">Médico oftalmologista</option><option value="225270">Médico ortopedista e traumatologista</option>
+    </datalist></div>
+  <div class="col-sm-5 col-lg-4"><label class="form-label small mb-0" for="p-conselho">Conselho</label>
+    <input id="p-conselho" class="form-control" name="conselho" list="p-conselhos" maxlength="20" autocomplete="off" placeholder="CREFITO, CRP, CRM…" th:value="${c['conselho']}">
+    <datalist id="p-conselhos"><option>CREFITO</option><option>CRP</option><option>CREFONO</option><option>CRM</option><option>COREN</option><option>CRN</option><option>CRESS</option></datalist></div>
+  <div class="col-8 col-sm-5 col-lg-3"><label class="form-label small mb-0" for="p-registro">Nº do registro</label>
+    <input id="p-registro" class="form-control" name="registro" maxlength="20" autocomplete="off" th:value="${c['registro']}"></div>
+  <div class="col-4 col-sm-2"><label class="form-label small mb-0" for="p-uf">UF</label>
+    <input id="p-uf" class="form-control" name="registroUf" maxlength="2" autocomplete="off" th:value="${c['registroUf']}"></div>
+</div>
+</body>
+</html>

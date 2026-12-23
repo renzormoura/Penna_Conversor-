@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Numeração APAC', conteudo=~{::section})}">
+<head><title>Numeração APAC</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-1"><i class="bi bi-123"></i> Numeração APAC</h1>
+  <p class="text-muted">Escreva os números de APAC, um por linha, escolha o setor e o mês. O setor passa a usá-los nas
+    fichas e nos atendimentos. Se alguma linha estiver errada, nada é gravado.</p>
+  <div class="alert alert-success" th:if="${aviso}" th:text="${aviso}"></div>
+  <div class="alert alert-danger" th:if="${erro}" th:text="${erro}"></div>
+
+  <div class="card fv-cartao mb-3" th:if="${acesso.gereUsuarios}"><div class="card-body">
+    <h2 class="h5">Entregar números</h2>
+    <form method="post" th:action="@{/atendimento/numeracao}" class="row g-2 fv-pode">
+      <div class="col-md-3"><label class="form-label small mb-0" for="n-setor">Setor</label>
+        <select id="n-setor" class="form-select" name="setor" required><option value="">Escolha…</option>
+          <option th:each="s : ${setoresAtivos}" th:value="${s.id}" th:text="${s.nome}"
+                  th:selected="${#strings.equals(setorEscolhido, '' + s.id)}">Setor</option></select></div>
+      <div class="col-md-2"><label class="form-label small mb-0" for="n-mes">Mês dos números</label>
+        <input id="n-mes" class="form-control" type="month" name="mes" th:value="${mes}" required></div>
+      <div class="col-12"><label class="form-label small mb-0" for="n-numeros">Números (um por linha)</label>
+        <textarea id="n-numeros" class="form-control font-monospace" name="numeros" rows="8" required
+                  th:text="${numeros}" placeholder="3327000000015&#10;3327000000023"></textarea></div>
+      <div class="col-12"><button class="btn btn-primary">Entregar ao setor</button></div>
+    </form>
+  </div></div>
+
+  <div class="card fv-cartao"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Setor</th><th>Mês</th><th>Tipo</th><th>Livres</th><th>Reservados</th><th>Enviados</th></tr></thead>
+      <tbody>
+        <tr th:each="q : ${quadro}"><td th:text="${q.setor}">CEOF</td><td th:text="${q.mes}">03/2027</td>
+          <td th:text="${q.tipo}">OCI</td><td th:text="${q.livres}">0</td><td th:text="${q.reservados}">0</td>
+          <td th:text="${q.enviados}">0</td></tr>
+        <tr th:if="${quadro.isEmpty()}"><td colspan="6" class="text-muted p-3">Nenhum número ainda.</td></tr>
+      </tbody>
+    </table>
+  </div></div></div>
+</section>
+</body>
+</html>

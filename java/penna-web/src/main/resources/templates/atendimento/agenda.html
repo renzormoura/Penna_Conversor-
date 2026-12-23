@@ -35,11 +35,7 @@
     </div>
   </div>
 
-  <div class="modal fade" id="modal-acoes" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
-      <div class="modal-content" id="modal-conteudo"></div>
-    </div>
-  </div>
+  <th:block th:replace="~{atendimento/janela :: janela}"></th:block>
 
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/pt-br.global.min.js"></script>
@@ -49,12 +45,6 @@
     const abrirTratamento = /*[[${abrir}]]*/ null;
     const filtro = (id) => document.getElementById(id).value;
 
-    window.fvAbrirModal = function (url) {
-      const conteudo = document.getElementById("modal-conteudo");
-      conteudo.innerHTML = '<div class="modal-body text-center p-5"><div class="spinner-border text-primary" role="status"></div></div>';
-      bootstrap.Modal.getOrCreateInstance(document.getElementById("modal-acoes")).show();
-      htmx.ajax("GET", url, "#modal-conteudo");
-    };
     window.fvMostrarDia = function (data) {
       diaAtual = data;
       htmx.ajax("GET", "/atendimento/agenda/dia?data=" + data + "&tratamento=" + filtro("cal-tratamento"), "#painel-dia");
@@ -63,15 +53,6 @@
       let url = "/atendimento/agenda/novo?data=" + (data || diaAtual) + "&profissional=" + filtro("cal-profissional");
       if (hora) url += "&hora=" + hora;
       fvAbrirModal(url);
-    };
-    window.fvMaisUmDia = function () {
-      const caixa = document.getElementById("datas-extras");
-      const linha = document.createElement("div");
-      linha.className = "input-group";
-      linha.innerHTML = '<input type="date" name="datas_extras" class="form-control"><button type="button" class="btn btn-outline-danger" aria-label="Remover"><i class="bi bi-x"></i></button>';
-      linha.querySelector("button").onclick = () => linha.remove();
-      caixa.appendChild(linha);
-      linha.querySelector("input").focus();
     };
 
     document.addEventListener("DOMContentLoaded", function () {
@@ -114,6 +95,7 @@
         slotDuration: "00:15:00",
         allDaySlot: false,
         eventDurationEditable: false,
+        eventStartEditable: document.body.classList.contains("fv-leitura") ? false : undefined,
         events: {
           url: "/atendimento/agenda/eventos",
           extraParams: () => ({ tratamento: filtro("cal-tratamento"), profissional: filtro("cal-profissional") }),
@@ -121,7 +103,7 @@
         dateClick: function (info) {
           const data = info.dateStr.slice(0, 10);
           fvMostrarDia(data);
-          if (info.view.type.startsWith("timeGrid")) fvAgendar(data, info.dateStr.slice(11, 16));
+          if (info.view.type.startsWith("timeGrid") && !document.body.classList.contains("fv-leitura")) fvAgendar(data, info.dateStr.slice(11, 16));
         },
         eventClick: function (info) { fvAbrirModal("/atendimento/agenda/" + info.event.id); },
         eventDrop: function (info) {
@@ -129,7 +111,7 @@
           fetch("/atendimento/agenda/" + info.event.id + "/remarcar", {
             method: "POST", body: corpo, headers: { "x-penna": "1" },
           }).then((r) => {
-            if (!r.ok) { info.revert(); return; }
+            if (!r.ok) { info.revert(); r.text().then((t) => fvAviso(fvTextoDoErro(t))); return; }
             fvMostrarDia(diaAtual);
           }).catch(() => info.revert());
         },
@@ -189,7 +171,7 @@
   <div th:if="${q.length() < 3}" class="text-muted small">Digite pelo menos 3 letras ou números.</div>
   <div class="list-group" th:if="${q.length() >= 3}">
     <button type="button" class="list-group-item list-group-item-action" th:each="r : ${resultados}"
-            th:attr="hx-get=@{/atendimento/agenda/novo(tratamento=${r.tratamentoId})}" hx-target="#modal-conteudo">
+            th:attr="hx-get=@{/atendimento/agenda/novo(tratamento=${r.tratamentoId})}" hx-target="#modal-conteudo" hx-include="closest form">
       <strong th:text="${r.paciente}">Nome</strong>
       <small class="d-block text-muted"><span th:text="${r.tipo}">Tratamento</span> · <span th:text="${fmt.situacao(r.situacao)}">Aguardando</span></small>
     </button>
@@ -206,6 +188,7 @@
   <form hx-post="/atendimento/agenda/novo" hx-target="#modal-conteudo">
     <div class="modal-body">
       <input type="hidden" name="origem" th:value="${origem}">
+      <th:block th:if="${t == null}"><input type="hidden" name="data" th:value="${v['data']}"><input type="hidden" name="profissional" th:value="${v['profissional']}"></th:block>
       <div th:if="${t != null}">
         <input type="hidden" name="tratamento" th:value="${t.id}">
         <div class="alert alert-light border mb-3">

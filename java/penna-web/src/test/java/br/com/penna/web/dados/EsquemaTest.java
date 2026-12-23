@@ -117,7 +117,8 @@ class EsquemaTest {
         Banco.migrar(dados);
         assertThat(consultar(dados, "SELECT versao FROM esquema_versao")).containsExactly(List.of("1"));
         assertThat(consultar(dados, "SELECT version, type FROM flyway_schema_history ORDER BY installed_rank"))
-                .containsExactly(List.of("1", "SQL"), List.of("2", "SQL"));   // 2 = módulo Atendimento (esquema próprio)
+                .containsExactly(List.of("1", "SQL"), List.of("2", "SQL"), List.of("3", "SQL"), List.of("4", "SQL"), List.of("5", "SQL"),
+                        List.of("6", "SQL"), List.of("7", "SQL"), List.of("8", "SQL"));   // 2 a 8 = Atendimento, usuários, rota, profissionais e BPA
     }
 
     @Test
@@ -132,7 +133,11 @@ class EsquemaTest {
         }
         Banco.migrar(dados);
         assertThat(consultar(dados, "SELECT version, type FROM flyway_schema_history ORDER BY installed_rank"))
-                .containsExactly(List.of("1", "BASELINE"), List.of("2", "SQL"));
+                .containsExactly(List.of("1", "BASELINE"), List.of("2", "SQL"), List.of("3", "SQL"), List.of("4", "SQL"), List.of("5", "SQL"),
+                        List.of("6", "SQL"), List.of("7", "SQL"), List.of("8", "SQL"));
+        // quem já digitava vira funcionário do CEOF
+        assertThat(consultar(dados, "SELECT p.perfil, s.slug FROM atendimento.perfil_usuario p "
+                + "JOIN atendimento.setor s ON s.id = p.setor_id")).containsExactly(List.of("FUNCIONARIO", "ceof"));
         assertThat(consultar(dados, "SELECT login FROM usuario")).containsExactly(List.of("exemplo"));
         assertThat(consultar(dados, "SELECT versao FROM esquema_versao")).containsExactly(List.of("1"));
     }

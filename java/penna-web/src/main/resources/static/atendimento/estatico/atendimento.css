@@ -130,8 +130,8 @@ h1, h2, h3, .h1, .h2, .h3 { font-weight: 800; letter-spacing: -.3px; }
 .fv-curva .area { fill: rgba(255,255,255,.2); }
 .fv-curva .linha { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
 .fv-curva .dias { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 100%; }
-.fv-curva button { position: relative; min-width: 0; padding: 0; border: 0; border-radius: 16px; background: none; color: #fff; }
-.fv-curva button:hover, .fv-curva button.sel { background: rgba(255,255,255,.12); }
+.fv-curva .dias > :is(a, button) { position: relative; min-width: 0; padding: 0; border: 0; border-radius: 16px; background: none; color: #fff; }
+.fv-curva .dias > :is(a, button):hover, .fv-curva .dias > :is(a, button).sel { background: rgba(255,255,255,.12); }
 .fv-curva strong { position: absolute; left: 50%; transform: translate(-50%, calc(-100% - 9px)); font-size: 1rem; line-height: 1; }
 .fv-curva .ponto { position: absolute; left: 50%; transform: translate(-50%, -50%); width: 9px; height: 9px; border-radius: 50%; background: #fff; }
 .fv-curva .rotulo { position: absolute; left: 0; right: 0; bottom: 4px; font-size: .74rem; white-space: nowrap; opacity: .9; }
@@ -139,8 +139,8 @@ h1, h2, h3, .h1, .h2, .h3 { font-weight: 800; letter-spacing: -.3px; }
 .fv-curva .hoje .rotulo { color: var(--fv-destaque); font-weight: 700; opacity: 1; }
 .fv-calendario { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
 .fv-calendario .s { font-size: .62rem; color: #8a90a2; font-weight: 700; text-transform: uppercase; }
-.fv-calendario button { width: 36px; height: 36px; margin: auto; border-radius: 50%; border: 0; background: none; color: inherit; font-size: .8rem; font-weight: 600; position: relative; padding: 0; }
-.fv-calendario button:hover { background: var(--fv-clara); }
+.fv-calendario :is(a, button) { width: 36px; height: 36px; margin: auto; border-radius: 50%; border: 0; background: none; color: inherit; font-size: .8rem; font-weight: 600; position: relative; padding: 0; }
+.fv-calendario :is(a, button):hover { background: var(--fv-clara); }
 .fv-calendario .fora { color: #c5c9d4; }
 .fv-calendario .tem::after { content: ""; position: absolute; bottom: 4px; left: calc(50% - 2.5px); width: 5px; height: 5px; border-radius: 50%; background: var(--fv-primaria); }
 .fv-calendario .hoje { background: var(--fv-primaria); color: #fff; }
@@ -152,7 +152,7 @@ h1, h2, h3, .h1, .h2, .h3 { font-weight: 800; letter-spacing: -.3px; }
 .fv-equipe { grid-column: 1 / -1; min-width: 0; }
 .fv-quadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; align-items: start; }
 .fv-calendario.mini { gap: 1px; }
-.fv-calendario.mini button { width: 28px; height: 28px; font-size: .72rem; }
+.fv-calendario.mini :is(a, button) { width: 28px; height: 28px; font-size: .72rem; }
 .fv-calendario.mini .tem::after { bottom: 2px; width: 4px; height: 4px; left: calc(50% - 2px); }
 .fv-quadro-lista { border-top: 1px solid var(--bs-border-color); margin-top: 10px; padding-top: 6px; max-height: 340px; overflow-y: auto; }
 .fv-linha-paciente { padding: 7px 0; }
@@ -249,3 +249,36 @@ h1, h2, h3, .h1, .h2, .h3 { font-weight: 800; letter-spacing: -.3px; }
 .fv-setor-etiqueta { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 600;
   color: var(--fv-primaria, #0f766e); background: rgba(15, 118, 110, .08); padding: .25rem .7rem; border-radius: 999px; }
 @media (max-width: 991.98px) { .fv-setorbar { padding: .5rem 1rem 0; } }
+.fv-calendario a, .fv-curva .dias > a { display: flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; }
+.fv-calendario a.hoje { color: #fff; }
+.fv-calendario a.sel:not(.hoje) { color: var(--fv-destaque-texto); }
+.fv-calendario a.fora { color: #c5c9d4; }
+.fv-curva .dias > a { display: block; }
+
+/* faturamento e master só consultam: os botões de gravar somem (o servidor também recusa) */
+.fv-leitura form[method="post"]:not(.fv-pode), .fv-leitura [hx-post], .fv-leitura .fv-escreve { display: none !important; }
+
+/* Rota dos carros */
+.fv-rota-dias { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.fv-rota-dias a { background: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: .85rem; color: var(--fv-texto); text-decoration: none; box-shadow: 0 1px 3px rgba(20,30,60,.08); }
+.fv-rota-dias a:hover { background: var(--fv-clara); color: var(--fv-primaria-escura); }
+.fv-rota-dias a span { color: var(--fv-primaria); margin-left: 4px; }
+.fv-rota-dia { margin-bottom: 18px; scroll-margin-top: 16px; }
+.fv-rota-dia > h2 { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 700; margin: 0 0 10px; }
+.fv-parada { display: grid; grid-template-columns: 110px minmax(0, 1.4fr) minmax(0, 1.4fr) auto; gap: 14px; align-items: center; background: #fff; border-radius: 18px; padding: 12px 16px; margin-bottom: 8px; box-shadow: 0 2px 10px rgba(20,30,60,.05); border-left: 5px solid var(--fv-primaria); }
+.fv-parada.suspensa { opacity: .55; border-left-color: #adb5bd; }
+.fv-parada .hora { font-size: 1.25rem; font-weight: 800; line-height: 1.1; color: var(--fv-primaria-escura); }
+.fv-parada .veiculo { display: inline-block; margin-top: 3px; font-size: .72rem; font-weight: 700; letter-spacing: .03em; background: var(--fv-clara); color: var(--fv-primaria-escura); border-radius: 999px; padding: 2px 9px; }
+.fv-parada .nome { font-weight: 700; }
+.fv-parada .resp { color: #6c757d; font-size: .85rem; }
+.fv-parada .local { font-size: .9rem; white-space: pre-line; }
+.fv-parada .quando { font-size: .82rem; color: #6c757d; margin-top: 2px; }
+.fv-parada .fv-acao { font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 4px 10px; background: var(--fv-clara); color: var(--fv-primaria-escura); white-space: nowrap; }
+.fv-parada .fv-acao.levar { background: #e3eefc; color: #1d4f91; }
+.fv-parada .fv-acao.buscar { background: #fff1d6; color: #8a5a00; }
+.fv-parada .fv-acao.somente_levar { background: #ece7f7; color: #50357f; }
+.fv-rota-vazio { background: #fff; border-radius: 18px; padding: 14px 16px; color: #6c757d; font-size: .9rem; box-shadow: 0 2px 10px rgba(20,30,60,.04); }
+@media (max-width: 767px) { .fv-parada { grid-template-columns: 1fr; gap: 6px; } }
+
+/* aviso de erro no canto da tela */
+.fv-aviso { position: fixed; right: 1rem; bottom: 1rem; z-index: 2000; max-width: min(26rem, calc(100vw - 2rem)); margin: 0; }

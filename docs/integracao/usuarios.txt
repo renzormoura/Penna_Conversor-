@@ -1,0 +1,66 @@
+PENNA - USUÁRIOS E O QUE CADA UM PODE FAZER
+Atualizado com as respostas de 19/12/2026. Programado, ainda sem publicar.
+
+Todos entram pela MESMA tela de login. O que aparece depois depende do tipo de usuário.
+CI e Fisioterapia são só BPA (confirmado). APAC e envio ao faturamento valem só para o CEOF.
+
+
+1. FUNCIONÁRIO  (pertence a um setor)
+   - Agenda pacientes e vê a agenda.
+   - Usa a fila de espera, os pacientes e os encaminhamentos do seu setor, como já definido.
+   - Marca a consulta como "Atendido".
+   - Aba "Faturamento". No CEOF: "Enviar Faturamento" manda os atendimentos de APAC dele no mês.
+     Fisioterapia e CI (BPA) ficam só com a consulta; o BPA entra depois.
+   - No CEOF: digita as fichas APAC como o digitador faz hoje.
+   - Vê o que ele mesmo fez.
+   NÃO pode: cadastrar usuários, ver auditoria, ver outro setor.
+
+
+2. COORDENAÇÃO  (pertence a um setor)
+   - Tudo o que o funcionário faz.
+   - Vê todos os calendários do setor e o que cada funcionário fez, atualizando sozinho na tela.
+   - Aba "Faturamento": envia (CEOF) e consulta os meses anteriores do setor. Só dados de faturamento.
+   - Configurações do setor (listas, tipos de tratamento, equipe), como já definido.
+   - Cadastra e desativa funcionários do PRÓPRIO setor.
+   NÃO pode: ver auditoria, ver outro setor.
+
+
+3. FATURAMENTO
+   - Recebe os faturamentos enviados por todos os setores.
+   - Usa o Penna como hoje: cria fichas, confere, gera arquivos, numerações de APAC, remessas.
+   - "Gerar arquivos" separado por setor, cada um com o seu documento.
+     O faturamento (TXT fiscal) fica em área própria.
+   - As fichas que já existem no Penna são do setor CEOF.
+   - Cria usuários de funcionário, de coordenação e de faturamento.
+   - Vê auditoria e histórico de tudo, com filtro por setor e por funcionário.
+
+
+4. MASTER
+   - Só olha. Não digita, não marca, não envia, não altera nada.
+   - Vê todos os setores, calendários, faturamentos, auditoria e histórico,
+     com filtro por setor e por funcionário.
+   - Não vê nada do administrador.
+
+
+5. ADMINISTRADOR  (conta escondida)
+   - Acesso a tudo: é todos os usuários em um só.
+   - Ninguém vê que ele existe: não aparece em lista de usuários, agenda, equipe,
+     filtro, auditoria, histórico nem relatório.
+   - O que ele faz fica registrado, e só ele consegue ver.
+
+
+QUEM CRIA QUEM
+   Administrador  -> todos (inclusive Master)
+   Faturamento    -> funcionário, coordenação e faturamento
+   Coordenação    -> funcionário do próprio setor
+   Funcionário    -> ninguém
+   Master         -> ninguém
+
+HIERARQUIA (quem está acima pode criar e desativar quem está abaixo)
+   1. Administrador
+   2. Faturamento e Master (o Master só olha)
+   3. Coordenação
+   4. Funcionário
+
+QUEM VÊ AUDITORIA
+   Faturamento, Master e Administrador. Mais ninguém.

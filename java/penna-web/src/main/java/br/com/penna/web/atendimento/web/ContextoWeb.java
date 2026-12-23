@@ -121,28 +121,38 @@ public class ContextoWeb {
             return new Tela(null, null, Optional.empty(), "redirect:/atendimento/senha");
         }
         Optional<Setor> setor;
-        if (acesso.get().administrador()) {
+        if (acesso.get().veTudo()) {
             setor = setorEscolhido(pedido);
         } else {
             setor = acesso.get().setorId() == null ? Optional.empty() : setores.porId(acesso.get().setorId());
         }
-        Escopo escopo = acesso.get().escopo(acesso.get().administrador() ? setor.map(Setor::id).orElse(null) : null);
+        Escopo escopo = acesso.get().escopo(acesso.get().veTudo() ? setor.map(Setor::id).orElse(null) : null);
         return new Tela(acesso.get(), escopo, setor, null);
     }
 
     /** Põe no modelo o que o layout usa (marca, menu, seletor de setor, quem entrou). */
     void preencher(Model modelo, Tela tela, String atual) {
         Acesso acesso = tela.acesso();
-        if (acesso.administrador()) {
+        if (acesso.veTudo()) {
             modelo.addAttribute("setores", setores.listar().stream().filter(Setor::ativo).toList());
         }
         modelo.addAttribute("acesso", acesso);
+        // o Penna (fichas APAC) é do faturamento e do CEOF
+        modelo.addAttribute("temPenna", acesso.veTudo() || tela.setor().map(s -> "ceof".equals(s.slug())).orElse(false));
         modelo.addAttribute("setorAtual", tela.setor().orElse(null));
         modelo.addAttribute("marca", tela.setor().map(s -> "Penna " + s.nome()).orElse("Penna"));
-        modelo.addAttribute("menu", Menu.para(acesso));
+        modelo.addAttribute("menu", Menu.para(acesso, tela.setor()));
         modelo.addAttribute("itemAtual", atual);
         modelo.addAttribute("iniciais", iniciais(acesso.nome()));
         modelo.addAttribute("fmt", FORMATOS);
+    }
+
+    private static String autoridade(String origem) {
+        try {
+            return URI.create(origem).getAuthority();
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     static String iniciais(String nome) {
@@ -165,7 +175,7 @@ public class ContextoWeb {
         }
         String origem = pedido.getHeader("Origin");
         String host = pedido.getHeader("Host");
-        if (origem != null && host != null && !"null".equals(origem) && host.equals(URI.create(origem).getAuthority())) {
+        if (origem != null && host != null && !"null".equals(origem) && host.equals(autoridade(origem))) {
             return;
         }
         throw new ErroHttp(403, "Chamada recusada.");

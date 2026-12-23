@@ -457,7 +457,8 @@ public final class Fichas {
             aviso[0] = String.join(" ", tp.problemas());
         }
         boolean trocarNumero = estado[0].equals("pronta") && !numero[0].isEmpty()
-                && !estoque.confere(numero[0], competencia, tp.tipo());
+                && (!estoque.confere(numero[0], competencia, tp.tipo())
+                        || estoque.noAtendimentoDeOutro(numero[0], idInteiro(paciente.get("id"))));
         int segundos = inteiro(entrada.get("segundos"), 0);
         int novoId = escrita.executar(jdbc -> {
             LocalDateTime agora = relogio.get();
@@ -480,7 +481,10 @@ public final class Fichas {
             }
             if (estado[0].equals("pronta") && numero[0].isEmpty()) {
                 try {
-                    numero[0] = estoque.reservarCom(jdbc, id, setor, competencia, tp.tipo(), usuario.login());
+                    // O "Atendido" do CEOF pode já ter reservado o número deste paciente: a ficha usa o mesmo.
+                    numero[0] = estoque.doAtendimentoCom(jdbc, id, idInteiro(paciente.get("id")), setor, competencia,
+                            tp.tipo(), usuario.login()).orElseGet(() -> estoque.reservarCom(jdbc, id, setor,
+                                    competencia, tp.tipo(), usuario.login()));
                 } catch (SemNumero erro) {
                     estado[0] = "rascunho";
                     aviso[0] = erro.getMessage();

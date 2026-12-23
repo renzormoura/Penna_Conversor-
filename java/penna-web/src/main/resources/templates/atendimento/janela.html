@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- A janela (agendar, resultado, remarcar) usada pela Agenda e pelo Início -->
+<th:block th:fragment="janela">
+  <div class="modal fade" id="modal-acoes" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+      <div class="modal-content" id="modal-conteudo"></div>
+    </div>
+  </div>
+  <script>
+    window.fvAbrirModal = function (url) {
+      const conteudo = document.getElementById("modal-conteudo");
+      conteudo.innerHTML = '<div class="modal-body text-center p-5"><div class="spinner-border text-primary" role="status"></div></div>';
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modal-acoes")).show();
+      htmx.ajax("GET", url, "#modal-conteudo");
+    };
+    window.fvMaisUmDia = function () {
+      const caixa = document.getElementById("datas-extras");
+      const linha = document.createElement("div");
+      linha.className = "input-group";
+      linha.innerHTML = '<input type="date" name="datas_extras" class="form-control"><button type="button" class="btn btn-outline-danger" aria-label="Remover"><i class="bi bi-x"></i></button>';
+      linha.querySelector("button").onclick = () => linha.remove();
+      caixa.appendChild(linha);
+      linha.querySelector("input").focus();
+    };
+  </script>
+</th:block>
+</body>
+</html>

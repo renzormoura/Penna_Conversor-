@@ -22,7 +22,10 @@ public class PennaWebAplicacao {
 
     public static void main(String[] args) {
         if (Arrays.asList(args).contains(CriarAdmin.ARGUMENTO)) {
-            System.exit(CriarAdmin.rodar());
+            System.exit(CriarAdmin.rodar(false));
+        }
+        if (Arrays.asList(args).contains(CriarAdmin.ARGUMENTO_OCULTO)) {
+            System.exit(CriarAdmin.rodar(true));
         }
         if (Arrays.asList(args).contains(MigrarFisioViewer.ARGUMENTO)) {
             System.exit(MigrarFisioViewer.rodar(args));

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Tabelas do SUS', conteudo=~{::section})}">
+<head><title>Tabelas do SUS</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-3"><i class="bi bi-file-earmark-medical"></i> BPA</h1>
+  <ul th:replace="~{atendimento/bpa-abas :: abas('consultas')}"></ul>
+  <form method="get" class="d-flex flex-wrap gap-2 align-items-end mb-3">
+    <div><label class="form-label small mb-0" for="c-tab">Tabela</label><select class="form-select" id="c-tab" name="tabela">
+      <option th:each="t : ${tabelas}" th:value="${t.key}" th:text="${t.value}" th:selected="${t.key == tabela}">Tabela</option></select></div>
+    <div class="flex-grow-1"><label class="form-label small mb-0" for="c-q">Código ou nome</label><input class="form-control" id="c-q" name="q" th:value="${q}"></div>
+    <div><label class="form-label small mb-0" for="c-mes">Mês</label><input class="form-control" type="month" id="c-mes" name="mes" th:value="${mes}"></div>
+    <button class="btn btn-primary">Procurar</button>
+  </form>
+  <p class="small text-muted" th:if="${!sigtap.isEmpty()}">Tabela do SUS usada: <span th:text="${sigtap}">01/2027</span>.</p>
+  <div class="alert alert-warning py-2" th:if="${sigtap.isEmpty()}">O servidor ainda não tem a tabela do SUS. Baixe na aba "Conferir e gerar".</div>
+
+  <div class="card fv-cartao mb-3" th:if="${p != null}"><div class="card-body">
+    <h2 class="h5"><span th:text="${codigo}">0</span> · <span th:text="${p.nome()}">Nome</span></h2>
+    <div class="row g-2 mb-2 small">
+      <div class="col-6 col-md-3"><strong>Complexidade</strong><br><span th:text="${complexidade}">Média</span></div>
+      <div class="col-6 col-md-3"><strong>Financiamento</strong><br><span th:text="${financiamento}">MAC</span></div>
+      <div class="col-6 col-md-2"><strong>Valor ambulatorial</strong><br>R$ <span th:text="${valor}">0,00</span></div>
+      <div class="col-6 col-md-2"><strong>Máximo por mês</strong><br><span th:text="${p.maximo() == 0 ? 'sem limite' : p.maximo()}">1</span></div>
+      <div class="col-6 col-md-2"><strong>Idade</strong><br><span th:text="${(p.idadeMinima() / 12) + ' a ' + (p.idadeMaxima() == 0 ? '…' : p.idadeMaxima() / 12) + ' anos'}">0 a 130</span></div>
+    </div>
+    <details class="mb-1" th:each="g : ${regras}" th:if="${!g.value.isEmpty()}" th:open="${#lists.size(g.value) <= 8}">
+      <summary><span th:text="${g.key}">Regra</span> (<span th:text="${#lists.size(g.value)}">0</span>)</summary>
+      <ul class="small mb-2"><li th:each="a : ${g.value}"><strong th:text="${a.codigo}">0</strong> <span th:text="${a.nome}">Nome</span></li></ul></details>
+  </div></div>
+
+  <div class="card fv-cartao" th:if="${!achados.isEmpty()}"><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+    <thead><tr><th>Código</th><th>Nome</th></tr></thead>
+    <tbody><tr th:each="a : ${achados}"><td class="text-nowrap"><a th:if="${tabela == 'procedimento'}" th:href="@{/atendimento/bpa/consultas(tabela='procedimento',q=${q},mes=${mes},codigo=${a.codigo})}" th:text="${a.codigo}">0</a><span th:if="${tabela != 'procedimento'}" th:text="${a.codigo}">0</span></td><td th:text="${a.nome}">Nome</td></tr></tbody></table></div></div>
+  <p class="small text-muted mt-2" th:if="${#lists.size(achados) >= 200}">Mostrando os 200 primeiros: escreva mais para afinar.</p>
+  <p class="text-muted" th:if="${achados.isEmpty()}">Nada encontrado.</p>
+</section>
+</body>
+</html>

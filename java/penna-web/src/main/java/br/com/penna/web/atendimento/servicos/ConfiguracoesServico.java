@@ -11,21 +11,23 @@ import br.com.penna.web.atendimento.dados.PerfisRepo.Perfil;
 import br.com.penna.web.atendimento.dados.TiposTratamentoRepo;
 import br.com.penna.web.dados.Escrita;
 import br.com.penna.web.servicos.ErroUsuario;
+import br.com.penna.web.servicos.Estoque;
+import br.com.penna.web.servicos.Usuario;
 import br.com.penna.web.servicos.Usuarios;
 import br.com.penna.web.web.ErroHttp;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import org.springframework.dao.DuplicateKeyException;
 
 /**
  * As configurações de cada setor: listas, tratamentos e equipe. A coordenação só mexe no próprio setor; o administrador, no
- * setor que escolheu. Todas as operações exigem um setor só (o escopo "todos" não configura nada).
+ * setor que escolheu; o faturamento, nas listas e nos tratamentos do setor que escolheu. Todas as operações exigem um setor só (o escopo "todos" não configura nada).
  */
 public final class ConfiguracoesServico {
 
     /** O "setor" do Penna que as contas do Atendimento recebem: não casa com nenhum setor de ficha do faturamento. */
-    public static final String SETOR_NO_PENNA = "ATENDIMENTO";
 
     private static final Pattern COR = Pattern.compile("#[0-9a-fA-F]{6}");
     private static final Pattern LOGIN = Pattern.compile("[a-z0-9._-]{3,40}");
@@ -36,9 +38,11 @@ public final class ConfiguracoesServico {
     private final EquipeRepo equipe;
     private final Usuarios usuarios;
     private final BairrosRepo bairros;
+    private final DadosProfissionaisServico dados;
 
     public ConfiguracoesServico(Escrita escrita, ListasRepo listas, TiposTratamentoRepo tipos, EquipeRepo equipe,
-            Usuarios usuarios, BairrosRepo bairros) {
+            Usuarios usuarios, BairrosRepo bairros, DadosProfissionaisServico dados) {
+        this.dados = dados;
         this.bairros = bairros;
         this.escrita = escrita;
         this.listas = listas;
@@ -53,6 +57,12 @@ public final class ConfiguracoesServico {
         }
     }
 
+    private static void exigirConfiguracao(Acesso acesso) {
+        if (!acesso.configura()) {
+            throw new ErroHttp(403, "Só a coordenação e o faturamento mexem nos tratamentos e nas listas.");
+        }
+    }
+
     private static String nome(String valor) {
         return valor == null ? "" : valor.strip().replaceAll("\\s+", " ");
     }
@@ -60,7 +70,7 @@ public final class ConfiguracoesServico {
     // ------------------------------------------------------------------ listas
 
     public Retorno adicionarItem(Acesso acesso, Escopo escopo, Lista lista, String nome) {
-        exigirCoordenacao(acesso);
+        exigirConfiguracao(acesso);
         String n = nome(nome);
         if (n.isEmpty() || n.length() > 120) {
             return Retorno.falhou("Informe um nome (até 120 letras).");
@@ -73,7 +83,7 @@ public final class ConfiguracoesServico {
     }
 
     public Retorno renomearItem(Acesso acesso, Escopo escopo, Lista lista, int id, String nome) {
-        exigirCoordenacao(acesso);
+        exigirConfiguracao(acesso);
         String n = nome(nome);
         if (n.isEmpty() || n.length() > 120) {
             return Retorno.falhou("Informe um nome (até 120 letras).");
@@ -89,7 +99,7 @@ public final class ConfiguracoesServico {
     }
 
     public void ativarItem(Acesso acesso, Escopo escopo, Lista lista, int id, boolean ativo) {
-        exigirCoordenacao(acesso);
+        exigirConfiguracao(acesso);
         if (!listas.definirAtivo(escopo, lista, id, ativo)) {
             throw new NaoEncontrado("Item");
         }
@@ -102,7 +112,7 @@ public final class ConfiguracoesServico {
     }
 
     public Retorno adicionarBairro(Acesso acesso, String nome) {
-        exigirCoordenacao(acesso);
+        exigirConfiguracao(acesso);
         String n = nome(nome);
         if (erroBairro(n) != null) {
             return Retorno.falhou(erroBairro(n));
@@ -111,7 +121,7 @@ public final class ConfiguracoesServico {
     }
 
     public Retorno renomearBairro(Acesso acesso, int id, String nome) {
-        exigirCoordenacao(acesso);
+        exigirConfiguracao(acesso);
         String n = nome(nome);
         if (erroBairro(n) != null) {
             return Retorno.falhou(erroBairro(n));
@@ -120,7 +130,7 @@ public final class ConfiguracoesServico {
     }
 
     public void ativarBairro(Acesso acesso, int id, boolean ativo) {
-        exigirCoordenacao(acesso);
+        exigirConfiguracao(acesso);
         bairros.definirAtivo(id, ativo);
     }
 
@@ -137,7 +147,7 @@ public final class ConfiguracoesServico {
     }
 
     public Retorno adicionarTratamento(Acesso acesso, Escopo escopo, String nome, String cor) {
-        exigirCoordenacao(acesso);
+        exigirConfiguracao(acesso);
         String n = nome(nome);
         Retorno erro = validarTipo(n, cor == null ? "" : cor.strip());
         if (erro != null) {
@@ -151,8 +161,20 @@ public final class ConfiguracoesServico {
         }
     }
 
+    /** Só o CEOF usa APAC. */
+    public Retorno definirApac(Acesso acesso, Escopo escopo, int id, String numeroApac) {
+        exigirConfiguracao(acesso);
+        if (!equipe.doCeof(escopo) || !(numeroApac.isEmpty() || Estoque.ENTREGAVEIS.contains(numeroApac))) {
+            return Retorno.falhou("Este setor não usa APAC ou o tipo de número não existe.");
+        }
+        if (!tipos.definirApac(escopo, id, numeroApac)) {
+            throw new NaoEncontrado("Tratamento");
+        }
+        return Retorno.deu(id);
+    }
+
     public Retorno editarTratamento(Acesso acesso, Escopo escopo, int id, String nome, String cor, String ordem) {
-        exigirCoordenacao(acesso);
+        exigirConfiguracao(acesso);
         String n = nome(nome);
         Retorno erro = validarTipo(n, cor == null ? "" : cor.strip());
         if (erro != null) {
@@ -175,7 +197,7 @@ public final class ConfiguracoesServico {
     }
 
     public void ativarTratamento(Acesso acesso, Escopo escopo, int id, boolean ativo) {
-        exigirCoordenacao(acesso);
+        exigirConfiguracao(acesso);
         if (!tipos.definirAtivo(escopo, id, ativo)) {
             throw new NaoEncontrado("Tratamento");
         }
@@ -185,9 +207,10 @@ public final class ConfiguracoesServico {
 
     /**
      * Cria a conta de uma pessoa da equipe. A coordenação cria funcionários; o administrador, também coordenadores. A senha é
-     * provisória: a pessoa troca no primeiro acesso.
+     * provisória: a pessoa troca no primeiro acesso. {@code profissional} devolve os campos do formulário (CNS, CBO…).
      */
-    public Retorno criarMembro(Acesso acesso, Escopo escopo, String login, String nome, String senha, String perfil) {
+    public Retorno criarMembro(Acesso acesso, Escopo escopo, String login, String nome, String senha, String perfil,
+            UnaryOperator<String> profissional) {
         exigirCoordenacao(acesso);
         escopo.exigirSetor();
         Perfil p = "COORDENACAO".equals(perfil) ? Perfil.COORDENACAO : Perfil.FUNCIONARIO;
@@ -202,14 +225,21 @@ public final class ConfiguracoesServico {
             return Retorno.falhou(java.util.Map.of("nome", "Informe o nome."));
         }
         try {
+            var doProfissional = DadosProfissionaisServico.ler(profissional);
             return escrita.executar(c -> {
-                var criado = usuarios.criar(l, nome(nome), senha, "digitador", SETOR_NO_PENNA, acesso.nome());
+                var criado = usuarios.criar(l, nome(nome), senha, "digitador", setorNoPenna(escopo), usuarios.loginDe(acesso.usuarioId()));
                 equipe.criarPerfil(escopo, criado.id(), p, true);
+                dados.gravar(criado.id(), doProfissional, acesso.usuarioId());
                 return Retorno.deu(criado.id());
             });
         } catch (ErroUsuario e) {
             return Retorno.falhou(e.getMessage());
         }
+    }
+
+    /** A equipe do CEOF digita fichas no Penna; a dos outros setores não. */
+    private String setorNoPenna(Escopo escopo) {
+        return equipe.doCeof(escopo) ? "CEOF" : Usuario.SO_ATENDIMENTO;
     }
 
     private Membro membro(Escopo escopo, int usuarioId) {
@@ -225,7 +255,7 @@ public final class ConfiguracoesServico {
         }
         try {
             return escrita.executar(c -> {
-                usuarios.redefinirSenha(m.login(), senha, acesso.nome());
+                usuarios.redefinirSenha(m.login(), senha, usuarios.loginDe(acesso.usuarioId()));
                 equipe.deveTrocarSenha(escopo, usuarioId, true);
                 return Retorno.deu(usuarioId);
             });
@@ -245,7 +275,7 @@ public final class ConfiguracoesServico {
             return Retorno.falhou("Só o administrador mexe no acesso de uma coordenação.");
         }
         try {
-            usuarios.definirAtivo(m.login(), ativo, acesso.nome());
+            usuarios.definirAtivo(m.login(), ativo, usuarios.loginDe(acesso.usuarioId()));
             return Retorno.deu(usuarioId);
         } catch (ErroUsuario e) {
             return Retorno.falhou(e.getMessage());

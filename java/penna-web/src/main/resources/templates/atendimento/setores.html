@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Setores', conteudo=~{::section})}">
+<head><title>Setores</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-3"><i class="bi bi-gear"></i> Configurações</h1>
+  <ul class="nav nav-pills mb-3" th:fragment="abas(atual)">
+    <li class="nav-item"><a class="nav-link" th:classappend="${atual == 'listas'} ? 'active'" href="/atendimento/configuracoes?aba=listas">Tratamentos e listas</a></li>
+    <li class="nav-item" th:if="${acesso.coordena()}"><a class="nav-link" th:classappend="${atual == 'equipe'} ? 'active'" href="/atendimento/configuracoes?aba=equipe">Equipe</a></li>
+    <li class="nav-item" th:if="${acesso.gereUsuarios()}"><a class="nav-link" th:classappend="${atual == null or atual == 'setores'} ? 'active'" href="/atendimento/configuracoes/setores">Setores</a></li>
+  </ul>
+  <div class="alert alert-success py-2" th:if="${aviso != null}" th:text="${aviso}">Feito.</div>
+  <div class="alert alert-danger py-2" th:if="${erro != null}" th:text="${erro}">Erro.</div>
+
+  <div class="card fv-cartao mb-3"><div class="card-body">
+    <h2 class="h5">Setores</h2>
+    <p class="small text-muted">Abra um setor para criar e editar os tratamentos e os códigos dele. Desativar tira o setor das escolhas, sem apagar nada.</p>
+    <ul class="list-group list-group-flush">
+      <li class="list-group-item d-flex flex-wrap gap-2 align-items-end px-0" th:each="s : ${resumos}" th:classappend="${!s.ativo} ? 'text-muted'">
+        <form method="post" class="fv-pode d-flex flex-wrap gap-2 align-items-end flex-grow-1" th:action="@{/atendimento/configuracoes/setores/{id}/editar(id=${s.id})}">
+          <div><label class="form-label small mb-0" th:for="${'s-nome-' + s.id}">Nome</label>
+            <input class="form-control form-control-sm" style="width:240px" th:id="${'s-nome-' + s.id}" name="nome" th:value="${s.nome}" maxlength="60" required></div>
+          <div><label class="form-label small mb-0" th:for="${'s-cnes-' + s.id}">CNES</label>
+            <input class="form-control form-control-sm" style="width:110px" th:id="${'s-cnes-' + s.id}" name="cnes" th:value="${s.cnes}" maxlength="8" inputmode="numeric"></div>
+          <button class="btn btn-sm btn-outline-primary">Salvar</button>
+          <span class="small text-muted pb-1"><span th:text="${s.tratamentos}">0</span> tratamento(s), <span th:text="${s.semCodigo}" th:if="${s.slug != 'ceof'}">0</span><span th:if="${s.slug != 'ceof'}"> sem código, </span><span th:text="${s.pessoas}">0</span> pessoa(s)</span>
+          <span class="badge text-bg-secondary mb-1" th:if="${!s.ativo}">desativado</span>
+        </form>
+        <form method="post" class="fv-pode" th:if="${s.ativo}" th:action="@{/atendimento/configuracoes/setores/{id}/abrir(id=${s.id})}">
+          <button class="btn btn-sm btn-primary">Tratamentos e códigos</button></form>
+        <form method="post" class="fv-pode" th:if="${s.slug != 'ceof'}" th:action="@{/atendimento/configuracoes/setores/{id}/ativo(id=${s.id})}"
+              onsubmit="return this.elements.ativo.value === 'true' || confirm('Desativar este setor? Nada é apagado.')">
+          <input type="hidden" name="ativo" th:value="${!s.ativo}">
+          <button class="btn btn-sm btn-outline-secondary" th:text="${s.ativo} ? 'Desativar' : 'Ativar'">Desativar</button></form>
+      </li>
+    </ul>
+  </div></div>
+
+  <div class="card fv-cartao"><div class="card-body">
+    <h2 class="h5">Novo setor</h2>
+    <form method="post" class="fv-pode d-flex flex-wrap gap-2 align-items-end" action="/atendimento/configuracoes/setores/novo">
+      <div><label class="form-label small mb-0" for="ns-nome">Nome</label><input id="ns-nome" class="form-control" name="nome" maxlength="60" required th:value="${digitado['nome']}"></div>
+      <div><label class="form-label small mb-0" for="ns-cnes">CNES (se já souber)</label><input id="ns-cnes" class="form-control" style="width:150px" name="cnes" maxlength="8" inputmode="numeric" th:value="${digitado['cnes']}"></div>
+      <div><label class="form-label small mb-0" for="ns-copiar">Indicações, unidades e motivos de saída</label>
+        <select id="ns-copiar" class="form-select" name="copiar"><option value="">Começar vazio</option>
+          <option th:each="s : ${resumos}" th:value="${s.id}" th:text="'Copiar de ' + ${s.nome}">Copiar</option></select></div>
+      <button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Criar setor</button>
+    </form>
+    <p class="small text-muted mt-2 mb-0">Depois de criar, você já cai na tela dos tratamentos dele. As pessoas do setor são criadas em Usuários.</p>
+  </div></div>
+</section>
+</body>
+</html>

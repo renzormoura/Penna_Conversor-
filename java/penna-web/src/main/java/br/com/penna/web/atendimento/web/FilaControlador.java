@@ -40,9 +40,11 @@ public class FilaControlador {
     private final ListasRepo listas;
     private final BairrosRepo bairros;
     private final FilaServico servico;
+    private final br.com.penna.web.atendimento.dados.BpaRepo bpa;
 
     public FilaControlador(ContextoWeb contexto, TiposTratamentoRepo tipos, EncaminhamentosRepo encaminhamentos,
-            PacientesRepo pacientes, ListasRepo listas, BairrosRepo bairros, FilaServico servico) {
+            PacientesRepo pacientes, ListasRepo listas, BairrosRepo bairros, FilaServico servico,
+            br.com.penna.web.atendimento.dados.BpaRepo bpa) {
         this.contexto = contexto;
         this.tipos = tipos;
         this.encaminhamentos = encaminhamentos;
@@ -50,6 +52,7 @@ public class FilaControlador {
         this.listas = listas;
         this.bairros = bairros;
         this.servico = servico;
+        this.bpa = bpa;
     }
 
     // ------------------------------------------------------------------ a fila
@@ -166,6 +169,11 @@ public class FilaControlador {
             } else if (digitos.isEmpty()) {
                 v.put("p_nome", q.strip());
             }
+        }
+        if (paciente == null) {
+            modelo.addAttribute("completado", PacientesControlador.completar(v,
+                    bpa.doBanco(tela.escopo(), v.get("p_cpf"), v.get("p_cns")), "p_"));
+            PacientesControlador.completar(v, PacientesControlador.iniciais(bpa, tela.escopo()), "p_");
         }
         formulario(modelo, tela, paciente, v, Map.of(), List.of());
         return "atendimento/encaminhamento-form";

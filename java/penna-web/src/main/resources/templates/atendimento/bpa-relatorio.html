@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatório do BPA</title>
+  <style>
+    @page { size: A4 landscape; margin: 12mm; }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #000; margin: 16px; }
+    h1 { font-size: 16px; margin: 0 0 4px; } h2 { font-size: 13px; margin: 16px 0 6px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+    th, td { border: 1px solid #555; padding: 3px 5px; text-align: left; vertical-align: top; } th { background: #f0f0f0; }
+    .n { text-align: right; white-space: nowrap; } tr { page-break-inside: avoid; }
+    button, .filtro input, .filtro select { padding: 5px 8px; font-size: 13px; } .filtro { margin-bottom: 12px; }
+    @media print { .nao-imprime { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+<form class="filtro nao-imprime" method="get" action="/atendimento/bpa/relatorio">
+  <a th:href="@{/atendimento/bpa(mes=${mes})}">Voltar</a>
+  <label>Mês <input type="month" name="mes" th:value="${mes}"></label>
+  <label>Tipo <select name="tipo"><option value="">Os dois</option><option value="I" th:selected="${tipo == 'I'}">Individualizado</option><option value="C" th:selected="${tipo == 'C'}">Consolidado</option></select></label>
+  <label>Mostrar <select name="filtro"><option value="TUDO">Tudo</option><option value="ERROS" th:selected="${filtro == 'ERROS'}">Só com erro</option><option value="LIMITE" th:selected="${filtro == 'LIMITE'}">Glosa: passou da quantidade máxima</option><option value="PRONTOS" th:selected="${filtro == 'PRONTOS'}">Só o que está pronto</option><option value="EM_ARQUIVO" th:selected="${filtro == 'EM_ARQUIVO'}">Só o que já foi em arquivo</option></select></label>
+  <label>CNES <input name="cnes" size="8" maxlength="7" th:value="${cnes}" placeholder="todos"></label>
+  <label><input type="checkbox" name="valores" value="1" th:checked="${valores}"> Com valores</label>
+  <button>Ver</button> <button type="button" onclick="window.print()">Imprimir ou salvar em PDF</button>
+  <a th:href="@{/atendimento/bpa/relatorio/csv(mes=${mes},tipo=${tipo},filtro=${filtro},cnes=${cnes})}">Baixar planilha</a>
+</form>
+<h1>Produção ambulatorial (BPA) — <span th:text="${setor}">Setor</span></h1>
+<div>Competência <strong th:text="${competencia}">01/2027</strong><span th:if="${!cnes.isEmpty()}" th:text="' · CNES ' + ${cnes}"></span> · emitido em <span th:text="${#temporals.format(emitido, 'dd/MM/yyyy HH:mm')}">hoje</span></div>
+<th:block th:if="${!rel.individuais.isEmpty()}">
+<h2>Individualizado (<span th:text="${#lists.size(rel.individuais)}">0</span>)</h2>
+<table><thead><tr><th>Data</th><th>CNES</th><th>Paciente</th><th>Profissional</th><th>CBO</th><th>Procedimento</th><th>CID</th><th>Qtd.</th><th th:if="${valores}">Valor</th><th>Situação</th></tr></thead>
+<tbody><tr th:each="l : ${rel.individuais}">
+  <td th:text="${l.p.dia() != null ? #temporals.format(l.p.dia(), 'dd/MM/yyyy') : ''}"></td><td th:text="${l.p.c('cnes')}"></td><td th:text="${l.p.c('nome')}">Nome</td>
+  <td th:text="${l.p.c('prof_nome').isEmpty() ? l.p.c('prof_cns') : l.p.c('prof_nome')}"></td><td th:text="${l.p.c('cbo')}"></td>
+  <td><span th:text="${l.p.c('procedimento')}"></span> <span th:text="${l.procedimento}"></span></td><td th:text="${l.p.c('cid')}"></td><td class="n" th:text="${l.p.c('quantidade')}"></td>
+  <td class="n" th:if="${valores}" th:text="${T(br.com.penna.web.atendimento.servicos.RelatorioBpa).reais(l.centavos)}"></td>
+  <td th:text="${l.p.remessaId != null ? 'Arquivo ' + l.p.remessaId : (l.erros.isEmpty() ? 'Pronto' : #strings.listJoin(l.erros, '; '))}">Pronto</td></tr></tbody></table>
+</th:block>
+<th:block th:if="${!rel.consolidadas.isEmpty()}">
+<h2>Consolidado (<span th:text="${#lists.size(rel.consolidadas)}">0</span>)</h2>
+<table><thead><tr><th>CNES</th><th>Procedimento</th><th>CBO</th><th>Idade</th><th>Qtd.</th><th th:if="${valores}">Valor</th><th>Situação</th></tr></thead>
+<tbody><tr th:each="l : ${rel.consolidadas}"><td th:text="${l.p.c('cnes')}"></td><td><span th:text="${l.p.c('procedimento')}"></span> <span th:text="${l.procedimento}"></span></td><td th:text="${l.p.c('cbo')}"></td><td th:text="${l.p.c('idade')}"></td><td class="n" th:text="${l.p.c('quantidade')}"></td>
+  <td class="n" th:if="${valores}" th:text="${T(br.com.penna.web.atendimento.servicos.RelatorioBpa).reais(l.centavos)}"></td>
+  <td th:text="${l.p.remessaId != null ? 'Arquivo ' + l.p.remessaId : (l.erros.isEmpty() ? 'Pronto' : #strings.listJoin(l.erros, '; '))}">Pronto</td></tr></tbody></table>
+</th:block>
+<p th:if="${rel.individuais.isEmpty() and rel.consolidadas.isEmpty()}">Nada a mostrar com esse filtro.</p>
+<th:block th:if="${!rel.porProcedimento.isEmpty()}">
+<h2>Totais</h2>
+<table><thead><tr><th>Procedimento</th><th>Qtd.</th><th th:if="${valores}">Valor</th></tr></thead><tbody>
+<tr th:each="t : ${rel.porProcedimento}"><td><span th:text="${t.codigo}"></span> <span th:text="${t.nome}"></span></td><td class="n" th:text="${t.quantidade}"></td><td class="n" th:if="${valores}" th:text="${T(br.com.penna.web.atendimento.servicos.RelatorioBpa).reais(t.centavos)}"></td></tr>
+<tr th:each="t : ${rel.porFinanciamento}"><td>Financiamento: <span th:text="${t.nome.isEmpty() ? 'não identificado' : t.nome}"></span></td><td class="n" th:text="${t.quantidade}"></td><td class="n" th:if="${valores}" th:text="${T(br.com.penna.web.atendimento.servicos.RelatorioBpa).reais(t.centavos)}"></td></tr>
+<tr><th>Total</th><th class="n" th:text="${rel.quantidade}"></th><th class="n" th:if="${valores}" th:text="${T(br.com.penna.web.atendimento.servicos.RelatorioBpa).reais(rel.centavos)}"></th></tr></tbody></table>
+<div th:if="${valores}">Valor de tabela (SIGTAP), só como prévia: o que vale é o que o SIA aprovar.</div>
+</th:block>
+</body>
+</html>

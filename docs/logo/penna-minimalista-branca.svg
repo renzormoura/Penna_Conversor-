@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Penna">
+  <defs>
+    <clipPath id="c"><path d="M748 12 C600 14 420 150 368 372 L318 338 C268 470 262 690 392 772 L426 772 C560 722 640 580 684 420 L618 430 C700 320 768 180 748 12 Z"/></clipPath>
+    <mask id="h" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><path d="M400 700 C420 520 500 320 668 132 C540 320 462 520 438 700 C436 724 398 724 400 700 Z" fill="#000"/></mask>
+  </defs>
+  <g clip-path="url(#c)" mask="url(#h)">
+    <rect width="1024" height="1024" fill="#fff"/>
+    <path d="M200 400 L424 580 L700 470 V1024 H200 Z" fill="#fff"/>
+    <path d="M200 490 L424 670 L700 560 V1024 H200 Z" fill="#fff"/>
+  </g>
+  <path d="M392 760 L428 760 C424 850 428 930 440 1012 C414 990 396 968 392 940 Z" fill="#fff"/>
+</svg>

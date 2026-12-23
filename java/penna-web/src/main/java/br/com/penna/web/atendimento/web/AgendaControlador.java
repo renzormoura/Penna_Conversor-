@@ -288,6 +288,13 @@ public class AgendaControlador {
         return "atendimento/agenda :: detalhe";
     }
 
+    /** Nestas ações não há formulário para mostrar o erro: ele vai para o aviso no canto da tela. */
+    private static void exigir(Retorno r) {
+        if (!r.ok()) {
+            throw new ErroHttp(400, r.erros().values().iterator().next());
+        }
+    }
+
     @PostMapping("/{id}/atendido")
     public ModelAndView atendido(@PathVariable int id, HttpServletRequest pedido, HttpServletResponse resposta) {
         ContextoWeb.exigirOrigemPropria(pedido);
@@ -295,7 +302,7 @@ public class AgendaControlador {
         if (!tela.seguir()) {
             return new ModelAndView(tela.desvio());
         }
-        servico.atendido(tela.acesso(), tela.escopo(), id);
+        exigir(servico.atendido(tela.acesso(), tela.escopo(), id));
         resposta.setStatus(HttpServletResponse.SC_NO_CONTENT);
         resposta.setHeader("HX-Refresh", "true");
         return null;
@@ -341,13 +348,11 @@ public class AgendaControlador {
             if (novo == null) {
                 throw new ErroHttp(400, "Data inválida.");
             }
-            servico.remarcar(tela.acesso(), tela.escopo(), id, novo);
+            exigir(servico.remarcar(tela.acesso(), tela.escopo(), id, novo));
             return Map.of("ok", true);
         }
         Retorno r = servico.remarcar(tela.acesso(), tela.escopo(), id, form);
-        if (!r.ok()) {
-            throw new ErroHttp(400, r.erros().values().iterator().next());
-        }
+        exigir(r);
         resposta.setStatus(HttpServletResponse.SC_NO_CONTENT);
         resposta.setHeader("HX-Redirect", destino(origem, form.get("data")));
         return null;

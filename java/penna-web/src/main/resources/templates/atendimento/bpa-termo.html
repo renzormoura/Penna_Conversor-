@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recibo de entrega do BPA</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #000; margin: 16px; }
+    h1 { font-size: 16px; margin: 0 0 4px; } h2 { font-size: 13px; margin: 16px 0 6px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+    th, td { border: 1px solid #555; padding: 3px 5px; text-align: left; vertical-align: top; } th { background: #f0f0f0; }
+    .n { text-align: right; white-space: nowrap; } tr { page-break-inside: avoid; }
+    button, .filtro input, .filtro select { padding: 5px 8px; font-size: 13px; } .filtro { margin-bottom: 12px; }
+    @media print { .nao-imprime { display: none; } body { margin: 0; } }
+    .assina { margin-top: 60px; display: flex; gap: 40px; } .assina div { flex: 1; border-top: 1px solid #000; padding-top: 4px; text-align: center; }
+  </style>
+</head>
+<body th:with="x=${r.remessa}">
+<p class="nao-imprime"><button type="button" onclick="window.print()">Imprimir ou salvar em PDF</button></p>
+<h1>Recibo de entrega de arquivo — Boletim de Produção Ambulatorial (BPA)</h1>
+<table><tbody>
+  <tr><th>Arquivo</th><td>BPA-<span th:text="${x.id}">1</span>.TXT</td></tr>
+  <tr><th>Órgão que envia</th><td><span th:text="${orgao.nome}">Órgão</span> (<span th:text="${orgao.sigla}">SIGLA</span>) · CNPJ <span th:text="${orgao.cnpj}">0</span></td></tr>
+  <tr><th>Órgão que recebe</th><td th:text="${orgao.destino}">Destino</td></tr>
+  <tr><th>CNES</th><td th:text="${x.cnes}">0</td></tr>
+  <tr><th>Mês do atendimento</th><td th:text="${x.competencia.substring(4) + '/' + x.competencia.substring(0,4)}">01/2027</td></tr>
+  <tr><th>Mês de apresentação</th><td th:text="${x.apresentacao.substring(4) + '/' + x.apresentacao.substring(0,4)}">01/2027</td></tr>
+  <tr><th>Linhas de BPA consolidado</th><td th:text="${r.consolidadas()}">0</td></tr>
+  <tr><th>Linhas de BPA individualizado</th><td th:text="${x.linhas - r.consolidadas()}">0</td></tr>
+  <tr><th>Total de procedimentos</th><td th:text="${r.procedimentos()}">0</td></tr>
+  <tr><th>Folhas</th><td th:text="${r.lido.folhas}">0</td></tr>
+  <tr><th>Campo de controle</th><td><strong th:text="${x.controle}">1111</strong></td></tr>
+  <tr><th>Gerado em</th><td><span th:text="${#temporals.format(x.geradaEm, 'dd/MM/yyyy HH:mm')}">hoje</span> por <span th:text="${x.geradaPor}">Nome</span></td></tr>
+</tbody></table>
+<div class="assina"><div>Quem entregou</div><div>Quem recebeu</div></div>
+<p>Data do recebimento: ____/____/________</p>
+</body>
+</html>

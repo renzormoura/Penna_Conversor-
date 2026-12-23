@@ -68,6 +68,9 @@ public abstract class Ponte {
     public static final Set<String> MASTER_PODE = Set.of("estado", "entrar", "sair", "definir_tema",
             "trocar_minha_senha", "resumo_master");
 
+    private static final Set<String> SEM_PENNA_PODE =
+            Set.of("estado", "entrar", "sair", "definir_tema", "trocar_minha_senha");
+
     static final String SO_MASTER = "O perfil Master só vê o resumo geral.";
     private static final Logger LOG = LoggerFactory.getLogger("penna.ficha");
     private static final DateTimeFormatter CARIMBO_ARQUIVO = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm");
@@ -91,6 +94,8 @@ public abstract class Ponte {
     private final Map<String, List<Double>> errosLogin;
     private final DoubleSupplier monotonico;
     private volatile Usuario usuario;
+    /** A marca da senha com que se entrou: se a senha for trocada em outro lugar, esta sessão cai. */
+    private volatile String marcaDaSenha = "";
 
     /**
      * @param errosDeLogin compartilhado: a trava de senha errada vale para todas as sessões (os acessos são feitos com
@@ -114,9 +119,12 @@ public abstract class Ponte {
 
     /** O usuário desta sessão é master e o método não está em {@link #MASTER_PODE}? */
     protected final void exigirPerfil(String nome) {
-        Usuario eu = usuario;
+        Usuario eu = usuarioAtual();
         if (eu != null && eu.somenteTotais() && !MASTER_PODE.contains(nome)) {
             throw new AcessoRecusado(SO_MASTER);
+        }
+        if (eu != null && eu.semPenna() && !SEM_PENNA_PODE.contains(nome)) {
+            throw new AcessoRecusado("O seu setor não usa as fichas do Penna. Entre no Atendimento.");
         }
     }
 
@@ -131,12 +139,21 @@ public abstract class Ponte {
             Map<String, Object> r = new LinkedHashMap<>();
             r.put("ok", true);
             r.putAll(corpo.rodar());
-            return r;
+            return semOcultos(r);
         } catch (IOException | RuntimeException e) {  // permitido: IllegalCatch - a página nunca vê um stack trace
             return traduzir(nome, e);
         } finally {
             trava.unlock();
         }
+    }
+
+    /** A conta escondida só aparece para ela mesma. */
+    private Map<String, Object> semOcultos(Map<String, Object> resposta) {
+        Set<String> ocultos = s.usuarios().loginsOcultos();
+        if (ocultos.isEmpty() || (usuario != null && ocultos.contains(usuario.login()))) {
+            return resposta;
+        }
+        return SemOcultos.limpar(resposta, ocultos);
     }
 
     /** Quais exceções viram mensagem (e com que chaves) e quais viram a mensagem genérica, como no Python. */
@@ -177,13 +194,37 @@ public abstract class Ponte {
 
     // ------------------------------------------------------------------ apoio
 
+    /**
+     * Quem entrou, conferido no banco: conta desativada, ou senha trocada por outra pessoa ou em outro computador, derruba a
+     * sessão na hora; mudança de perfil ou de setor também vale na hora.
+     */
     protected final Usuario usuarioAtual() {
-        return usuario;
+        Usuario eu = usuario;
+        if (eu == null) {
+            return null;
+        }
+        Usuario agora = s.usuarios().contaAtiva(eu.login()).filter(c -> c.marca().equals(marcaDaSenha))
+                .map(br.com.penna.web.servicos.Usuarios.Conta::usuario).orElse(null);
+        usuario = agora;
+        return agora;
+    }
+
+    private void entrou(Usuario quem) {
+        marcaDaSenha = s.usuarios().contaAtiva(quem.login()).map(br.com.penna.web.servicos.Usuarios.Conta::marca).orElse("");
+        usuario = quem;
+    }
+
+    /** A própria pessoa trocou a senha nesta sessão, que continua valendo (as outras dela caem). */
+    public final void senhaTrocada() {
+        Usuario eu = usuario;
+        if (eu != null) {
+            entrou(eu);
+        }
     }
 
     /** Quem entrou nesta sessão (usado pelo módulo Atendimento, que não passa pela ponte). */
     public final Optional<Usuario> usuarioLogado() {
-        return Optional.ofNullable(usuario);
+        return Optional.ofNullable(usuarioAtual());
     }
 
     protected final Usuario eu() {
@@ -350,7 +391,7 @@ public abstract class Ponte {
             throw new ErroUsuario("As senhas não conferem.");
         }
         s.usuarios().criar(login, nome, senha, "administrador", "", login);
-        usuario = s.usuarios().entrar(login, senha);
+        entrou(s.usuarios().entrar(login, senha));
         return um("usuario", usuarioDict());
     }
 
@@ -361,7 +402,7 @@ public abstract class Ponte {
             String chave = normal.length() > 200 ? normal.substring(0, 200) : normal;
             limiteDeLogin(chave);
             try {
-                usuario = s.usuarios().entrar(login, senha);
+                entrou(s.usuarios().entrar(login, senha));
             } catch (AcessoRecusado e) {
                 registrarErroDeLogin(chave);
                 throw e;
@@ -398,6 +439,7 @@ public abstract class Ponte {
                 throw new ErroUsuario("As senhas não conferem.");
             }
             s.usuarios().trocarSenha(eu.login(), atual, nova);
+            senhaTrocada();
             return Map.of();
         });
     }
@@ -696,8 +738,8 @@ public abstract class Ponte {
 
     public Map<String, Object> usuarios() {
         return resposta("usuarios", () -> {
-            admin();
-            return um("usuarios", s.usuarios().listar());
+            Usuario eu = admin();
+            return um("usuarios", s.usuarios().listar(s.usuarios().oculto(eu.login())));
         });
     }
 

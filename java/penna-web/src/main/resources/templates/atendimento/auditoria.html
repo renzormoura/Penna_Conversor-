@@ -7,10 +7,15 @@
   <h1 class="h3 mb-1"><i class="bi bi-clipboard-check"></i> Auditoria</h1>
   <p class="text-muted">Tudo o que cada pessoa fez com os pacientes, do mais recente ao mais antigo. <strong th:text="${total}">0</strong> registro(s).</p>
 
-  <form method="get" class="card fv-cartao mb-3"><div class="card-body"><div class="row g-2 align-items-end">
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link" th:classappend="${!penna} ? 'active'" th:href="@{/atendimento/auditoria}">Atendimento</a></li>
+    <li class="nav-item"><a class="nav-link" th:classappend="${penna} ? 'active'" th:href="@{/atendimento/auditoria(origem='penna')}">Penna (fichas, contas e entradas)</a></li>
+  </ul>
+
+  <form method="get" class="card fv-cartao mb-3"><input type="hidden" name="origem" th:value="${penna ? 'penna' : 'atendimento'}"><div class="card-body"><div class="row g-2 align-items-end">
     <div class="col-md-3"><label class="form-label small mb-0" for="a-u">Pessoa</label>
       <select id="a-u" class="form-select" name="usuario"><option value="">Todas</option>
-        <option th:each="m : ${membros}" th:value="${m.usuarioId}" th:text="${m.nome}" th:selected="${f['usuario'] == '' + m.usuarioId}">Nome</option></select></div>
+        <option th:each="m : ${membros}" th:value="${m.id}" th:text="${m.nome}" th:selected="${f['usuario'] == '' + m.id}">Nome</option></select></div>
     <div class="col-md-2"><label class="form-label small mb-0" for="a-t">O quê</label>
       <select id="a-t" class="form-select" name="tipo"><option value="">Tudo</option>
         <option th:each="t : ${tiposEvento}" th:value="${t}" th:text="${t}" th:selected="${f['tipo'] == t}">Tipo</option></select></div>
@@ -20,7 +25,20 @@
     <div class="col-md-1 d-grid"><button class="btn btn-primary">Filtrar</button></div>
   </div></div></form>
 
-  <div class="card fv-cartao"><div class="card-body p-0"><div class="table-responsive">
+  <div class="card fv-cartao" th:if="${penna}"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Quando</th><th>Pessoa</th><th>Onde</th><th>O que fez</th></tr></thead>
+      <tbody>
+        <tr th:each="e : ${fatos}">
+          <td class="text-nowrap" th:text="${e.quando}">quando</td><td th:text="${e.usuario}">Pessoa</td>
+          <td th:text="${e.entidade + ' ' + e.entidadeId}">ficha 1</td><td th:text="${e.acao}">ação</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(fatos)}"><td colspan="4" class="text-center text-muted py-4">Nenhum registro.</td></tr>
+      </tbody>
+    </table>
+  </div></div></div>
+
+  <div class="card fv-cartao" th:unless="${penna}"><div class="card-body p-0"><div class="table-responsive">
     <table class="table align-middle mb-0">
       <thead><tr><th>Quando</th><th>Pessoa</th><th>Paciente</th><th>O quê</th><th>Detalhe</th></tr></thead>
       <tbody>
@@ -38,10 +56,10 @@
 
   <nav class="d-flex justify-content-between align-items-center mt-3" th:if="${paginas > 1}">
     <a class="btn btn-outline-secondary" th:classappend="${pagina <= 1} ? 'disabled'"
-       th:href="@{/atendimento/auditoria(usuario=${f['usuario']},tipo=${f['tipo']},de=${f['de']},ate=${f['ate']},q=${f['q']},pagina=${pagina - 1})}">&laquo; Anterior</a>
+       th:href="@{/atendimento/auditoria(usuario=${f['usuario']},tipo=${f['tipo']},de=${f['de']},ate=${f['ate']},q=${f['q']},origem=${penna ? 'penna' : 'atendimento'},pagina=${pagina - 1})}">&laquo; Anterior</a>
     <span class="text-muted">Página <span th:text="${pagina}">1</span> de <span th:text="${paginas}">1</span></span>
     <a class="btn btn-outline-secondary" th:classappend="${pagina >= paginas} ? 'disabled'"
-       th:href="@{/atendimento/auditoria(usuario=${f['usuario']},tipo=${f['tipo']},de=${f['de']},ate=${f['ate']},q=${f['q']},pagina=${pagina + 1})}">Próxima &raquo;</a>
+       th:href="@{/atendimento/auditoria(usuario=${f['usuario']},tipo=${f['tipo']},de=${f['de']},ate=${f['ate']},q=${f['q']},origem=${penna ? 'penna' : 'atendimento'},pagina=${pagina + 1})}">Próxima &raquo;</a>
   </nav>
 </section>
 </body>

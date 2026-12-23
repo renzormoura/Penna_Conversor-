@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='BPA', conteudo=~{::section})}">
+<head><title>BPA</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-1"><i class="bi bi-file-earmark-medical"></i> BPA</h1>
+  <p class="text-muted">Junta os atendimentos marcados como <strong>Atendido</strong> com o que foi digitado, confere e gera o arquivo para a Secretaria importar no SIA.</p>
+  <ul th:replace="~{atendimento/bpa-abas :: abas('mes')}"></ul>
+  <div class="alert alert-warning" th:if="${!usaBpa}">Escolha no alto da tela um setor que usa BPA (o CEOF usa APAC).</div>
+  <div class="alert alert-danger" th:if="${erro != null}" th:text="${erro}">Erro</div>
+
+  <div th:if="${usaBpa}">
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-end mb-3">
+      <div><label class="form-label small mb-0" for="b-mes">Mês do atendimento</label>
+        <input class="form-control" type="month" id="b-mes" name="mes" th:value="${mes}"></div>
+      <button class="btn btn-primary">Conferir</button>
+      <a class="btn btn-outline-secondary" th:href="@{/atendimento/bpa/relatorio(mes=${mes},valores=1)}"><i class="bi bi-printer"></i> Relatório do mês</a>
+    </form>
+    <div class="alert alert-success" th:if="${gerada != null}">Arquivo gerado. Baixe abaixo e envie para quem importa no SIA.</div>
+    <div class="alert alert-info" th:if="${antesDoCorte}">O faturamento pelo Penna começa em <span th:text="${#temporals.format(corte, 'dd/MM/yyyy')}">01/01/2027</span>: neste mês só entra o que for digitado.</div>
+    <div class="alert alert-danger py-2" th:each="i : ${c.impedimentos}" th:text="${i}">Falta algo</div>
+    <div class="alert alert-warning py-2" th:each="a : ${c.avisos}" th:text="${a}">Aviso</div>
+    <form method="post" class="fv-pode mb-3" th:if="${fatura and (c.sigtap.isEmpty() or !c.avisos.isEmpty())}" action="/atendimento/bpa/tabela">
+      <input type="hidden" name="mes" th:value="${mes}">
+      <button class="btn btn-sm btn-outline-primary"><i class="bi bi-cloud-download"></i> Baixar a tabela do SUS deste mês</button>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <span class="badge text-bg-success fs-6"><span th:text="${#lists.size(c.prontos())}">0</span> pronto(s)</span>
+      <span class="badge text-bg-warning fs-6"><span th:text="${#lists.size(c.pendentes())}">0</span> com pendência</span>
+    </div>
+
+    <form method="post" class="fv-pode d-flex flex-wrap gap-2 align-items-end mb-4" th:if="${fatura and c.podeGerar()}" action="/atendimento/bpa/gerar">
+      <input type="hidden" name="mes" th:value="${mes}">
+      <div><label class="form-label small mb-0" for="b-ap">Mês de apresentação</label>
+        <input class="form-control" type="month" id="b-ap" name="apresentacao" th:value="${mes}"></div>
+      <div><label class="form-label small mb-0" for="b-parte">Financiamento</label>
+        <select class="form-select" id="b-parte" name="parte"><option value="">Tudo em um arquivo</option>
+          <option value="PAB">Só atenção básica e vigilância (PAB)</option><option value="MAC">Só média e alta (MAC e FAEC)</option></select></div>
+      <button class="btn btn-primary"><i class="bi bi-file-earmark-arrow-down"></i> Gerar arquivo com os prontos</button>
+      <span class="small text-muted">O que tem pendência fica de fora e pode ir em outro arquivo depois.</span>
+    </form>
+
+    <div class="card fv-cartao mb-3" th:if="${!remessas.isEmpty()}"><div class="card-body">
+      <h2 class="h5">Arquivos deste mês</h2>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex flex-wrap gap-2 align-items-center px-0" th:each="r : ${remessas}" th:classappend="${r.desfeita} ? 'opacity-50'">
+          <span class="me-auto"><strong>Nº <span th:text="${r.id}">1</span></strong> ·
+            <span th:text="${r.linhas}">0</span> linha(s)<span th:if="${!r.parte.isEmpty()}" th:text="' · só ' + ${r.parte}"></span> · folhas <span th:text="${r.folhaInicial}">1</span> a <span th:text="${r.folhaFinal}">1</span> ·
+            controle <span th:text="${r.controle}">1111</span> · <span th:text="${#temporals.format(r.geradaEm, 'dd/MM/yyyy HH:mm')}">hoje</span>
+            <span class="text-muted" th:text="${r.geradaPor}">Nome</span></span>
+          <span class="badge text-bg-secondary" th:if="${r.desfeita}">desfeito</span>
+          <span class="badge text-bg-warning" th:if="${!r.desfeita and r.recusadas > 0}" th:text="${r.recusadas} + ' recusada(s) pelo SIA'">1</span>
+          <a class="btn btn-sm btn-outline-secondary" th:if="${fatura and !r.desfeita}" th:href="@{/atendimento/bpa/remessas/{id}(id=${r.id})}">Abrir</a>
+          <a class="btn btn-sm btn-outline-secondary" th:if="${fatura and !r.desfeita}" target="_blank" th:href="@{/atendimento/bpa/remessas/{id}/termo(id=${r.id})}">Recibo</a>
+          <a class="btn btn-sm btn-primary" th:if="${fatura and !r.desfeita}" th:href="@{/atendimento/bpa/remessas/{id}/arquivo(id=${r.id})}">Baixar</a>
+          <form method="post" class="fv-pode" th:if="${fatura and !r.desfeita}" th:action="@{/atendimento/bpa/remessas/{id}/desfazer(id=${r.id})}"
+                onsubmit="return confirm('Desfazer este arquivo? Os atendimentos voltam para a conferência. Se ele já foi importado no SIA, avise quem importou.')">
+            <input type="hidden" name="mes" th:value="${mes}"><button class="btn btn-sm btn-outline-danger">Desfazer</button></form>
+        </li>
+      </ul>
+    </div></div>
+
+    <div class="card fv-cartao" th:if="${!c.itens.isEmpty()}"><div class="card-body p-0"><div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Data</th><th>Paciente</th><th>Tratamento</th><th>Profissional</th><th>Situação</th></tr></thead>
+        <tbody>
+          <th:block th:each="grupo : ${ {pendentes, prontos} }">
+          <tr th:each="i : ${grupo}">
+            <td class="text-nowrap"><span th:text="${i.p.dia() != null ? #temporals.format(i.p.dia(), 'dd/MM') : ''}">01/01</span> <span th:text="${i.p.hora}"></span></td>
+            <td><a class="text-decoration-none fw-semibold" th:if="${i.p.daAgenda()}" th:href="@{/atendimento/pacientes/{id}(id=${i.p.pacienteId})}" th:text="${i.p.c('nome')}">Nome</a>
+              <a class="text-decoration-none fw-semibold" th:if="${!i.p.daAgenda() and fatura}" th:href="@{/atendimento/bpa/digitacao/{id}(id=${i.p.lancamentoId})}" th:text="${i.p.individual() ? (i.p.c('nome').isEmpty() ? 'Sem nome' : i.p.c('nome')) : 'Consolidado'}">Nome</a>
+              <span th:if="${!i.p.daAgenda() and !fatura}" th:text="${i.p.individual() ? i.p.c('nome') : 'Consolidado'}">Nome</span>
+              <span class="badge text-bg-light border" th:if="${!i.p.daAgenda()}" th:text="${i.p.origem.isEmpty() ? 'digitado' : 'importado'}">digitado</span></td>
+            <td><span th:text="${i.p.daAgenda() ? i.p.tratamento : i.p.c('procedimento')}">Tratamento</span>
+              <span class="small text-muted" th:if="${!i.p.individual()}" th:text="'consolidado · ' + ${i.p.c('quantidade')}"></span></td>
+            <td th:text="${i.p.c('prof_nome').isEmpty() ? (i.p.c('prof_cns').isEmpty() ? '—' : i.p.c('prof_cns')) : i.p.c('prof_nome')}">—</td>
+            <td><span class="badge text-bg-success" th:if="${i.pronto()}">Pronto</span>
+              <ul class="mb-0 ps-3 small" th:if="${!i.pronto()}"><li th:each="p : ${i.pendencias}" th:text="${p}">Pendência</li></ul>
+              <div class="small text-warning-emphasis" th:each="a : ${i.alertas}"><i class="bi bi-exclamation-triangle"></i> <span th:text="${a}">Alerta</span></div>
+              <form method="post" class="fv-pode mt-1" th:if="${fatura and !i.p.recusa.isEmpty()}" action="/atendimento/bpa/corrigido">
+                <input type="hidden" name="mes" th:value="${mes}">
+                <input type="hidden" th:if="${i.p.daAgenda()}" name="atendimento" th:value="${i.p.atendimentoId}">
+                <input type="hidden" th:if="${!i.p.daAgenda()}" name="lancamento" th:value="${i.p.lancamentoId}">
+                <button class="btn btn-sm btn-outline-primary">Já corrigi</button></form></td>
+          </tr>
+          </th:block>
+        </tbody>
+      </table>
+    </div></div></div>
+    <p class="small text-muted mt-2" th:if="${#lists.size(pendentes) + #lists.size(prontos) < #lists.size(c.itens)}">A tela mostra os primeiros 500 de cada situação. O relatório do mês mostra todos.</p>
+    <p class="text-muted" th:if="${c.itens.isEmpty()}">Nenhum atendimento a faturar neste mês.</p>
+  </div>
+</section>
+</body>
+</html>

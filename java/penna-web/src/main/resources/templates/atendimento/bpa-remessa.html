@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Arquivo de BPA', conteudo=~{::section})}">
+<head><title>Arquivo de BPA</title></head>
+<body>
+<section>
+  <a class="small text-decoration-none" th:href="@{/atendimento/bpa(mes=${r.remessa.competencia.substring(0,4) + '-' + r.remessa.competencia.substring(4)})}"><i class="bi bi-arrow-left"></i> Voltar ao BPA</a>
+  <h1 class="h3 mb-1">Arquivo nº <span th:text="${r.remessa.id}">1</span></h1>
+  <p class="text-muted"><span th:text="${r.remessa.linhas}">0</span> linha(s) · CNES <span th:text="${r.remessa.cnes}">0</span> · controle <span th:text="${r.remessa.controle}">0</span>.
+    Se o SIA recusar alguma linha, escreva aqui o motivo: ela volta para a conferência e pode ir em outro arquivo depois de corrigida.</p>
+  <div class="alert alert-danger py-2" th:if="${erro != null}" th:text="${erro}">Erro</div>
+  <div class="card fv-cartao"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Folha</th><th>Linha</th><th>Data</th><th>Paciente</th><th>Profissional / CBO</th><th>Procedimento</th><th>Qtd.</th><th>SIA</th></tr></thead>
+    <tbody><tr th:each="l : ${linhas}" th:with="c=${l.linha.campos}" th:classappend="${!l.recusa.isEmpty()} ? 'table-warning'">
+      <td th:text="${l.linha.folha}">1</td><td th:text="${l.linha.sequencia}">1</td><td class="text-nowrap" th:text="${c['dia']}"></td>
+      <td th:text="${c['instrumento'] == 'C' ? 'Consolidado' : c['nome']}">Nome</td>
+      <td><span th:text="${c['prof_cns']}"></span> <span class="small text-muted" th:text="${c['cbo']}"></span></td>
+      <td th:text="${c['procedimento']}">0</td><td th:text="${c['quantidade']}">1</td>
+      <td><span th:if="${!l.recusa.isEmpty()}" th:text="'Recusada: ' + ${l.recusa}">Recusada</span>
+        <details th:if="${l.recusa.isEmpty() and l.temOrigem}"><summary class="small">Marcar como recusada</summary>
+          <form method="post" class="fv-pode d-flex gap-1 mt-1" th:action="@{/atendimento/bpa/remessas/{id}/recusar(id=${r.remessa.id})}">
+            <input type="hidden" name="folha" th:value="${l.linha.folha}"><input type="hidden" name="sequencia" th:value="${l.linha.sequencia}">
+            <input class="form-control form-control-sm" name="motivo" maxlength="200" required placeholder="Motivo do SIA" aria-label="Motivo do SIA">
+            <button class="btn btn-sm btn-outline-danger">Recusar</button></form></details></td>
+    </tr></tbody></table></div></div>
+  <p class="small text-muted mt-2" th:if="${#lists.size(linhas) < #lists.size(r.linhas)}">Mostrando as primeiras 500 linhas.</p>
+</section>
+</body>
+</html>

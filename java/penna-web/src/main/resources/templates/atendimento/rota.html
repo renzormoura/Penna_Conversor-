@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Rota', conteudo=~{::section})}">
+<head><title>Rota</title></head>
+<body>
+<section>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Rota dos carros</h1>
+    <a class="btn btn-outline-secondary btn-sm" th:href="@{/atendimento/rota/imprimir}" target="_blank" rel="noopener">Imprimir</a>
+    <a class="btn btn-outline-secondary btn-sm" th:href="@{/atendimento/rota/pdf}">Baixar PDF</a>
+    <a class="btn btn-outline-secondary btn-sm" th:href="@{/atendimento/rota/csv}">Baixar Excel</a>
+  </div>
+  <div class="alert alert-success py-2" th:if="${param.salvo != null}">Rota salva.</div>
+  <div class="alert alert-danger py-2" th:if="${erro}" th:text="${erro}"></div>
+
+  <details class="mb-4" th:if="${podeEditar}" th:attr="open=${editando != null or erro != null} ? 'open'">
+    <summary class="btn btn-primary btn-sm" th:text="${editando != null} ? 'Editar parada' : 'Nova parada'">Nova parada</summary>
+    <form method="post" class="row g-2 mt-2 fv-pode"
+          th:action="${editando != null} ? @{/atendimento/rota/{id}(id=${editando.id})} : @{/atendimento/rota}">
+      <div class="col-6 col-md-3"><label class="form-label small mb-0" for="r-dia">Dia</label>
+        <select id="r-dia" class="form-select form-select-sm" name="dia" required>
+          <option th:each="n, i : ${nomesDosDias}" th:value="${i.count}" th:text="${n}"
+                  th:selected="${digitado != null ? digitado.dia == i.count : i.count == 1}">Segunda-feira</option>
+        </select></div>
+      <div class="col-6 col-md-2"><label class="form-label small mb-0" for="r-saida">Saída</label>
+        <input id="r-saida" class="form-control form-control-sm" type="time" name="saida"
+               th:value="${digitado != null and digitado.saida != null ? #temporals.format(digitado.saida, 'HH:mm') : ''}"></div>
+      <div class="col-6 col-md-3"><label class="form-label small mb-0" for="r-veiculo">Veículo</label>
+        <input id="r-veiculo" class="form-control form-control-sm" name="veiculo" list="r-veiculos" maxlength="40"
+               th:value="${digitado != null ? digitado.veiculo : ''}">
+        <datalist id="r-veiculos"><option th:each="v : ${veiculos}" th:value="${v}"></option></datalist></div>
+      <div class="col-6 col-md-4"><label class="form-label small mb-0" for="r-acao">Ação</label>
+        <select id="r-acao" class="form-select form-select-sm" name="acao">
+          <option th:each="a : ${acoes}" th:value="${a.key}" th:text="${a.value}"
+                  th:selected="${digitado != null and digitado.acao == a.key}">Buscar e levar</option>
+        </select></div>
+      <div class="col-md-6"><label class="form-label small mb-0" for="r-pass">Pacientes (um por linha)</label>
+        <textarea id="r-pass" class="form-control form-control-sm" name="passageiros" rows="3" required maxlength="1500"
+                  th:text="${digitado != null ? digitado.passageiros : ''}"></textarea></div>
+      <div class="col-md-6"><label class="form-label small mb-0" for="r-local">Bairro e endereço</label>
+        <textarea id="r-local" class="form-control form-control-sm" name="local" rows="3" maxlength="400"
+                  th:text="${digitado != null ? digitado.local : ''}"></textarea></div>
+      <div class="col-md-4"><label class="form-label small mb-0" for="r-atendimento">Horário do atendimento</label>
+        <input id="r-atendimento" class="form-control form-control-sm" name="horario" maxlength="60"
+               th:value="${digitado != null ? digitado.horario : ''}"></div>
+      <div class="col-md-8"><label class="form-label small mb-0" for="r-obs">Observação</label>
+        <input id="r-obs" class="form-control form-control-sm" name="observacao" maxlength="200"
+               th:value="${digitado != null ? digitado.observacao : ''}"></div>
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-primary btn-sm" th:text="${editando != null} ? 'Salvar' : 'Adicionar'">Adicionar</button>
+        <a class="btn btn-outline-secondary btn-sm" th:if="${editando != null}" th:href="@{/atendimento/rota}">Cancelar</a>
+      </div>
+    </form>
+    <div class="d-flex gap-2 mt-2" th:if="${editando != null}">
+      <form method="post" class="fv-pode" th:action="@{/atendimento/rota/{id}/suspensa(id=${editando.id})}">
+        <input type="hidden" name="suspensa" th:value="${!editando.suspensa}">
+        <button class="btn btn-outline-secondary btn-sm" th:text="${editando.suspensa} ? 'Retomar esta parada' : 'Suspender esta parada'">Suspender</button>
+      </form>
+      <form method="post" class="fv-pode" th:action="@{/atendimento/rota/{id}/excluir(id=${editando.id})}"
+            onsubmit="return confirm('Excluir esta parada?')">
+        <button class="btn btn-outline-danger btn-sm">Excluir</button>
+      </form>
+    </div>
+  </details>
+
+  <nav class="fv-rota-dias" aria-label="Dias da rota">
+    <a th:each="d : ${dias}" th:href="'#dia-' + ${d.numero}"><b th:text="${d.nome}">Segunda-feira</b><span th:text="${d.paradas.size()}">0</span></a>
+  </nav>
+
+  <div class="fv-rota-dia" th:each="d : ${dias}" th:id="'dia-' + ${d.numero}">
+    <h2><i class="bi bi-calendar3 text-success"></i> <span th:text="${d.nome}">Segunda-feira</span></h2>
+    <div class="fv-parada" th:each="p : ${d.paradas}" th:classappend="${p.suspensa} ? 'suspensa'">
+      <div>
+        <div class="hora" th:text="${p.saida != null ? #temporals.format(p.saida, 'HH:mm') : '—'}">08:00</div>
+        <span class="veiculo" th:if="${!p.veiculo.isEmpty()}" th:text="${p.veiculo}">VAN</span>
+      </div>
+      <div>
+        <div th:each="linha : ${p.listaDePassageiros}" th:class="${#strings.startsWith(#strings.toLowerCase(linha), 'resp') ? 'resp' : 'nome'}" th:text="${linha}">Nome</div>
+      </div>
+      <div>
+        <div class="local" th:if="${!p.local.isEmpty()}"><i class="bi bi-geo-alt text-success"></i> <span th:text="${p.local}">Bairro</span></div>
+        <div class="quando" th:if="${!p.horario.isEmpty()}"><i class="bi bi-clock"></i> Atendimento: <span th:text="${p.horario}">10:30</span></div>
+        <div class="quando" th:if="${!p.observacao.isEmpty()}"><i class="bi bi-info-circle"></i> <span th:text="${p.observacao}">Obs</span></div>
+      </div>
+      <div class="text-end">
+        <span class="fv-acao" th:classappend="${#strings.toLowerCase(p.acao) == 'buscar_levar'} ? '' : ${#strings.toLowerCase(p.acao)}" th:text="${acoes.get(p.acao)}">Buscar e levar</span>
+        <div class="small fw-semibold mt-1" th:if="${p.suspensa}">Suspensa</div>
+        <a class="d-block small mt-1" th:if="${podeEditar}" th:href="@{/atendimento/rota(editar=${p.id})}"><i class="bi bi-pencil"></i> Editar</a>
+      </div>
+    </div>
+    <div class="fv-rota-vazio" th:if="${d.paradas.isEmpty()}">Nenhuma parada neste dia.</div>
+  </div>
+</section>
+</body>
+</html>

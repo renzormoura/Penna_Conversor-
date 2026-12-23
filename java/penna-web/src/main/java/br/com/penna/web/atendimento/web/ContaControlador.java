@@ -76,6 +76,7 @@ public class ContaControlador {
         }
         try {
             usuarios.trocarSenha(usuario.get().login(), atual, nova);
+            ponte.senhaTrocada();
         } catch (ErroUsuario | br.com.penna.web.servicos.AcessoRecusado e) {
             return formulario(acesso.get(), modelo,
                     e instanceof br.com.penna.web.servicos.AcessoRecusado ? "A senha atual está incorreta." : e.getMessage());

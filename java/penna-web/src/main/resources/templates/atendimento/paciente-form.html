@@ -7,6 +7,7 @@
   <h1 class="h3 mb-3" th:text="${paciente == null ? 'Novo paciente' : 'Editar ' + paciente.nome}">Novo paciente</h1>
   <div class="alert alert-danger" th:if="${erros['_'] != null}" th:text="${erros['_']}">Erro</div>
   <div class="alert alert-danger" th:if="${!erros.isEmpty() and erros['_'] == null}">Confira os campos destacados em vermelho.</div>
+  <div class="alert alert-info" th:if="${completado}">Completei com o cadastro que o Penna já tinha. Confira antes de salvar.</div>
   <form method="post" th:action="${paciente == null ? '/atendimento/pacientes/novo' : '/atendimento/pacientes/' + paciente.id + '/editar'}">
     <div class="card shadow-sm mb-3"><div class="card-body">
       <div th:replace="~{atendimento/campos-paciente :: campos(prefixo='')}"></div>

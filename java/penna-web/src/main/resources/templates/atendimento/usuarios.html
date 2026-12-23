@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Usuários', conteudo=~{::section})}">
+<head><title>Usuários</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-1"><i class="bi bi-person-badge"></i> Usuários</h1>
+  <p class="text-muted">Quem está em cada tipo e setor. "Desativar" corta o acesso e guarda o histórico da pessoa.</p>
+  <div class="alert alert-success" th:if="${aviso}" th:text="${aviso}"></div>
+  <div class="alert alert-danger" th:if="${erro}" th:text="${erro}"></div>
+
+  <div class="card fv-cartao mb-3" th:if="${acesso.gereUsuarios}"><div class="card-body">
+    <h2 class="h5">Novo usuário</h2>
+    <form method="post" th:action="@{/atendimento/usuarios/novo}" class="row g-2 align-items-end fv-pode">
+      <div class="col-md-2"><label class="form-label small mb-0" for="u-tipo">Tipo</label>
+        <select id="u-tipo" class="form-select" name="tipo">
+          <option value="FUNCIONARIO">Funcionário</option><option value="COORDENACAO" th:selected="${digitado['tipo'] == 'COORDENACAO'}">Coordenação</option>
+          <option value="FATURAMENTO" th:selected="${digitado['tipo'] == 'FATURAMENTO'}">Faturamento</option><option value="MASTER" th:selected="${digitado['tipo'] == 'MASTER'}" th:if="${acesso.administrador}">Master</option>
+        </select></div>
+      <div class="col-md-2"><label class="form-label small mb-0" for="u-setor">Setor (funcionário e coordenação)</label>
+        <select id="u-setor" class="form-select" name="setor"><option value="">—</option>
+          <option th:each="s : ${setoresAtivos}" th:value="${s.id}" th:selected="${digitado['setor'] == '' + s.id}" th:text="${s.nome}">Setor</option></select></div>
+      <div class="col-md-2"><label class="form-label small mb-0" for="u-login">Login</label><input id="u-login" class="form-control" name="login" th:value="${digitado['login']}" required autocomplete="off"></div>
+      <div class="col-md-3"><label class="form-label small mb-0" for="u-nome">Nome</label><input id="u-nome" class="form-control" name="nome" th:value="${digitado['nome']}" required></div>
+      <div class="col-md-3"><label class="form-label small mb-0" for="u-senha">Senha provisória</label><input id="u-senha" class="form-control" type="password" name="senha" required minlength="8" autocomplete="new-password"></div>
+      <div class="col-12 mt-3"><h3 class="h6 mb-1">Dados para o faturamento</h3>
+        <p class="small text-muted mb-2">Para quem atende. Se não tiver tudo agora, crie assim mesmo e complete depois.</p>
+        <div th:replace="~{atendimento/campos-profissional :: campos(${digitado})}">Campos</div></div>
+      <div class="col-12"><button class="btn btn-primary"><i class="bi bi-person-plus"></i> Criar usuário</button></div>
+    </form>
+  </div></div>
+
+  <div class="card fv-cartao"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>Nome</th><th>Login</th><th>Tipo</th><th>Setor</th><th>Situação</th><th>Faturamento</th><th th:if="${acesso.gereUsuarios}">Ações</th></tr></thead>
+      <tbody>
+        <tr th:each="c : ${contas}" th:classappend="${!c.ativo} ? 'opacity-50'">
+          <td th:text="${c.nome}">Nome</td><td th:text="${c.login}">login</td><td th:text="${c.rotulo}">Tipo</td>
+          <td th:text="${c.setor.isEmpty() ? '—' : c.setor}">—</td><td th:text="${c.ativo ? 'Ativo' : 'Desativado'}">Ativo</td>
+          <td><span class="badge text-bg-success" th:if="${prontos.contains(c.id)}">Dados completos</span>
+            <span class="badge text-bg-warning" th:if="${!prontos.contains(c.id) and (c.tipo == 'FUNCIONARIO' or c.tipo == 'COORDENACAO')}">Falta CNS ou CBO</span></td>
+          <td th:if="${acesso.gereUsuarios}">
+            <div class="d-flex flex-wrap gap-2" th:if="${acesso.administrador or c.tipo != 'MASTER'}">
+              <a class="btn btn-sm btn-outline-primary" th:href="@{/atendimento/usuarios/{id}/profissional(id=${c.id})}">Dados profissionais</a>
+              <form method="post" class="fv-pode" th:if="${c.id != acesso.usuarioId}" th:action="@{/atendimento/usuarios/{id}/ativo(id=${c.id})}">
+                <input type="hidden" name="ativo" th:value="${!c.ativo}">
+                <button class="btn btn-sm btn-outline-secondary" th:text="${c.ativo ? 'Desativar' : 'Reativar'}">Desativar</button>
+              </form>
+              <form method="post" class="d-flex gap-1 fv-pode" th:action="@{/atendimento/usuarios/{id}/senha(id=${c.id})}">
+                <input type="password" class="form-control form-control-sm" name="senha" minlength="8" required placeholder="Senha nova" aria-label="Senha nova" autocomplete="new-password">
+                <button class="btn btn-sm btn-outline-secondary">Trocar</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div></div></div>
+</section>
+</body>
+</html>

@@ -568,7 +568,7 @@ Para cada serviço:
 2. `./atualizar.sh --so-backup` (cópia do banco); copiar também os volumes `penna_remessas` e `penna_dados`.
 3. Anotar o commit do Python em uso.
 4. Parar o `penna-web` Python (`docker compose stop penna-web`).
-5. Subir o Java no lugar dele (mesmo nome de serviço, mesma porta, mesmos volumes, mesmo `.env`, mesmo `config/`).
+5. Subir o Java no lugar dele (mesmo nome de serviço, mesma porta, mesmos volumes, mesmo `.env`, mesmo `config/`): acrescentar `COMPOSE_FILE=docker-compose.yml:docker-compose.java.yml` ao `.env` e rodar `./atualizar.sh --forcar`. Para voltar, apagar a linha e rodar `docker compose up -d --build`.
 6. Esperar `healthy`.
 7. Teste de fumaça (lista na seção 10), com um usuário de cada perfil.
 8. Reabrir o acesso (o Funnel já aponta para a mesma porta).

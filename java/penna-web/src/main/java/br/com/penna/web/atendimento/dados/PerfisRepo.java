@@ -8,7 +8,15 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 public final class PerfisRepo {
 
     /** Os perfis do Atendimento. */
-    public enum Perfil { ADMINISTRADOR, COORDENACAO, FUNCIONARIO }
+    public enum Perfil {
+        /** O administrador escondido: tudo. */
+        ADMINISTRADOR,
+        COORDENACAO, FUNCIONARIO,
+        /** Não é gravado aqui: vem do perfil no Penna (analista ou administrador). */
+        FATURAMENTO,
+        /** Não é gravado aqui: o master do Penna. Só olha. */
+        MASTER
+    }
 
     /** O perfil de um usuário; {@code setorId} é nulo só para o administrador. */
     public record PerfilDeUsuario(int usuarioId, Perfil perfil, Integer setorId, boolean deveTrocarSenha) {
@@ -24,6 +32,18 @@ public final class PerfisRepo {
         return jdbc.sql("SELECT usuario_id, perfil, setor_id, deve_trocar_senha FROM atendimento.perfil_usuario WHERE usuario_id = :id")
                 .param("id", usuarioId).query((r, n) -> new PerfilDeUsuario(r.getInt("usuario_id"),
                         Perfil.valueOf(r.getString("perfil")), (Integer) r.getObject("setor_id"), r.getBoolean("deve_trocar_senha"))).optional();
+    }
+
+    public boolean oculto(int usuarioId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM atendimento.usuario_oculto WHERE usuario_id = :id)")
+                .param("id", usuarioId).query(Boolean.class).single();
+    }
+
+    /** Quem digita no Penna e ainda não tem perfil entra como funcionário do CEOF. */
+    public void funcionarioDoCeof(int usuarioId) {
+        jdbc.sql("INSERT INTO atendimento.perfil_usuario (usuario_id, perfil, setor_id) SELECT :id, 'FUNCIONARIO', id "
+                + "FROM atendimento.setor WHERE slug = 'ceof' AND ativo ON CONFLICT DO NOTHING")
+                .param("id", usuarioId).update();
     }
 
     /** A pessoa trocou a senha provisória. */

@@ -7,7 +7,7 @@
   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0 me-auto">Fila de espera</h1>
     <a class="btn btn-outline-secondary" th:if="${acesso.coordena()}" target="_blank" th:href="@{/atendimento/relatorios/fila(tratamento=${escolhido != null ? escolhido.id : null})}"><i class="bi bi-printer"></i> Imprimir fila</a>
-    <a class="btn btn-primary" href="/atendimento/encaminhamentos/novo"><i class="bi bi-file-earmark-plus"></i> Novo encaminhamento</a>
+    <a class="btn btn-primary fv-escreve" href="/atendimento/encaminhamentos/novo"><i class="bi bi-file-earmark-plus"></i> Novo encaminhamento</a>
   </div>
   <p class="text-muted" th:if="${setorAtual == null}">Você está vendo <strong>todos os setores</strong>. Escolha um setor acima para ver a fila.</p>
   <p class="text-muted" th:if="${setorAtual != null and #lists.isEmpty(tipos)}">Este setor ainda não tem tratamentos cadastrados.</p>
@@ -40,7 +40,7 @@
               <td th:text="${f.diagnostico.isEmpty() ? '—' : f.diagnostico}">—</td>
               <td th:text="${f.telefone.isEmpty() ? '—' : f.telefone}">—</td>
               <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" th:href="@{/atendimento/agenda(tratamento=${f.tratamentoId})}">Agendar</a>
-                <button type="button" class="btn btn-sm btn-outline-secondary"
+                <button type="button" class="btn btn-sm btn-outline-secondary fv-escreve"
                     th:attr="hx-get=@{/atendimento/tratamentos/{id}/acoes(id=${f.tratamentoId})}" hx-target="#janela" hx-swap="innerHTML">Ações</button></td>
             </tr>
             <tr th:if="${#lists.isEmpty(fila)}"><td colspan="7" class="text-center text-muted py-4">Ninguém aguardando neste tratamento.</td></tr>

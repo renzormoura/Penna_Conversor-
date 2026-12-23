@@ -30,6 +30,8 @@ dados/sigtap_cache/
 # ===== PDFs/planilhas gerados com dados de paciente =====
 Temp/
 *.pdf
+# saidas de referencia da paridade (pacientes inventados): os testes do Java precisam delas
+!paridade/esperado/**/*.pdf
 
 # ===== Scripts de debug/ensaio soltos na raiz (não são testes do projeto) =====
 test_dbg.py

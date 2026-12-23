@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Códigos do BPA', conteudo=~{::section})}">
+<head><title>Códigos do BPA</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-1"><i class="bi bi-file-earmark-medical"></i> BPA</h1>
+  <p class="text-muted">Os códigos deste setor. Podem mudar quando o Ministério mudar as regras; a conferência usa sempre a tabela do SUS do mês.</p>
+  <ul th:replace="~{atendimento/bpa-abas :: abas('codigos')}"></ul>
+  <div class="alert alert-warning" th:if="${!usaBpa}">Escolha no alto da tela um setor que usa BPA (o CEOF usa APAC).</div>
+  <div class="alert alert-success py-2" th:if="${salvo}">Códigos salvos.</div>
+  <div class="alert alert-danger py-2" th:if="${erro != null}" th:text="${erro}">Erro</div>
+
+  <form method="post" class="fv-pode" th:if="${usaBpa}" action="/atendimento/bpa/codigos">
+    <div class="card fv-cartao mb-3"><div class="card-body"><h2 class="h5">Unidade e órgão</h2>
+      <div class="row g-2">
+        <div class="col-md-3"><label class="form-label small mb-0" for="o-cnes">CNES do setor</label>
+          <input id="o-cnes" class="form-control" name="cnes" data-busca="unidade" maxlength="8" inputmode="numeric" th:value="${digitado['cnes'] ?: cnes}"></div>
+        <div class="col-md-6"><label class="form-label small mb-0" for="o-nome">Órgão que envia</label>
+          <input id="o-nome" class="form-control" name="orgao" maxlength="30" th:value="${digitado['orgao'] ?: orgao.nome}"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="o-sigla">Sigla</label>
+          <input id="o-sigla" class="form-control" name="sigla" maxlength="6" th:value="${digitado['sigla'] ?: orgao.sigla}"></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="o-cnpj">CNPJ do órgão</label>
+          <input id="o-cnpj" class="form-control" name="cnpj" maxlength="18" inputmode="numeric" th:value="${digitado['cnpj'] ?: orgao.cnpj}"></div>
+        <div class="col-md-6"><label class="form-label small mb-0" for="o-destino">Órgão que recebe</label>
+          <input id="o-destino" class="form-control" name="destino" maxlength="40" th:value="${digitado['destino'] ?: orgao.destino}"></div>
+        <div class="col-md-3" th:with="ind=${digitado['indicador'] ?: orgao.indicador}"><label class="form-label small mb-0" for="o-ind">Destino</label>
+          <select id="o-ind" class="form-select" name="indicador"><option value="M" th:selected="${ind == 'M'}">Municipal</option><option value="E" th:selected="${ind == 'E'}">Estadual</option></select></div>
+        <div class="col-md-3"><label class="form-label small mb-0" for="o-ibge">IBGE do município</label>
+          <input id="o-ibge" class="form-control" name="municipio_ibge" data-busca="municipio" maxlength="7" inputmode="numeric" th:value="${digitado['municipio_ibge'] ?: orgao.municipioIbge}">
+          <div class="form-text">Já vem escrito em cada paciente novo.</div></div>
+      </div></div></div>
+
+    <div class="card fv-cartao mb-3"><div class="card-body"><h2 class="h5">Tratamentos</h2>
+      <p class="small text-muted">O CID daqui vale quando a indicação do encaminhamento não tem um.</p>
+      <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Tratamento</th><th>Procedimento (SIGTAP)</th><th>Serviço</th><th>Classificação</th><th>CID padrão</th></tr></thead>
+        <tbody><tr th:each="t : ${tratamentos}" th:with="x=${'t' + t.id + '_'}">
+          <td th:text="${t.nome}">Nome</td>
+          <td><input class="form-control" style="min-width:150px" maxlength="14" inputmode="numeric" aria-label="Procedimento" data-busca="procedimento" th:id="${x + 'procedimento'}" th:name="${x + 'procedimento'}" th:value="${digitado[x + 'procedimento'] ?: t.procedimento}"></td>
+          <td><input class="form-control" style="width:80px" maxlength="3" inputmode="numeric" aria-label="Serviço" th:name="${x + 'servico'}" th:value="${digitado[x + 'servico'] ?: t.servico}"></td>
+          <td><input class="form-control" style="width:80px" maxlength="3" inputmode="numeric" aria-label="Classificação" th:name="${x + 'classificacao'}" th:value="${digitado[x + 'classificacao'] ?: t.classificacao}"></td>
+          <td><input class="form-control" style="width:100px" maxlength="5" aria-label="CID padrão" data-busca="cid" th:id="${x + 'cid'}" th:name="${x + 'cid'}" th:value="${digitado[x + 'cid'] ?: t.cid}"></td>
+        </tr></tbody></table></div></div></div>
+
+    <div class="card fv-cartao mb-3" th:if="${!indicacoes.isEmpty()}"><div class="card-body"><h2 class="h5">CID de cada indicação</h2>
+      <div class="row g-2"><div class="col-sm-6 col-lg-4" th:each="d : ${indicacoes}" th:with="x=${'d' + d.id + '_cid'}">
+        <label class="form-label small mb-0" th:for="${x}" th:text="${d.nome}">Indicação</label>
+        <input class="form-control" maxlength="5" data-busca="cid" th:id="${x}" th:name="${x}" th:value="${digitado[x] ?: d.cid}"></div></div></div></div>
+    <button class="btn btn-primary">Salvar códigos</button>
+  </form>
+  <script src="/atendimento/estatico/bpa.js"></script>
+</section>
+</body>
+</html>

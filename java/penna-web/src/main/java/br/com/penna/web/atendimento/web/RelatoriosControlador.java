@@ -64,7 +64,7 @@ public class RelatoriosControlador {
         if (!tela.seguir()) {
             throw new ErroHttp(401, "Entre de novo.");
         }
-        if (soCoordenacao && !tela.acesso().coordena()) {
+        if (soCoordenacao && !tela.acesso().coordena() && !tela.acesso().veTudo()) {
             throw new ErroHttp(403, "Só a coordenação imprime este relatório.");
         }
         return tela;
@@ -75,7 +75,7 @@ public class RelatoriosControlador {
     }
 
     private static String autor(ContextoWeb.Tela tela) {
-        return tela.acesso().nome();
+        return tela.acesso().administrador() ? "Penna" : tela.acesso().nome();   // a conta escondida não assina
     }
 
     @GetMapping

@@ -147,8 +147,15 @@ class ServicosParidadeTest {
 
     // ------------------------------------------------------------------ mensagens e arquivos
 
+    private static final boolean WINDOWS = java.io.File.separatorChar == '\\';
+
     private static Path caminho(JsonNode no) {
-        return no.isNull() ? null : Path.of(no.asString());
+        // os caminhos gravados são do Windows (C:\\x\\...); no Linux a barra invertida faria parte do nome
+        return no.isNull() ? null : Path.of(WINDOWS ? no.asString() : no.asString().replace('\\', '/'));
+    }
+
+    private static String comCaminhos(JsonNode texto) {
+        return WINDOWS ? texto.asString() : texto.asString().replace('\\', '/');
     }
 
     private static ResultadoExportacao resultado(JsonNode r) {
@@ -177,7 +184,7 @@ class ServicosParidadeTest {
             testes.add(DynamicTest.dynamicTest("dialogo " + i++, () -> assertThat(Mensagens.mensagemExportacao(
                     resultado(c.get(0)), c.get(1).asInt(), c.get(2).asString(), c.get(3).asString(),
                     caminho(c.get(4)), c.get(5).asString(), "{n_avs} aviso(s) encontrados."))
-                    .isEqualTo(c.get(6).asString())));
+                    .isEqualTo(comCaminhos(c.get(6)))));
         }
         return testes.stream();
     }

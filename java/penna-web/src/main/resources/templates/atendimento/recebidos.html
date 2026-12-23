@@ -1,15 +1,24 @@
 <!doctype html>
 <html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{atendimento/layout :: pagina(titulo='Atendimentos recebidos', conteudo=~{::section})}">
-<head><title>Atendimentos recebidos</title></head>
+      th:replace="~{atendimento/layout :: pagina(titulo='Faturamento', conteudo=~{::section})}">
+<head><title>Faturamento</title></head>
 <body>
 <section>
   <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-    <h1 class="h3 mb-0 me-auto">Atendimentos recebidos</h1>
+    <h1 class="h3 mb-0 me-auto">Faturamento</h1>
     <a class="btn btn-outline-secondary" th:href="@{/atendimento/recebidos/csv(mes=${mes},tratamento=${tratamentoEscolhido})}"><i class="bi bi-filetype-csv"></i> Baixar CSV</a>
   </div>
-  <p class="text-muted">O que o faturamento recebe: os atendimentos marcados como <strong>Atendido</strong>, a partir de
+  <p class="text-muted">Atendimentos para o faturamento: os marcados como <strong>Atendido</strong>, a partir de
     <strong th:text="${#temporals.format(corte, 'dd/MM/yyyy')}">01/01/2027</strong>. Só leitura: se o "Atendido" for desfeito na agenda, o atendimento sai desta lista.</p>
+
+  <div class="alert alert-success" th:if="${param.enviados != null}">
+    <strong th:text="${param.enviados}">0</strong> atendimento(s) enviado(s) ao faturamento.
+    <span th:if="${param.semNumero != null and param.semNumero[0] != '0'}"><strong th:text="${param.semNumero}">0</strong> ficaram para trás: faltam números de APAC no estoque do mês.</span>
+  </div>
+  <form method="post" class="mb-3" th:if="${podeEnviar}" th:action="@{/atendimento/recebidos/enviar(mes=${mes})}">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i> Enviar Faturamento</button>
+    <span class="small text-muted ms-2">Envia os atendimentos de APAC deste mês que ainda não foram. Depois de enviado, o "Atendido" não é desfeito.</span>
+  </form>
 
   <form method="get" class="d-flex flex-wrap gap-2 align-items-end mb-3">
     <div><label class="form-label small mb-0" for="mes">Mês</label>
@@ -25,6 +34,8 @@
   <div class="alert alert-info" th:if="${antesDoCorte}">Este mês é anterior a <span th:text="${#temporals.format(corte, 'dd/MM/yyyy')}">01/01/2027</span>: o faturamento ainda não recebe atendimentos deste período.</div>
   <div class="alert alert-warning" th:if="${incompletos > 0}"><span th:text="${incompletos}">0</span> atendimento(s) com dados do paciente incompletos (documento, nascimento ou sexo): o faturamento vai precisar deles.</div>
 
+  <div class="alert alert-warning" th:if="${semProfissional > 0}"><span th:text="${semProfissional}">0</span> atendimento(s) de profissional sem Cartão SUS ou CBO cadastrado.</div>
+
   <div class="d-flex flex-wrap gap-2 mb-3">
     <span class="badge text-bg-primary fs-6"><span th:text="${#lists.size(lista)}">0</span> atendimento(s)</span>
     <span class="badge text-bg-light border fs-6" th:each="e : ${porTratamento}"><span th:text="${e.key}">Tratamento</span>: <span th:text="${e.value}">0</span></span>
@@ -32,7 +43,7 @@
 
   <div class="card shadow-sm"><div class="card-body p-0"><div class="table-responsive">
     <table class="table align-middle mb-0">
-      <thead><tr><th>Data e hora</th><th th:if="${mostrarSetor}">Setor</th><th>Paciente</th><th>CPF</th><th>Cartão SUS</th><th>Nasc.</th><th>Sexo</th><th>Tratamento</th><th>Profissional</th></tr></thead>
+      <thead><tr><th>Data e hora</th><th th:if="${mostrarSetor}">Setor</th><th>Paciente</th><th>CPF</th><th>Cartão SUS</th><th>Nasc.</th><th>Sexo</th><th>Tratamento</th><th>Profissional</th><th>Nº APAC</th><th>Envio</th></tr></thead>
       <tbody>
         <tr th:each="r : ${lista}" th:classappend="${r.dadosIncompletos} ? 'table-warning'">
           <td class="text-nowrap" th:text="${#temporals.format(r.inicio, 'dd/MM/yyyy HH:mm')}">01/01/2027 08:00</td>
@@ -43,9 +54,12 @@
           <td th:text="${fmt.data(r.nascimento)}">—</td>
           <td th:text="${r.sexo.isEmpty() ? '—' : r.sexo}">—</td>
           <td th:text="${r.tratamento}">Tratamento</td>
-          <td th:text="${r.profissional != null ? r.profissional : '—'}">—</td>
+          <td ><span th:text="${r.profissional != null ? r.profissional : '—'}">—</span>
+            <div class="small text-muted" th:text="${r.profissionalCbo.isEmpty() ? 'sem CBO' : 'CBO ' + r.profissionalCbo}">CBO</div></td>
+          <td th:text="${r.numeroApac.isEmpty() ? '—' : r.numeroApac}">—</td>
+          <td th:text="${r.enviadoEm != null ? #temporals.format(r.enviadoEm, 'dd/MM/yyyy') : (r.ceof ? 'Não enviado' : '—')}">—</td>
         </tr>
-        <tr th:if="${#lists.isEmpty(lista)}"><td colspan="9" class="text-center text-muted py-4">Nenhum atendimento recebido neste período.</td></tr>
+        <tr th:if="${#lists.isEmpty(lista)}"><td colspan="11" class="text-center text-muted py-4">Nenhum atendimento recebido neste período.</td></tr>
       </tbody>
     </table>
   </div></div></div>

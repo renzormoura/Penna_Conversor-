@@ -6,41 +6,67 @@
 <section>
   <h1 class="h3 mb-3"><i class="bi bi-gear"></i> Configurações</h1>
 
-  <div class="alert alert-warning" th:if="${!umSetor}">Escolha um setor no seletor do topo para configurar. As configurações são de cada setor.</div>
+  <th:block th:if="${umSetor or acesso.gereUsuarios()}"><ul th:replace="~{atendimento/setores :: abas(${aba})}"></ul></th:block>
+  <div class="alert alert-warning" th:if="${!umSetor}">Escolha um setor no alto da tela<span th:if="${acesso.gereUsuarios()}"> ou na aba <a href="/atendimento/configuracoes/setores">Setores</a></span>. Os tratamentos e as listas são de cada setor.</div>
   <div class="alert alert-success py-2" th:if="${aviso != null}" th:text="${aviso}">Feito.</div>
   <div class="alert alert-danger py-2" th:if="${erro != null}" th:text="${erro}">Erro.</div>
 
   <div th:if="${umSetor}">
-    <ul class="nav nav-pills mb-3">
-      <li class="nav-item"><a class="nav-link" th:classappend="${aba == 'listas'} ? 'active'" th:href="@{/atendimento/configuracoes(aba='listas')}">Tratamentos e listas</a></li>
-      <li class="nav-item"><a class="nav-link" th:classappend="${aba == 'equipe'} ? 'active'" th:href="@{/atendimento/configuracoes(aba='equipe')}">Equipe</a></li>
-    </ul>
-
     <!-- ===== Tratamentos e listas ===== -->
     <div th:if="${aba == 'listas'}">
       <div class="card fv-cartao mb-3"><div class="card-body">
         <h2 class="h5">Tratamentos</h2>
-        <p class="small text-muted">Cada tratamento tem a sua fila e a sua cor na agenda. Desativar tira o tratamento das escolhas novas; quem já está nele continua.</p>
+        <p class="small text-muted">Cada tratamento tem a sua fila e a sua cor na agenda. Desativar tira o tratamento das escolhas novas; quem já está nele continua.<span th:if="${veCodigos}"> Os códigos servem para o BPA: escreva o número ou parte do nome do procedimento. O CID de cada indicação fica em <a href="/atendimento/bpa/codigos">BPA → Códigos do setor</a>.</span></p>
         <ul class="list-group list-group-flush mb-3">
-          <li class="list-group-item d-flex flex-wrap gap-2 align-items-center px-0" th:each="t : ${tratamentos}" th:classappend="${!t.ativo} ? 'text-muted'">
-            <form method="post" th:action="@{/atendimento/configuracoes/tratamentos/{id}/editar(id=${t.id})}" class="d-flex flex-wrap gap-2 align-items-center flex-grow-1">
-              <input class="form-control form-control-sm" style="max-width:260px" name="nome" th:value="${t.nome}" maxlength="60" required th:attr="aria-label='Nome do tratamento ' + ${t.nome}">
-              <input class="form-control form-control-color form-control-sm" type="color" name="cor" th:value="${t.cor}" aria-label="Cor">
-              <input class="form-control form-control-sm" style="width:80px" type="number" name="ordem" th:value="${t.ordem}" aria-label="Ordem">
-              <button class="btn btn-sm btn-outline-primary">Salvar</button>
+          <li class="list-group-item px-0 py-3" th:each="t : ${tratamentos}" th:classappend="${!t.ativo} ? 'text-muted'">
+            <form method="post" th:action="@{/atendimento/configuracoes/tratamentos/{id}/editar(id=${t.id})}" class="fv-pode">
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <input class="form-control form-control-sm fw-semibold" style="flex:1 1 200px; max-width:360px" name="nome" th:value="${t.nome}" maxlength="60" required th:attr="aria-label='Nome do tratamento ' + ${t.nome}">
+                <input class="form-control form-control-color form-control-sm" type="color" name="cor" th:value="${t.cor}" title="Cor na agenda" aria-label="Cor">
+                <input class="form-control form-control-sm" style="width:70px" type="number" name="ordem" th:value="${t.ordem}" title="Ordem na lista" aria-label="Ordem">
+                <span class="badge text-bg-secondary" th:if="${!t.ativo}">desativado</span>
+                <div class="ms-auto d-flex gap-2">
+                  <button class="btn btn-sm btn-outline-primary">Salvar</button>
+                  <button class="btn btn-sm btn-outline-secondary" th:attr="form=${'ativo-' + t.id}" th:text="${t.ativo} ? 'Desativar' : 'Ativar'">Desativar</button>
+                </div>
+              </div>
+              <div class="row g-2 mt-0" th:if="${veCodigos}" th:with="c=${codigos[t.id]}">
+                <div class="col-12 col-md-6"><label class="form-label small text-muted mb-0" th:for="${'p' + t.id}">Procedimento do SUS</label>
+                  <input class="form-control form-control-sm" name="procedimento" maxlength="14" inputmode="numeric" data-busca="procedimento" th:id="${'p' + t.id}" th:value="${c.procedimento}"></div>
+                <div class="col-4 col-md-2"><label class="form-label small text-muted mb-0" th:for="${'sv' + t.id}">Serviço</label>
+                  <input class="form-control form-control-sm" name="servico" maxlength="3" inputmode="numeric" th:id="${'sv' + t.id}" th:value="${c.servico}"></div>
+                <div class="col-4 col-md-2"><label class="form-label small text-muted mb-0" th:for="${'cl' + t.id}">Classif.</label>
+                  <input class="form-control form-control-sm" name="classificacao" maxlength="3" inputmode="numeric" th:id="${'cl' + t.id}" th:value="${c.classificacao}"></div>
+                <div class="col-4 col-md-2"><label class="form-label small text-muted mb-0" th:for="${'cid' + t.id}">CID</label>
+                  <input class="form-control form-control-sm" name="cid" maxlength="5" th:id="${'cid' + t.id}" th:value="${c.cid}"></div>
+              </div>
             </form>
-            <span class="badge text-bg-secondary" th:if="${!t.ativo}">desativado</span>
-            <form method="post" th:action="@{/atendimento/configuracoes/tratamentos/{id}/ativo(id=${t.id})}">
-              <input type="hidden" name="ativo" th:value="${!t.ativo}">
-              <button class="btn btn-sm btn-outline-secondary" th:text="${t.ativo} ? 'Desativar' : 'Ativar'">Desativar</button>
+            <form method="post" class="fv-pode" th:id="${'ativo-' + t.id}" th:action="@{/atendimento/configuracoes/tratamentos/{id}/ativo(id=${t.id})}">
+              <input type="hidden" name="ativo" th:value="${!t.ativo}"></form>
+            <form method="post" class="fv-pode mt-2" th:if="${setorAtual != null and setorAtual.slug == 'ceof'}" th:action="@{/atendimento/configuracoes/tratamentos/{id}/apac(id=${t.id})}">
+              <select class="form-select form-select-sm w-auto" name="apac" aria-label="Número de APAC deste tratamento" onchange="this.form.submit()">
+                <option value="" th:selected="${t.numeroApac == ''}">Não é APAC</option>
+                <option value="comum" th:selected="${t.numeroApac == 'comum'}">APAC comum</option>
+                <option value="oci" th:selected="${t.numeroApac == 'oci'}">APAC OCI</option>
+                <option value="cirurgia" th:selected="${t.numeroApac == 'cirurgia'}">APAC cirurgia</option>
+                <option value="creditos" th:selected="${t.numeroApac == 'creditos'}">APAC créditos</option>
+              </select>
             </form>
           </li>
           <li class="list-group-item text-muted px-0" th:if="${#lists.isEmpty(tratamentos)}">Nenhum tratamento ainda.</li>
         </ul>
-        <form method="post" th:action="@{/atendimento/configuracoes/tratamentos/novo}" class="d-flex flex-wrap gap-2 align-items-end">
-          <div><label class="form-label small mb-0" for="nt-nome">Novo tratamento</label><input id="nt-nome" class="form-control" name="nome" maxlength="60" required></div>
-          <div><label class="form-label small mb-0" for="nt-cor">Cor</label><input id="nt-cor" class="form-control form-control-color" type="color" name="cor" value="#0e8c7f"></div>
-          <button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Adicionar</button>
+        <h3 class="h6">Novo tratamento</h3>
+        <form method="post" action="/atendimento/configuracoes/tratamentos/novo" class="fv-pode row g-2 align-items-end">
+          <div class="col-9 col-md-5"><label class="form-label small mb-0" for="nt-nome">Nome</label><input id="nt-nome" class="form-control" name="nome" maxlength="60" required th:value="${novo['nome']}"></div>
+          <div class="col-3 col-md-1"><label class="form-label small mb-0" for="nt-cor">Cor</label><input id="nt-cor" class="form-control form-control-color" type="color" name="cor" th:value="${novo['cor'] ?: '#0e8c7f'}"></div>
+          <th:block th:if="${veCodigos}">
+            <div class="w-100 d-none d-md-block m-0"></div>
+            <div class="col-12 col-md-6 align-self-start"><label class="form-label small mb-0" for="nt-proc">Procedimento do SUS (se já souber)</label><input id="nt-proc" class="form-control" name="procedimento" maxlength="14" inputmode="numeric" data-busca="procedimento" th:value="${novo['procedimento']}"></div>
+            <div class="col-4 col-md-2 align-self-start"><label class="form-label small mb-0" for="nt-serv">Serviço</label><input id="nt-serv" class="form-control" name="servico" maxlength="3" inputmode="numeric" th:value="${novo['servico']}"></div>
+            <div class="col-4 col-md-2 align-self-start"><label class="form-label small mb-0" for="nt-clas">Classif.</label><input id="nt-clas" class="form-control" name="classificacao" maxlength="3" inputmode="numeric" th:value="${novo['classificacao']}"></div>
+            <div class="col-4 col-md-2 align-self-start"><label class="form-label small mb-0" for="nt-cid">CID</label><input id="nt-cid" class="form-control" name="cid" maxlength="5" th:value="${novo['cid']}"></div>
+          </th:block>
+          <div class="col-12"><button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Adicionar tratamento</button></div>
         </form>
       </div></div>
 
@@ -50,19 +76,19 @@
           <p class="small text-muted">São da cidade: valem para todos os setores.</p>
           <ul class="list-group list-group-flush mb-2">
             <li class="list-group-item d-flex flex-wrap gap-2 align-items-center px-0" th:each="b : ${bairros}" th:classappend="${!b.ativo} ? 'text-muted'">
-              <form method="post" th:action="@{/atendimento/configuracoes/bairros/{id}/renomear(id=${b.id})}" class="d-flex gap-2 flex-grow-1">
+              <form method="post" th:action="@{/atendimento/configuracoes/bairros/{id}/renomear(id=${b.id})}" class="fv-pode d-flex gap-2 flex-grow-1">
                 <input class="form-control form-control-sm" name="nome" th:value="${b.nome}" maxlength="120" required th:attr="aria-label='Bairro: ' + ${b.nome}">
                 <button class="btn btn-sm btn-outline-primary">Salvar</button>
               </form>
               <span class="badge text-bg-secondary" th:if="${!b.ativo}">desativado</span>
-              <form method="post" th:action="@{/atendimento/configuracoes/bairros/{id}/ativo(id=${b.id})}">
+              <form method="post" class="fv-pode" th:action="@{/atendimento/configuracoes/bairros/{id}/ativo(id=${b.id})}">
                 <input type="hidden" name="ativo" th:value="${!b.ativo}">
                 <button class="btn btn-sm btn-outline-secondary" th:text="${b.ativo} ? 'Desativar' : 'Ativar'">Desativar</button>
               </form>
             </li>
             <li class="list-group-item text-muted px-0" th:if="${#lists.isEmpty(bairros)}">Nenhum bairro ainda (eles também entram sozinhos ao cadastrar um paciente).</li>
           </ul>
-          <form method="post" th:action="@{/atendimento/configuracoes/bairros/novo}" class="d-flex gap-2">
+          <form method="post" th:action="@{/atendimento/configuracoes/bairros/novo}" class="fv-pode d-flex gap-2">
             <input class="form-control" name="nome" maxlength="120" placeholder="Novo bairro" required aria-label="Novo bairro">
             <button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Adicionar</button>
           </form>
@@ -74,19 +100,19 @@
           <h2 class="h5" th:text="${titulos[e.key]}">Lista</h2>
           <ul class="list-group list-group-flush mb-2">
             <li class="list-group-item d-flex flex-wrap gap-2 align-items-center px-0" th:each="i : ${e.value}" th:classappend="${!i.ativo} ? 'text-muted'">
-              <form method="post" th:action="@{/atendimento/configuracoes/listas/{l}/{id}/renomear(l=${e.key},id=${i.id})}" class="d-flex gap-2 flex-grow-1">
+              <form method="post" th:action="@{/atendimento/configuracoes/listas/{l}/{id}/renomear(l=${e.key},id=${i.id})}" class="fv-pode d-flex gap-2 flex-grow-1">
                 <input class="form-control form-control-sm" name="nome" th:value="${i.nome}" maxlength="120" required th:attr="aria-label='Nome: ' + ${i.nome}">
                 <button class="btn btn-sm btn-outline-primary">Salvar</button>
               </form>
               <span class="badge text-bg-secondary" th:if="${!i.ativo}">desativado</span>
-              <form method="post" th:action="@{/atendimento/configuracoes/listas/{l}/{id}/ativo(l=${e.key},id=${i.id})}">
+              <form method="post" class="fv-pode" th:action="@{/atendimento/configuracoes/listas/{l}/{id}/ativo(l=${e.key},id=${i.id})}">
                 <input type="hidden" name="ativo" th:value="${!i.ativo}">
                 <button class="btn btn-sm btn-outline-secondary" th:text="${i.ativo} ? 'Desativar' : 'Ativar'">Desativar</button>
               </form>
             </li>
             <li class="list-group-item text-muted px-0" th:if="${#lists.isEmpty(e.value)}">Nenhum item ainda.</li>
           </ul>
-          <form method="post" th:action="@{/atendimento/configuracoes/listas/{l}/novo(l=${e.key})}" class="d-flex gap-2">
+          <form method="post" th:action="@{/atendimento/configuracoes/listas/{l}/novo(l=${e.key})}" class="fv-pode d-flex gap-2">
             <input class="form-control" name="nome" maxlength="120" placeholder="Novo item" required th:attr="aria-label='Novo item em ' + ${titulos[e.key]}">
             <button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Adicionar</button>
           </form>
@@ -106,8 +132,11 @@
             <span class="badge text-bg-info" th:text="${m.perfil.name() == 'COORDENACAO' ? 'Coordenação' : 'Funcionário'}">Perfil</span>
             <span class="badge text-bg-warning" th:if="${m.deveTrocarSenha}">senha provisória</span>
             <span class="badge text-bg-secondary" th:if="${!m.ativo}">sem acesso</span>
-            <div class="ms-auto d-flex gap-2" th:if="${m.usuarioId != acesso.usuarioId}">
-              <form method="post" th:action="@{/atendimento/configuracoes/equipe/{id}/ativo(id=${m.usuarioId})}">
+            <span class="badge text-bg-success" th:if="${prontos.contains(m.usuarioId)}">dados completos</span>
+            <span class="badge text-bg-warning" th:if="${!prontos.contains(m.usuarioId)}">falta CNS ou CBO</span>
+            <div class="ms-auto d-flex gap-2">
+              <a class="btn btn-sm btn-outline-primary" th:href="@{/atendimento/configuracoes/equipe/{id}/profissional(id=${m.usuarioId})}">Dados profissionais</a>
+              <form th:if="${m.usuarioId != acesso.usuarioId}" method="post" th:action="@{/atendimento/configuracoes/equipe/{id}/ativo(id=${m.usuarioId})}">
                 <input type="hidden" name="ativo" th:value="${!m.ativo}">
                 <button class="btn btn-sm btn-outline-secondary" th:text="${m.ativo} ? 'Revogar acesso' : 'Devolver acesso'">Revogar</button>
               </form>
@@ -135,16 +164,20 @@
       <div class="card fv-cartao"><div class="card-body">
         <h2 class="h5">Nova pessoa</h2>
         <form method="post" th:action="@{/atendimento/configuracoes/equipe/novo}" class="row g-2">
-          <div class="col-md-3"><label class="form-label small mb-0" for="nm-login">Usuário (login)</label><input id="nm-login" class="form-control" name="login" maxlength="40" autocomplete="off" required></div>
-          <div class="col-md-4"><label class="form-label small mb-0" for="nm-nome">Nome</label><input id="nm-nome" class="form-control" name="nome" maxlength="120" required></div>
+          <div class="col-md-3"><label class="form-label small mb-0" for="nm-login">Usuário (login)</label><input id="nm-login" class="form-control" name="login" th:value="${digitado['login']}" maxlength="40" autocomplete="off" required></div>
+          <div class="col-md-4"><label class="form-label small mb-0" for="nm-nome">Nome</label><input id="nm-nome" class="form-control" name="nome" th:value="${digitado['nome']}" maxlength="120" required></div>
           <div class="col-md-3"><label class="form-label small mb-0" for="nm-senha">Senha provisória</label><input id="nm-senha" class="form-control" type="text" name="senha" minlength="8" autocomplete="off" required></div>
           <div class="col-md-2" th:if="${acesso.administrador()}"><label class="form-label small mb-0" for="nm-perfil">Perfil</label>
             <select id="nm-perfil" class="form-select" name="perfil"><option value="FUNCIONARIO">Funcionário</option><option value="COORDENACAO">Coordenação</option></select></div>
+          <div class="col-12 mt-3"><h3 class="h6 mb-1">Dados para o faturamento</h3>
+            <p class="small text-muted mb-2">Se não tiver tudo agora, crie assim mesmo: a pessoa, você ou o faturamento completam depois.</p>
+            <div th:replace="~{atendimento/campos-profissional :: campos(${digitado})}">Campos</div></div>
           <div class="col-12"><button class="btn btn-primary"><i class="bi bi-person-plus"></i> Criar conta</button></div>
         </form>
       </div></div>
     </div>
   </div>
+  <script th:if="${umSetor}" src="/atendimento/estatico/bpa.js"></script>
 </section>
 </body>
 </html>

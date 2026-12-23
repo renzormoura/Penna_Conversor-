@@ -31,13 +31,64 @@ public final class Numeros {
      */
     public static Optional<String> reservarProximo(JdbcClient jdbc, String competencia, String tipo, String setor,
             Integer fichaId, LocalDateTime agora) {
-        Optional<String> proximo = jdbc.sql("SELECT numero FROM numero WHERE competencia = ? AND tipo = ? "
-                + "AND estado = 'livre' ORDER BY ordem LIMIT 1").params(competencia, tipo).query(String.class)
+        Optional<String> proximo = jdbc.sql("SELECT n.numero FROM numero n LEFT JOIN atendimento.numero_destino d ON d.numero = n.numero "
+                + "WHERE n.competencia = ? AND n.tipo = ? AND n.estado = 'livre' AND (d.numero IS NULL OR d.setor = ?) "
+                + "ORDER BY (d.numero IS NULL), n.ordem LIMIT 1").params(competencia, tipo, setor)
+                .query(String.class)
                 .optional();
         proximo.ifPresent(numero -> jdbc.sql("UPDATE numero SET estado = 'reservado', setor = ?, ficha_id = ?, "
                 + "atualizado_em = ? WHERE numero = ?").params(setor, fichaId, Auditoria.carimbo(agora), numero)
                 .update());
         return proximo;
+    }
+
+    /** Atendimento (a) com o seu paciente (p). */
+    private static final String DO_ATENDIMENTO = "atendimento.atendimento a "
+            + "JOIN atendimento.tratamento t ON t.id = a.tratamento_id "
+            + "JOIN atendimento.encaminhamento e ON e.id = t.encaminhamento_id "
+            + "JOIN atendimento.paciente p ON p.id = e.paciente_id ";
+
+    /**
+     * O número que um "Atendido" do CEOF já reservou para este paciente (mesmo CPF ou CNS), do mesmo mês e tipo e
+     * ainda sem ficha, agora ligado à ficha; vazio se não há.
+     */
+    public static Optional<String> tomarDoAtendimento(JdbcClient jdbc, String competencia, String tipo, int pacienteId,
+            int fichaId, LocalDateTime agora) {
+        Optional<String> numero = jdbc.sql("SELECT n.numero FROM " + DO_ATENDIMENTO
+                + "JOIN atendimento.setor s ON s.id = p.setor_id "
+                + "JOIN paciente pp ON pp.id = ? AND (pp.cpf = p.cpf OR pp.cns = p.cns) "
+                + "JOIN numero n ON n.numero = a.numero_apac "
+                + "WHERE s.slug = 'ceof' AND n.competencia = ? AND n.tipo = ? AND n.estado = 'reservado' "
+                + "AND n.ficha_id IS NULL ORDER BY a.inicio, a.id LIMIT 1")
+                .params(pacienteId, competencia, tipo).query(String.class).optional();
+        numero.ifPresent(n -> jdbc.sql("UPDATE numero SET ficha_id = ?, atualizado_em = ? WHERE numero = ?")
+                .params(fichaId, Auditoria.carimbo(agora), n).update());
+        return numero;
+    }
+
+    /** Algum atendimento usa este número? */
+    public static boolean noAtendimento(JdbcClient jdbc, String numero) {
+        return jdbc.sql("SELECT COUNT(*) FROM atendimento.atendimento WHERE numero_apac = ?").param(numero)
+                .query(Long.class).single() > 0;
+    }
+
+    /** O número está no atendimento de outra pessoa que não o paciente da ficha? */
+    public static boolean noAtendimentoDeOutro(JdbcClient jdbc, String numero, int pacienteId) {
+        return jdbc.sql("SELECT COUNT(*) FROM " + DO_ATENDIMENTO + "JOIN paciente pp ON pp.id = ? "
+                + "WHERE a.numero_apac = ? AND (pp.cpf = p.cpf OR pp.cns = p.cns) IS NOT TRUE")
+                .params(pacienteId, numero).query(Long.class).single() > 0;
+    }
+
+    /** A ficha deixa o número, que continua reservado para o atendimento. */
+    public static void soltarDaFicha(JdbcClient jdbc, String numero, LocalDateTime agora) {
+        jdbc.sql("UPDATE numero SET ficha_id = NULL, atualizado_em = ? WHERE numero = ?")
+                .params(Auditoria.carimbo(agora), numero).update();
+    }
+
+    /** A ficha ligada ao número, se houver. */
+    public static boolean temFicha(JdbcClient jdbc, String numero) {
+        return jdbc.sql("SELECT COUNT(*) FROM numero WHERE numero = ? AND ficha_id IS NOT NULL").param(numero)
+                .query(Long.class).single() > 0;
     }
 
     /** Devolve ao estoque um número reservado; {@code false} se ele não estava reservado. */

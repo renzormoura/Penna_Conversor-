@@ -31,7 +31,9 @@ CAMINHOS_LIVRES = ("ficha/", "tests_ficha/", "docs/ficha_online/", "ConversorBet
                    ".github/workflows/ci.yml",       # passo da paridade no CI (07/12/2026)
                    "docs/migracao_spring/",          # plano da migracao para Java (07/12/2026), so documento
                    "paridade/",                      # F0 da migracao: corpus ficticio, saidas de referencia e inventario
-                   "java/")                          # F1 em diante: o codigo Java da migracao
+                   "java/",                          # F1 em diante: o codigo Java da migracao
+                   "docs/integracao/", "ferramentas/",   # modulo Atendimento e migracao do FisioViewer (12/2026)
+                   "docker-compose.java.yml")        # o servidor com a versao Java (23/12/2026)
 EXCECAO_SO_ACRESCIMO = "src/penna/ui/app.py"
 # mudanças no Conversor pedidas pelo responsável depois do marco (D-79): validação de CPF, CNS e raça/cor do paciente
 LIBERADOS_PELO_RESPONSAVEL = (
@@ -49,6 +51,8 @@ LIBERADOS_PELO_RESPONSAVEL = (
     "README.md",
     # 07/12/2026: F0 da migracao para Java - referencia ficticia do teste golden que estava fora do Git (CI verde)
     "tests/fixtures/comprovante_referencia.prn",
+    # 12/2026: numero da APAC com hifen antes do digito verificador (commit e4c1bb6)
+    "src/penna/layout/derived.py", "tests/test_numero_apac_com_hifen.py",
 )
 # marco: o último commit do Conversor antes do começo do trabalho da ficha
 BASE = "c7bd484"

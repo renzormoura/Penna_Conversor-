@@ -23,6 +23,7 @@ public final class CriarAdmin {
 
     /** O argumento da linha de comando que liga este modo. */
     public static final String ARGUMENTO = "--criar-admin";
+    public static final String ARGUMENTO_OCULTO = "criar-admin-oculto";
 
     /** De onde vêm as respostas (o console de verdade, ou um de mentira nos testes). */
     public interface Entrada {
@@ -38,7 +39,7 @@ public final class CriarAdmin {
     }
 
     /** O modo de linha de comando: abre o banco do ambiente (com o Flyway), pergunta e devolve o código de saída. */
-    public static int rodar() {
+    public static int rodar(boolean oculto) {
         ConfiguracaoWeb configuracao = ConfiguracaoWeb.doAmbiente(ConfiguracaoWeb.ambienteDoProcesso());
         if (configuracao.banco().isEmpty()) {
             System.err.println(ConfiguracaoWeb.SEM_BANCO);
@@ -52,7 +53,7 @@ public final class CriarAdmin {
         }
         try (HikariDataSource dados = Montagem.abrirBanco(configuracao)) {
             Usuarios usuarios = new Usuarios(new Escrita(dados), LocalDateTime::now);
-            return executar(usuarios, doConsole(console), System.out);
+            return executar(usuarios, doConsole(console), System.out, oculto);
         }
     }
 
@@ -73,7 +74,12 @@ public final class CriarAdmin {
 
     /** O {@code main()} do Python, com a entrada e a saída injetadas. */
     public static int executar(Usuarios usuarios, Entrada entrada, PrintStream saida) {
-        if (usuarios.existeAlgum()) {
+        return executar(usuarios, entrada, saida, false);
+    }
+
+    /** {@code oculto}: o administrador escondido, que pode ser criado com o sistema já em uso. */
+    public static int executar(Usuarios usuarios, Entrada entrada, PrintStream saida, boolean oculto) {
+        if (!oculto && usuarios.existeAlgum()) {
             saida.println("O sistema já tem usuários; entre pela página e cadastre os outros por lá.");
             return 1;
         }
@@ -85,7 +91,11 @@ public final class CriarAdmin {
             return 1;
         }
         try {
-            usuarios.criar(login, nome, senha, "administrador", "", login);
+            if (oculto) {
+                usuarios.criarOculto(login, nome, senha);
+            } else {
+                usuarios.criar(login, nome, senha, "administrador", "", login);
+            }
         } catch (ErroUsuario erro) {
             saida.println(erro.getMessage());
             return 1;

@@ -1,5 +1,6 @@
 package br.com.penna.web.web;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,12 +33,18 @@ public class TratadorDeErros {
     }
 
     @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
-    public ResponseEntity<Map<String, Object>> naoEncontrado() {
+    public ResponseEntity<?> naoEncontrado(HttpServletRequest pedido) {
+        if (PaginaDeErro.doAtendimento(pedido)) {
+            return PaginaDeErro.responder(pedido, 404, "Esta página não existe.");
+        }
         return detalhe(404, "Not Found");
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<Map<String, Object>> metodoErrado(HttpRequestMethodNotSupportedException erro) {
+    public ResponseEntity<?> metodoErrado(HttpRequestMethodNotSupportedException erro, HttpServletRequest pedido) {
+        if (PaginaDeErro.doAtendimento(pedido)) {
+            return PaginaDeErro.responder(pedido, 405, "Este endereço não abre direto. Volte e use o botão da tela.");
+        }
         ResponseEntity<Map<String, Object>> resposta = detalhe(405, "Method Not Allowed");
         if (erro.getSupportedHttpMethods() == null || erro.getSupportedHttpMethods().isEmpty()) {
             return resposta;

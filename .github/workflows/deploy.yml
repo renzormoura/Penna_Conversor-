@@ -22,19 +22,20 @@ jobs:
     name: Testes da ficha
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0   # o teste de guarda compara com um commit antigo do historico
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.10"
-      - run: pip install -e . -r requirements-web.txt
+      # lxml: a versao que gravou as planilhas de referencia da paridade; httpx: os testes do site
+      - run: pip install -e . -r requirements-web.txt lxml==5.3.0 httpx==0.28.1
       # O penna_config.json real nao e versionado: os testes usam o modelo ficticio.
       - run: Copy-Item penna_config.example.json penna_config.json
         shell: powershell
-      - run: python -m unittest discover -s tests
-      - run: python -m unittest discover -s tests_ficha -t .
-      - run: python -m unittest discover -s paridade -t .
+      - run: python ferramentas/testes_ci.py discover -s tests
+      - run: python ferramentas/testes_ci.py discover -s tests_ficha -t .
+      - run: python ferramentas/testes_ci.py discover -s paridade -t .
 
   deploy:
     name: Deploy no servidor

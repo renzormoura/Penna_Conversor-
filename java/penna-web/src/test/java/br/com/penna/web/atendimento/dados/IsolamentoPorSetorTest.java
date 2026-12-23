@@ -50,8 +50,8 @@ class IsolamentoPorSetorTest {
     }
 
     @Test
-    void amigracaoCriaOsDoisSetores() {
-        assertThat(setores.listar()).extracting(SetoresRepo.Setor::nome).containsExactly("CI", "Fisioterapia");
+    void amigracaoCriaOsSetores() {
+        assertThat(setores.listar()).extracting(SetoresRepo.Setor::nome).containsExactly("CEOF", "CI", "Fisioterapia");
     }
 
     @Test

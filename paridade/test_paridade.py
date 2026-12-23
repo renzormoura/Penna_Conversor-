@@ -5,11 +5,13 @@ intencional, gere de novo (``python -m paridade.gerar_esperado``), confira o dif
 """
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from paridade import gerar_esperado as g
+from paridade import gerar_ficha
 
 
 class TestParidadeEsperado(unittest.TestCase):
@@ -29,16 +31,24 @@ class TestParidadeEsperado(unittest.TestCase):
     def test_corpus_existe(self):
         self.assertGreaterEqual(len(list(g.CORPUS.glob("*.xlsx"))), 9)
 
+    # gerados por outros comandos: o esquema do banco precisa de Docker; os da ficha sao conferidos em test_ficha
+    A_PARTE = {"MANIFESTO.json", "vetores/banco/esquema.json", "vetores/ficha/normalizacao.json", "vetores/ficha/senhas.json"}
+
+    def test_ficha(self):
+        for nome, dados in (("normalizacao", gerar_ficha._casos()), ("senhas", gerar_ficha._senhas())):
+            with self.subTest(arquivo=nome):
+                self.assertEqual(json.loads(json.dumps(dados)), json.loads((gerar_ficha.PASTA / f"{nome}.json").read_text(encoding="utf-8")))
+
     def test_mesmos_arquivos(self):
         def nomes(base: Path) -> set:
-            return {p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file()} - {"MANIFESTO.json"}
+            return {p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file()} - self.A_PARTE
         self.assertEqual(nomes(self.gerado), nomes(g.ESPERADO))
 
     def test_mesmos_bytes(self):
         for esperado in sorted(g.ESPERADO.rglob("*")):
-            if not esperado.is_file() or esperado.name == "MANIFESTO.json":
-                continue
             relativo = esperado.relative_to(g.ESPERADO)
+            if not esperado.is_file() or relativo.as_posix() in self.A_PARTE:
+                continue
             with self.subTest(arquivo=relativo.as_posix()):
                 self.assertEqual((self.gerado / relativo).read_bytes(), esperado.read_bytes())
 

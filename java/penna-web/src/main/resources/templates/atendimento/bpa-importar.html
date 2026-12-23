@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo='Importar no BPA', conteudo=~{::section})}">
+<head><title>Importar no BPA</title></head>
+<body>
+<section>
+  <h1 class="h3 mb-3"><i class="bi bi-file-earmark-medical"></i> BPA</h1>
+  <ul th:replace="~{atendimento/bpa-abas :: abas('importar')}"></ul>
+  <div class="alert alert-danger py-2" th:if="${erro != null}" th:text="${erro}">Erro</div>
+
+  <div class="alert" th:if="${importado != null}" th:classappend="${importado.gravadas > 0} ? 'alert-success' : 'alert-warning'">
+    <strong><span th:text="${importado.gravadas}">0</span> de <span th:text="${importado.linhas}">0</span> linha(s) importada(s).</strong>
+    <th:block th:each="m : ${importado.meses}" th:with="x=${m.substring(0,4) + '-' + m.substring(4)}"><a th:href="@{/atendimento/bpa/digitacao(mes=${x})}" th:text="'Ver ' + ${m.substring(4)} + '/' + ${m.substring(0,4)}">Ver</a> </th:block>
+    <div th:if="${importado.foraDoPrazo > 0}"><span th:text="${importado.foraDoPrazo}">0</span> linha(s) de meses que já passaram do prazo de apresentação ficaram de fora.</div>
+    <div th:each="a : ${importado.avisos}" th:text="${a}">Aviso</div>
+    <div th:if="${importado.totalRepetidos > 0}"><span th:text="${importado.totalRepetidos}">0</span> linha(s) já existiam no Penna <span th:text="${importado.incluiuRepetidos ? 'e entraram de novo, como pedido.' : 'e ficaram de fora.'}"></span></div>
+  </div>
+  <div class="card fv-cartao mb-3" th:if="${importado != null and !importado.repetidos.isEmpty()}"><div class="card-body">
+    <h2 class="h5">Linhas repetidas</h2>
+    <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Folha</th><th>Linha</th><th>Tipo</th><th>CNES</th><th>Data</th><th>Paciente</th><th>Procedimento</th></tr></thead>
+      <tbody><tr th:each="l : ${importado.repetidos}"><td th:text="${l.folha}">1</td><td th:text="${l.sequencia}">1</td><td th:text="${l.campos['instrumento']}">I</td>
+        <td th:text="${l.campos['cnes']}">0</td><td th:text="${l.campos['dia']}"></td><td th:text="${l.campos['nome']}"></td><td th:text="${l.campos['procedimento']}"></td></tr></tbody></table></div></div></div>
+
+  <div class="card fv-cartao mb-3"><div class="card-body"><h2 class="h5">Remessa de BPA</h2>
+    <p class="text-muted">Traz para a digitação deste setor um arquivo do BPA-Mag, de outro sistema ou de outra unidade, com os pacientes que vierem nele.</p>
+    <form method="post" class="fv-pode" enctype="multipart/form-data" action="/atendimento/bpa/importar">
+      <label class="form-label small mb-0" for="i-arq">Arquivo da remessa</label>
+      <input class="form-control mb-2" type="file" id="i-arq" name="arquivo" required>
+      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="i-rep" name="repetidos" value="1"><label class="form-check-label" for="i-rep">Importar também as linhas que já existem no Penna</label></div>
+      <button class="btn btn-primary">Importar remessa</button></form></div></div>
+
+  <div class="card fv-cartao mb-3"><div class="card-body"><h2 class="h5">Unidades, profissionais e equipes do CNES</h2>
+    <p class="text-muted">Com esta base, o Penna avisa antes do SIA quando o profissional não está na unidade com o CBO usado. Atualize todo mês.</p>
+    <div class="alert alert-success py-2" th:if="${base != null}">Base importada: <span th:text="${#lists.size(base.unidades)}">0</span> unidades, <span th:text="${#lists.size(base.profissionais)}">0</span> vínculos de profissionais, <span th:text="${#lists.size(base.servicos)}">0</span> serviços e <span th:text="${#lists.size(base.equipes)}">0</span> equipes.</div>
+    <p th:if="${cnesEm != null}">Base atual: <strong th:text="${unidades}">0</strong> unidades, importada em <span th:text="${#temporals.format(cnesEm, 'dd/MM/yyyy HH:mm')}">hoje</span>.</p>
+    <p th:if="${cnesEm == null}">Ainda não há base importada.</p>
+    <form method="post" class="fv-pode" enctype="multipart/form-data" action="/atendimento/bpa/importar/cnes">
+      <label class="form-label small mb-0" for="i-cnes">Arquivos LFCES004, LFCES018, LFCES021, LFCES032 e LFCES037 (.DBF)</label>
+      <input class="form-control mb-1" type="file" id="i-cnes" name="arquivos" accept=".dbf" multiple required>
+      <div class="form-text mb-2">São os mesmos que o APAC importa: ficam na pasta TXTCNES do mês, dentro da pasta do APAC. Escolha os cinco de uma vez.</div>
+      <button class="btn btn-primary">Atualizar base do CNES</button></form></div></div>
+</section>
+</body>
+</html>

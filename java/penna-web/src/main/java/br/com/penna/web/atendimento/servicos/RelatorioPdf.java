@@ -11,6 +11,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.apache.fontbox.ttf.TTFParser;
+import org.apache.fontbox.ttf.TrueTypeFont;
+import org.apache.pdfbox.io.RandomAccessReadBuffer;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -40,6 +43,9 @@ public final class RelatorioPdf {
     private final PDType0Font normal;
     private final PDType0Font negrito;
     private final Map<Integer, Boolean> tem = new HashMap<>();
+    /** A largura de cada letra: pedir o texto inteiro à fonte a cada tentativa de quebra fazia a lista grande levar minutos. */
+    private final Map<Integer, Float> larguras = new HashMap<>();
+    private final Map<Integer, Float> largurasDoNegrito = new HashMap<>();
     private final String marca;
     private final String titulo;
     private final String subtitulo;
@@ -68,7 +74,9 @@ public final class RelatorioPdf {
             if (in == null) {
                 throw new IOException("Fonte não encontrada: " + arquivo);
             }
-            return PDType0Font.load(doc, in, true);
+            TrueTypeFont fonte = new TTFParser(true).parse(new RandomAccessReadBuffer(in));
+            fonte.setEnableGsub(false);    // sem juntar letras (fi, fl): não muda a leitura e pesava muito em lista grande
+            return PDType0Font.load(doc, fonte, true);
         }
     }
 
@@ -99,11 +107,23 @@ public final class RelatorioPdf {
     }
 
     private float largura(PDType0Font f, String s, float tamanho) {
-        try {
-            return f.getStringWidth(s) / 1000f * tamanho;
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        Map<Integer, Float> letras = f == negrito ? largurasDoNegrito : larguras;
+        float soma = 0;
+        for (int i = 0; i < s.length();) {
+            int cp = s.codePointAt(i);
+            Float l = letras.get(cp);
+            if (l == null) {
+                try {
+                    l = f.getStringWidth(Character.toString(cp));
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+                letras.put(cp, l);
+            }
+            soma += l;
+            i += Character.charCount(cp);
         }
+        return soma / 1000f * tamanho;
     }
 
     /** Quebra o texto em linhas que cabem em {@code max} pontos. */

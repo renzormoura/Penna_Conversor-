@@ -320,7 +320,7 @@ class PacientesEFilaWebTest {
 
     @Test
     void administradorSemSetorEscolhidoNaoCadastra() throws Exception {
-        usuarios.criar("adm9", "Administrador Nove", SENHA, "administrador", "", "sistema");
+        usuarios.criarOculto("adm9", "Administrador Nove", SENHA);
         Navegador n = new Navegador();
         n.post("/atendimento/entrar", "login", "adm9", "senha", SENHA);
         HttpResponse<String> r = cadastrar(n, "Paciente Sem Setor", CPF_A);

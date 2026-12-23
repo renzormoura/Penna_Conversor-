@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import br.com.penna.nucleo.config.Configuracao;
 import br.com.penna.nucleo.referencia.Tabelas;
 import br.com.penna.nucleo.validacao.Contexto;
+import br.com.penna.web.atendimento.dados.ApacRepo;
+import br.com.penna.web.atendimento.dados.Escopo;
 import br.com.penna.web.dados.Auditoria;
 import br.com.penna.web.dados.Escrita;
 import br.com.penna.web.dados.PostgresDeTeste;
@@ -144,6 +146,116 @@ class FichasTest {
     private void marcarEnviada(int id) {
         escrita.jdbc().sql("UPDATE ficha SET estado = 'enviada' WHERE id = ?").param(id).update();
         escrita.jdbc().sql("UPDATE numero SET estado = 'enviado' WHERE ficha_id = ?").param(id).update();
+    }
+
+    @Test
+    void numeracaoEntregueAUmSetorSoEleUsaEUsaPrimeiro() {
+        Usuario caio = usuarios.criar("caio", "Caio", "senha-segura-1", "digitador", "CEOF", "adm");
+        String a = EstoqueTest.numero("7", 200, COMPETENCIA);
+        String b = EstoqueTest.numero("7", 201, COMPETENCIA);
+        Estoque.Entrega e = estoque.entregar("adm", "ceof", COMPETENCIA, a + "\n\n  " + b + "  \n" + a + "\n");
+        assertThat(e.novos()).isEqualTo(2);
+        assertThat(estoque.entregar("adm", "CEOF", COMPETENCIA, a).novos()).isZero();
+        assertThat(estoque.livres(COMPETENCIA, "oci", "CEOF")).isEqualTo(102);
+        assertThat(estoque.livres(COMPETENCIA, "oci", "SAMU")).isEqualTo(100);
+
+        assertThat(ficha(salvar(caio, entrada(paciente()))).get("numero_apac")).isEqualTo(a);
+        assertThat(ficha(salvar(bia, entrada(paciente()))).get("numero_apac")).isEqualTo(num(1));
+        assertThat(estoque.quadro()).anySatisfy(q -> assertThat(q.setor()).isEqualTo("CEOF"));
+    }
+
+    @Test
+    void numeracaoComLinhaErradaNaoGravaNada() {
+        String boa = EstoqueTest.numero("7", 300, COMPETENCIA);
+        assertThatThrownBy(() -> estoque.entregar("adm", "CEOF", COMPETENCIA, boa + "\n123\n" + boa.substring(0, 12) + "9"))
+                .hasMessageContaining("linha 2").hasMessageContaining("Nada foi gravado");
+        assertThatThrownBy(() -> estoque.entregar("adm", "CEOF", "2026", boa)).hasMessageContaining("mês");
+        assertThatThrownBy(() -> estoque.entregar("adm", "", COMPETENCIA, boa)).hasMessageContaining("setor");
+        assertThat(estoque.livres(COMPETENCIA, "oci", "CEOF")).isEqualTo(100);
+    }
+
+    // ---- o número é o mesmo do "Atendido" do CEOF ----
+
+    /** Um atendimento do CEOF, já "Atendido", do paciente do Penna; {@code numero} vazio = ainda sem número. */
+    private int atendimentoCeof(int pacienteId, String numero) {
+        int setor = escrita.jdbc().sql("SELECT id FROM atendimento.setor WHERE slug = 'ceof'").query(Integer.class)
+                .single();
+        int tipo = escrita.jdbc().sql("INSERT INTO atendimento.tipo_tratamento (setor_id, nome, numero_apac) "
+                + "VALUES (?, 'Oncologia', 'oci') ON CONFLICT (setor_id, nome) DO UPDATE SET ativo = TRUE "
+                + "RETURNING id").param(setor).query(Integer.class).single();
+        int paciente = escrita.jdbc().sql("INSERT INTO atendimento.paciente (setor_id, nome, nome_norm, cpf) "
+                + "SELECT ?, 'Inventado', 'INVENTADO', cpf FROM paciente WHERE id = ? RETURNING id")
+                .params(setor, pacienteId).query(Integer.class).single();
+        int encaminhamento = escrita.jdbc().sql("INSERT INTO atendimento.encaminhamento (paciente_id) VALUES (?) "
+                + "RETURNING id").param(paciente).query(Integer.class).single();
+        int tratamento = escrita.jdbc().sql("INSERT INTO atendimento.tratamento (encaminhamento_id, tipo_id) "
+                + "VALUES (?, ?) RETURNING id").params(encaminhamento, tipo).query(Integer.class).single();
+        return escrita.jdbc().sql("INSERT INTO atendimento.atendimento (tratamento_id, inicio, resultado, numero_apac) "
+                + "VALUES (?, TIMESTAMP '2026-06-10 08:00', 'ATENDIDO', ?) RETURNING id").params(tratamento, numero)
+                .query(Integer.class).single();
+    }
+
+    private void reservadoNoAtendimento(String numero) {
+        escrita.jdbc().sql("UPDATE numero SET estado = 'reservado', setor = 'CEOF' WHERE numero = ?").param(numero)
+                .update();
+    }
+
+    private String estadoDe(String numero) {
+        return escrita.jdbc().sql("SELECT estado FROM numero WHERE numero = ?").param(numero).query(String.class)
+                .single();
+    }
+
+    @Test
+    void fichaDoCeofUsaONumeroDoAtendimento() {
+        Usuario caio = usuarios.criar("caio", "Caio", "senha-segura-1", "digitador", "CEOF", "adm");
+        int id = paciente();
+        reservadoNoAtendimento(num(5));
+        atendimentoCeof(id, num(5));
+
+        Map<String, Object> primeira = ficha(salvar(caio, entrada(id)));
+        assertThat(primeira).containsEntry("numero_apac", num(5));
+        // um atendimento, um número: a segunda ficha do mês pega outro
+        assertThat(ficha(salvar(caio, entrada(id)))).containsEntry("numero_apac", num(1));
+
+        // descartar a ficha não tira o número do atendimento, e a próxima ficha volta a usá-lo
+        fichas.descartar(caio, (Integer) primeira.get("id"));
+        assertThat(estadoDe(num(5))).isEqualTo("reservado");
+        assertThat(ficha(salvar(caio, entrada(id)))).containsEntry("numero_apac", num(5));
+    }
+
+    @Test
+    void outroPacienteOuOutroSetorNaoUsaONumeroDoAtendimento() {
+        Usuario caio = usuarios.criar("caio", "Caio", "senha-segura-1", "digitador", "CEOF", "adm");
+        int atendido = paciente();
+        reservadoNoAtendimento(num(5));
+        atendimentoCeof(atendido, num(5));
+
+        assertThat(ficha(salvar(caio, entrada(paciente())))).containsEntry("numero_apac", num(1));
+        assertThat(ficha(salvar(ana, entrada(atendido)))).containsEntry("numero_apac", num(2));
+    }
+
+    @Test
+    void atendimentoDepoisDaFichaUsaONumeroDela() {
+        Usuario caio = usuarios.criar("caio", "Caio", "senha-segura-1", "digitador", "CEOF", "adm");
+        int id = paciente();
+        String numero = (String) ficha(salvar(caio, entrada(id))).get("numero_apac");
+        int atendimento = atendimentoCeof(id, "");
+        ApacRepo apac = new ApacRepo(escrita.jdbc());
+
+        assertThat(apac.numeroDeFicha(Escopo.todos(), atendimento, COMPETENCIA, "oci")).contains(numero);
+        apac.gravarNumero(Escopo.todos(), atendimento, numero);
+        // já casado com um atendimento, não serve a outro; e desfazer o "Atendido" não solta o número da ficha
+        assertThat(apac.numeroDeFicha(Escopo.todos(), atendimentoCeof2(id), COMPETENCIA, "oci")).isEmpty();
+        apac.gravarNumero(Escopo.todos(), atendimento, "");
+        estoque.liberarDoAtendimento(numero, "caio");
+        assertThat(estadoDe(numero)).isEqualTo("reservado");
+    }
+
+    /** Segundo horário do mesmo tratamento. */
+    private int atendimentoCeof2(int pacienteId) {
+        return escrita.jdbc().sql("INSERT INTO atendimento.atendimento (tratamento_id, inicio, resultado) "
+                + "SELECT tratamento_id, TIMESTAMP '2026-06-12 08:00', 'ATENDIDO' FROM atendimento.atendimento "
+                + "ORDER BY id DESC LIMIT 1 RETURNING id").query(Integer.class).single();
     }
 
     // ---- salvar ----

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{atendimento/layout :: pagina(titulo=${proprio ? 'Meu perfil' : 'Dados profissionais'}, conteudo=~{::section})}">
+<head><title>Meu perfil</title></head>
+<body>
+<section>
+  <a class="small text-decoration-none" th:if="${!proprio}" th:href="${pessoa.voltar}"><i class="bi bi-arrow-left"></i> Voltar</a>
+  <h1 class="h3 mb-1"><i class="bi bi-person-vcard"></i> <span th:text="${proprio ? 'Meu perfil' : 'Dados profissionais'}">Meu perfil</span></h1>
+  <p class="text-muted"><strong th:text="${pessoa.nome}">Nome</strong> · <span th:text="${pessoa.login}">login</span></p>
+  <div class="alert alert-success py-2" th:if="${salvo}">Dados salvos.</div>
+  <div class="alert alert-danger py-2" th:if="${erro != null}" th:text="${erro}">Erro.</div>
+
+  <div class="card fv-cartao" style="max-width:860px"><div class="card-body">
+    <h2 class="h5">Dados para o faturamento</h2>
+    <p class="small text-muted">Quem atende precisa de <strong>Cartão SUS</strong> e <strong>CBO</strong> para o atendimento ser faturado. O que faltar pode ser completado depois.</p>
+    <form method="post" th:action="@{${pessoa.acao}}">
+      <div th:replace="~{atendimento/campos-profissional :: campos(${campos})}">Campos</div>
+      <button class="btn btn-primary mt-3">Salvar</button>
+      <a class="btn btn-outline-secondary mt-3" th:if="${proprio}" href="/atendimento/senha"><i class="bi bi-key"></i> Trocar senha</a>
+    </form>
+  </div></div>
+</section>
+</body>
+</html>

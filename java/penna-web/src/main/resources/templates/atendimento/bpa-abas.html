@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- As partes do BPA. A coordenação só tem a conferência, o relatório e as consultas. -->
+<ul class="nav nav-tabs mb-3" th:fragment="abas(atual)">
+  <li class="nav-item"><a class="nav-link" th:classappend="${atual == 'mes'} ? 'active'" href="/atendimento/bpa"><i class="bi bi-check2-square"></i> Conferir e gerar</a></li>
+  <li class="nav-item" th:if="${acesso.gereUsuarios}"><a class="nav-link" th:classappend="${atual == 'digitacao'} ? 'active'" href="/atendimento/bpa/digitacao"><i class="bi bi-keyboard"></i> Digitar</a></li>
+  <li class="nav-item" th:if="${acesso.gereUsuarios}"><a class="nav-link" th:classappend="${atual == 'importar'} ? 'active'" href="/atendimento/bpa/importar"><i class="bi bi-box-arrow-in-down"></i> Importar</a></li>
+  <li class="nav-item"><a class="nav-link" th:classappend="${atual == 'consultas'} ? 'active'" href="/atendimento/bpa/consultas"><i class="bi bi-search"></i> Consultar tabelas</a></li>
+  <li class="nav-item" th:if="${acesso.gereUsuarios}"><a class="nav-link" th:classappend="${atual == 'codigos'} ? 'active'" href="/atendimento/bpa/codigos"><i class="bi bi-sliders"></i> Códigos do setor</a></li>
+</ul>
+</body>
+</html>

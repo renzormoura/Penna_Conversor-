@@ -42,6 +42,12 @@ public final class EquipeRepo {
                 .query(EquipeRepo::linha).optional();
     }
 
+    /** O escopo é o setor CEOF? */
+    public boolean doCeof(Escopo escopo) {
+        return escopo.aplicar(jdbc.sql("SELECT EXISTS (SELECT 1 FROM atendimento.setor WHERE slug = 'ceof' AND "
+                + escopo.condicao("id") + ")")).query(Boolean.class).single();
+    }
+
     /** Dá o perfil ao usuário no setor do escopo (que precisa ser um só). */
     public void criarPerfil(Escopo escopo, int usuarioId, PerfisRepo.Perfil perfil, boolean deveTrocarSenha) {
         jdbc.sql("INSERT INTO atendimento.perfil_usuario (usuario_id, perfil, setor_id, deve_trocar_senha) "

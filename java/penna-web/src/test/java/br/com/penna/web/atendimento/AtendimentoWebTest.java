@@ -152,7 +152,8 @@ class AtendimentoWebTest {
         assertThat(errada.body()).contains("Login ou senha incorretos.");
         HttpResponse<String> certa = n.entrar("adm1", SENHA);
         assertThat(certa.statusCode()).isEqualTo(302);
-        assertThat(local(certa)).endsWith("/atendimento");
+        // o faturamento trabalha no Penna
+        assertThat(local(certa)).endsWith("/?penna");
     }
 
     @Test
@@ -206,13 +207,75 @@ class AtendimentoWebTest {
     }
 
     @Test
-    void usuarioDoPennaSemPerfilDeAtendimentoNaoEntra() throws Exception {
-        usuarios.criar("digitador9", "Digitador", SENHA, "digitador", "apac", "sistema");
+    void quemSoDigitaNoPennaEntraComoFuncionarioDoCeof() throws Exception {
+        usuarios.criar("digitador9", "Digitador", SENHA, "digitador", "ceof", "sistema");
         Navegador n = new Navegador();
-        n.entrar("digitador9", SENHA);
-        HttpResponse<String> r = n.get("/atendimento");
-        assertThat(r.statusCode()).isEqualTo(403);
-        assertThat(r.body()).contains("Sem acesso ao Atendimento");
+        assertThat(local(n.entrar("digitador9", SENHA))).endsWith("/atendimento");
+        assertThat(n.get("/atendimento").body()).contains("CEOF").contains("Voltar ao Penna")
+                .doesNotContain("/atendimento/auditoria").doesNotContain("/atendimento/usuarios");
+        assertThat(n.get("/atendimento/usuarios").statusCode()).isEqualTo(403);
+    }
+
+    private Navegador logado(String login) throws Exception {
+        Navegador n = new Navegador();
+        assertThat(n.entrar(login, SENHA).statusCode()).isEqualTo(302);
+        return n;
+    }
+
+    private int novaConta(Navegador n, String tipo, String login, String setor) throws Exception {
+        return n.post("/atendimento/usuarios/novo", "tipo=" + tipo + "&setor=" + setor + "&login=" + login + "&nome=Nome+"
+                + login + "&senha=" + SENHA, true).statusCode();
+    }
+
+    private int idDe(String login) {
+        return escrita.jdbc().sql("SELECT id FROM usuario WHERE login = :l").param("l", login).query(Integer.class)
+                .single();
+    }
+
+    @Test
+    void faturamentoCadastraEMasterSoOlha() throws Exception {
+        usuarios.criar("fat1", "Fatura Um", SENHA, "administrador", "", "sistema");
+        usuarios.criar("mestre1", "Mestre Um", SENHA, "master", "", "sistema");
+        Navegador fat = logado("fat1");
+        String ci = String.valueOf(setor("ci"));
+        assertThat(novaConta(fat, "COORDENACAO", "novacoord", ci)).isEqualTo(200);
+        assertThat(novaConta(fat, "FUNCIONARIO", "novofunc", ci)).isEqualTo(200);
+        assertThat(novaConta(fat, "FATURAMENTO", "novofat", "")).isEqualTo(200);
+        assertThat(novaConta(fat, "MASTER", "novomestre", "")).isEqualTo(200);
+        assertThat(fat.get("/atendimento/usuarios").body()).contains("Nome novacoord").contains("Nome novofunc")
+                .contains("Nome novofat").doesNotContain("Nome novomestre");
+        // o faturamento não mexe no master nem agenda nada
+        assertThat(fat.post("/atendimento/usuarios/" + idDe("mestre1") + "/ativo", "ativo=false", true).statusCode())
+                .isEqualTo(403);
+        assertThat(fat.post("/atendimento/encaminhamentos", "x=1", true).statusCode()).isEqualTo(403);
+
+        Navegador master = logado("mestre1");
+        assertThat(master.get("/atendimento/auditoria").statusCode()).isEqualTo(200);
+        assertThat(master.get("/atendimento/usuarios").statusCode()).isEqualTo(200);
+        assertThat(novaConta(master, "FUNCIONARIO", "naopode", ci)).isEqualTo(403);
+        assertThat(master.post("/atendimento/encaminhamentos", "x=1", true).statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void oAdministradorEscondidoNaoApareceParaNinguem() throws Exception {
+        usuarios.criar("fat2", "Fatura Dois", SENHA, "administrador", "", "sistema");
+        usuarios.criarOculto("sombra", "Pessoa Sombra", SENHA);
+        Navegador sombra = logado("sombra");
+        // o que ele faz pelas telas também não aparece para os outros
+        assertThat(novaConta(sombra, "FATURAMENTO", "feito", "")).isEqualTo(200);
+        assertThat(sombra.get("/atendimento/usuarios").body()).contains("Pessoa Sombra");
+        assertThat(sombra.get("/atendimento/auditoria?origem=penna").body()).contains("Pessoa Sombra");
+        Navegador fat = logado("fat2");
+        for (String caminho : new String[] {"/atendimento/usuarios", "/atendimento/auditoria",
+            "/atendimento/auditoria?origem=penna"}) {
+            assertThat(fat.get(caminho).body()).contains("Fatura Dois").doesNotContain("Sombra")
+                    .doesNotContain("sombra");
+        }
+        int id = idDe("sombra");
+        assertThat(fat.post("/atendimento/usuarios/" + id + "/ativo", "ativo=false", true).statusCode()).isEqualTo(404);
+        assertThat(fat.post("/atendimento/usuarios/" + id + "/senha", "senha=outra-senha-9", true).statusCode())
+                .isEqualTo(404);
+        assertThat(usuarios.listar()).extracting(u -> u.get("login")).doesNotContain("sombra");
     }
 
     @Test

@@ -45,12 +45,20 @@
         Não compartilhe a sua senha: cada pessoa tem o seu usuário e tudo o que é feito fica registrado com o nome de quem fez.
         Para trocar a senha, use <a th:href="@{/atendimento/senha}">Trocar senha</a>. No primeiro acesso, o sistema pede uma senha nova.
       </div></div></div>
+    <div class="accordion-item" th:if="${acesso.gereUsuarios()}"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#h8">Para o faturamento</button></h2>
+      <div id="h8" class="accordion-collapse collapse" data-bs-parent="#ajuda"><div class="accordion-body"><ul class="mb-0">
+        <li><strong>Configurações → Setores:</strong> crie, renomeie ou desative setores e informe o CNES de cada um.</li>
+        <li><strong>Configurações → Tratamentos e listas:</strong> com o setor escolhido, crie e edite os tratamentos e os códigos do SUS deles.</li>
+        <li><strong>BPA → Códigos do setor:</strong> os dados do órgão, os códigos de todos os tratamentos juntos e o CID de cada indicação.</li>
+      </ul></div></div></div>
     <div class="accordion-item" th:if="${acesso.coordena()}"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#h7">Para a coordenação</button></h2>
       <div id="h7" class="accordion-collapse collapse" data-bs-parent="#ajuda"><div class="accordion-body"><ul class="mb-0">
         <li><strong>Configurações → Tratamentos e listas:</strong> inclua, renomeie ou desative tratamentos, indicações, unidades que encaminham e motivos de saída. Desativar tira das escolhas novas, mas não apaga o histórico.</li>
         <li><strong>Configurações → Equipe:</strong> crie contas (senha provisória), redefina senhas, revogue acessos e escolha quais agendas cada pessoa enxerga.</li>
-        <li><strong>Auditoria:</strong> mostra quem fez o quê, com filtros por pessoa, tipo, data e paciente.</li>
-        <li><strong>Atendimentos recebidos:</strong> lista o que o faturamento recebe (só "Atendido", a partir de 01/01/2027).</li>
+        <li><strong>Auditoria:</strong> é vista só pelo faturamento, pelo master e pelo administrador.</li>
+        <li><strong>Rota (Centro Integrado):</strong> a rota dos carros por dia da semana: quem é buscado e levado, veículo e horários. Dá para imprimir, baixar em PDF ou para o Excel.</li>
+        <li><strong>Numeração APAC (faturamento):</strong> escreva os números, um por linha, escolha o setor e o mês; o setor passa a usá-los.</li>
+        <li><strong>Faturamento:</strong> lista os atendimentos do setor para o faturamento (só "Atendido", a partir da data mostrada no alto da tela).</li>
       </ul></div></div></div>
   </div>
 </section>

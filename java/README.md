@@ -47,7 +47,7 @@ As versões de tudo ficam fixas no `pom.xml` desta pasta. Os módulos não repet
 
 ## Imagem Docker
 
-O `Dockerfile` desta pasta é um **rascunho** e não substitui o da raiz, que é o Python e está em uso. Para construir:
+O `Dockerfile` desta pasta não substitui o da raiz, que é o Python e está em uso. No servidor, a versão Java entra pelo `docker-compose.java.yml` da raiz, só no dia do corte (F7). Para construir:
 
 ```powershell
 docker build -f java/Dockerfile -t penna-web-java java

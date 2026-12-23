@@ -84,7 +84,92 @@
       <label class="form-label" th:for="${prefixo} + 'observacoes'">Observações</label>
       <textarea class="form-control" rows="2" th:id="${prefixo} + 'observacoes'" th:name="${prefixo} + 'observacoes'" th:text="${v[prefixo + 'observacoes']}"></textarea>
     </div>
+    <div class="col-12">
+      <h3 class="h6 text-muted text-uppercase mb-2">Dados para o faturamento (BPA)</h3>
+      <div class="row g-3">
+        <div class="col-6 col-md-3">
+          <label class="form-label" th:for="${prefixo} + 'raca'">Raça/cor</label>
+          <select class="form-select" th:id="${prefixo} + 'raca'" th:name="${prefixo} + 'raca'">
+            <option value="">Escolha…</option>
+            <option value="01" th:selected="${v[prefixo + 'raca'] == '01' or v[prefixo + 'raca'] == '1'}">Branca</option>
+            <option value="02" th:selected="${v[prefixo + 'raca'] == '02' or v[prefixo + 'raca'] == '2'}">Preta</option>
+            <option value="03" th:selected="${v[prefixo + 'raca'] == '03' or v[prefixo + 'raca'] == '3'}">Parda</option>
+            <option value="04" th:selected="${v[prefixo + 'raca'] == '04' or v[prefixo + 'raca'] == '4'}">Amarela</option>
+            <option value="05" th:selected="${v[prefixo + 'raca'] == '05' or v[prefixo + 'raca'] == '5'}">Indígena</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" th:for="${prefixo} + 'etnia'">Etnia (só indígena)</label>
+          <input class="form-control" th:classappend="${erros[prefixo + 'etnia'] != null} ? 'is-invalid'" type="text"
+                 data-busca="etnia" th:id="${prefixo} + 'etnia'" th:name="${prefixo} + 'etnia'" th:value="${v[prefixo + 'etnia']}" maxlength="4">
+          <div class="invalid-feedback" th:text="${erros[prefixo + 'etnia']}"></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" th:for="${prefixo} + 'cep'">CEP</label>
+          <input class="form-control" th:classappend="${erros[prefixo + 'cep'] != null} ? 'is-invalid'" type="text" inputmode="numeric"
+                 th:attr="data-cep-para=${prefixo} + 'municipio_ibge'" th:id="${prefixo} + 'cep'" th:name="${prefixo} + 'cep'" th:value="${v[prefixo + 'cep']}" maxlength="10">
+          <div class="invalid-feedback" th:text="${erros[prefixo + 'cep']}"></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" th:for="${prefixo} + 'cod_logradouro'">Tipo de via</label>
+          <input class="form-control" th:classappend="${erros[prefixo + 'cod_logradouro'] != null} ? 'is-invalid'" type="text" inputmode="numeric"
+                 data-busca="logradouro" th:id="${prefixo} + 'cod_logradouro'" th:name="${prefixo} + 'cod_logradouro'" th:value="${v[prefixo + 'cod_logradouro']}" maxlength="3">
+          <div class="invalid-feedback" th:text="${erros[prefixo + 'cod_logradouro']}"></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" th:for="${prefixo} + 'complemento'">Complemento</label>
+          <input class="form-control" th:classappend="${erros[prefixo + 'complemento'] != null} ? 'is-invalid'" type="text"
+                 th:id="${prefixo} + 'complemento'" th:name="${prefixo} + 'complemento'" th:value="${v[prefixo + 'complemento']}" maxlength="30">
+          <div class="invalid-feedback" th:text="${erros[prefixo + 'complemento']}"></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" th:for="${prefixo} + 'municipio_ibge'">Município (IBGE)</label>
+          <input class="form-control" th:classappend="${erros[prefixo + 'municipio_ibge'] != null} ? 'is-invalid'" type="text" inputmode="numeric"
+                 data-busca="municipio" th:id="${prefixo} + 'municipio_ibge'" th:name="${prefixo} + 'municipio_ibge'" th:value="${v[prefixo + 'municipio_ibge']}" maxlength="7">
+          <div class="invalid-feedback" th:text="${erros[prefixo + 'municipio_ibge']}"></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" th:for="${prefixo} + 'nacionalidade'">Nacionalidade</label>
+          <input class="form-control" th:classappend="${erros[prefixo + 'nacionalidade'] != null} ? 'is-invalid'" type="text" inputmode="numeric"
+                 data-busca="nacionalidade" th:id="${prefixo} + 'nacionalidade'" th:name="${prefixo} + 'nacionalidade'" th:value="${v[prefixo + 'nacionalidade']}" maxlength="3">
+          <div class="invalid-feedback" th:text="${erros[prefixo + 'nacionalidade']}"></div>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" th:for="${prefixo} + 'situacao_rua'">Vive na rua?</label>
+          <select class="form-select" th:id="${prefixo} + 'situacao_rua'" th:name="${prefixo} + 'situacao_rua'">
+            <option value="">Escolha…</option>
+            <option value="N" th:selected="${v[prefixo + 'situacao_rua'] == 'N'}">Não</option>
+            <option value="S" th:selected="${v[prefixo + 'situacao_rua'] == 'S'}">Sim</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" th:for="${prefixo} + 'sem_cpf'">Não tem CPF?</label>
+          <select class="form-select" th:id="${prefixo} + 'sem_cpf'" th:name="${prefixo} + 'sem_cpf'">
+            <option value="">Tem, ou não sei</option>
+            <option value="S" th:selected="${v[prefixo + 'sem_cpf'] == 'S'}">A pessoa não tem CPF</option>
+          </select>
+        </div>
+      </div>
+    </div>
   </div>
+  <script th:attr="data-prefixo=${prefixo}">
+    (function () {
+      const p = document.currentScript.dataset.prefixo || "", campo = (n) => document.getElementById(p + n);
+      const novo = !campo("nome").defaultValue;
+      ["cpf", "cns"].forEach((qual) => campo(qual).addEventListener("change", async () => {
+        const n = campo(qual).value.replace(/\D/g, "");
+        if (n.length !== (qual === "cpf" ? 11 : 15)) return;
+        const r = await fetch("/atendimento/pacientes/do-banco", { method: "POST", body: new URLSearchParams({ [qual]: n }) });
+        if (!r.ok) return;
+        for (const [nome, valor] of Object.entries(await r.json())) {
+          const el = campo(nome);
+          const padrao = novo && ["nacionalidade", "cod_logradouro", "municipio_ibge"].includes(nome) && el && el.value === el.defaultValue;
+          if (el && (!el.value || padrao)) el.value = nome === "raca" ? valor.padStart(2, "0") : valor;
+        }
+      }));
+    })();
+  </script>
+  <script src="/atendimento/estatico/bpa.js"></script>
 </div>
 </body>
 </html>

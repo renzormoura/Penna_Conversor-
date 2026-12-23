@@ -9,6 +9,7 @@
   <div class="alert alert-danger" th:if="${erros['_'] != null}" th:text="${erros['_']}">Erro</div>
   <div class="alert alert-danger" th:if="${!erros.isEmpty() and erros['_'] == null}">Confira os campos destacados em vermelho.</div>
 
+  <div class="alert alert-info" th:if="${completado}">Completei com o cadastro que o Penna já tinha. Confira antes de salvar.</div>
   <form method="post" action="/atendimento/encaminhamentos/novo">
     <input type="hidden" name="paciente" th:if="${paciente != null}" th:value="${paciente.id}">
 

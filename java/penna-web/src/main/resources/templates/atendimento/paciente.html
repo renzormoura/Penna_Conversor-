@@ -14,8 +14,8 @@
     <span class="badge text-bg-warning" th:if="${paciente.cadastroIncompleto}">cadastro incompleto</span>
     <span class="badge text-bg-secondary" th:if="${paciente.arquivado}">arquivado</span>
     <a class="btn btn-outline-secondary" target="_blank" th:href="@{/atendimento/relatorios/ficha/{id}(id=${paciente.id})}"><i class="bi bi-file-earmark-pdf"></i> Ficha em PDF</a>
-    <a class="btn btn-primary" th:if="${!paciente.arquivado}" th:href="@{/atendimento/encaminhamentos/novo(paciente=${paciente.id})}"><i class="bi bi-file-earmark-plus"></i> Novo encaminhamento</a>
-    <a class="btn btn-outline-secondary" th:if="${!paciente.arquivado}" th:href="@{/atendimento/pacientes/{id}/editar(id=${paciente.id})}"><i class="bi bi-pencil"></i> Editar</a>
+    <a class="btn btn-primary fv-escreve" th:if="${!paciente.arquivado}" th:href="@{/atendimento/encaminhamentos/novo(paciente=${paciente.id})}"><i class="bi bi-file-earmark-plus"></i> Novo encaminhamento</a>
+    <a class="btn btn-outline-secondary fv-escreve" th:if="${!paciente.arquivado}" th:href="@{/atendimento/pacientes/{id}/editar(id=${paciente.id})}"><i class="bi bi-pencil"></i> Editar</a>
     <form method="post" th:if="${acesso.coordena and !paciente.arquivado}" th:action="@{/atendimento/pacientes/{id}/arquivar(id=${paciente.id})}"
           onsubmit="return confirm('Arquivar este paciente? Os dados continuam guardados.');">
       <button class="btn btn-outline-danger" type="submit"><i class="bi bi-archive"></i> Arquivar</button>
@@ -73,7 +73,7 @@
             <small class="text-muted" th:if="${t.saida != null}">saída em <span th:text="${fmt.data(t.saida)}"></span><span th:if="${t.motivoSaida != null}"> — <span th:text="${t.motivoSaida}"></span></span></small>
             <a class="btn btn-sm btn-outline-primary ms-auto" th:if="${!paciente.arquivado and (t.situacao == 'AGUARDANDO' or t.situacao == 'AGENDADO' or t.situacao == 'ATENDIDO')}"
                th:href="@{/atendimento/agenda(tratamento=${t.id})}"><i class="bi bi-calendar-plus"></i> Agendar</a>
-            <button type="button" class="btn btn-sm btn-outline-secondary" th:if="${!paciente.arquivado}"
+            <button type="button" class="btn btn-sm btn-outline-secondary fv-escreve" th:if="${!paciente.arquivado}"
                     th:attr="hx-get=@{/atendimento/tratamentos/{id}/acoes(id=${t.id})}" hx-target="#janela" hx-swap="innerHTML">Ações</button>
           </div>
         </div>

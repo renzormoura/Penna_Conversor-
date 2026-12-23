@@ -1,11 +1,19 @@
 package br.com.penna.web.atendimento.web;
 
+import br.com.penna.web.atendimento.dados.PerfisRepo.Perfil;
 import br.com.penna.web.atendimento.dados.SetoresRepo;
 import br.com.penna.web.atendimento.dados.SetoresRepo.Setor;
+import br.com.penna.web.atendimento.servicos.AgendaServico;
+import br.com.penna.web.atendimento.servicos.DashboardServico;
+import br.com.penna.web.atendimento.servicos.InicioServico;
 import br.com.penna.web.ponte.PonteDaSessao;
 import br.com.penna.web.web.Sessoes;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpHeaders;
@@ -29,17 +37,42 @@ public class AtendimentoControlador {
     private final ContextoWeb contexto;
     private final SetoresRepo setores;
 
-    public AtendimentoControlador(ContextoWeb contexto, SetoresRepo setores) {
+    private final InicioServico inicio;
+    private final AgendaServico agenda;
+    private final DashboardServico dashboard;
+
+    public AtendimentoControlador(ContextoWeb contexto, SetoresRepo setores, InicioServico inicio, AgendaServico agenda,
+            DashboardServico dashboard) {
         this.contexto = contexto;
         this.setores = setores;
+        this.inicio = inicio;
+        this.agenda = agenda;
+        this.dashboard = dashboard;
+    }
+
+    private static LocalDate data(String valor) {
+        try {
+            return valor == null || valor.isBlank() ? null : LocalDate.parse(valor.strip());
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 
     @GetMapping({"", "/"})
-    public String inicio(HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
+    public String inicio(@RequestParam(name = "data", required = false) String dia,
+            @RequestParam(name = "mes", required = false) String mes, HttpServletRequest pedido,
+            HttpServletResponse resposta, Model modelo) {
         ContextoWeb.Tela tela = contexto.tela(pedido, resposta);
         if (!tela.seguir()) {
             return tela.desvio();
         }
+        LocalDateTime agora = LocalDateTime.now();
+        dashboard.registrarRetratoHoje(agora.toLocalDate());
+        LocalDate mesPedido = data(mes);
+        InicioServico.Inicio i = inicio.montar(tela.escopo(), agenda.visibilidade(tela.acesso()), data(dia),
+                mesPedido == null ? null : YearMonth.from(mesPedido), agora);
+        modelo.addAttribute("i", i);
+        modelo.addAttribute("origem", "/atendimento/?data=" + i.dia() + "&mes=" + i.mes());
         contexto.preencher(modelo, tela, "inicio");
         return "atendimento/inicio";
     }
@@ -66,7 +99,10 @@ public class AtendimentoControlador {
         }
         String novo = contexto.sessoes().trocarCodigo(obtida.codigo());
         resposta.addHeader(HttpHeaders.SET_COOKIE, contexto.cookie(ContextoWeb.COOKIE_DA_SESSAO, novo).toString());
-        return "redirect:/atendimento";
+        // o faturamento trabalha no Penna e vai direto para lá
+        boolean faturamento = contexto.acessoDe(contexto.sessoes().obter(novo).sessao().ponte())
+                .map(a -> a.perfil() == Perfil.FATURAMENTO).orElse(true);
+        return faturamento ? "redirect:/?penna" : "redirect:/atendimento";
     }
 
     /** O administrador escolhe o setor que está vendo (ou todos). Os demais perfis nunca saem do próprio setor. */
@@ -78,7 +114,7 @@ public class AtendimentoControlador {
         if (!tela.seguir()) {
             return tela.desvio().startsWith("redirect:") ? tela.desvio() : "redirect:/atendimento";
         }
-        if (tela.acesso().administrador()) {
+        if (tela.acesso().veTudo()) {
             String valor;
             try {
                 valor = setores.porId(Integer.parseInt(setor)).filter(Setor::ativo).map(s -> String.valueOf(s.id()))

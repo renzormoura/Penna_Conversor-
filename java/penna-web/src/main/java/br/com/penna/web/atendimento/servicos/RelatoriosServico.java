@@ -33,6 +33,8 @@ import java.util.function.Function;
 /** Monta os relatórios em PDF. Cada método devolve os bytes do arquivo. */
 public final class RelatoriosServico {
 
+    private static final int MAXIMO_NA_LISTA = 50_000;
+
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -225,7 +227,7 @@ public final class RelatoriosServico {
 
     public byte[] listaPacientes(Escopo escopo, String busca, String marca, String autor) {
         boolean semBusca = busca == null || busca.isBlank();
-        List<Paciente> lista = semBusca ? pacientes.listar(escopo, 5000) : pacientes.buscar(escopo, busca.strip(), 5000);
+        List<Paciente> lista = semBusca ? pacientes.listar(escopo, MAXIMO_NA_LISTA) : pacientes.buscar(escopo, busca.strip(), MAXIMO_NA_LISTA);
         LocalDate hoje = LocalDate.now();
         RelatorioPdf pdf = new RelatorioPdf(marca, "Lista de pacientes",
                 lista.size() + " paciente(s)" + (semBusca ? "" : " · busca: " + busca.strip()), autor);

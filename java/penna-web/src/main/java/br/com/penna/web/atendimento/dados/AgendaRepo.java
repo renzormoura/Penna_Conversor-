@@ -113,6 +113,14 @@ public final class AgendaRepo {
                 .query(AgendaRepo::linha).list();
     }
 
+    /** O tratamento de outro horário (agendado ou atendido) deste paciente no mesmo dia e hora, se houver. */
+    public Optional<String> repetido(Escopo escopo, int pacienteId, LocalDateTime inicio, Integer exceto) {
+        String sql = SELECT + "WHERE p.id = :paciente AND a.inicio = :inicio AND a.resultado IN ('AGENDADO', 'ATENDIDO') AND "
+                + "a.id <> :exceto AND " + escopo.condicao("p.setor_id") + " ORDER BY a.id LIMIT 1";
+        return escopo.aplicar(jdbc.sql(sql).param("paciente", pacienteId).param("inicio", inicio)
+                .param("exceto", exceto == null ? 0 : exceto)).query(AgendaRepo::linha).optional().map(Horario::tratamento);
+    }
+
     /**
      * Marca um horário para o tratamento (que deve ser do escopo, de paciente não arquivado e ainda ativo). O profissional,
      * se vier, deve ter perfil no setor do paciente.

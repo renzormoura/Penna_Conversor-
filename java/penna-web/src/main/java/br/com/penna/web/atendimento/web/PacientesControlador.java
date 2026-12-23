@@ -1,11 +1,13 @@
 package br.com.penna.web.atendimento.web;
 
 import br.com.penna.web.atendimento.dados.BairrosRepo;
+import br.com.penna.web.atendimento.dados.BpaRepo;
 import br.com.penna.web.atendimento.dados.EncaminhamentosRepo;
 import br.com.penna.web.atendimento.dados.EventosRepo;
 import br.com.penna.web.atendimento.dados.NaoEncontrado;
 import br.com.penna.web.atendimento.dados.PacientesRepo;
 import br.com.penna.web.atendimento.dados.PacientesRepo.Paciente;
+import br.com.penna.web.atendimento.servicos.Documentos;
 import br.com.penna.web.atendimento.servicos.PacientesServico;
 import br.com.penna.web.atendimento.servicos.Retorno;
 import jakarta.servlet.http.HttpServletRequest;
@@ -39,15 +41,17 @@ public class PacientesControlador {
     private final EncaminhamentosRepo encaminhamentos;
     private final EventosRepo eventos;
     private final PacientesServico servico;
+    private final BpaRepo bpa;
 
     public PacientesControlador(ContextoWeb contexto, PacientesRepo pacientes, BairrosRepo bairros,
-            EncaminhamentosRepo encaminhamentos, EventosRepo eventos, PacientesServico servico) {
+            EncaminhamentosRepo encaminhamentos, EventosRepo eventos, PacientesServico servico, BpaRepo bpa) {
         this.contexto = contexto;
         this.pacientes = pacientes;
         this.bairros = bairros;
         this.encaminhamentos = encaminhamentos;
         this.eventos = eventos;
         this.servico = servico;
+        this.bpa = bpa;
     }
 
     @GetMapping
@@ -84,6 +88,37 @@ public class PacientesControlador {
         return "atendimento/pacientes :: resultados";
     }
 
+    /** O cadastro do Penna de um CPF ou CNS inteiro, para completar o formulário enquanto se digita. */
+    @PostMapping("/do-banco")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public Map<String, String> doBanco(@RequestParam(name = "cpf", defaultValue = "") String cpf,
+            @RequestParam(name = "cns", defaultValue = "") String cns, HttpServletRequest pedido, HttpServletResponse resposta) {
+        ContextoWeb.exigirOrigemPropria(pedido);
+        ContextoWeb.Tela tela = contexto.tela(pedido, resposta);
+        resposta.setHeader("Cache-Control", "no-store");
+        return tela.seguir() ? bpa.doBanco(tela.escopo(), Documentos.soDigitos(cpf), Documentos.soDigitos(cns)) : Map.of();
+    }
+
+    /** O que já vem escrito no cadastro novo: brasileiro, rua, e o município informado nos códigos do BPA. */
+    static Map<String, String> iniciais(BpaRepo bpa, br.com.penna.web.atendimento.dados.Escopo escopo) {
+        Map<String, String> v = new HashMap<>(Map.of("nacionalidade", "010", "cod_logradouro", "081"));
+        v.put("municipio_ibge", bpa.orgao(escopo).municipioIbge());
+        return v;
+    }
+
+    /** Preenche em {@code v} (com o prefixo) só o que está vazio; devolve se preencheu algo. */
+    static boolean completar(Map<String, String> v, Map<String, String> de, String prefixo) {
+        boolean mudou = false;
+        for (Map.Entry<String, String> x : de.entrySet()) {
+            String atual = v.get(prefixo + x.getKey());
+            if ((atual == null || atual.isBlank()) && !x.getValue().isBlank()) {
+                v.put(prefixo + x.getKey(), x.getValue());
+                mudou = true;
+            }
+        }
+        return mudou;
+    }
+
     private void listasDoFormulario(Model modelo) {
         modelo.addAttribute("bairros", bairros.listar());
     }
@@ -94,7 +129,7 @@ public class PacientesControlador {
         if (!tela.seguir()) {
             return tela.desvio();
         }
-        formulario(modelo, tela, null, new HashMap<>(), Map.of());
+        formulario(modelo, tela, null, iniciais(bpa, tela.escopo()), Map.of());
         return "atendimento/paciente-form";
     }
 
@@ -139,7 +174,11 @@ public class PacientesControlador {
         }
         Paciente p = pacientes.obter(tela.escopo(), id).filter(x -> !x.arquivado())
                 .orElseThrow(() -> new NaoEncontrado("Paciente"));
-        formulario(modelo, tela, p, valores(p), Map.of());
+        Map<String, String> v = valores(p);
+        v.putAll(bpa.dadosDoPaciente(tela.escopo(), id));
+        modelo.addAttribute("completado", completar(v, bpa.doBanco(tela.escopo(), p.cpf(), p.cns()), ""));
+        completar(v, iniciais(bpa, tela.escopo()), "");
+        formulario(modelo, tela, p, v, Map.of());
         return "atendimento/paciente-form";
     }
 

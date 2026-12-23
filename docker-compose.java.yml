@@ -1,0 +1,23 @@
+# Penna Web em JAVA no servidor (para usar SO no dia do corte, F7). Troca apenas o site: o banco, os volumes, a porta,
+# o .env e a pasta config/ continuam os mesmos do docker-compose.yml.
+#
+# Ligar: acrescentar esta linha ao .env do servidor e rodar  ./atualizar.sh --forcar
+#     COMPOSE_FILE=docker-compose.yml:docker-compose.java.yml
+# Voltar para o Python: apagar a linha do .env e rodar  docker compose up -d --build
+#
+# Primeiro administrador:  docker compose exec penna-web java -jar /app/penna-web.jar --criar-admin
+services:
+  penna-web:
+    build:
+      context: java
+      dockerfile: Dockerfile
+    image: penna-web-java:latest                 # nome proprio: a imagem do Python (penna-web) fica guardada para a volta
+    environment:
+      PENNA_APP_DIR: /app
+      PENNA_CONFIG_DIR: /config
+      # a porta so abre para o proprio servidor: o endereco e o https que o proxy informa valem (como FORWARDED_ALLOW_IPS)
+      SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES: ".*"
+    volumes:
+      - ./dados/bases_sia:/app/dados/bases_sia:ro
+      - ./dados/modelo_ficha_oci_oftalmologia.xlsx:/app/dados/modelo_ficha_oci_oftalmologia.xlsx:ro
+      - ./dados/modelo_prontuario.xlsx:/app/dados/modelo_prontuario.xlsx:ro

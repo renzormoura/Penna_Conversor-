@@ -177,4 +177,29 @@ class PontePerfisTest extends BasePonte {
         assertThat(resumo).containsEntry("pode_importar", false).containsEntry("competencia", COMPETENCIA);
         assertThat(chamar(ceci, "numeros_resumo", COMPETENCIA)).containsEntry("pode_importar", true);
     }
+
+    @Test
+    void aContaEscondidaNaoSaiPelaTelaDoPenna() {
+        servicos.usuarios().criarOculto("sombra", "Pessoa Sombra", SENHA);
+        PonteWeb sombra = entrar("sombra");
+        assertThat(chamar(sombra, "usuarios").toString()).contains("sombra");
+        PonteWeb adm = entrar("adm");
+        assertThat(chamar(adm, "usuarios").toString()).contains("ceci").doesNotContain("sombra");
+        assertThat(chamar(adm, "auditoria", 1000).toString()).contains("ceci").doesNotContain("sombra");
+        assertThat(chamar(adm, "painel").toString()).doesNotContain("sombra").doesNotContain("Sombra");
+        assertThat(chamar(adm, "ativar_usuario", "sombra", false)).containsEntry("ok", false)
+                .containsEntry("erro", "Usuário não encontrado.");
+        assertThat(chamar(adm, "redefinir_senha", "sombra", "senha-nova-22")).containsEntry("ok", false);
+        // sobra um administrador visível: o escondido não conta
+        assertThat(chamar(sombra, "ativar_usuario", "adm", false)).containsEntry("ok", false);
+    }
+
+    @Test
+    void quemESoDoAtendimentoNaoMexeNoPenna() {
+        servicos.usuarios().criar("fisio1", "Fisio Um", SENHA, "digitador", "ATENDIMENTO", "adm");
+        PonteWeb fisio = entrar("fisio1");
+        assertThat(chamar(fisio, "painel")).containsEntry("ok", false);
+        assertThat(chamar(fisio, "numeros_resumo")).containsEntry("ok", false);
+        assertThat(chamar(fisio, "estado")).containsEntry("ok", true);
+    }
 }

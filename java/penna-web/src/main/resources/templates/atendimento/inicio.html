@@ -3,16 +3,200 @@
       th:replace="~{atendimento/layout :: pagina(titulo='Início', conteudo=~{::section})}">
 <head><title>Início</title></head>
 <body>
-<section>
-  <h1 class="h3 mb-1">Olá, <span th:text="${acesso.nome}">Nome</span></h1>
-  <p class="text-muted" th:if="${setorAtual != null}">Setor <strong th:text="${setorAtual.nome}">Setor</strong>.</p>
-  <p class="text-muted" th:if="${setorAtual == null}">Você está vendo <strong>todos os setores</strong>. Escolha um setor acima para trabalhar nele.</p>
-  <div class="row g-3" th:if="${setorAtual != null}">
-    <div class="col-6 col-lg-3"><a class="card fv-cartao text-decoration-none h-100" th:href="@{/atendimento/agenda}"><div class="card-body"><i class="bi bi-calendar3 fs-3"></i><div class="fw-semibold mt-1">Agenda</div><div class="small text-muted">Horários do dia, Atendido e faltas</div></div></a></div>
-    <div class="col-6 col-lg-3"><a class="card fv-cartao text-decoration-none h-100" th:href="@{/atendimento/fila}"><div class="card-body"><i class="bi bi-hourglass-split fs-3"></i><div class="fw-semibold mt-1">Fila de espera</div><div class="small text-muted">Chamar e agendar pacientes</div></div></a></div>
-    <div class="col-6 col-lg-3"><a class="card fv-cartao text-decoration-none h-100" th:href="@{/atendimento/encaminhamentos/novo}"><div class="card-body"><i class="bi bi-file-earmark-plus fs-3"></i><div class="fw-semibold mt-1">Novo encaminhamento</div><div class="small text-muted">Cadastrar e colocar na fila</div></div></a></div>
-    <div class="col-6 col-lg-3"><a class="card fv-cartao text-decoration-none h-100" th:href="@{/atendimento/pacientes}"><div class="card-body"><i class="bi bi-people fs-3"></i><div class="fw-semibold mt-1">Pacientes</div><div class="small text-muted">Buscar e abrir a ficha</div></div></a></div>
+<section th:with="br=${T(java.util.Locale).of('pt', 'BR')}">
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <div class="me-auto">
+      <h1 class="h3 mb-0" th:text="'Olá, ' + ${acesso.nome} + '!'">Olá!</h1>
+      <div class="text-muted">
+        <span th:text="${#temporals.format(i.hoje, 'EEEE, d ''de'' MMMM ''de'' yyyy', br)}">hoje</span>
+        · <span th:text="${i.encaminhamentosNaSemana}">0</span> encaminhamento(s) nesta semana
+      </div>
+      <div class="text-muted" th:if="${setorAtual == null}">Você está vendo <strong>todos os setores</strong>. Escolha um setor acima para agendar.</div>
+    </div>
+    <form th:action="@{/atendimento/pacientes}" method="get" class="input-group w-auto" role="search">
+      <input name="q" class="form-control" style="min-width:16rem" placeholder="Buscar paciente, CPF ou Cartão SUS" aria-label="Buscar paciente">
+      <button class="btn btn-outline-secondary ms-1" aria-label="Buscar"><i class="bi bi-search"></i></button>
+    </form>
+    <a th:href="@{/atendimento/encaminhamentos/novo}" class="btn btn-primary fv-escreve" th:if="${setorAtual != null}"><i class="bi bi-plus-lg"></i> Novo encaminhamento</a>
   </div>
+
+  <div id="inicio" class="fv-inicio" th:attr="data-origem=${origem},data-dia=${i.dia}">
+    <div class="fv-pilha">
+      <div class="fv-linha-1">
+        <div class="fv-destaque">
+          <div th:if="${i.proximo != null}">
+            <div class="small fw-semibold opacity-75" th:text="'PRÓXIMO ATENDIMENTO · ' + ${#temporals.format(i.proximo.inicio, 'HH:mm')}">PRÓXIMO</div>
+            <a class="fs-5 fw-bold text-decoration-none" th:href="@{/atendimento/pacientes/{id}(id=${i.proximo.pacienteId})}" th:text="${i.proximo.paciente}">Nome</a>
+            <div class="opacity-75" th:text="${i.proximo.tratamento}">Tratamento</div>
+          </div>
+          <div class="d-flex gap-2" th:if="${i.proximo != null}">
+            <button type="button" class="btn btn-sm btn-light" th:attr="hx-post=@{/atendimento/agenda/{id}/atendido(id=${i.proximo.id})}" hx-swap="none">Atendido</button>
+            <button type="button" class="btn btn-sm btn-outline-light fv-escreve" th:attr="data-id=${i.proximo.id}" onclick="fvHorario(this.dataset.id)">Faltou</button>
+          </div>
+          <div th:if="${i.proximo == null}">
+            <div class="small fw-semibold opacity-75">PRÓXIMO ATENDIMENTO</div>
+            <div class="fs-5 fw-bold">Ninguém esperando hoje</div>
+          </div>
+          <div th:if="${i.proximo == null and setorAtual != null}"><button type="button" class="btn btn-sm btn-light" th:attr="data-dia=${i.hoje}" onclick="fvAgendar(this.dataset.dia)">Agendar</button></div>
+        </div>
+        <div class="fv-bloco">
+          <div class="fv-rot"><i class="bi bi-calendar-check"></i>Atendidos hoje</div>
+          <div class="fv-grande"><span th:text="${i.hojeAtendidos}">0</span><small th:text="'/' + ${i.hojeTotal}">/0</small></div>
+          <div class="progress mt-3" style="height:8px" role="progressbar" aria-label="Atendidos hoje" th:attr="aria-valuenow=${i.hojePercentual}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar bg-primary" th:style="'width:' + ${i.hojePercentual} + '%'"></div>
+          </div>
+        </div>
+        <div class="fv-bloco">
+          <div class="fv-rot"><i class="bi bi-hourglass-split"></i>Na fila agora</div>
+          <div class="fv-grande" th:text="${i.naFila}">0</div>
+          <svg th:if="${!i.linhaDaFila.isEmpty()}" viewBox="0 0 120 34" width="100%" height="34" preserveAspectRatio="none" aria-hidden="true"><polyline th:attr="points=${i.linhaDaFila}" fill="none" stroke="var(--fv-primaria)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="fv-bloco">
+          <div class="fv-rot"><i class="bi bi-exclamation-triangle"></i>Espera + 90 dias</div>
+          <div class="fv-grande text-danger" th:text="${i.mais90}">0</div>
+          <a class="btn btn-sm btn-outline-secondary mt-2" th:href="@{/atendimento/fila}">Ver a fila</a>
+        </div>
+      </div>
+
+      <div class="fv-semana">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+          <h2>Atendimentos da semana</h2><span class="badge" style="background:rgba(255,255,255,.2)" th:text="${i.semana.total} + ' no total'">0 no total</span>
+        </div>
+        <div class="fv-curva">
+          <svg viewBox="0 0 1000 130" preserveAspectRatio="none" aria-hidden="true">
+            <path class="area" th:attr="d=${i.semana.area}"/>
+            <path class="linha" th:attr="d=${i.semana.linha}" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="dias">
+            <a th:each="d : ${i.semana.dias}" th:classappend="(${d.data == i.hoje} ? 'hoje ' : '') + (${d.data == i.dia} ? 'sel' : '')"
+               th:href="@{/atendimento(data=${d.data})}" th:attr="aria-label=${fmt.data(d.data) + ': ' + d.n + ' atendimento(s)'}">
+              <strong th:style="'top:' + ${d.y} + 'px'" th:text="${d.n}">0</strong>
+              <span class="ponto" th:style="'top:' + ${d.y} + 'px'"></span>
+              <span class="rotulo" th:text="${d.nome} + ' ' + ${#temporals.format(d.data, 'dd')}">Seg 01</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="fv-bloco">
+        <div class="d-flex justify-content-between align-items-center mb-3"><h2>Chamar da fila</h2><span class="text-muted small">Clique no tratamento</span></div>
+        <div class="fv-azulejos">
+          <a class="fv-azulejo" th:each="t : ${i.tipos}" th:style="'--c:' + ${t.cor}" th:href="@{/atendimento/fila(tipo=${t.id})}">
+            <i class="bi" th:classappend="'bi-' + ${t.icone}"></i>
+            <div><b th:text="${t.nome}">Tratamento</b><small th:text="${t.naFila} + ' na fila'">0 na fila</small></div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="fv-pilha">
+      <div class="fv-bloco">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <h2 class="me-auto" th:text="${#strings.capitalize(#temporals.format(i.mes, 'MMMM yyyy', br))}">Mês</h2>
+          <a class="btn btn-sm btn-outline-secondary" aria-label="Mês anterior" th:href="@{/atendimento(data=${i.dia},mes=${i.mesAnterior})}"><i class="bi bi-chevron-left"></i></a>
+          <a class="btn btn-sm btn-outline-secondary" aria-label="Próximo mês" th:href="@{/atendimento(data=${i.dia},mes=${i.mesSeguinte})}"><i class="bi bi-chevron-right"></i></a>
+        </div>
+        <div class="fv-calendario">
+          <span class="s">Seg</span><span class="s">Ter</span><span class="s">Qua</span><span class="s">Qui</span><span class="s">Sex</span><span class="s">Sáb</span><span class="s">Dom</span>
+          <th:block th:each="semana : ${i.calendario}">
+            <a th:each="d : ${semana}" th:href="@{/atendimento(data=${d.data})}" th:text="${d.data.dayOfMonth}"
+               th:classappend="(${d.fora} ? 'fora ' : '') + (${d.tem} ? 'tem ' : '') + (${d.data == i.hoje} ? 'hoje ' : '') + (${d.data == i.dia} ? 'sel' : '')"
+               th:attr="aria-label=${fmt.data(d.data) + (d.tem ? ', com horários' : '')}">1</a>
+          </th:block>
+        </div>
+        <a class="d-block small mt-2 text-center" th:href="@{/atendimento/agenda(data=${i.dia})}">Abrir a agenda completa</a>
+      </div>
+
+      <div class="fv-bloco">
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+          <h2><span th:text="${i.dia == i.hoje} ? 'Hoje' : ${#temporals.format(i.dia, 'dd/MM')}">Hoje</span> <span class="text-muted fw-normal" th:text="'(' + ${i.totalDoDia} + ')'">(0)</span></h2>
+          <a class="btn btn-sm btn-outline-secondary" target="_blank" th:href="@{/atendimento/relatorios/agenda(data=${i.dia})}"><i class="bi bi-printer"></i> Imprimir</a>
+        </div>
+        <div class="fv-dia-lista">
+          <div class="fv-paciente" th:each="h : ${i.horarios}" th:classappend="${h.naoAcontece} ? 'opacity-50'">
+            <div class="d-flex gap-2 align-items-center">
+              <span class="fv-bolinha" th:style="'--c:' + ${h.cor}" th:text="${#strings.toUpperCase(#strings.substring(h.paciente, 0, 1))}">A</span>
+              <div class="flex-grow-1" style="min-width:0">
+                <a class="fw-semibold text-decoration-none d-block text-truncate" th:href="@{/atendimento/pacientes/{id}(id=${h.pacienteId})}" th:text="${h.paciente}">Nome</a>
+                <div class="small text-muted text-truncate" th:text="${h.tratamento} + (${h.telefone.isEmpty()} ? '' : ' · ' + ${h.telefone})">Tratamento</div>
+              </div>
+              <span class="fv-hora" th:text="${#temporals.format(h.inicio, 'HH:mm')}">08:00</span>
+            </div>
+            <div class="d-flex gap-2 mt-2" th:if="${h.pendente}">
+              <button type="button" class="btn btn-sm btn-primary flex-grow-1" th:attr="hx-post=@{/atendimento/agenda/{id}/atendido(id=${h.id})}" hx-swap="none"><i class="bi bi-check-lg"></i> Atendido</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1 fv-escreve" th:attr="data-id=${h.id}" onclick="fvHorario(this.dataset.id)">Faltou</button>
+            </div>
+            <button type="button" class="btn btn-sm badge border-0 mt-2" th:if="${!h.pendente}" th:classappend="'text-bg-' + ${h.resultado == 'ATENDIDO' ? 'success' : h.resultado == 'FALTOU' ? 'danger' : h.resultado == 'JUSTIFICADA' ? 'warning' : 'secondary'}"
+                    th:attr="data-id=${h.id}" onclick="fvHorario(this.dataset.id)" title="Ver ou corrigir">
+              <span th:text="${T(br.com.penna.web.atendimento.servicos.AgendaServico).rotuloResultado(h.resultado)}">Atendido</span> <i class="bi bi-pencil ms-1"></i>
+            </button>
+          </div>
+          <p class="text-center text-muted my-4" th:if="${#lists.isEmpty(i.horarios)}"><i class="bi bi-calendar2 d-block fs-3"></i>Ninguém agendado neste dia.</p>
+        </div>
+        <button type="button" class="btn btn-primary w-100 mt-3" th:if="${setorAtual != null}" th:attr="data-dia=${i.dia}" onclick="fvAgendar(this.dataset.dia)"><i class="bi bi-calendar-plus"></i> Agendar</button>
+      </div>
+    </div>
+
+    <section class="fv-equipe" aria-label="Agenda por funcionário">
+      <h2 class="h5 mb-3">Agenda por funcionário · <span th:text="${i.dia == i.hoje} ? 'hoje' : ${#temporals.format(i.dia, 'dd/MM')}">hoje</span></h2>
+      <div class="fv-quadros">
+        <div class="fv-bloco fv-quadro" th:each="q : ${i.quadros}">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="fv-bolinha" th:style="${q.id == null} ? '--c:#8a90a2'" th:text="${q.iniciais}">AB</span>
+            <div class="me-auto" style="min-width:0">
+              <h2 class="text-truncate"><span th:text="${q.nome}">Nome</span> <span class="small text-muted" th:if="${q.id != null and !q.ativo}">(fora da equipe)</span></h2>
+              <div class="small text-muted" th:text="${q.total} + ' paciente(s) no dia · ' + ${#temporals.format(i.mes, 'MMMM', br)}">0 pacientes</div>
+            </div>
+          </div>
+          <div class="fv-calendario mini">
+            <span class="s">S</span><span class="s">T</span><span class="s">Q</span><span class="s">Q</span><span class="s">S</span><span class="s">S</span><span class="s">D</span>
+            <th:block th:each="semana : ${q.calendario}">
+              <a th:each="d : ${semana}" th:href="@{/atendimento(data=${d.data},mes=${i.mes})}" th:text="${d.data.dayOfMonth}"
+                 th:classappend="(${d.fora} ? 'fora ' : '') + (${d.tem} ? 'tem ' : '') + (${d.data == i.hoje} ? 'hoje ' : '') + (${d.data == i.dia} ? 'sel' : '')"
+                 th:attr="aria-label=${fmt.data(d.data) + (d.tem ? ', com pacientes' : '')}">1</a>
+            </th:block>
+          </div>
+          <div class="fv-quadro-lista">
+            <div class="fv-linha-paciente" th:each="h : ${q.horarios}" th:classappend="${h.naoAcontece} ? 'opacity-50'">
+              <div class="d-flex align-items-center gap-2">
+                <span class="fv-hora" th:text="${#temporals.format(h.inicio, 'HH:mm')}">08:00</span>
+                <button type="button" class="fv-nome-paciente" th:attr="data-id=${h.id}" onclick="fvHorario(this.dataset.id)" title="Abrir este horário">
+                  <span class="d-block text-truncate fw-semibold" th:text="${h.paciente}">Nome</span>
+                  <span class="d-block text-truncate small text-muted" th:text="${h.tratamento}">Tratamento</span>
+                </button>
+              </div>
+              <div class="fv-acoes-quadro" th:if="${h.pendente}">
+                <button type="button" class="btn btn-sm btn-primary" th:attr="hx-post=@{/atendimento/agenda/{id}/atendido(id=${h.id})}" hx-swap="none"><i class="bi bi-check-lg"></i> Atendido</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary fv-escreve" th:attr="data-id=${h.id}" onclick="fvHorario(this.dataset.id, 'remarcar')"><i class="bi bi-calendar-event"></i> Remarcar</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary inteiro fv-escreve" th:attr="data-id=${h.id}" onclick="fvHorario(this.dataset.id)"><i class="bi bi-x-circle"></i> Faltou ou cancelou</button>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-1" th:if="${!h.pendente}">
+                <span class="badge text-bg-secondary" th:text="${T(br.com.penna.web.atendimento.servicos.AgendaServico).rotuloResultado(h.resultado)}">Atendido</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary fv-escreve" th:attr="data-id=${h.id}" onclick="fvHorario(this.dataset.id)"><i class="bi bi-pencil"></i> Alterar</button>
+              </div>
+            </div>
+            <p class="small text-muted text-center my-3" th:if="${#lists.isEmpty(q.horarios)}">Ninguém marcado neste dia.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary w-100 mt-2" th:if="${q.ativo and setorAtual != null}"
+                  th:attr="data-dia=${i.dia},data-prof=${q.id}" onclick="fvAgendar(this.dataset.dia, this.dataset.prof)"><i class="bi bi-calendar-plus"></i> Agendar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <th:block th:replace="~{atendimento/janela :: janela}"></th:block>
+  <script>
+    (function () {
+      const origem = document.getElementById("inicio").dataset.origem;
+      window.fvAgendar = function (data, profissional) {
+        fvAbrirModal("/atendimento/agenda/novo?data=" + data + "&profissional=" + (profissional || "")
+          + "&origem=" + encodeURIComponent(origem));
+      };
+      window.fvHorario = function (id, aba) {
+        fvAbrirModal("/atendimento/agenda/" + id + "?aba=" + (aba || "resultado") + "&origem=" + encodeURIComponent(origem));
+      };
+    })();
+  </script>
 </section>
 </body>
 </html>

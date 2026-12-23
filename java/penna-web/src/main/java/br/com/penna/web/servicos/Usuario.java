@@ -4,6 +4,13 @@ package br.com.penna.web.servicos;
 public record Usuario(int id, String login, String nome, String perfil, String setor) {
 
     /** O digitador vê só o próprio setor. */
+    /** O "setor" no Penna de quem só usa o Atendimento (fisioterapia, CI): não tem fichas APAC. */
+    public static final String SO_ATENDIMENTO = "ATENDIMENTO";
+
+    public boolean semPenna() {
+        return perfil.equals("digitador") && setor.equals(SO_ATENDIMENTO);
+    }
+
     public boolean veTodosOsSetores() {
         return perfil.equals("analista") || perfil.equals("administrador");
     }

@@ -11,7 +11,7 @@
   <link href="/atendimento/estatico/atendimento.css" rel="stylesheet">
   <script>try { if (localStorage.getItem("fv-barra") === "aberta") document.documentElement.classList.add("fv-aberta"); } catch (e) {}</script>
 </head>
-<body hx-headers='{"x-penna":"1"}'>
+<body hx-headers='{"x-penna":"1"}' th:classappend="${acesso.somenteLeitura} ? 'fv-leitura'">
 <nav class="offcanvas-lg offcanvas-start fv-barra" tabindex="-1" id="menuLateral" aria-label="Menu principal">
   <div class="fv-marca" th:title="${marca} + ' · Secretaria de Saúde de Mendes'">
     <img class="fv-logo" src="/atendimento/estatico/logo.svg" th:alt="'Logo do ' + ${marca}" width="50" height="50">
@@ -28,12 +28,12 @@
       <span class="fv-nome" th:text="${item.rotulo}">Item</span><span class="fv-dica" th:text="${item.rotulo}">Item</span>
     </a>
     <div class="fv-espaco"></div>
-    <a class="fv-item" href="/" aria-label="Voltar ao Penna">
+    <a class="fv-item" th:if="${temPenna}" href="/?penna" aria-label="Voltar ao Penna">
       <span class="fv-ic"><i class="bi bi-box-arrow-up-left"></i></span><span class="fv-nome">Voltar ao Penna</span><span class="fv-dica">Voltar ao Penna</span>
     </a>
-    <a class="fv-item" href="/atendimento/senha" aria-label="Quem entrou (clique para trocar a senha)">
+    <a class="fv-item" th:classappend="${itemAtual == 'perfil'} ? 'ativo'" href="/atendimento/perfil" aria-label="Quem entrou (abre o meu perfil)">
       <span class="fv-ic"><span class="fv-avatar" th:text="${iniciais}">AB</span></span>
-      <span class="fv-nome" th:text="${acesso.nome}">Nome</span><span class="fv-dica" th:text="${acesso.nome} + ' · trocar senha'">Nome</span>
+      <span class="fv-nome" th:text="${acesso.nome}">Nome</span><span class="fv-dica" th:text="${acesso.nome} + ' · meu perfil'">Nome</span>
     </a>
     <button class="fv-item" type="button" onclick="fvSair()" aria-label="Sair">
       <span class="fv-ic"><i class="bi bi-box-arrow-right"></i></span><span class="fv-nome">Sair</span><span class="fv-dica">Sair</span>
@@ -47,16 +47,25 @@
     <strong th:text="${marca}">Penna</strong>
   </header>
   <div class="fv-setorbar">
-    <form th:if="${acesso.administrador}" method="post" action="/atendimento/setor" class="d-flex align-items-center gap-2">
+    <form th:if="${acesso.veTudo}" method="post" action="/atendimento/setor" class="fv-pode d-flex align-items-center gap-2">
       <label class="small text-muted mb-0" for="seletor-setor"><i class="bi bi-diagram-3"></i> Setor</label>
       <select id="seletor-setor" name="setor" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
         <option value="todos" th:selected="${setorAtual == null}">Todos os setores</option>
         <option th:each="s : ${setores}" th:value="${s.id}" th:text="${s.nome}" th:selected="${setorAtual != null and setorAtual.id == s.id}">Setor</option>
       </select>
     </form>
-    <span th:if="${!acesso.administrador and setorAtual != null}" class="fv-setor-etiqueta"><i class="bi bi-diagram-3"></i> <span th:text="${setorAtual.nome}">Setor</span></span>
+    <span th:if="${!acesso.veTudo and setorAtual != null}" class="fv-setor-etiqueta"><i class="bi bi-diagram-3"></i> <span th:text="${setorAtual.nome}">Setor</span></span>
   </div>
   <main class="p-3 p-lg-4" th:insert="${conteudo}">Conteúdo</main>
+  <!-- coordenação e quem vê tudo acompanham a agenda ao vivo: a tela se atualiza sozinha, sem atropelar quem digita -->
+  <script th:if="${(acesso.coordena or acesso.veTudo) and (itemAtual == 'inicio' or itemAtual == 'agenda')}">
+    setInterval(function () {
+      var foco = document.activeElement;
+      if (!document.hidden && !document.querySelector(".modal.show") && !(foco && /INPUT|TEXTAREA|SELECT/.test(foco.tagName))) {
+        location.reload();
+      }
+    }, 60000);
+  </script>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.3/dist/htmx.min.js"></script>
@@ -69,6 +78,24 @@
     const janela = e.detail.target.querySelector(".modal");
     if (janela) { bootstrap.Modal.getOrCreateInstance(janela).show(); }
   });
+  // o que deu errado num botão aparece no canto da tela, em vez de o clique não fazer nada
+  window.fvAviso = function (texto) {
+    const caixa = document.createElement("div");
+    caixa.className = "alert alert-danger shadow fv-aviso";
+    caixa.setAttribute("role", "alert");
+    caixa.textContent = texto;
+    document.body.appendChild(caixa);
+    setTimeout(() => caixa.remove(), 8000);
+  };
+  window.fvTextoDoErro = function (corpo) {
+    try { return JSON.parse(corpo).detail || "Não deu certo. Tente de novo."; } catch (e) { return "Não deu certo. Tente de novo."; }
+  };
+  document.body.addEventListener("htmx:responseError", function (e) {
+    const janela = document.getElementById("modal-acoes");
+    if (janela && document.querySelector("#modal-conteudo > .modal-body > .spinner-border")) bootstrap.Modal.getOrCreateInstance(janela).hide();
+    fvAviso(fvTextoDoErro(e.detail.xhr.responseText));
+  });
+  document.body.addEventListener("htmx:sendError", () => fvAviso("Sem conexão com o Penna. Confira a internet e tente de novo."));
   window.fvSair = function () {
     fetch("/api/sair", { method: "POST", headers: { "x-penna": "1", "Content-Type": "application/json" }, body: "[]" })
       .finally(() => { window.location.assign("/atendimento/entrar"); });

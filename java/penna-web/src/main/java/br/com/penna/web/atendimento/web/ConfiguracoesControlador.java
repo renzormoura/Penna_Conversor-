@@ -3,17 +3,24 @@ package br.com.penna.web.atendimento.web;
 import br.com.penna.web.atendimento.dados.AuditoriaRepo;
 import br.com.penna.web.atendimento.dados.BairrosRepo;
 import br.com.penna.web.atendimento.dados.AuditoriaRepo.Filtro;
+import br.com.penna.web.atendimento.dados.BpaRepo;
+import br.com.penna.web.atendimento.dados.ContasRepo;
 import br.com.penna.web.atendimento.dados.EquipeRepo;
 import br.com.penna.web.atendimento.dados.ListasRepo;
 import br.com.penna.web.atendimento.dados.ListasRepo.Lista;
+import br.com.penna.web.atendimento.dados.PerfisRepo;
 import br.com.penna.web.atendimento.dados.TiposTratamentoRepo;
+import br.com.penna.web.atendimento.servicos.BpaServico;
 import br.com.penna.web.atendimento.servicos.ConfiguracoesServico;
+import br.com.penna.web.atendimento.servicos.DadosProfissionaisServico;
 import br.com.penna.web.atendimento.servicos.Retorno;
+import br.com.penna.web.servicos.ErroUsuario;
 import br.com.penna.web.web.ErroHttp;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,7 +34,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-/** Configurações do setor (listas, tratamentos e equipe) e a auditoria. Só a coordenação e o administrador. */
+/** Configurações do setor (listas, tratamentos e equipe) e a auditoria. A equipe é só da coordenação e do administrador. */
 @Controller
 @RequestMapping("/atendimento")
 public class ConfiguracoesControlador {
@@ -51,10 +58,18 @@ public class ConfiguracoesControlador {
     private final TiposTratamentoRepo tipos;
     private final EquipeRepo equipe;
     private final AuditoriaRepo auditoria;
+    private final ContasRepo contas;
     private final BairrosRepo bairros;
+    private final DadosProfissionaisServico dados;
+    private final BpaServico bpa;
+    private final BpaRepo bpaRepo;
 
     public ConfiguracoesControlador(ContextoWeb contexto, ConfiguracoesServico servico, ListasRepo listas,
-            TiposTratamentoRepo tipos, EquipeRepo equipe, AuditoriaRepo auditoria, BairrosRepo bairros) {
+            TiposTratamentoRepo tipos, EquipeRepo equipe, AuditoriaRepo auditoria, BairrosRepo bairros, ContasRepo contas,
+            DadosProfissionaisServico dados, BpaServico bpa, BpaRepo bpaRepo) {
+        this.bpa = bpa;
+        this.bpaRepo = bpaRepo;
+        this.dados = dados;
         this.bairros = bairros;
         this.contexto = contexto;
         this.servico = servico;
@@ -62,6 +77,7 @@ public class ConfiguracoesControlador {
         this.tipos = tipos;
         this.equipe = equipe;
         this.auditoria = auditoria;
+        this.contas = contas;
     }
 
     private ContextoWeb.Tela coordenacao(HttpServletRequest pedido, HttpServletResponse resposta, boolean gravando) {
@@ -71,6 +87,18 @@ public class ConfiguracoesControlador {
         ContextoWeb.Tela tela = contexto.tela(pedido, resposta);
         if (tela.seguir() && !tela.acesso().coordena()) {
             throw new ErroHttp(403, "Só a coordenação mexe nas configurações.");
+        }
+        return tela;
+    }
+
+    /** Tratamentos e listas: a coordenação e o faturamento. */
+    private ContextoWeb.Tela configuracao(HttpServletRequest pedido, HttpServletResponse resposta, boolean gravando) {
+        if (gravando) {
+            ContextoWeb.exigirOrigemPropria(pedido);
+        }
+        ContextoWeb.Tela tela = contexto.tela(pedido, resposta);
+        if (tela.seguir() && !tela.acesso().configura()) {
+            throw new ErroHttp(403, "Só a coordenação e o faturamento mexem nas configurações.");
         }
         return tela;
     }
@@ -86,7 +114,7 @@ public class ConfiguracoesControlador {
     // ------------------------------------------------------------------ a tela
 
     private String pagina(ContextoWeb.Tela tela, Model modelo, String aba, String aviso, String erro) {
-        String abaCerta = "equipe".equals(aba) ? "equipe" : "listas";
+        String abaCerta = "equipe".equals(aba) && tela.acesso().coordena() ? "equipe" : "listas";
         modelo.addAttribute("aba", abaCerta);
         modelo.addAttribute("aviso", aviso);
         modelo.addAttribute("erro", erro);
@@ -98,12 +126,28 @@ public class ConfiguracoesControlador {
             modelo.addAttribute("listas", itens);
             modelo.addAttribute("titulos", TITULOS);
             modelo.addAttribute("tratamentos", tipos.listar(tela.escopo(), false));
+            boolean codigos = veCodigos(tela);
+            modelo.addAttribute("veCodigos", codigos);
+            Map<Integer, BpaRepo.Tratamento> porTratamento = new HashMap<>();
+            if (codigos) {
+                bpaRepo.tratamentos(tela.escopo(), false).forEach(t -> porTratamento.put(t.id(), t));
+            }
+            modelo.addAttribute("codigos", porTratamento);
+            if (!modelo.containsAttribute("novo")) {
+                modelo.addAttribute("novo", Map.of());
+            }
             modelo.addAttribute("bairros", bairros.todos());
             List<EquipeRepo.Membro> membros = equipe.listar(tela.escopo());
             modelo.addAttribute("membros", membros);
             modelo.addAttribute("ocultas", equipe.ocultas(tela.escopo()));
+            modelo.addAttribute("prontos", dados.prontos());
+            if (!modelo.containsAttribute("digitado")) {
+                modelo.addAttribute("digitado", Map.of());
+            }
         }
-        contexto.preencher(modelo, tela, "configuracoes");
+        // A coordenação tem a equipe como item próprio do menu; o administrador a alcança só por Configurações.
+        boolean itemProprio = "equipe".equals(abaCerta) && tela.acesso().perfil() == PerfisRepo.Perfil.COORDENACAO;
+        contexto.preencher(modelo, tela, itemProprio ? "equipe" : "configuracoes");
         return "atendimento/configuracoes";
     }
 
@@ -114,7 +158,7 @@ public class ConfiguracoesControlador {
     @GetMapping("/configuracoes")
     public String tela(@RequestParam(name = "aba", required = false) String aba, HttpServletRequest pedido,
             HttpServletResponse resposta, Model modelo) {
-        ContextoWeb.Tela tela = coordenacao(pedido, resposta, false);
+        ContextoWeb.Tela tela = configuracao(pedido, resposta, false);
         return tela.seguir() ? pagina(tela, modelo, aba, null, null) : tela.desvio();
     }
 
@@ -123,7 +167,7 @@ public class ConfiguracoesControlador {
     @PostMapping("/configuracoes/listas/{lista}/novo")
     public String novoItem(@PathVariable String lista, @RequestParam("nome") String nome, HttpServletRequest pedido,
             HttpServletResponse resposta, Model modelo) {
-        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+        ContextoWeb.Tela tela = configuracao(pedido, resposta, true);
         if (!tela.seguir()) {
             return tela.desvio();
         }
@@ -134,7 +178,7 @@ public class ConfiguracoesControlador {
     @PostMapping("/configuracoes/listas/{lista}/{id}/renomear")
     public String renomearItem(@PathVariable String lista, @PathVariable int id, @RequestParam("nome") String nome,
             HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
-        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+        ContextoWeb.Tela tela = configuracao(pedido, resposta, true);
         if (!tela.seguir()) {
             return tela.desvio();
         }
@@ -145,7 +189,7 @@ public class ConfiguracoesControlador {
     @PostMapping("/configuracoes/listas/{lista}/{id}/ativo")
     public String ativoItem(@PathVariable String lista, @PathVariable int id, @RequestParam("ativo") boolean ativo,
             HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
-        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+        ContextoWeb.Tela tela = configuracao(pedido, resposta, true);
         if (!tela.seguir()) {
             return tela.desvio();
         }
@@ -158,7 +202,7 @@ public class ConfiguracoesControlador {
     @PostMapping("/configuracoes/bairros/novo")
     public String novoBairro(@RequestParam("nome") String nome, HttpServletRequest pedido, HttpServletResponse resposta,
             Model modelo) {
-        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+        ContextoWeb.Tela tela = configuracao(pedido, resposta, true);
         if (!tela.seguir()) {
             return tela.desvio();
         }
@@ -168,7 +212,7 @@ public class ConfiguracoesControlador {
     @PostMapping("/configuracoes/bairros/{id}/renomear")
     public String renomearBairro(@PathVariable int id, @RequestParam("nome") String nome, HttpServletRequest pedido,
             HttpServletResponse resposta, Model modelo) {
-        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+        ContextoWeb.Tela tela = configuracao(pedido, resposta, true);
         if (!tela.seguir()) {
             return tela.desvio();
         }
@@ -178,7 +222,7 @@ public class ConfiguracoesControlador {
     @PostMapping("/configuracoes/bairros/{id}/ativo")
     public String ativoBairro(@PathVariable int id, @RequestParam("ativo") boolean ativo, HttpServletRequest pedido,
             HttpServletResponse resposta, Model modelo) {
-        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+        ContextoWeb.Tela tela = configuracao(pedido, resposta, true);
         if (!tela.seguir()) {
             return tela.desvio();
         }
@@ -188,33 +232,72 @@ public class ConfiguracoesControlador {
 
     // ------------------------------------------------------------------ tratamentos
 
+    /** Grava o tratamento e, se quem salva cuida dos códigos, o BPA dele; um código errado não grava nada. */
+    private Retorno comCodigos(ContextoWeb.Tela tela, int id, String nome, Map<String, String> form,
+            java.util.function.Supplier<Retorno> gravar) {
+        if (!veCodigos(tela) || !form.containsKey("procedimento")) {
+            return gravar.get();
+        }
+        BpaRepo.Tratamento t;
+        try {
+            t = BpaServico.codigos(id, nome.strip(), form, "");
+        } catch (ErroUsuario e) {
+            return Retorno.falhou(e.getMessage());
+        }
+        Retorno r = gravar.get();
+        if (r.ok()) {
+            bpa.gravarCodigos(tela.acesso(), tela.escopo(), new BpaRepo.Tratamento(r.id(), t.nome(), t.procedimento(), t.servico(),
+                    t.classificacao(), t.cid()));
+        }
+        return r;
+    }
+
+    private static boolean veCodigos(ContextoWeb.Tela tela) {
+        return tela.acesso().gereUsuarios() && PortaDoBpa.usaBpa(tela);
+    }
+
     @PostMapping("/configuracoes/tratamentos/novo")
     public String novoTratamento(@RequestParam("nome") String nome, @RequestParam(name = "cor", defaultValue = "") String cor,
-            HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
-        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+            @RequestParam Map<String, String> form, HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
+        ContextoWeb.Tela tela = configuracao(pedido, resposta, true);
         if (!tela.seguir()) {
             return tela.desvio();
         }
-        return resposta(tela, modelo, "listas", servico.adicionarTratamento(tela.acesso(), tela.escopo(), nome, cor),
-                "Tratamento adicionado.");
+        Retorno r = comCodigos(tela, 0, nome, form, () -> servico.adicionarTratamento(tela.acesso(), tela.escopo(), nome, cor));
+        if (!r.ok()) {
+            modelo.addAttribute("novo", form);
+        }
+        return resposta(tela, modelo, "listas", r, "Tratamento adicionado.");
     }
 
     @PostMapping("/configuracoes/tratamentos/{id}/editar")
     public String editarTratamento(@PathVariable int id, @RequestParam("nome") String nome,
             @RequestParam(name = "cor", defaultValue = "") String cor, @RequestParam(name = "ordem", defaultValue = "") String ordem,
-            HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
-        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+            @RequestParam Map<String, String> form, HttpServletRequest pedido, HttpServletResponse resposta, Model modelo) {
+        ContextoWeb.Tela tela = configuracao(pedido, resposta, true);
         if (!tela.seguir()) {
             return tela.desvio();
         }
-        return resposta(tela, modelo, "listas", servico.editarTratamento(tela.acesso(), tela.escopo(), id, nome, cor, ordem),
-                "Tratamento atualizado.");
+        return resposta(tela, modelo, "listas", comCodigos(tela, id, nome, form,
+                () -> servico.editarTratamento(tela.acesso(), tela.escopo(), id, nome, cor, ordem)), "Tratamento atualizado.");
+    }
+
+    @PostMapping("/configuracoes/tratamentos/{id}/apac")
+    public String apacDoTratamento(@PathVariable int id, @RequestParam("apac") String apac, HttpServletRequest pedido,
+            HttpServletResponse resposta, Model modelo) {
+        ContextoWeb.Tela tela = configuracao(pedido, resposta, true);
+        if (!tela.seguir()) {
+            return tela.desvio();
+        }
+        Retorno r = servico.definirApac(tela.acesso(), tela.escopo(), id, apac);
+        return pagina(tela, modelo, "listas", r.ok() ? "Número de APAC do tratamento atualizado." : null,
+                r.ok() ? null : r.erros().values().iterator().next());
     }
 
     @PostMapping("/configuracoes/tratamentos/{id}/ativo")
     public String ativoTratamento(@PathVariable int id, @RequestParam("ativo") boolean ativo, HttpServletRequest pedido,
             HttpServletResponse resposta, Model modelo) {
-        ContextoWeb.Tela tela = coordenacao(pedido, resposta, true);
+        ContextoWeb.Tela tela = configuracao(pedido, resposta, true);
         if (!tela.seguir()) {
             return tela.desvio();
         }
@@ -232,7 +315,11 @@ public class ConfiguracoesControlador {
         if (!tela.seguir()) {
             return tela.desvio();
         }
-        return resposta(tela, modelo, "equipe", servico.criarMembro(tela.acesso(), tela.escopo(), login, nome, senha, perfil),
+        Retorno r = servico.criarMembro(tela.acesso(), tela.escopo(), login, nome, senha, perfil, pedido::getParameter);
+        if (!r.ok()) {
+            modelo.addAttribute("digitado", PerfilControlador.digitado(pedido));
+        }
+        return resposta(tela, modelo, "equipe", r,
                 "Conta criada. A pessoa troca a senha ao entrar.");
     }
 
@@ -292,21 +379,34 @@ public class ConfiguracoesControlador {
     public String auditoria(@RequestParam(name = "usuario", required = false) String usuario,
             @RequestParam(name = "tipo", required = false) String tipo, @RequestParam(name = "de", required = false) String de,
             @RequestParam(name = "ate", required = false) String ate, @RequestParam(name = "q", required = false) String q,
-            @RequestParam(name = "pagina", defaultValue = "1") int pagina, HttpServletRequest pedido,
+            @RequestParam(name = "pagina", defaultValue = "1") int pagina,
+            @RequestParam(name = "origem", defaultValue = "atendimento") String origem, HttpServletRequest pedido,
             HttpServletResponse resposta, Model modelo) {
-        ContextoWeb.Tela tela = coordenacao(pedido, resposta, false);
+        ContextoWeb.Tela tela = contexto.tela(pedido, resposta);
         if (!tela.seguir()) {
             return tela.desvio();
         }
+        if (!tela.acesso().veTudo()) {
+            throw new ErroHttp(403, "A auditoria é do faturamento, do master e do administrador.");
+        }
+        boolean penna = "penna".equals(origem);
+        boolean comOcultos = tela.acesso().administrador();
         Filtro filtro = new Filtro(inteiro(usuario), tipo, data(de), data(ate), q);
-        long total = auditoria.contar(tela.escopo(), filtro);
+        long total = penna ? auditoria.contarPenna(tela.escopo(), filtro, comOcultos)
+                : auditoria.contar(tela.escopo(), filtro, comOcultos);
         int paginas = (int) Math.max(1, (total + POR_PAGINA - 1) / POR_PAGINA);
         int atual = Math.min(Math.max(1, pagina), paginas);
-        modelo.addAttribute("registros", auditoria.listar(tela.escopo(), filtro, POR_PAGINA, (atual - 1) * POR_PAGINA));
+        int pulo = (atual - 1) * POR_PAGINA;
+        modelo.addAttribute("penna", penna);
+        modelo.addAttribute("registros", penna ? List.of()
+                : auditoria.listar(tela.escopo(), filtro, comOcultos, POR_PAGINA, pulo));
+        modelo.addAttribute("fatos", penna ? auditoria.listarPenna(tela.escopo(), filtro, comOcultos, POR_PAGINA, pulo)
+                : List.of());
         modelo.addAttribute("total", total);
         modelo.addAttribute("pagina", atual);
         modelo.addAttribute("paginas", paginas);
-        modelo.addAttribute("membros", equipe.listar(tela.escopo()));
+        modelo.addAttribute("membros", contas.listar(comOcultos).stream()
+                .filter(c -> tela.setor().map(s -> s.nome().equals(c.setor())).orElse(true)).toList());
         modelo.addAttribute("tiposEvento", List.of("CADASTRO", "DADOS", "ENCAMINHAMENTO", "FILA", "AGENDADO", "ATENDIDO",
                 "PRIORIDADE", "FALTOU", "CONTATO", "ALTA", "SAIU", "ARQUIVADO", "OUTRO"));
         Map<String, String> f = new LinkedHashMap<>();

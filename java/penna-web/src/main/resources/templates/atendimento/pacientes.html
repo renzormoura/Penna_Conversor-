@@ -6,7 +6,7 @@
 <section>
   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0 me-auto">Pacientes</h1>
-    <a class="btn btn-primary" href="/atendimento/pacientes/novo"><i class="bi bi-person-plus"></i> Novo paciente</a>
+    <a class="btn btn-primary fv-escreve" href="/atendimento/pacientes/novo"><i class="bi bi-person-plus"></i> Novo paciente</a>
   </div>
   <div class="card shadow-sm mb-3"><div class="card-body">
     <label class="form-label small text-muted" for="busca">Buscar por nome, CPF ou Cartão SUS</label>
@@ -26,7 +26,7 @@
               <td th:text="${p.idade(T(java.time.LocalDate).now()) != null} ? ${p.idade(T(java.time.LocalDate).now())} + ' anos' : '—'">—</td>
               <td th:text="${fmt.cpfMascarado(p.cpf)}">—</td>
               <td th:text="${p.telefone.isEmpty() ? '—' : p.telefone}">—</td>
-              <td class="text-end"><a class="btn btn-sm btn-outline-secondary" th:href="@{/atendimento/encaminhamentos/novo(paciente=${p.id})}">Novo encaminhamento</a></td>
+              <td class="text-end"><a class="btn btn-sm btn-outline-secondary fv-escreve" th:href="@{/atendimento/encaminhamentos/novo(paciente=${p.id})}">Novo encaminhamento</a></td>
             </tr>
             <tr th:if="${#lists.isEmpty(lista)}"><td colspan="5" class="text-center text-muted py-4">Nenhum paciente encontrado.</td></tr>
           </tbody>
@@ -44,7 +44,7 @@
   <div th:if="${q.length() < 3}" class="text-muted small">Digite pelo menos 3 letras ou números.</div>
   <div th:if="${q.length() >= 3}">
     <div class="list-group mb-3">
-      <a th:each="p : ${resultados}" class="list-group-item list-group-item-action"
+      <a th:each="p : ${resultados}" class="list-group-item list-group-item-action fv-escreve"
          th:href="@{/atendimento/encaminhamentos/novo(paciente=${p.id})}">
         <strong th:text="${p.nome}">Nome</strong>
         <small class="d-block text-muted"><span th:text="${fmt.cpfMascarado(p.cpf)}"></span>
@@ -52,7 +52,7 @@
       </a>
     </div>
     <p th:if="${#lists.isEmpty(resultados)}" class="text-muted">Ninguém encontrado com “<span th:text="${q}"></span>”.</p>
-    <a class="btn btn-outline-primary" th:href="@{/atendimento/encaminhamentos/novo(novo=1,q=${q})}"><i class="bi bi-person-plus"></i> Cadastrar como paciente novo</a>
+    <a class="btn btn-outline-primary fv-escreve" th:href="@{/atendimento/encaminhamentos/novo(novo=1,q=${q})}"><i class="bi bi-person-plus"></i> Cadastrar como paciente novo</a>
   </div>
 </div>
 </body>

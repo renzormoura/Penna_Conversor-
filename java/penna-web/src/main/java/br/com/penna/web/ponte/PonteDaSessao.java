@@ -27,6 +27,10 @@ public interface PonteDaSessao {
         return Optional.empty();
     }
 
+    /** A própria pessoa trocou a senha nesta sessão: ela continua, as outras sessões dela caem. */
+    default void senhaTrocada() {
+    }
+
     /**
      * Guarda um arquivo enviado pela página; devolve {@code {codigo, nome, tamanho}} como o Python.
      *
