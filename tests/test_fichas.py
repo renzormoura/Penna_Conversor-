@@ -564,7 +564,7 @@ class TestBuscaDoModeloFrozen(unittest.TestCase):
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        base = Path(self._tmp.name)
+        base = Path(self._tmp.name).resolve()  # sem o nome curto do Windows (RUNNER~1)
         self.exe_dir = base / "app"
         self.bundle = base / "bundle"
         self.exe_dir.mkdir()
